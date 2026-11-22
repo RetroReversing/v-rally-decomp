@@ -43,7 +43,7 @@ extern char sNameSuffix[];
 extern s32 gRecordTimeScale;
 extern u8 D_800A16F0;
 
-extern VRRecord D_800C3650[4][4];
+extern VRRecord gBestTimeRecords[4][4];
 extern VRRecord g_split_times[12][4];
 extern VRRecord D_800C3A50[1][4];
 extern VRRecord D_800C3A90[1][4];
@@ -186,14 +186,14 @@ void func_8001E640(VRRaceResult *race) {
         GAME_TIMES[group + track] = race->split[0].time;
         if (group < 4) {
             for (i = 0; i < 3; i++) {
-                strCpy(D_800C3650[track][i].name, race->split[i].name);
-                D_800C3650[track][i].time = SPLIT(race, i).time;
-                D_800C3650[track][i].rank = SPLIT(race, i).rank;
-                splitTime = D_800C3650[track][i].time;
-                D_800C3650[track][i].speed = SPEED(race->distance, splitTime);
+                strCpy(gBestTimeRecords[track][i].name, race->split[i].name);
+                gBestTimeRecords[track][i].time = SPLIT(race, i).time;
+                gBestTimeRecords[track][i].rank = SPLIT(race, i).rank;
+                splitTime = gBestTimeRecords[track][i].time;
+                gBestTimeRecords[track][i].speed = SPEED(race->distance, splitTime);
                 flags = *(volatile s32 *)&race->flags;
-                D_800C3650[track][i].unused = 0;
-                D_800C3650[track][i].flags = flags;
+                gBestTimeRecords[track][i].unused = 0;
+                gBestTimeRecords[track][i].flags = flags;
             }
         } else if (group < 16) {
             for (i = 0; i < 3; i++) {

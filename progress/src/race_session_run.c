@@ -56,7 +56,7 @@ s32 func_800354F4();
 s32 race_tick_voices_and_spawns();
 s32 streamUpdateVoiceVolume();
 s32 func_800405D8();
-void func_80040CF4(u8);
+void buildMenuWidgets(u8);
 s32 race_draw_views();
 s32 streamOrderInit();
 s32 order_setup_objects();
@@ -185,7 +185,7 @@ void race_session_run(void)
     func_80015780(0, 0, 9, 0xB4, 1, 0);
     stream_alloc_slots(D_800C8374);
     streamOrderInit();
-    func_80040CF4(0);
+    buildMenuWidgets(0);
     init_flag = 1;
     gRecords->mode = 7U;
   }
@@ -194,7 +194,7 @@ void race_session_run(void)
     func_80015780(0, 0, 9, 0xB4, 1, 0);
     stream_alloc_slots(D_800C8374);
     streamOrderInit();
-    func_80040CF4(0);
+    buildMenuWidgets(0);
     init_flag = 0;
   }
   func_800416EC(init_flag);

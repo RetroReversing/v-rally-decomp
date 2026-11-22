@@ -1,6 +1,6 @@
 s32 view_get_ctx_id();
 s32 func_8002EE00();
-s32 func_8002F270();
+s32 drawTrackObjectRuns();
 void *find_object_by_id();
 extern u16 D_800B0558;
 extern u32 D_800AFA8C;
@@ -76,7 +76,7 @@ void func_8002F7D8(void)
 
       model = *(*((void ***) (((char *) car) + 0x38)));
       func_8002EE00(car, *((s32 *) (((char *) model) + 0x10)), *((u16 *) (((char *) model) + 0x16)), ctx_id, model, flag);
-      func_8002F270(car, *((s32 *) (((char *) model) + 0)), *((u16 *) (((char *) model) + 0x14)), *(*((s32 **) (((char *) D_800C6ED0) + 4))), ctx_id);
+      drawTrackObjectRuns(car, *((s32 *) (((char *) model) + 0)), *((u16 *) (((char *) model) + 0x14)), *(*((s32 **) (((char *) D_800C6ED0) + 4))), ctx_id);
     }
     else
     {
@@ -86,7 +86,7 @@ void func_8002F7D8(void)
         link = ((char *) car) + 0x38;
         model = *(*((void ***) link));
         func_8002EE00(car, *((s32 *) (((char *) model) + 0x10)), *((u16 *) (((char *) model) + 0x16)), ctx_id, model, flag);
-        func_8002F270(car, *((s32 *) (((char *) model) + 0)), *((u16 *) (((char *) model) + 0x14)), *(*((s32 **) (((char *) D_800C6ED0) + 4))), ctx_id);
+        drawTrackObjectRuns(car, *((s32 *) (((char *) model) + 0)), *((u16 *) (((char *) model) + 0x14)), *(*((s32 **) (((char *) D_800C6ED0) + 4))), ctx_id);
         car = *((void **) (((char *) car) + 4));
       }
 

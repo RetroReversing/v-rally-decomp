@@ -3,11 +3,11 @@ extern u8 *gLeague,*gRecords,*gSelectState,*gSelectBuffer;
 extern s32 *gStreamList; extern u8 D_800A1620[];extern Scene658 *gSlotTableB[];extern s32 D_800AFA58,D_800D05D8;extern f64 D_800A56D8;
 void func_80061740(Scene658);void menu_draw_text_objs(Scene658,s32);void *select_get_entry(u32);void func_8005937C(u8,u16);void select_arm_if_clear(void);
 #ifdef PORT
-void func_8006185C(void *,s32);
+void drawMenuItemBox(void *,s32);
 #else
-void func_8006185C(s32,s32);
+void drawMenuItemBox(s32,s32);
 #endif
-void func_80064F98(void);
+void drawBestTimesScreen(void);
 void func_8004D08C(s32,s32,s16,s16,f32,f32,s32,s32);
 #define H(p,o) (*(u16*)((u8*)(p)+(o)))
 #define S(p,o) (*(s16*)((u8*)(p)+(o)))
@@ -55,10 +55,10 @@ result=select_get_entry(H(gRecords,30)-1);
 result=(s32)select_get_entry(H(gRecords,30)-1);
 #endif
 scene=*gSlotTableB[H(gRecords,30)];
-func_8006185C(result,0);
+drawMenuItemBox(result,0);
 }
 menu_draw_text_objs(scene,0);
-if(S(gLeague,2)==1)func_80064F98();
+if(S(gLeague,2)==1)drawBestTimesScreen();
 if(gSelectState[0x24D]==0 && gSelectState[0x2BE]==0){
 idx=0;
 if(idx<H(&scene,20)){

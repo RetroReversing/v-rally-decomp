@@ -20,7 +20,7 @@ extern void func_8005937C(s32, s32);
 extern void select_arm_if_clear(void);
 extern void func_80061740(Blob);
 extern void menu_draw_text_objs(Blob, s32);void *select_get_entry(u32);
-extern void func_8006185C(void *, s32);
+extern void drawMenuItemBox(void *, s32);
 extern void draw_best_times_screen(void);
 extern void func_8004D08C(s32, s32, s16, s16, f32, f32, u8, u8);
 
@@ -54,7 +54,7 @@ void best_times_select_update(void)
     }
     else
     {
-      func_8006185C(select_get_entry(U(gRecords, 32)), 0);
+      drawMenuItemBox(select_get_entry(U(gRecords, 32)), 0);
     }
     if (H(gLeague, 2) == 2)
     {

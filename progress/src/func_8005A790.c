@@ -9,7 +9,7 @@ extern s8 D_800C81FF;
 extern void *gRecords;
 extern s32 D_800C81DC;
 extern s32 D_800B7040;
-extern s32 D_800C5D20;
+extern s32 gMenuTaskSlots;
 extern s32 D_800C5D24;
 extern s32 D_800C5D28;
 extern s32 D_800C5D2C;
@@ -223,7 +223,7 @@ s32 view_field;
       slot += 1;
     }
     while (((u32) (slot & 0xFF)) < 5U);
-    D_800C5D20 = func_80041FF4(2, &D_800A5274);
+    gMenuTaskSlots = func_80041FF4(2, &D_800A5274);
     D_800C5D24 = func_80041FF4(2, &D_800A527C);
     D_800C5D28 = func_80041FF4(1, &D_800A5284);
     D_800C5D2C = func_80041FF4(1, &D_800A528C);

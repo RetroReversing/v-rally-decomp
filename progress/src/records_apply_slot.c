@@ -25,7 +25,7 @@ typedef struct Game {
 extern Game *gRecords;
 extern Record *gSlotTableB[5];
 extern Group g_split_times[12];
-extern Group D_800C3650[4];
+extern Group gBestTimeRecords[4];
 extern Item D_800C3A50[];
 extern s8 D_800A16F0;
 extern u8 D_800A57C0[];
@@ -134,7 +134,7 @@ extern void hiscore_update_season_standings(void);
     }
     for (i = 0; i < 4; i++) {
         for (item_i = 0; item_i < 3; item_i++) {
-            record_item_match_clear(&D_800C3650[i].item[item_i], (u8)slot);
+            record_item_match_clear(&gBestTimeRecords[i].item[item_i], (u8)slot);
         }
         update_split_deltas();
     }
@@ -207,7 +207,7 @@ extern void hiscore_update_season_standings(void);
         store_split_deltas();
     }
     for (i = 0; i < 4; i++) {
-        rebuildSplitTimes(&D_800C3650[i]);
+        rebuildSplitTimes(&gBestTimeRecords[i]);
         update_split_deltas();
     }
     rebuildSplitTimes((Group *)D_800C3A50);

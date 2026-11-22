@@ -1,4 +1,4 @@
-extern void *func_80042078(void *, u16, s32, s32, u16);
+extern void *createMenuObject(void *, u16, s32, s32, u16);
 #define gObj (*(Obj **)(stream_state + 0x32F2))
 #define gItem (*(Item **)(stream_state + 0x7CD6))
 typedef struct 
@@ -38,10 +38,10 @@ extern u8 D_800A4C60[];
 
 /* Builds the HUD/menu widgets for the current menu mode from the screen rect
  * D_8009FFD8, using the layout table row for that mode. Each widget is created
- * with func_80042078, decorated with a graphic from D_800A4Cxx, and tagged with
- * an id. Mode 1 and 2 build the item rows (2 splits the rect when flags&1 is
- * clear); when arg0 is 0 and a mode is active it also adds the footer widgets. */
-void func_80040CF4(u8 skip_footer)
+ * with createMenuObject, decorated with a label, and tagged with an id. Mode 1
+ * and 2 build the item rows (mode 2 splits the rect when flags&1 is set); when
+ * skip_footer is 0 and a mode is active it also adds the footer widgets. */
+void buildMenuWidgets(u8 skip_footer)
 {
   Obj *obj = gObj;
   s32 x = D_8009FFD8.x;
@@ -62,7 +62,7 @@ void func_80040CF4(u8 skip_footer)
     r.y = y;
     r.w = w;
     r.h = h;
-    item = func_80042078(&r, 5, gStatRows[layout_idx].v[0], gStatRows[layout_idx].v[1], 2);
+    item = createMenuObject(&r, 5, gStatRows[layout_idx].v[0], gStatRows[layout_idx].v[1], 2);
     copy_item_label(item, D_800A4C30);
     item->id = 0;
   }
@@ -76,11 +76,11 @@ void func_80040CF4(u8 skip_footer)
       p->y = y;
       p->w = w;
       p->h = h;
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], 2);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], 2);
       copy_item_label(item, D_800A4C38);
       item->id = 1;
       gItem = item;
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], 2);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], 2);
       copy_item_label(item, D_800A4C40);
       item->id = 2;
       break;
@@ -101,11 +101,11 @@ void func_80040CF4(u8 skip_footer)
       p->y = y;
       p->w = w2;
       p->h = h2;
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], mode);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], mode);
       copy_item_label(item, D_800A4C38);
       item->id = 1;
       gItem = item;
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], mode);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], mode);
       copy_item_label(item, D_800A4C40);
       {
       s16 next_y = y + hh + 1;
@@ -115,10 +115,10 @@ void func_80040CF4(u8 skip_footer)
       p->w = w2;
       p->h = h2;
       }
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], mode);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], mode);
       copy_item_label(item, D_800A4C48);
       item->id = 3;
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], mode);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], mode);
     }
     else
     {
@@ -133,21 +133,21 @@ void func_80040CF4(u8 skip_footer)
       horizontal_height = h;
       p->w = w2;
       p->h = horizontal_height;
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], mode);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], mode);
       copy_item_label(item, D_800A4C38);
       item->id = 1;
       gItem = item;
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], mode);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], mode);
       copy_item_label(item, D_800A4C40);
       item->id = 2;
       p->x = x + hw + 1;
       p->y = y;
       p->w = w2;
       p->h = horizontal_height;
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], mode);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[2], gStatRows[layout_idx].v[3], mode);
       copy_item_label(item, D_800A4C48);
       item->id = 3;
-      item = func_80042078(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], mode);
+      item = createMenuObject(p, 0, gStatRows[layout_idx].v[4], gStatRows[layout_idx].v[5], mode);
     }
       copy_item_label(item, D_800A4C50);
       item->id = 4;
@@ -165,7 +165,7 @@ void func_80040CF4(u8 skip_footer)
   }
   {
     r = D_8009FFD8;
-    item = func_80042078(&r, 5, gStatRows[layout_idx].v[6], gStatRows[layout_idx].v[7], 2);
+    item = createMenuObject(&r, 5, gStatRows[layout_idx].v[6], gStatRows[layout_idx].v[7], 2);
     copy_item_label(item, D_800A4C58);
     item->id = (mode * 2) | 1;
     {
@@ -181,7 +181,7 @@ void func_80040CF4(u8 skip_footer)
       r.x += 0x18;
       r.w -= 0x30;
     }
-    item = func_80042078(&r, 0, gStatRows[layout_idx].v[8], gStatRows[layout_idx].v[9], 2);
+    item = createMenuObject(&r, 0, gStatRows[layout_idx].v[8], gStatRows[layout_idx].v[9], 2);
     copy_item_label(item, D_800A4C60);
     item->id = (mode * 2) + 2;
   }

@@ -1,6 +1,6 @@
 void *select_get_entry(u32);
 s32 func_8005937C();
-s32 func_8006185C();
+s32 drawMenuItemBox();
 s32 select_screen_draw();
 s32 UpdateSelectedEntry();
 s32 func_8007A7D0();
@@ -35,7 +35,7 @@ void func_8007A9A8(void)
     } else {
         UpdateSelectedEntry(mode, entry, gSelectState);
         select_screen_draw();
-        func_8006185C(select_get_entry(*((u8 *)gSelectState + 0x238)), 1);
+        drawMenuItemBox(select_get_entry(*((u8 *)gSelectState + 0x238)), 1);
     }
     func_8007A7D0(*((u8 *)gSelectState + 0x237));
 }

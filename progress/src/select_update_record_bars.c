@@ -29,9 +29,9 @@ extern void func_8005937C(u8, u16);
 extern void select_arm_if_clear(void);
 extern void func_80061740(Record);
 #ifdef PORT
-extern void func_8006185C(void *, s32);
+extern void drawMenuItemBox(void *, s32);
 #else
-extern void func_8006185C(s32, s32);
+extern void drawMenuItemBox(s32, s32);
 #endif
 extern void menu_draw_text_objs(Record, s32);
 extern void func_80062E68(void);
@@ -69,9 +69,9 @@ void select_update_record_bars(void)
         gRecords->h22 = 0;
     } else {
 #ifdef PORT
-        func_8006185C(select_get_entry((u16)(gRecords->sel)), 0);
+        drawMenuItemBox(select_get_entry((u16)(gRecords->sel)), 0);
 #else
-        func_8006185C((s32)select_get_entry((u16)(gRecords->sel)), 0);
+        drawMenuItemBox((s32)select_get_entry((u16)(gRecords->sel)), 0);
 #endif
     }
     record = gSlotTableB[gRecords->sel];

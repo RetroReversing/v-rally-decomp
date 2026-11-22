@@ -22,7 +22,7 @@ typedef struct Tbl6C
   u16 v[96];
   u16 w[3];
 } Tbl6C;
-extern Slot6C D_800C3650[][4];
+extern Slot6C gBestTimeRecords[][4];
 extern Code6C gRecordGlyphs[];
 extern Tbl6C gSplitRecordIds;
 extern s32 D_800ADF30[];
@@ -46,16 +46,16 @@ void func_8006CCD0(void)
     {
       glyph = &gRecordGlyphs[id >> 14];
       record_put_glyphs((u8)(i),(u8)(0x18),(u8)(0),(u8)(0));
-      D_800C3650[16][i].c6 = ((glyph->a >> 10) & 0x1F) + 0x41;
-      D_800C3650[16][i].c7 = ((glyph->a >> 5) & 0x1F) + 0x41;
+      gBestTimeRecords[16][i].c6 = ((glyph->a >> 10) & 0x1F) + 0x41;
+      gBestTimeRecords[16][i].c7 = ((glyph->a >> 5) & 0x1F) + 0x41;
       ch = (((u8 *) glyph)[1] & 0x1F) + 0x41;
       id &= 0x3FFF;
-      D_800C3650[16][i].c8 = ch;
+      gBestTimeRecords[16][i].c8 = ch;
       if (id & 1)
         id = -id;
       id = D_800ADF30[16] - id;
-      D_800C3650[16][i].val = id;
-      D_800C3650[16][i].c4 = (glyph->b >> 12) + (glyph->a >> 15) * 16;
+      gBestTimeRecords[16][i].val = id;
+      gBestTimeRecords[16][i].c4 = (glyph->b >> 12) + (glyph->a >> 15) * 16;
     }
     i++;
   }

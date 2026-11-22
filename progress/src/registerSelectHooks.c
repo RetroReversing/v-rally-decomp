@@ -42,10 +42,10 @@ extern M2C_UNK func_80069734;
  * binds one handler to a (group, slot) pair; the loop registers the eight
  * per-group handlers for groups 0x12..0x19. Also clears the state flags at
  * gSelectState and stores the two dispatch callbacks at +0x288 and +0x28C. */
-void func_80066634(void) {
-    s32 temp_a1;
-    s32 temp_s0;
-    u8 var_s1;
+/* Registers the select-screen event handlers on the gLeague hook table for each (group, slot) pair and stores the screen dispatch callbacks in gSelectState. */ void registerSelectHooks(void) {
+    s32 unusedA1;
+    s32 group;
+    u8 i;
 
     *(s8 *)((s8 *)gSelectState + 0x245) = 0;
     league_set_hook(gLeague, 0, 0x10, &func_800695D0);
@@ -76,14 +76,14 @@ void func_80066634(void) {
     league_set_hook(gLeague, 9, 0x20, &func_800677E8);
     league_set_hook(gLeague, 0xB, 0x10, &func_8006786C);
     league_set_hook(gLeague, 0xA, 0x10, &selectScreenReinit);
-    var_s1 = 0;
+    i = 0;
     do {
-        league_set_hook(gLeague, (temp_s0 = (u16)(var_s1 + 0x11)), 4, &func_80068C78);
-        var_s1 += 1;
-        league_set_hook(gLeague, temp_s0, 8, &func_80068CA4);
-        league_set_hook(gLeague, temp_s0, 1, &func_80068CD4);
-        league_set_hook(gLeague, temp_s0, 2, &func_80068CD4);
-    } while ((u32) (var_s1 & 0xFF) < 8U);
+        league_set_hook(gLeague, (group = (u16)(i + 0x11)), 4, &func_80068C78);
+        i += 1;
+        league_set_hook(gLeague, group, 8, &func_80068CA4);
+        league_set_hook(gLeague, group, 1, &func_80068CD4);
+        league_set_hook(gLeague, group, 2, &func_80068CD4);
+    } while ((u32) (i & 0xFF) < 8U);
     league_set_hook(gLeague, 0x19, 4, &func_80068D9C);
     league_set_hook(gLeague, 0x19, 8, &select_mark_pending);
     league_set_hook(gLeague, 0x1B, 0x10, &stream_slot_store_packed);

@@ -1,5 +1,5 @@
 typedef struct { s32 v; s32 pad[3]; } Sample;
-extern Sample D_800C3650[4][4];
+extern Sample gBestTimeRecords[4][4];
 extern s32 D_800ADF30[4];
 extern u16 g_split_deltas[12];
 u8 func_8006B924(Sample *);
@@ -18,11 +18,11 @@ void update_split_deltas(void)
   out = g_split_deltas;
   for (i = 0; i < 4; i++) {
     for (j = 0; j < 3; j++) {
-      code = func_8006B924(&D_800C3650[i][j]);
+      code = func_8006B924(&gBestTimeRecords[i][j]);
       if (code == 5) {
         out[i * 3 + j] = 0xFFFF;
       } else {
-        d = D_800ADF30[i] - D_800C3650[i][j].v;
+        d = D_800ADF30[i] - gBestTimeRecords[i][j].v;
         if (d >= 0) {
           if (d >= 0x4000) d = 0x3FFE;
           d &= ~1;

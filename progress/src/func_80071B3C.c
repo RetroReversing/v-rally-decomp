@@ -13,7 +13,7 @@ s32 stream_state_update();
 s32 record_set_byte9();
 s32 setRecordSlotValue();
 s32 league_set_hook_entry();
-extern s8 D_8009E260;
+extern s8 gScriptCmdFlagMask;
 extern s8 D_800A14D6;
 extern s8 D_800A14D7;
 extern s8 D_800A14D8;
@@ -157,7 +157,7 @@ static inline u16 *inline_fn()
     {
       if (gStreamPhase == 0)
       {
-        D_8009E260 = 4;
+        gScriptCmdFlagMask = 4;
         saved_stage_e = *((u16 *) (gRecords + 0xE));
         ;
         saved_flag_21 = *((u8 *) (gRecords + 0x21));
@@ -189,7 +189,7 @@ static inline u16 *inline_fn()
         D_800A14D7 = (s8) phase_key;
         D_800A14D8 = (s8) phase_val;
         func_800416EC();
-        D_8009E260 = 1;
+        gScriptCmdFlagMask = 1;
         *((u16 *) (gRecords + 0x1E)) = 5U;
         *((u16 *) (gRecords + 0x20)) = (u16) saved_flag_21;
         *((u16 *) (gRecords + 0x22)) = (u16) saved_flag_23;

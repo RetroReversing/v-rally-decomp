@@ -21,7 +21,7 @@ typedef struct {
     Ent e[4];
 } Game;
 extern Game *gRecords;
-extern Rec D_800C3650[4][4];
+extern Rec gBestTimeRecords[4][4];
 extern Rec D_800C3A50[4];
 extern void sort_split_times(Rec *);
 extern void func_8006CB9C(void);
@@ -61,11 +61,11 @@ void hiscore_update_race_records(void)
             k = 0;
             do
             {
-                if (D_800C3650[g][k].e == 1 && strCmp(name, D_800C3650[g][k].name) == 0)
+                if (gBestTimeRecords[g][k].e == 1 && strCmp(name, gBestTimeRecords[g][k].name) == 0)
                 {
-                    acc.time[c] += D_800C3650[g][k].time;
+                    acc.time[c] += gBestTimeRecords[g][k].time;
                     found = 1;
-                    acc.laps[c] += D_800C3650[g][k].c;
+                    acc.laps[c] += gBestTimeRecords[g][k].c;
                     searching = 0;
                     break;
                 }

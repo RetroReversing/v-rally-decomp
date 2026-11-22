@@ -33,7 +33,7 @@ void func_80041320(void) {
     *(u16 *)(rect + 6) = rh;
     *(Buf8 *)&rect[0] = *(Buf8 *)gSceneSlot0;
 
-    obj = func_80042078(rect, 5, D_8009FF88, D_8009FF8A, slot);
+    obj = createMenuObject(rect, 5, D_8009FF88, D_8009FF8A, slot);
     copy_item_label(obj, D_800A4C68);
     {
         u8 *p;
@@ -41,7 +41,7 @@ void func_80041320(void) {
         *(s32 *)((u8 *)obj + 12) = 0;
         *(Buf8 *)&rect[0] = *(Buf8 *)p;
     }
-    obj = func_80042078(rect, 2, D_8009FF94, D_8009FF96, slot);
+    obj = createMenuObject(rect, 2, D_8009FF94, D_8009FF96, slot);
     copy_item_label(obj, D_800A4C74);
     *(s32 *)((u8 *)obj + 12) = 3;
     *(f32 *)((u8 *)obj + 0x18C) = 250.0f;
@@ -51,16 +51,16 @@ void func_80041320(void) {
     D_8009BB98 = 250.0f;
     D_8009BBA0 = 2000.0f;
 
-    obj = func_80042078(rect, 2, D_8009FF8C, D_8009FF8E, slot);
+    obj = createMenuObject(rect, 2, D_8009FF8C, D_8009FF8E, slot);
     copy_item_label(obj, D_800A4C7C);
     *(s32 *)((u8 *)obj + 12) = 1;
 
     g_camera = obj;
-    obj = func_80042078(rect, 5, D_8009FF90, D_8009FF92, slot);
+    obj = createMenuObject(rect, 5, D_8009FF90, D_8009FF92, slot);
     copy_item_label(obj, D_800A4C88);
     *(s32 *)((u8 *)obj + 12) = kind;
 
-    obj = func_80042078(rect, 2, D_8009FF98, D_8009FF9A, slot);
+    obj = createMenuObject(rect, 2, D_8009FF98, D_8009FF9A, slot);
     copy_item_label(obj, D_800A4C60);
     *(s32 *)((u8 *)obj + 12) = 4;
 }

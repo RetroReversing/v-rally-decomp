@@ -1,6 +1,6 @@
 char *func_8002B180(char *, char *);
 s32 func_8002AA6C(char *, char *);
-void func_8002ABC0(s32, char *, char *);
+void parseScriptCommandLine(s32, char *, char *);
 
 /* Parses command lines from text (CR-terminated) until a '[' section header or end.
  * Each command's name is looked up to get its id, then its arguments are parsed and run.
@@ -12,7 +12,7 @@ char *func_8002B540(char *text, char *end) {
         if (text >= end || *text == '[') {
             return text;
         }
-        func_8002ABC0(func_8002AA6C(text, end), text, end);
+        parseScriptCommandLine(func_8002AA6C(text, end), text, end);
         lineEnd = text;
         do {
             while (*lineEnd++ != '\r') {

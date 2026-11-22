@@ -1,7 +1,7 @@
 {
  "format": 2,
- "saved_at": 1795383274.86904,
- "revision": 22017,
+ "saved_at": 1795383914.4640598,
+ "revision": 22019,
  "title": "V-RALLY-PAL",
  "platform": "n64",
  "game": {
@@ -1126,7 +1126,7 @@
   },
   "280184:2147760760": {
    "vram": 2147760760,
-   "function": "func_80043A78",
+   "function": "updateCarRaceStartFinish",
    "toolchain": "gcc-2.7.2-kmc",
    "flags": [
     "-G0",
@@ -1342,7 +1342,7 @@
     "-g3"
    ],
    "timeout": 20,
-   "function": "func_8002ABC0",
+   "function": "parseScriptCommandLine",
    "vram": 2147658688
   },
   "546828:2148027404": {
@@ -1468,20 +1468,6 @@
     "-O2",
     "-g3"
    ]
-  },
-  "35608:2147516184": {
-   "toolchain": "gcc-2.7.2-kmc",
-   "flags": [
-    "-G0",
-    "-mips3",
-    "-mgp32",
-    "-mfp32",
-    "-O2",
-    "-g3"
-   ],
-   "timeout": 20,
-   "function": "gfxLoadTextureTiles",
-   "vram": 2147516184
   }
  },
  "instructions": "Try your best, doesn\u2019t matter how big the function or how hard you can do this! Just improve the functions score as much as you can!",
@@ -1540,8 +1526,7 @@
   "local_source_21474836915": "common_local_source_21474836915.h",
   "local_source_599": "common_local_source_599.h",
   "local_source_671": "common_local_source_671.h",
-  "local_source_894": "common_local_source_894.h",
-  "code_80005098": "common_code_80005098.h"
+  "local_source_894": "common_local_source_894.h"
  },
  "functions": {
   "TransformUpdate": {
@@ -1919,10 +1904,10 @@
    "matched_by": "claude-opus-6",
    "readable": true
   },
-  "func_80007F18": {
+  "gfxLoadTextureTiles": {
    "vram": 2147516184,
    "matched_by": "claude-opus-8",
-   "readable": false
+   "readable": true
   },
   "gsn_dp_load_texture_block": {
    "vram": 2147517696,
@@ -4311,8 +4296,8 @@
   },
   "func_80024D60": {
    "vram": 2147634528,
-   "best_score": 450,
-   "best_by": "manual-23b7b2b23a8a4d4c"
+   "matched_by": "manual-e2186dd5532e4ea4",
+   "readable": false
   },
   "func_80026E3C": {
    "vram": 2147642940,
@@ -4479,10 +4464,10 @@
    "matched_by": "claude-opus-8",
    "readable": false
   },
-  "func_8002ABC0": {
+  "parseScriptCommandLine": {
    "vram": 2147658688,
    "matched_by": "claude-opus-6",
-   "readable": false
+   "readable": true
   },
   "func_8002B180": {
    "vram": 2147660160,
@@ -4834,10 +4819,10 @@
    "matched_by": "claude-opus-10",
    "readable": false
   },
-  "func_8002F270": {
+  "drawTrackObjectRuns": {
    "vram": 2147676784,
    "matched_by": "claude-opus-3",
-   "readable": false
+   "readable": true
   },
   "func_8002F7D8": {
    "vram": 2147678168,
@@ -5724,10 +5709,10 @@
    "matched_by": "restored",
    "readable": true
   },
-  "func_80040CF4": {
+  "buildMenuWidgets": {
    "vram": 2147749108,
    "matched_by": "you",
-   "readable": false
+   "readable": true
   },
   "race_draw_views": {
    "vram": 2147750652,
@@ -5804,7 +5789,7 @@
    "matched_by": "restored",
    "readable": false
   },
-  "func_80042078": {
+  "createMenuObject": {
    "vram": 2147754104,
    "matched_by": "restored",
    "readable": false
@@ -5974,10 +5959,10 @@
    "matched_by": "restored",
    "readable": false
   },
-  "func_80043A78": {
+  "updateCarRaceStartFinish": {
    "vram": 2147760760,
    "matched_by": "you",
-   "readable": false
+   "readable": true
   },
   "select_step_menu": {
    "vram": 2147762032,
@@ -7314,10 +7299,10 @@
    "matched_by": "restored",
    "readable": true
   },
-  "func_80059A60": {
+  "drawMenuFrame": {
    "vram": 2147850848,
    "matched_by": "you",
-   "readable": false
+   "readable": true
   },
   "selectStateSetDefaults": {
    "vram": 2147852160,
@@ -7969,10 +7954,10 @@
    "matched_by": "restored",
    "readable": false
   },
-  "func_8006185C": {
+  "drawMenuItemBox": {
    "vram": 2147883100,
    "matched_by": "you",
-   "readable": false
+   "readable": true
   },
   "loadTexturePacks": {
    "vram": 2147884472,
@@ -8199,10 +8184,10 @@
    "matched_by": "restored",
    "readable": true
   },
-  "func_80064F98": {
+  "drawBestTimesScreen": {
    "vram": 2147897240,
    "matched_by": "claude-opus-low-2",
-   "readable": false
+   "readable": true
   },
   "select_screen_setup": {
    "vram": 2147898540,
@@ -8299,10 +8284,10 @@
    "matched_by": "restored",
    "readable": true
   },
-  "func_80066634": {
+  "registerSelectHooks": {
    "vram": 2147903028,
    "matched_by": "restored",
-   "readable": false
+   "readable": true
   },
   "func_80066B88": {
    "vram": 2147904392,
@@ -12028,11 +12013,6 @@
    "vram": 2148116208,
    "matched_by": "restored",
    "readable": true
-  },
-  "gfxLoadTextureTiles": {
-   "vram": 2147516184,
-   "matched_by": "claude-opus-8",
-   "readable": true
   }
  },
  "function_headers": {
@@ -12045,6 +12025,12 @@
   "__udivdi3": "local_source_2109"
  },
  "layout": [
+  {
+   "name": "func_80000400",
+   "vram": 2147484672,
+   "size": 80,
+   "status": "open"
+  },
   {
    "name": "func_80005098",
    "vram": 2147504280,
@@ -12508,7 +12494,7 @@
    "status": "open"
   },
   {
-   "name": "func_80007F18",
+   "name": "gfxLoadTextureTiles",
    "vram": 2147516184,
    "size": 1512,
    "status": "open"
@@ -15580,7 +15566,7 @@
    "status": "open"
   },
   {
-   "name": "func_8002ABC0",
+   "name": "parseScriptCommandLine",
    "vram": 2147658688,
    "size": 1472,
    "status": "open"
@@ -16006,7 +15992,7 @@
    "status": "open"
   },
   {
-   "name": "func_8002F270",
+   "name": "drawTrackObjectRuns",
    "vram": 2147676784,
    "size": 1384,
    "status": "open"
@@ -17074,7 +17060,7 @@
    "status": "open"
   },
   {
-   "name": "func_80040CF4",
+   "name": "buildMenuWidgets",
    "vram": 2147749108,
    "size": 1544,
    "status": "open"
@@ -17170,7 +17156,7 @@
    "status": "open"
   },
   {
-   "name": "func_80042078",
+   "name": "createMenuObject",
    "vram": 2147754104,
    "size": 300,
    "status": "open"
@@ -17374,7 +17360,7 @@
    "status": "open"
   },
   {
-   "name": "func_80043A78",
+   "name": "updateCarRaceStartFinish",
    "vram": 2147760760,
    "size": 1272,
    "status": "open"
@@ -18982,7 +18968,7 @@
    "status": "open"
   },
   {
-   "name": "func_80059A60",
+   "name": "drawMenuFrame",
    "vram": 2147850848,
    "size": 1312,
    "status": "open"
@@ -19768,7 +19754,7 @@
    "status": "open"
   },
   {
-   "name": "func_8006185C",
+   "name": "drawMenuItemBox",
    "vram": 2147883100,
    "size": 1372,
    "status": "open"
@@ -20044,7 +20030,7 @@
    "status": "open"
   },
   {
-   "name": "func_80064F98",
+   "name": "drawBestTimesScreen",
    "vram": 2147897240,
    "size": 1300,
    "status": "open"
@@ -20164,7 +20150,7 @@
    "status": "open"
   },
   {
-   "name": "func_80066634",
+   "name": "registerSelectHooks",
    "vram": 2147903028,
    "size": 1364,
    "status": "open"
@@ -25056,6 +25042,12 @@
    "kind": "func"
   },
   {
+   "name": "gfxLoadTextureTiles",
+   "address": 2147516184,
+   "size": 1512,
+   "kind": "func"
+  },
+  {
    "name": "gsn_dp_load_texture_block",
    "address": 2147517696,
    "size": 624,
@@ -26730,6 +26722,12 @@
    "kind": "func"
   },
   {
+   "name": "parseScriptCommandLine",
+   "address": 2147658688,
+   "size": 1472,
+   "kind": "func"
+  },
+  {
    "name": "textSkipToEntry",
    "address": 2147660508,
    "size": 104,
@@ -26991,6 +26989,12 @@
    "name": "race_update_cars_gated",
    "address": 2147675596,
    "size": 52,
+   "kind": "func"
+  },
+  {
+   "name": "drawTrackObjectRuns",
+   "address": 2147676784,
+   "size": 1384,
    "kind": "func"
   },
   {
@@ -27528,6 +27532,12 @@
    "kind": "func"
   },
   {
+   "name": "buildMenuWidgets",
+   "address": 2147749108,
+   "size": 1544,
+   "kind": "func"
+  },
+  {
    "name": "race_draw_views",
    "address": 2147750652,
    "size": 36,
@@ -27567,6 +27577,12 @@
    "name": "camera_set_target_for_slot",
    "address": 2147753764,
    "size": 208,
+   "kind": "func"
+  },
+  {
+   "name": "createMenuObject",
+   "address": 2147754104,
+   "size": 300,
    "kind": "func"
   },
   {
@@ -27681,6 +27697,12 @@
    "name": "race_update_car",
    "address": 2147758416,
    "size": 1640,
+   "kind": "func"
+  },
+  {
+   "name": "updateCarRaceStartFinish",
+   "address": 2147760760,
+   "size": 1272,
    "kind": "func"
   },
   {
@@ -28500,6 +28522,12 @@
    "kind": "func"
   },
   {
+   "name": "drawMenuFrame",
+   "address": 2147850848,
+   "size": 1312,
+   "kind": "func"
+  },
+  {
    "name": "selectStateSetDefaults",
    "address": 2147852160,
    "size": 52,
@@ -28950,6 +28978,12 @@
    "kind": "func"
   },
   {
+   "name": "drawMenuItemBox",
+   "address": 2147883100,
+   "size": 1372,
+   "kind": "func"
+  },
+  {
    "name": "loadTexturePacks",
    "address": 2147884472,
    "size": 244,
@@ -29094,6 +29128,12 @@
    "kind": "func"
   },
   {
+   "name": "drawBestTimesScreen",
+   "address": 2147897240,
+   "size": 1300,
+   "kind": "func"
+  },
+  {
    "name": "select_screen_setup",
    "address": 2147898540,
    "size": 128,
@@ -29151,6 +29191,12 @@
    "name": "transform_update_parented_copy11",
    "address": 2147902880,
    "size": 148,
+   "kind": "func"
+  },
+  {
+   "name": "registerSelectHooks",
+   "address": 2147903028,
+   "size": 1364,
    "kind": "func"
   },
   {
@@ -32400,6 +32446,12 @@
    "kind": "data"
   },
   {
+   "name": "gScriptCmdTable",
+   "address": 2148126436,
+   "size": 0,
+   "kind": "data"
+  },
+  {
    "name": "rebase_base_addr",
    "address": 2148127980,
    "size": 0,
@@ -32430,8 +32482,26 @@
    "kind": "data"
   },
   {
+   "name": "gScriptCmdFlagMask",
+   "address": 2148131424,
+   "size": 0,
+   "kind": "data"
+  },
+  {
    "name": "wave_table",
    "address": 2148131500,
+   "size": 0,
+   "kind": "data"
+  },
+  {
+   "name": "gTrackDlNormal",
+   "address": 2148133632,
+   "size": 0,
+   "kind": "data"
+  },
+  {
+   "name": "gTrackDlAlt",
+   "address": 2148133696,
    "size": 0,
    "kind": "data"
   },
@@ -33030,6 +33100,12 @@
    "kind": "data"
   },
   {
+   "name": "gObjDrawRange",
+   "address": 2148158048,
+   "size": 0,
+   "kind": "data"
+  },
+  {
    "name": "gStreamPath",
    "address": 2148158144,
    "size": 0,
@@ -33104,6 +33180,30 @@
   {
    "name": "aTexPackExt",
    "address": 2148161088,
+   "size": 0,
+   "kind": "data"
+  },
+  {
+   "name": "gBestTimeRowFmt",
+   "address": 2148161220,
+   "size": 0,
+   "kind": "data"
+  },
+  {
+   "name": "gGapPrefix",
+   "address": 2148161228,
+   "size": 0,
+   "kind": "data"
+  },
+  {
+   "name": "gGapNul",
+   "address": 2148161230,
+   "size": 0,
+   "kind": "data"
+  },
+  {
+   "name": "gGapSuffix",
+   "address": 2148161232,
    "size": 0,
    "kind": "data"
   },
@@ -33558,6 +33658,12 @@
    "kind": "data"
   },
   {
+   "name": "gBestTimeRecords",
+   "address": 2148283984,
+   "size": 0,
+   "kind": "data"
+  },
+  {
    "name": "g_split_times",
    "address": 2148284240,
    "size": 0,
@@ -33578,6 +33684,12 @@
   {
    "name": "gSlotGroup",
    "address": 2148285343,
+   "size": 0,
+   "kind": "data"
+  },
+  {
+   "name": "gMenuTaskSlots",
+   "address": 2148293920,
    "size": 0,
    "kind": "data"
   },

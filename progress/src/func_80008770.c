@@ -5,7 +5,7 @@ typedef struct { unsigned char pad0[4]; u16 type; u16 w; u16 h; unsigned char pa
 typedef struct { u32 a,b; } Gfx;
 extern u32 osVirtualToPhysical(void *);
 extern Gfx *gsn_dp_load_texture_block(void *,u32,s32,u16,...);
-extern Gfx *func_80007F18(void *,u32,s32,s32,...);
+extern Gfx *gfxLoadTextureTiles(void *,u32,s32,s32,...);
 /* Emits the RDP command words that draw one sprite rectangle: a fixed header,
    then a texture-rect command for the sprite type (0x10, 0x100 or 0xA0) that
    reads its image and palette from the sprite. Returns 0. */
@@ -31,7 +31,7 @@ s32 func_80008770(DispCtx *dl, Sprite *spr, s32 frame, void *src) {
   { Gfx *d=dl->p14;dl->p14=d+1;d->a=0xE7000000;d->b=0; break; }
  case 0x100:
   p=osVirtualToPhysical(*(void**)spr->p14);
-  g=func_80007F18(dl->p14,p,2,1,spr->w,spr->h,rect.x,rect.y,rect.z-1,rect.w-1,0,0,0,0,0,0,0);
+  g=gfxLoadTextureTiles(dl->p14,p,2,1,spr->w,spr->h,rect.x,rect.y,rect.z-1,rect.w-1,0,0,0,0,0,0,0);
   dl->p14=g+1;g->a=0xFD100000;
   #ifdef PORT
   p=osVirtualToPhysical((void *)(uintptr_t)(((u32*)spr->p10)[frame&255])); g->b=p;
@@ -46,7 +46,7 @@ s32 func_80008770(DispCtx *dl, Sprite *spr, s32 frame, void *src) {
  case 0xA0: {
  Gfx *e;
   p=osVirtualToPhysical(*(void**)spr->p14);
-  e=func_80007F18(dl->p14,p,0,3,spr->w,spr->h,rect.x,rect.y,rect.z-1,rect.w-1,0,0,0,0,0,0,0);
+  e=gfxLoadTextureTiles(dl->p14,p,0,3,spr->w,spr->h,rect.x,rect.y,rect.z-1,rect.w-1,0,0,0,0,0,0,0);
   dl->p14=e+1;e->a=0xE3001001;e->b=0; break;
  }
  }

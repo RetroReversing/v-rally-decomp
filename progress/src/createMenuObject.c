@@ -11,7 +11,7 @@ s32 streamOrderInit();
 void *poolAllocNode();
 
 /* Allocates a 0x198-byte object record and fills it in: copies the 0x140-byte template at D_8009FFF0 into it, stores the id, kind and param, and zeroes the trailing words. When active is zero, only the 0x178 word is cleared. */
-void *func_80042078(void *pos, u16 id, s32 active, s32 kind, u16 param) {
+void *createMenuObject(void *pos, u16 id, s32 active, s32 kind, u16 param) {
     u16 p16;
     char *src;
     char *obj;

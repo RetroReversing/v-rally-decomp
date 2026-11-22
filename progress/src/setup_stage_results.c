@@ -10,7 +10,7 @@ extern u8 *gSlotTableB[];
 #else
 extern s32 gSlotTableB[];
 #endif
-extern u8 D_8009E260;
+extern u8 gScriptCmdFlagMask;
 extern u8 D_800A14D6;
 extern u8 D_800A14D7;
 extern u8 D_800A14D8;
@@ -98,7 +98,7 @@ void setup_stage_results(void)
       case 0:
       {
         a0 = gRecords;
-        D_8009E260 = 4;
+        gScriptCmdFlagMask = 4;
         s2 = *((volatile u16 *) (a0 + 0xe));
         new_var = *((volatile s32 *) (a0 + 0x20));
         t = new_var;
@@ -156,7 +156,7 @@ void setup_stage_results(void)
         func_800416EC();
         {
           u8 *restore = gRecords;
-          D_8009E260 = 1;
+          gScriptCmdFlagMask = 1;
           *((u16 *) (restore + 0x20)) = s0;
           *((u16 *) (restore + 0x1e)) = 0;
           *((u16 *) (restore + 0x22)) = s1;

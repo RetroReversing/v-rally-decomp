@@ -28,7 +28,7 @@ void ai_drive_compute(S1 *, S2 *);
 void race_update_car(S1 *, S2 *);
 void func_800437B8(S1 *, S2 *);
 struct Car; struct Pad;
-void func_80043A78(struct Car *, struct Pad *);
+void updateCarRaceStartFinish(struct Car *, struct Pad *);
 void carDispatchNoop(S1 *);
 s32 hud_draw_track_panel(void);
 void order_next_entry_send(S1 *, S2 *);
@@ -76,7 +76,7 @@ void car_dispatch_cmd(S1 *car, s32 slot, S2 *input, s32 cmd)
       return;
 
     case 10:
-      func_80043A78((struct Car *)car, (struct Pad *)input);
+      updateCarRaceStartFinish((struct Car *)car, (struct Pad *)input);
       return;
 
     case 9:

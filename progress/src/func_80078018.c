@@ -45,7 +45,7 @@ extern u8 D_800C365A[];
 extern u8 D_800C8002;
 extern s32 D_800C7FF4;
 extern s32 D_800C7FFC;
-extern u8 D_800C3650[];
+extern u8 gBestTimeRecords[];
 extern char D_800C7FF0[];
 extern Rec D_800B55FC[];
 extern s32 gRecordTimeScale;
@@ -106,7 +106,7 @@ void func_80078018(void)
   strCpy(D_800C7FF0, D_800C3616 + gRecords->track * 64);
   {
   u8 *raw = (u8 *)gRecords;
-  D_800C7FF4 = *(s32 *)(D_800C3650 + ((*(u16 *)(raw + 0x1E) - 1) << 6));
+  D_800C7FF4 = *(s32 *)(gBestTimeRecords + ((*(u16 *)(raw + 0x1E) - 1) << 6));
   D_800C7FFC = D_800C365A[(*(u16 *)(raw + 0x1E) - 1) << 6];
   D_800C8002 = D_800C3654[(*(u16 *)(raw + 0x1E) - 1) << 6];
   }

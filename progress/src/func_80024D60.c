@@ -748,12 +748,11 @@ block_91:
                         }
                         if ((var_a1_7 = stack.stack_F0[2]) < 0) {
                             temp_a3_5 = *(s32 *) WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5);
-                            var_a1_7 = temp_a3_5 >> 6;
                             if (temp_a3_5 > 0) {
-                                wheel_secondary.correction = sp14C;
-                            } else {
+                                wheel_secondary.correction = sp14C; } else {
                                 wheel_secondary.correction = -sp14C;
                             }
+                            var_a1_7 = temp_a3_5 >> 6;
                             var_a1_7 = wheel_bound(var_a1_7, 0xA);
                             var_s0 = ((s32) (sp13C * M2C_FIELD(WHEEL_ADDRESS(sp1D4, var_s5), s32 *, 0x108)) >> 0xD)
                                 - ((s32) (wheel_secondary.correction * var_s3) >> 0xC) - var_a1_7;
@@ -805,7 +804,8 @@ block_91:
                             } else {
                                 s32 compression = sp14C * var_a1_7;
                                 s32 spring = sp13C * M2C_FIELD(WHEEL_ADDRESS(sp1D4, var_s5), s32 *, 0x108);
-                                s32 damping = (compression >> 10) * var_s3;
+                                s32 scaled = compression >> 10;
+                                s32 damping = scaled * var_s3;
                                 var_a1_7 >>= 2;
                                 M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5), s32 *, 0x10) = 0;
                                 var_a2_4 = (spring >> 13) - (damping >> 12) - var_a1_7;

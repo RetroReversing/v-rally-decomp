@@ -72,7 +72,7 @@ typedef struct Menu
 } Menu;
 extern u8 *gSelectState;
 #define MENU ((Menu *)gSelectState)
-extern Task *D_800C5D20[];
+extern Task *gMenuTaskSlots[];
 extern void *g_camera;
 extern u8 stream_state[];
 struct N { int p0; struct N *next; int p8; int key; };
@@ -100,16 +100,16 @@ else { g_camera=find_object_by_id(other); }
 /* Per-frame menu draw. Runs the five task slots (skipping slot 1 while
  * MENU->f24D is set), the menu callback, then draws the style sprites, the
  * widget and group text, and counts down the menu timers. */
-void func_80059A60(void)
+void drawMenuFrame(void)
 {
   u8 i;
   u8 j;
-  u8 n;
-  s32 which;
-  Style *s;
-  Widget *w;
-  Group *g;
-  u8 *flags;
+  u8 count;
+  s32 entryIdx;
+  Style *style;
+  Widget *widget;
+  Group *group;
+  u8 *widgetFlags;
   if (MENU->f232 && (MENU->f233 >= 0))
   {
     stream_draw_entry(find_object_by_id(0), (u16)MENU->f233, 0, 0);
@@ -118,14 +118,14 @@ void func_80059A60(void)
   {
     for (i = 0; i < 5; i++)
     {
-      if (D_800C5D20[i] == NULL)
+      if (gMenuTaskSlots[i] == NULL)
       {
         continue;
       }
       set_group_ctx(i,2,1,1);
       if ((i != 1) || (!MENU->f24D))
       {
-        D_800C5D20[(unsigned int) i]->fn(D_800C5D20[i]->arg);
+        gMenuTaskSlots[(unsigned int) i]->fn(gMenuTaskSlots[i]->arg);
       }
     }
   }
@@ -139,41 +139,41 @@ void func_80059A60(void)
   }
   if (MENU->nstyles && MENU->f249)
   {
-    n = MENU->nstyles;
-    s = MENU->styles;
-    for (i = 0; i < n; i++, s = s->next) { if (s->visible) { draw_select_entry((u8 *)s, s->mode); } }
+    count = MENU->nstyles;
+    style = MENU->styles;
+    for (i = 0; i < count; i++, style = style->next) { if (style->visible) { draw_select_entry((u8 *)style, style->mode); } }
   }
   if (MENU->nwidgets)
   {
-    n = MENU->nwidgets;
-    w = MENU->widgets;
-    for (i = 0; i < n; i++, w = w->next)
+    count = MENU->nwidgets;
+    widget = MENU->widgets;
+    for (i = 0; i < count; i++, widget = widget->next)
     {
-      flags = (u8 *)w + 0x41;
-      if (*flags)
+      widgetFlags = (u8 *)widget + 0x41;
+      if (*widgetFlags)
       {
-        draw_select_entry(w->sub, w->mode);
-        if ((!w->useStyleMode) || w->mode)
+        draw_select_entry(widget->sub, widget->mode);
+        if ((!widget->useStyleMode) || widget->mode)
         {
-          s = w->styles;
-          for (j = 0; j < w->nstyles; s = s->next, j++)
+          style = widget->styles;
+          for (j = 0; j < widget->nstyles; style = style->next, j++)
           {
-            if (s->visible)
+            if (style->visible)
             {
-              u8 hl;
-              if (w->useStyleMode) { hl = s->mode; } else { hl = flags[1]; }
-              if (hl)
+              u8 highlight;
+              if (widget->useStyleMode) { highlight = style->mode; } else { highlight = widgetFlags[1]; }
+              if (highlight)
               {
-                group_set_color((GroupOwner *)s, 220, 220, 14, 255);
+                group_set_color((GroupOwner *)style, 220, 220, 14, 255);
               }
               else
               {
-                group_set_color((GroupOwner *)s, s->r, s->g, s->b, s->a);
+                group_set_color((GroupOwner *)style, style->r, style->g, style->b, style->a);
               }
               #ifdef PORT
-              draw_palette_sprite((void *)((Arg *)s), (s16)(s->x), (s16)((u16)((u16)s->y)), (void *)(uintptr_t)(pool_get_item((s32 *)(uintptr_t)*((s32 *) (stream_state + 0x807A)), s->id)));
+              draw_palette_sprite((void *)((Arg *)style), (s16)(style->x), (s16)((u16)((u16)style->y)), (void *)(uintptr_t)(pool_get_item((s32 *)(uintptr_t)*((s32 *) (stream_state + 0x807A)), style->id)));
 #else
-              draw_palette_sprite((void *)((Arg *)s), (s16)(s->x), (s16)((u16)((u16)s->y)), (void *)(pool_get_item((s32 *)*((s32 *) (stream_state + 0x807A)), s->id)));
+              draw_palette_sprite((void *)((Arg *)style), (s16)(style->x), (s16)((u16)((u16)style->y)), (void *)(pool_get_item((s32 *)*((s32 *) (stream_state + 0x807A)), style->id)));
 #endif
             }
           }
@@ -183,48 +183,48 @@ void func_80059A60(void)
   }
   if (MENU->ngroups)
   {
-    n = MENU->ngroups;
-    g = MENU->groups;
-    for (i = 0; i < n; i++)
+    count = MENU->ngroups;
+    group = MENU->groups;
+    for (i = 0; i < count; i++)
     {
-      if (g->active)
+      if (group->active)
       {
         MENU->f24D = 0;
-        s = textObjGet(g->b9);
-        for (j = 0; j < g->b8; j++, s = s->next)
+        style = textObjGet(group->b9);
+        for (j = 0; j < group->b8; j++, style = style->next)
         {
-          draw_select_entry((u8 *)s, s->mode);
+          draw_select_entry((u8 *)style, style->mode);
         }
-        w = select_get_entry(g->w0);
-        draw_select_entry(w->sub, w->mode);
-        which = g->w1;
-        w = select_get_entry((u16)which);
-        draw_select_entry(w->sub, w->mode);
+        widget = select_get_entry(group->w0);
+        draw_select_entry(widget->sub, widget->mode);
+        entryIdx = group->w1;
+        widget = select_get_entry((u16)entryIdx);
+        draw_select_entry(widget->sub, widget->mode);
         MENU->f24D = 1;
       }
     }
   }
   if (MENU->ngroups2)
   {
-    n = MENU->ngroups2;
-    g = MENU->groups2;
-    for (i = 0; i < n; i++)
+    count = MENU->ngroups2;
+    group = MENU->groups2;
+    for (i = 0; i < count; i++)
     {
-      if (g->active)
+      if (group->active)
       {
         MENU->f24D = 0;
-        if (g->b9)
+        if (group->b9)
         {
-          s = textObjGet(g->b8);
-          for (j = 0; j < g->b9; j++, s = s->next)
+          style = textObjGet(group->b8);
+          for (j = 0; j < group->b9; j++, style = style->next)
           {
-            draw_select_entry((u8 *)s, s->mode);
+            draw_select_entry((u8 *)style, style->mode);
           }
         }
-        w = select_get_entry(g->w0);
-        for (j = 0; j < g->w1; j++, w = w->next)
+        widget = select_get_entry(group->w0);
+        for (j = 0; j < group->w1; j++, widget = widget->next)
         {
-          draw_select_entry(w->sub, w->mode);
+          draw_select_entry(widget->sub, widget->mode);
         }
         MENU->f24D = 1;
       }
