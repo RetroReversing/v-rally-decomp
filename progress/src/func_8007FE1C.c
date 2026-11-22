@@ -1,7 +1,7 @@
 extern void *osRecvMesg(void *, void **, s32);
 extern void msg_list_send_all(void *, void **);
 extern void *func_8007F73C(s32, s32);
-extern void func_8008DD00(void *);
+extern void osSpTaskLoad(void *);
 extern void osSpTaskStartGo(void *);
 extern void osSendMesg(void *, void *, s32);
 extern u8 gOrderState[];
@@ -32,7 +32,7 @@ void func_8007FE1C(void *queue) {
         ((void (*)(void *))*(void **)(handlers + *(u16 *)(queue + 0xE) * 4))(task);
         *(void **)(state + 0x558) = task;
         *(u8 **)((u8 *)task + 0x40) = ucode;
-        func_8008DD00(task);
+        osSpTaskLoad(task);
         osSpTaskStartGo(task);
         msg = func_8007F73C(0x22, 2);
         ((void (*)(void *))*(void **)(handlers + 0x90))(task);

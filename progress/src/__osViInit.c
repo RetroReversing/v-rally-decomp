@@ -4,7 +4,7 @@ extern s32 D_80000300; extern u8 D_800A39D0[]; extern s16 D_800A39D2; extern s32
 
 /* Resets the VI state block (0x60 bytes at D_800A39D0), picks the frame buffer set from D_80000300,
  * waits until the video interface is past line 0xB, disables VI and applies the new context. */
-void func_80095B70() {
+void __osViInit() {
  func_80091920(D_800A39D0,0x60); gViPending=D_800A39D0; viCurrent=(ViState*)(D_800A39D0+0x30); D_800A3A02=1; D_800A39D2=1; D_800A3A04=0x80000000; D_800A39D4=0x80000000;
  if(D_80000300==0) D_800A3A08=(ViState*)D_800A3AE0; else if(D_80000300==2) D_800A3A08=(ViState*)D_800A3A40; else D_800A3A08=(ViState*)D_800A3A90;
  viCurrent->unk0=0x20; viCurrent->unkC=viCurrent->unk8->unk4;

@@ -20,7 +20,7 @@ extern void func_8002D75C(s32, s32, s32, s32 *);
  * corners (v00, v01, v10, v11) and clears the cell's mask bit when the cell is folded (a corner
  * orientation test fails) or, on the border rows or where the neighbour cell is already off,
  * when the two triangles are too steep or degenerate. */
-void func_80028394(VRNode *start)
+void cullTrackCells(VRNode *start)
 {
     XZ8_28394 v00, v01, v10, v11;
     s32 cross;

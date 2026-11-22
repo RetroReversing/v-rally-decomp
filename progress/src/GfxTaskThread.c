@@ -17,7 +17,7 @@ extern Handler D_800C8038[];
 extern void msg_list_send_all(void *, s32);
 extern s32 func_8007F73C(s32, s32);
 extern void order_mq_send(s32, s32, s32);
-extern void func_8008DD00(void *);
+extern void osSpTaskLoad(void *);
 extern void sp_clear_signal(void);
 extern s32 osRecvMesg(void *, void **, s32);
 extern s32 osSendMesg(void *, void *, s32);
@@ -74,7 +74,7 @@ void GfxTaskThread(Arg *self)
     ((s32 (*)(void))table[obj->kind])();
     state->task = msg;
     *((void **) (((u8 *) msg) + 0x40)) = gOrderState + 0x6728;
-    func_8008DD00(msg); osSpTaskStartGo(msg);
+    osSpTaskLoad(msg); osSpTaskStartGo(msg);
     result = func_8007F73C(0x22, 2);
     ((void (*)(void *))table[0x90 / 4])(msg);
     state->task = 0;
@@ -85,7 +85,7 @@ void GfxTaskThread(Arg *self)
     action = D_800A19B4;
     if (action == mode1)
     {
-      func_8008DD00(old);
+      osSpTaskLoad(old);
       osSpTaskStartGo(old);
     }
     else

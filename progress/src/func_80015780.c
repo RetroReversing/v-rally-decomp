@@ -7,7 +7,7 @@ extern s16 D_8009BBB4;
 extern s16 g_obj_state_copy;
 extern s32 *D_8009BBB8;
 extern s16 D_8009CEBC;
-extern s32 D_8009E250;
+extern s32 gTrackFillParams;
 extern s32 D_8009E254;
 extern s32 D_8009E258;
 extern s32 gShadeMode;
@@ -110,7 +110,7 @@ void func_80015780(s32 is_start, s32 arg1, s32 arg2, u32 speed, s32 arg4, s32 pa
     G(s16, gGameState, 0x6BEA) = 0xFF;
     G(s16, gGameState, 0x6BEC) = 0xFF;
   }
-  D_8009E250 = 2;
+  gTrackFillParams = 2;
   D_8009E254 = 2;
   gShadeMode = 0;
   D_8009E258 = 7;

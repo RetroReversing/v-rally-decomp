@@ -16,7 +16,7 @@ int func_80028E94(void *, void *, int);
 char *find_zone_at_pos(void *, void *);
 void func_80029AA8(void *, void *, void *, int);
 void track_edge_add_point(void *, void *, int, int);
-int func_80029EAC(void *, void *, int);
+int addTrackPlaneRecord(void *, void *, int);
 void func_8002D7E4(int, int *);
 void func_8002E778(void *, void *);
 void func_8002C6EC(void *, void *);
@@ -191,7 +191,7 @@ int __repair_literal;
     }
     else
     {
-      func_80029EAC(a, &pos, i);
+      addTrackPlaneRecord(a, &pos, i);
     }
   }
 

@@ -91,7 +91,7 @@ typedef struct {
 } OSDevMgr;
 
 extern void __osTimerServicesInit(void);
-extern void func_80095B70(void);
+extern void __osViInit(void);
 extern void     osCreateViManager(OSPri);
 extern void osCreateViManager(OSPri);
 
@@ -148,7 +148,7 @@ void osCreateViManager(OSPri pri) {
     __osViDevMgr.dma = 0 ;
     __osViDevMgr.edma = 0 ;
     osCreateThread(&viThreadStorage.thread, 0, viMgrMain, &__osViDevMgr, &viThreadStack[4096 ], pri);
-    func_80095B70();
+    __osViInit();
     osStartThread(&viThreadStorage.thread);
     osRestoreInt(saved_mask);
 

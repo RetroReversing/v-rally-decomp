@@ -16,7 +16,7 @@ s32 sp_status_busy(void);
 /* Loads an RSP task. Copies src into the global task D_800AB9A0 (64 bytes), turns its pointers
  * into physical addresses, and points data/yield at the yield buffer when flag bit 0 is set.
  * Then it resets the RSP, DMAs the ucode and data, and DMAs the boot code. */
-void func_8008DD00(OSTask *src) {
+void osSpTaskLoad(OSTask *src) {
 OSTask *task=&D_800AB9A0;
 #ifdef PORT
 __osCopyBytes(src,task,sizeof(OSTask));

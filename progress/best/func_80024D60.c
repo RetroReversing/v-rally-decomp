@@ -78,6 +78,8 @@ static inline s32 wheel_diff(s32 value) { return value >> 4; }
 
 static inline s32 weighted_history(s32 weight, const s32 *record) { return weight * ((s32) ((u32) record[2] << 4)); }
 
+#define WHEEL_ADDRESS(base, offset) ((void *) ((AddrWord) (offset) + (AddrWord) (base)))
+
 static inline void *offset_pointer(s32 offset, void *base) { return (void *) ((AddrWord) offset + (AddrWord) base); }
 
 static inline s16 normalize_halfword(s32 value)
@@ -86,6 +88,9 @@ static inline s16 normalize_halfword(s32 value)
     value = (s32)value >> 16;
     return value;
 }
+
+static inline s32 spring_force(s32 k, s32 force) { return (s32) -(force * k) >> 6; }
+
 
 void func_80024D60(void *arg0) {
     struct {
@@ -113,7 +118,7 @@ void func_80024D60(void *arg0) {
     s32 sp15C;
     s32 sp164;
     u8 *late_points;
-    u8 *late_contacts;
+    s32 contact_count;
     s32 sp16C;
     s32 sp174;
     s32 sp17C;
@@ -154,10 +159,7 @@ void func_80024D60(void *arg0) {
     s32 temp_a2_3;
     s32 temp_a2_5;
     s32 temp_a3_2;
-    s32 temp_a3_3;
-    s32 temp_a3_4;
     s32 temp_a3_5;
-    s32 computed_wheel_force;
     s32 scaled_wheel_force;
     s32 temp_a3_6;
     s32 temp_lo;
@@ -172,6 +174,7 @@ void func_80024D60(void *arg0) {
     s32 temp_v0_13;
     s32 temp_v0_14;
     s32 temp_v0_15;
+    void *late_material_state;
     s32 temp_v0_17;
     s32 temp_v0_4;
     s32 temp_v0_5;
@@ -195,23 +198,16 @@ void func_80024D60(void *arg0) {
     s32 var_a0_10;
     s32 var_a0_11;
     s32 var_a0_3;
-    s32 var_a0_4;
     s32 var_a0_5;
-    s32 var_a0_6;
     s32 var_a0_7;
     s32 var_a0_8;
     s32 var_a0_9;
     s32 var_a1_3;
-    s32 var_a1_4;
-    s32 var_a1_5;
-    s32 var_a1_6;
     s32 var_a1_7;
     union { s32 sum; void *profile; } var_a2;
-    s32 var_a2_2;
     s32 var_a2_4;
     s32 var_a3;
     s32 var_s0;
-    s32 var_s0_2;
     s32 var_s2;
     s32 var_s2_2;
     s32 var_s2_4;
@@ -226,6 +222,7 @@ void func_80024D60(void *arg0) {
     s32 var_v0_3;
     s32 var_v0_4;
     s32 var_v0_5;
+    s32 velocity_x;
     s32 var_v0_6;
     s32 var_v0_7;
     s32 var_v0_8;
@@ -236,7 +233,7 @@ void func_80024D60(void *arg0) {
     void *temp_a0_10;
     void *temp_a0_11;
     void *temp_a0_13;
-    void *temp_a0_14;
+    union { void *traction; s32 correction; } wheel_secondary;
     void *temp_a0_15;
     void *temp_a0_19;
     void *temp_a0_20;
@@ -260,7 +257,6 @@ void func_80024D60(void *arg0) {
     void *temp_v0_3;
     void *temp_v1_10;
     void *temp_v1_12;
-    void *temp_v1_13;
     void *temp_v1_14;
     void *temp_v1_15;
     void *temp_v1_17;
@@ -283,13 +279,15 @@ void func_80024D60(void *arg0) {
     sp184 = 0;
     sp18C = 0;
     if (var_s1 != NULL) {
-        sp1D4 = (u8 *)&stack;
-        sp19C = stack.stack_D0;
-        sp1A4 = stack.stack_C0;
-        sp1AC = stack.sp78;
-        sp1B4 = stack.stack_F0;
-        sp1C4 = stack.stack_B0;
-        sp1BC = stack.stack_E0;
+        do {
+            sp1D4 = (u8 *)&stack;
+            sp19C = stack.stack_D0;
+            sp1A4 = stack.stack_C0;
+            sp1AC = stack.sp78;
+            sp1B4 = stack.stack_F0;
+            sp1C4 = stack.stack_B0;
+            sp1BC = stack.stack_E0;
+        } while (0);
         var_a2.sum = 0;
         do {
             var_s7 = 0;
@@ -304,8 +302,11 @@ void func_80024D60(void *arg0) {
                 temp_s2.difference = temp_v0 - temp_v1;
                 var_a2.sum += temp_s2.difference;
             } while (var_s7 < 4);
-            if (var_a2.sum / 4 >= 0x3E9) {
-                func_80024B28(var_s1);
+            {
+                do { var_a2.sum /= 4; } while (0);
+                if (var_a2.sum >= 0x3E9) {
+                    func_80024B28(var_s1);
+                }
             }
             if (M2C_FIELD(gStreamState, s32 *, 0x8112) != 0) {
                 draw_line_group(var_s1);
@@ -425,16 +426,17 @@ void func_80024D60(void *arg0) {
                     sp18C = 2;
                 }
             }
-            var_a3 = 0;
             if (M2C_FIELD(M2C_FIELD(var_s1, void **, 0x7C), s32 *, 0x2C) != 0) {
                 var_s7 = 0;
+                var_a3 = 0;
                 if (M2C_FIELD(M2C_FIELD(var_s1, void **, 0x80), s32 *, 0x350) != 0) {
                     stack.wheel_weights[2] = 0;
                     stack.wheel_weights[3] = 0;
-                    var_a3 = 0;
+                    do { var_a3 = 0; } while (0);
                     goto block_59;
                 }
             } else {
+                var_a3 = 0;
 block_59:
                 var_s7 = 0;
             }
@@ -453,7 +455,8 @@ block_59:
             } while (var_s7 < 4);
             var_a2.profile = M2C_FIELD(var_s1, void **, 0x50);
             var_a1_3 = M2C_FIELD(var_a2.profile, s32 *, 0);
-            var_s3 = (s32) (((s32) (M2C_FIELD(temp_t2, s32 *, var_a1_3 * 4) * (0x84 - (M2C_FIELD(var_a2.profile, s32 *, 0xC) * 8))) >> 7) * 0x130) >> 8;
+            var_s3 = (s32) (M2C_FIELD(temp_t2, s32 *, var_a1_3 * 4) * (0x84 - (M2C_FIELD(var_a2.profile, s32 *, 0xC) * 8))) >> 7;
+            var_s3 = (s32) (var_s3 * 0x130) >> 8;
             var_a3 >>= sp18C;
             if ((var_a1_3 != 1) && (M2C_FIELD(var_a2.profile, s32 *, 8) < 6)) {
                 var_a1_3 = M2C_FIELD(temp_s2.ptr, s32 *, 0x18);
@@ -500,10 +503,7 @@ block_59:
             } else {
                 if ((u32) ((u16)normalize_halfword(getCounterValue(var_s1))) < 0x3CU) {
                     temp_v1_9 = M2C_FIELD(temp_s2.ptr, s32 *, 0x14);
-                    var_v0_3 = temp_v1_9;
-                    if (temp_v1_9 < 0) {
-                        var_v0_3 = -var_v0_3;
-                    }
+                    var_v0_3 = temp_v1_9 >= 0 ? temp_v1_9 : (s32) (0U - (u32) temp_v1_9);
                     if (var_v0_3 >= 0x7E) {
                         var_v0_2 = 0x1FC;
                         if (temp_v1_9 <= 0) {
@@ -547,6 +547,7 @@ block_91:
             stack.stack_D0[2] = 0;
             func_80026E3C(var_s1, sp19C, sp1A4);
             {
+                s32 sp1EC;
                 s32 sp1F4;
                 s32 sp1FC;
                 var_s7 = 0;
@@ -557,7 +558,7 @@ block_91:
                 do {
                     temp_v1_10 = M2C_FIELD(var_s1, void **, 0x80);
                     wheel_context.record = M2C_FIELD(var_s1, void **, 0x88) + (sp1F4 + 0x18);
-                    temp_v1_11 = M2C_FIELD(temp_v1_10, s32 *, 4) + ((s32) M2C_FIELD((var_s5 + temp_v1_10), s32 *, 0x310) >> 4);
+                    temp_v1_11 = M2C_FIELD(temp_v1_10, s32 *, 4) + ((s32) M2C_FIELD(WHEEL_ADDRESS(temp_v1_10, var_s5), s32 *, 0x310) >> 4);
                     M2C_FIELD(wheel_context.record, s32 *, 4) = temp_v1_11;
                     temp_v0_11 = M2C_FIELD(M2C_FIELD(var_s1, void **, 0x80), s32 *, 8);
                     if (temp_v1_11 < temp_v0_11) {
@@ -565,56 +566,59 @@ block_91:
                     }
                     arg0 = M2C_FIELD(var_s1, void **, 0x8C) + ((var_s7 << 5) + 0x30);
                     mat3_copy_transposed(arg0, sp1AC);
-                    stack.stack_A0[0] = (s32) (M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x100) * 0x32) >> 0xA;
-                    stack.stack_A0[1] = (s32) (M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x104) * 0x32) >> 0xA;
-                    stack.stack_A0[2] = (s32) (M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x108) * 0x32) >> 0xA;
+                    stack.stack_A0[0] = (s32) (M2C_FIELD(offset_pointer(sp1F4, M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x100) * 0x32) >> 0xA;
+                    stack.stack_A0[1] = (s32) (M2C_FIELD(offset_pointer(sp1F4, M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x104) * 0x32) >> 0xA;
+                    stack.stack_A0[2] = (s32) (M2C_FIELD(offset_pointer(sp1F4, M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x108) * 0x32) >> 0xA;
                     cross_product(M2C_FIELD(var_s1, void **, 0x58) + 0xAC, stack.stack_A0, sp1B4);
                     stack.stack_F0[0] += M2C_FIELD(M2C_FIELD(var_s1, void **, 0x58), s32 *, 0x20);
                     stack.stack_F0[1] += M2C_FIELD(M2C_FIELD(var_s1, void **, 0x58), s32 *, 0x24);
                     stack.stack_F0[2] += M2C_FIELD(M2C_FIELD(var_s1, void **, 0x58), s32 *, 0x28);
-                    temp_v1_12 = var_s5 + M2C_FIELD(var_s1, void **, 0x80);
+                    temp_v1_12 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), var_s5);
                     sp13C = sp134;
                     if (M2C_FIELD(temp_v1_12, s32 *, 0x310) < -0x1F4) {
                         M2C_FIELD(temp_v1_12, s32 *, 0x310) = -0x1F4;
                     }
-                    temp_v0_12 = var_s5 + M2C_FIELD(var_s1, void **, 0x80);
-                    sp154 = (s32) -(M2C_FIELD(temp_v0_12, s32 *, 0x310) * M2C_FIELD(temp_v0_12, s32 *, 0x330)) >> 6;
+                    temp_v0_12 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), var_s5);
+                    sp154 = spring_force(M2C_FIELD(temp_v0_12, s32 *, 0x330), M2C_FIELD(temp_v0_12, s32 *, 0x310));
                     mat3_mul_vec3_q12(sp1AC, sp1B4, sp19C);
                     var_s2 = stack.stack_D0[1];
                     mat3_mul_vec3_q12(stack.sp18, sp1B4, sp19C);
-                    temp_v1_13 = M2C_FIELD(var_s1, void **, 0x64);
-                    var_s3 = M2C_FIELD(temp_v1_13, u8 *, 0xB);
-                    temp_s0 = (u32) M2C_FIELD(temp_v1_13, u32 *, 4) >> 1;
+                    {
+                        u32 raw_flags;
+                        temp_v1_10 = M2C_FIELD(var_s1, void **, 0x64);
+                        raw_flags = M2C_FIELD(temp_v1_10, u32 *, 4);
+                        do { do { do { do { do { do { var_s3 = M2C_FIELD(temp_v1_10, u8 *, 0xB); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+                        temp_s0 = raw_flags >> 1;
+                    }
                     if (var_s7 < 2) {
                         mat3_mul_vec3_q12(stack.sp58, sp19C, sp1B4);
                         stack.stack_E0[0] = -(temp_s0 & 0xFF);
-                        var_s0 = var_s3 & 0xFF;
+                        stack.stack_E0[1] = M2C_FIELD(wheel_context.record, s32 *, 4) + (var_s3 & 0xFF);
                         stack.stack_E0[2] = 0;
-                        stack.stack_E0[1] = M2C_FIELD(wheel_context.record, s32 *, 4) + var_s0;
                         mat3_mul_vec3_q12(stack.sp38, stack.stack_E0, M2C_FIELD(var_s1, void **, 0x64) + (sp1FC + 0x8C));
-                        temp_v1_14 = sp1FC + M2C_FIELD(var_s1, void **, 0x64);
+                        temp_v1_14 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC);
                         M2C_FIELD(temp_v1_14, s32 *, 0xA0) = (s32) -M2C_FIELD(temp_v1_14, s32 *, 0x8C);
-                        M2C_FIELD((sp1FC + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0xA4) = (s32) (M2C_FIELD(wheel_context.record, s32 *, 4) + var_s0);
-                        temp_v1_15 = sp1FC + M2C_FIELD(var_s1, void **, 0x64);
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC), s32 *, 0xA4) = (s32) (M2C_FIELD(wheel_context.record, s32 *, 4) + (var_s3 & 0xFF));
+                        temp_v1_15 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC);
                         M2C_FIELD(temp_v1_15, s32 *, 0xA8) = (s32) -M2C_FIELD(temp_v1_15, s32 *, 0x94);
-                        temp_a0_8 = sp1FC + M2C_FIELD(var_s1, void **, 0x64);
-                        M2C_FIELD(temp_a0_8, s32 *, 0x8C) = (s32) (M2C_FIELD(temp_a0_8, s32 *, 0x8C) + M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x10));
-                        temp_a0_9 = sp1FC + M2C_FIELD(var_s1, void **, 0x64);
-                        M2C_FIELD(temp_a0_9, s32 *, 0x94) = (s32) (M2C_FIELD(temp_a0_9, s32 *, 0x94) + M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x18));
-                        temp_a0_10 = sp1FC + M2C_FIELD(var_s1, void **, 0x64);
-                        M2C_FIELD(temp_a0_10, s32 *, 0xA0) = (s32) (M2C_FIELD(temp_a0_10, s32 *, 0xA0) + M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x10));
-                        temp_a0_11 = sp1FC + M2C_FIELD(var_s1, void **, 0x64);
-                        M2C_FIELD(temp_a0_11, s32 *, 0xA8) = (s32) (M2C_FIELD(temp_a0_11, s32 *, 0xA8) + M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x18));
+                        temp_a0_8 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC);
+                        M2C_FIELD(temp_a0_8, s32 *, 0x8C) = (s32) (M2C_FIELD(temp_a0_8, s32 *, 0x8C) + M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x10));
+                        temp_a0_9 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC);
+                        M2C_FIELD(temp_a0_9, s32 *, 0x94) = (s32) (M2C_FIELD(temp_a0_9, s32 *, 0x94) + M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x18));
+                        temp_a0_10 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC);
+                        M2C_FIELD(temp_a0_10, s32 *, 0xA0) = (s32) (M2C_FIELD(temp_a0_10, s32 *, 0xA0) + M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x10));
+                        temp_a0_11 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC);
+                        M2C_FIELD(temp_a0_11, s32 *, 0xA8) = (s32) (M2C_FIELD(temp_a0_11, s32 *, 0xA8) + M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x18));
                     } else {
                         *(RallyVec3 *) stack.stack_F0 = *(RallyVec3 *) stack.stack_D0;
-                        temp_a1_3 = normalize_halfword(temp_s0) & 0xFF;
-                        M2C_FIELD((sp1FC + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0x8C) = (s32) (M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x10) - temp_a1_3);
+                        temp_a1_3 = temp_s0 & 0xFF;
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC), s32 *, 0x8C) = (s32) (M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x10) - temp_a1_3);
                         temp_a0_12 = var_s3 & 0xFF;
-                        M2C_FIELD((sp1FC + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0x90) = (s32) (M2C_FIELD(wheel_context.record, s32 *, 4) + temp_a0_12);
-                        M2C_FIELD((sp1FC + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0x94) = (s32) M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x18);
-                        M2C_FIELD((sp1FC + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0xA0) = (s32) (M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x10) + temp_a1_3);
-                        M2C_FIELD((sp1FC + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0xA4) = (s32) (M2C_FIELD(wheel_context.record, s32 *, 4) + temp_a0_12);
-                        M2C_FIELD((sp1FC + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0xA8) = (s32) M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x18);
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC), s32 *, 0x90) = (s32) (M2C_FIELD(wheel_context.record, s32 *, 4) + temp_a0_12);
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC), s32 *, 0x94) = (s32) M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x18);
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC), s32 *, 0xA0) = (s32) (M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x10) + temp_a1_3);
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC), s32 *, 0xA4) = (s32) (M2C_FIELD(wheel_context.record, s32 *, 4) + temp_a0_12);
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), sp1FC), s32 *, 0xA8) = (s32) M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x18);
                     }
                     *(RallyVec3 *) stack.stack_110 = *(RallyVec3 *) stack.stack_F0;
                     stack.stack_100[0] = 0x1000;
@@ -646,21 +650,24 @@ block_91:
                     if (M2C_FIELD(M2C_FIELD(var_s1, void **, 0x7C), s32 *, 0x2C) != 0) {
                         var_s3 = (var_s7 >= 2) << 0xC;
                     } else {
-                        var_s3 = M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x364);
+                        var_s3 = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), var_s5), s32 *, 0x364);
                     }
-                    temp_a1_4 = var_s5 + M2C_FIELD(var_s1, void **, 0x80);
+                    temp_a1_4 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), var_s5);
                     if (M2C_FIELD(temp_a1_4, s32 *, 0x310) < 0) {
                         if (sp194 != 0) {
                             temp_s6 = ((RallyRoadMaterial *) D_8009DC80) + 2 * (M2C_FIELD(temp_a1_4, s32 *, 0x320) + D_8009E230) + M2C_FIELD(temp_a1_4, s32 *, 0x2E0);
                         } else {
                             temp_s6 = ((RallyRoadMaterial *) D_8009D6D0) + 2 * (M2C_FIELD(temp_a1_4, s32 *, 0x320) + D_8009E230) + M2C_FIELD(temp_a1_4, s32 *, 0x2E0);
                         }
-                        stack.stack_B0[0] = M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x10) << 5;
-                        stack.stack_B0[2] = M2C_FIELD((sp1F4 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x18) << 5;
+                        stack.stack_B0[0] = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x10) << 5;
+                        stack.stack_B0[2] = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), sp1F4), s32 *, 0x18) << 5;
                         if (var_s2 < 0) {
-                            var_s2 = sp154 - ((s32) (var_s2 * M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x340)) >> 0xA);
+                            var_s2 = sp154 - ((s32) (var_s2 * M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), var_s5), s32 *, 0x340)) >> 0xA);
                         } else {
-                            var_s2 = sp154 - ((s32) (var_s2 * (M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x340) * 3)) >> 0xC);
+                            {
+                                u32 gain = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), var_s5), s32 *, 0x340);
+                                var_s2 = sp154 - ((s32) (var_s2 * ((gain << 1) + gain)) >> 0xC);
+                            }
                         }
                         stack.stack_E0[0] = (s32) M2C_FIELD(arg0, s16 *, 2);
                         stack.stack_E0[1] = (s32) M2C_FIELD(arg0, s16 *, 8);
@@ -672,62 +679,63 @@ block_91:
                             var_s0 = 0;
                             stack.stack_B0[1] = M2C_FIELD(M2C_FIELD(var_s1, void **, 0x58), s32 *, 0x4C);
                         } else {
-                            temp_s0_3 = (s32) (cos_q12((var_s2 - 0x400) * 4) * (((RallyRoadMaterial *) temp_s6)->friction + M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x54)), s32 *, 0x30))) >> 0xC;
+                            temp_s0_3 = (s32) (cos_q12((var_s2 - 0x400) * 4) * (((RallyRoadMaterial *) temp_s6)->friction + M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5), s32 *, 0x30))) >> 0xC;
                             var_s2 = angle_atan2_thunk(stack.stack_110[0], stack.stack_110[2]);
-                            M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x54)), s32 *, 0x40) = var_s2;
-                            stack.stack_B0[1] = M2C_FIELD(wheel_context.record, s32 *, 4) << 5;
-                            var_a2_2 = var_s2;
+                            M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5), s32 *, 0x40) = var_s2;
+                            do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { do { stack.stack_B0[1] = M2C_FIELD(wheel_context.record, s32 *, 4) << 5; } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0); } while (0);
+                            var_a2_4 = var_s2;
                             if (M2C_FIELD(M2C_FIELD(var_s1, void **, 0x48), s32 *, 0) == 5) {
-                                var_a1_4 = ((RallyRoadMaterial *) temp_s6)->steering_limit;
-                                temp_a3_3 = M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x54)), s32 *, 0x10);
-                                var_a0_4 = temp_s0_3;
+                                var_a1_7 = ((RallyRoadMaterial *) temp_s6)->steering_limit;
+                                var_a3 = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5), s32 *, 0x10);
+                                temp_v1_16 = temp_s0_3;
                                 if (var_s2 >= 0x401) {
-                                    var_a2_2 = 0x800 - var_s2;
+                                    var_a2_4 = 0x800 - var_s2;
                                 }
                                 if (var_s2 < -0x400) {
-                                    var_a2_2 = -0x800 - var_s2;
+                                    var_a2_4 = -0x800 - var_s2;
                                 }
-                                if ((var_a1_4 < var_a2_2) || (var_a1_4 = -var_a1_4, ((var_a2_2 < var_a1_4) != 0))) {
-                                    var_a2_2 = var_a1_4;
+                                if ((var_a1_7 < var_a2_4) || (var_a1_7 = -var_a1_7, ((var_a2_4 < var_a1_7) != 0))) {
+                                    var_a2_4 = var_a1_7;
                                 }
-                                temp_v0_13 = temp_a3_3 >> 5;
-                                if (temp_a3_3 > 0) {
-                                    var_a0_4 += temp_v0_13;
+                                temp_v0_13 = var_a3 >> 5;
+                                if (var_a3 > 0) {
+                                    var_a0_5 = temp_v1_16 + temp_v0_13;
                                 } else {
-                                    var_a0_4 -= temp_v0_13;
+                                    var_a0_5 = temp_v1_16 - temp_v0_13;
                                 }
-                                var_a0_5 = var_a0_4 + (sp154 >> 4);
-                                if (((u32) (stack.stack_F0[2] + 0x257) < 0x4AFU) && ((u32) (stack.stack_F0[0] + 0x257) < 0x4AFU)) {
+                                var_a0_5 = var_a0_5 + (sp154 >> 4);
+                                if (((u32) (stack.stack_F0[2] + 0x257) < 0x4AFU) && ((u32) ((velocity_x = stack.stack_F0[0]) + 0x257) < 0x4AFU)) {
                                     goto block_149;
                                 }
-                                goto block_150;
+                                var_v0_5 = (s32) (sp154 * var_a0_5 * var_a2_4) >> 0x10;
+                                goto force_blend_done;
                             }
-                            var_a1_5 = ((RallyRoadMaterial *) temp_s6)->steering_limit;
-                            temp_a3_4 = M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x54)), s32 *, 0x10) * 2;
-                            var_a0_6 = temp_s0_3;
+                            var_a1_7 = ((RallyRoadMaterial *) temp_s6)->steering_limit;
+                            var_a3 = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5), s32 *, 0x10) * 2;
+                            temp_v1_16 = temp_s0_3;
                             if (var_s2 >= 0x401) {
-                                var_a2_2 = 0x800 - var_s2;
+                                var_a2_4 = 0x800 - var_s2;
                             }
                             if (var_s2 < -0x400) {
-                                var_a2_2 = -0x800 - var_s2;
+                                var_a2_4 = -0x800 - var_s2;
                             }
-                            if ((var_a1_5 < var_a2_2) || (var_a1_5 = -var_a1_5, ((var_a2_2 < var_a1_5) != 0))) {
-                                var_a2_2 = var_a1_5;
+                            if ((var_a1_7 < var_a2_4) || (var_a1_7 = -var_a1_7, ((var_a2_4 < var_a1_7) != 0))) {
+                                var_a2_4 = var_a1_7;
                             }
-                            temp_v0_14 = temp_a3_4 >> 5;
-                            if (temp_a3_4 > 0) {
-                                var_a0_6 += temp_v0_14;
+                            temp_v0_14 = var_a3 >> 5;
+                            if (var_a3 > 0) {
+                                var_a0_5 = temp_v1_16 + temp_v0_14;
                             } else {
-                                var_a0_6 -= temp_v0_14;
+                                var_a0_5 = temp_v1_16 - temp_v0_14;
                             }
-                            var_a0_5 = var_a0_6 + (sp154 >> 4);
-                            if (((u32) (stack.stack_F0[2] + 0x257) < 0x4AFU) && ((u32) (stack.stack_F0[0] + 0x257) < 0x4AFU)) {
+                            var_a0_5 = var_a0_5 + (sp154 >> 4);
+                            if (((u32) (stack.stack_F0[2] + 0x257) < 0x4AFU) && ((u32) ((velocity_x = stack.stack_F0[0]) + 0x257) < 0x4AFU)) {
         block_149:
-                                var_v0_5 = (s32) (stack.stack_F0[0] * var_a0_5) >> 8;
+                                var_v0_5 = (s32) (velocity_x * var_a0_5) >> 8;
                             } else {
-        block_150:
-                                var_v0_5 = (s32) (sp154 * var_a0_5 * var_a2_2) >> 0x10;
+                                var_v0_5 = (s32) (sp154 * var_a0_5 * var_a2_4) >> 0x10;
                             }
+        force_blend_done:
                             var_s0 = var_v0_5;
                         }
                         func_80026E3C(var_s1, sp1C4, sp1A4);
@@ -738,30 +746,30 @@ block_91:
                         } else {
                             func_80026E3C(var_s1, sp1C4, stack.stack_D0);
                         }
-                        if (stack.stack_F0[2] < 0) {
-                            temp_a3_5 = M2C_FIELD(M2C_FIELD(var_s1, void **, 0x54), s32 *, var_s5);
-                            var_a1_6 = temp_a3_5 >> 6;
+                        if ((var_a1_7 = stack.stack_F0[2]) < 0) {
+                            temp_a3_5 = *(s32 *) WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5);
+                            var_a1_7 = temp_a3_5 >> 6;
                             if (temp_a3_5 > 0) {
-                                var_a0_7 = sp14C;
+                                wheel_secondary.correction = sp14C;
                             } else {
-                                var_a0_7 = -sp14C;
+                                wheel_secondary.correction = -sp14C;
                             }
-                            var_a1_6 = wheel_bound(var_a1_6, 0xA);
-                            computed_wheel_force = ((s32) (sp13C * M2C_FIELD((var_s5 + sp1D4), s32 *, 0x108)) >> 0xD)
-                                - ((s32) (var_a0_7 * var_s3) >> 0xC) - var_a1_6;
+                            var_a1_7 = wheel_bound(var_a1_7, 0xA);
+                            var_s0 = ((s32) (sp13C * M2C_FIELD(WHEEL_ADDRESS(sp1D4, var_s5), s32 *, 0x108)) >> 0xD)
+                                - ((s32) (wheel_secondary.correction * var_s3) >> 0xC) - var_a1_7;
                             if (((u32) (temp_a3_5 + 0x12B) < 0x257U) & (sp14C > 0)) {
                                 void *wheel_drive = M2C_FIELD(var_s1, void **, 0x80);
                                 s32 force_z = stack.stack_F0[2];
                                 void *wheel_slip = M2C_FIELD(var_s1, void **, 0x54);
                                 s32 divider = M2C_FIELD(wheel_drive, s32 *, 0xC);
-                                M2C_FIELD(var_s5 + wheel_slip, s32 *, 0x10) = 0;
+                                M2C_FIELD(WHEEL_ADDRESS(wheel_slip, var_s5), s32 *, 0x10) = 0;
                                 var_a3 = force_z / divider;
                                 var_a2_4 = -force_z;
                             } else {
                                 temp_v1_16 = ((s32) (temp_a3_5 * M2C_FIELD(M2C_FIELD(var_s1, void **, 0x80), s32 *, 0xC)) >> 0xC) - stack.stack_F0[2];
                                 var_a2_4 = wheel_bound(temp_v1_16, 0x190);
-                                scaled_wheel_force = (computed_wheel_force - var_a2_4) * M2C_FIELD(gStreamState, s32 *, 0x80C2);
-                                M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x54)), s32 *, 0x10) = (s32) (var_a2_4 * 2);
+                                scaled_wheel_force = (var_s0 - var_a2_4) * M2C_FIELD(gStreamState, s32 *, 0x80C2);
+                                M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5), s32 *, 0x10) = (s32) (var_a2_4 * 2);
                                 var_a3 = temp_a3_5 + (scaled_wheel_force >> 4);
                             }
                             if (force_under_limit(0x800, var_a3)) {
@@ -772,137 +780,130 @@ block_91:
                                     var_a0_8 = -0x800;
                                 }
                             }
-                            M2C_FIELD(M2C_FIELD(var_s1, void **, 0x54), s32 *, var_s5) = var_a0_8;
+                            *(s32 *) WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5) = var_a0_8;
                         } else {
-                            if (stack.stack_F0[2] >= 0x12D) {
+                            if (var_a1_7 >= 0x12D) {
+                                AddrWord spring_offset = (AddrWord) var_s5 + 0x108;
+                                var_s0 = (((s32) (sp13C * M2C_FIELD(WHEEL_ADDRESS(sp1D4, spring_offset), s32 *, 0)) >> 0xD) - ((s32) (sp14C * var_s3) >> 0xC)) - 0xA;
                                 wheel_context.offset = var_s5;
-                                var_s0 = (((s32) (sp13C * M2C_FIELD((var_s5 + sp1D4), s32 *, 0x108)) >> 0xD) - ((s32) (sp14C * var_s3) >> 0xC)) - 0xA;
                                 var_s3 = 0;
                                 do {
-                                    var_a2_4 = applyDeadZoneScale(((RallyRoadMaterial *) temp_s6)->dead_zone, sp154, ((RallyRoadMaterial *) temp_s6)->friction * 2, var_s2, M2C_FIELD((wheel_context.offset + M2C_FIELD(var_s1, void **, 0x54)), s32 *, 0x10));
-                                    temp_a0_14 = wheel_context.offset + M2C_FIELD(var_s1, void **, 0x54);
-                                    var_s3 += 1;
-                                    M2C_FIELD(temp_a0_14, s32 *, 0x10) = (s32) (M2C_FIELD(temp_a0_14, s32 *, 0x10) + ((s32) ((var_s0 - var_a2_4) * M2C_FIELD(gStreamState, s32 *, 0x80C2)) >> 6));
+                                    var_a2_4 = applyDeadZoneScale(((RallyRoadMaterial *) temp_s6)->dead_zone, sp154, ((RallyRoadMaterial *) temp_s6)->friction * 2, var_s2, M2C_FIELD((WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), wheel_context.offset)), s32 *, 0x10)); wheel_secondary.traction = M2C_FIELD(var_s1, void **, 0x54); wheel_secondary.traction = WHEEL_ADDRESS(wheel_secondary.traction, wheel_context.offset); var_s3 += 1; M2C_FIELD(wheel_secondary.traction, s32 *, 0x10) = (s32) (M2C_FIELD(wheel_secondary.traction, s32 *, 0x10) + ((s32) ((var_s0 - var_a2_4) * M2C_FIELD(gStreamState, s32 *, 0x80C2)) >> 6));
                                 } while (var_s3 < 4);
-                                temp_v1_17 = var_s5 + M2C_FIELD(var_s1, void **, 0x54);
+                                temp_v1_17 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5);
                                 if (M2C_FIELD(temp_v1_17, s32 *, 0x10) < -0x1000) {
                                     M2C_FIELD(temp_v1_17, s32 *, 0x10) = -0x1000;
                                 }
-                                var_s0_2 = 0x1000;
+                                var_s0 = 0x1000;
                                 if (M2C_FIELD(M2C_FIELD(var_s1, void **, 0x48), s32 *, 0) != 5) {
-                                    var_s0_2 = M2C_FIELD(((gSnapIndex * 4) + M2C_FIELD(var_s1, s32 *, 0x28)), s32 *, 0xA8);
+                                    var_s0 = M2C_FIELD(((gSnapIndex * 4) + M2C_FIELD(var_s1, s32 *, 0x28)), s32 *, 0xA8);
                                 }
-                                temp_v1_18 = var_s5 + M2C_FIELD(var_s1, void **, 0x54);
-                                if (var_s0_2 < M2C_FIELD(temp_v1_18, s32 *, 0x10)) {
-                                    M2C_FIELD(temp_v1_18, s32 *, 0x10) = var_s0_2;
+                                temp_v1_18 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5);
+                                if (var_s0 < M2C_FIELD(temp_v1_18, s32 *, 0x10)) {
+                                    M2C_FIELD(temp_v1_18, s32 *, 0x10) = var_s0;
                                 }
                             } else {
-                                s32 vertical_speed = stack.stack_F0[2];
-                                s32 compression = sp14C * vertical_speed;
-                                s32 spring = sp13C * M2C_FIELD(var_s5 + sp1D4, s32 *, 0x108);
+                                s32 compression = sp14C * var_a1_7;
+                                s32 spring = sp13C * M2C_FIELD(WHEEL_ADDRESS(sp1D4, var_s5), s32 *, 0x108);
                                 s32 damping = (compression >> 10) * var_s3;
-                                s32 speed_term = vertical_speed >> 2;
-                                M2C_FIELD(var_s5 + M2C_FIELD(var_s1, void **, 0x54), s32 *, 0x10) = 0;
-                                var_a2_4 = (spring >> 13) - (damping >> 12) - speed_term;
+                                var_a1_7 >>= 2;
+                                M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5), s32 *, 0x10) = 0;
+                                var_a2_4 = (spring >> 13) - (damping >> 12) - var_a1_7;
                             }
-                            temp_v1_19 = var_s5 + M2C_FIELD(var_s1, void **, 0x54);
+                            temp_v1_19 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5);
                             M2C_FIELD(temp_v1_19, s32 *, 0) = (s32) ((s32) ((M2C_FIELD(temp_v1_19, s32 *, 0x10) + 0x1000) * stack.stack_F0[2]) >> 0xD);
                         }
                         stack.stack_C0[0] = 0;
                         stack.stack_C0[1] = 0;
                         stack.stack_C0[2] = ((s32) (sp154 * ((RallyRoadMaterial *) temp_s6)->lateral_force * stack.stack_F0[2]) >> 0x13) + var_a2_4;
-                        var_v0_6 = var_s7 < 2;
-                        if (M2C_FIELD(var_s1, s32 *, 0x14) & 0x10) {
-                            M2C_FIELD(M2C_FIELD(var_s1, void **, 0x54), s32 *, var_s5) = 0;
-                            var_v0_6 = var_s7 < 2;
+                        if (((M2C_FIELD(var_s1, s32 *, 0x14) & 0x10) != 0)) {
+                            *(s32 *) WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5) = 0;
                         }
-                        if (var_v0_6 != 0) {
+                        var_v0_6 = var_s7 < 2;
+                        if (var_v0_6) {
                             mat3_mul_vec3_q12(stack.sp38, stack.stack_C0, sp19C);
                             func_80026E3C(var_s1, stack.stack_B0, sp19C);
                         } else {
                             func_80026E3C(var_s1, stack.stack_B0, stack.stack_C0);
                         }
-                        M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0x1CC) = stack.stack_F0[0];
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), var_s5), s32 *, 0x1CC) = stack.stack_F0[0];
                         sp16C += 1;
-                        M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0x1DC) = (s32) (((s32) (M2C_FIELD(M2C_FIELD(var_s1, void **, 0x54), s32 *, var_s5) * M2C_FIELD(M2C_FIELD(var_s1, void **, 0x80), s32 *, 0xC)) >> 0xC) - stack.stack_F0[2]);
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), var_s5), s32 *, 0x1DC) = (s32) (((s32) (*(s32 *) WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5) * M2C_FIELD(M2C_FIELD(var_s1, void **, 0x80), s32 *, 0xC)) >> 0xC) - stack.stack_F0[2]);
                     } else {
-                        temp_v1_20 = M2C_FIELD(M2C_FIELD(var_s1, void **, 0x54), s32 *, var_s5);
+                        temp_v1_20 = *(s32 *) WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5);
                         if (temp_v1_20 < 0) {
                             var_a1_7 = -0xA;
                             if (temp_v1_20 < -0x32) {
-                                var_a0_9 = -sp14C;
+                                wheel_secondary.correction = -sp14C;
                             } else {
                                 var_v0_7 = sp14C * temp_v1_20;
                                 var_a1_7 = temp_v1_20 >> 2;
-                                goto block_199;
+                                wheel_secondary.correction = var_v0_7 >> 6;
                             }
                         } else {
                             var_a1_7 = temp_v1_20 >> 2;
                             if (temp_v1_20 >= 0x33) {
-                                var_a0_9 = sp14C;
+                                wheel_secondary.correction = sp14C;
                                 var_a1_7 = 0xA;
                             } else {
                                 var_v0_7 = sp14C * temp_v1_20;
-        block_199:
-                                var_a0_9 = var_v0_7 >> 6;
+                                wheel_secondary.correction = var_v0_7 >> 6;
                             }
                         }
-                        temp_v1_21 = var_s5 + M2C_FIELD(var_s1, void **, 0x54);
                         {
-                            s32 spring_rate = sp13C * M2C_FIELD(var_s5 + sp1D4, s32 *, 0x108);
-                            s32 compression = var_a0_9 * var_s3;
+                            s32 spring_rate = sp13C * M2C_FIELD(WHEEL_ADDRESS(sp1D4, var_s5), s32 *, 0x108); s32 compression = wheel_secondary.correction * var_s3;
                             s32 time_step = M2C_FIELD(gStreamState, s32 *, 0x80C2);
                             var_s0 = (spring_rate >> 13) - (compression >> 12) - var_a1_7;
-                            *temp_v1_21 += (var_s0 * time_step) >> 6;
+                            *(s32 *) WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5) += (var_s0 * time_step) >> 6;
                         }
                         if (stack.stack_F0[2] != 0) {
-                            temp_a0_15 = var_s5 + M2C_FIELD(var_s1, void **, 0x54);
+                            temp_a0_15 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5);
                             M2C_FIELD(temp_a0_15, s32 *, 0x10) = (s32) (((s32) (M2C_FIELD(temp_a0_15, s32 *, 0) * M2C_FIELD(M2C_FIELD(var_s1, void **, 0x80), s32 *, 0xC)) / stack.stack_F0[2]) - 0x1000);
                         } else {
-                            M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x54)), s32 *, 0x10) = 0;
+                            M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5), s32 *, 0x10) = 0;
                         }
-                        temp_v1_22 = var_s5 + M2C_FIELD(var_s1, void **, 0x54);
+                        temp_v1_22 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5);
                         if (M2C_FIELD(temp_v1_22, s32 *, 0x10) < -0x1000) {
                             M2C_FIELD(temp_v1_22, s32 *, 0x10) = -0x1000;
                         }
-                        temp_v1_23 = var_s5 + M2C_FIELD(var_s1, void **, 0x54);
+                        temp_v1_23 = WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x54), var_s5);
                         if (M2C_FIELD(temp_v1_23, s32 *, 0x10) > 0x7FFF) {
                             M2C_FIELD(temp_v1_23, s32 *, 0x10) = 0x7FFF;
                         }
-                        M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0x1CC) = 0;
-                        M2C_FIELD((var_s5 + M2C_FIELD(var_s1, void **, 0x64)), s32 *, 0x1DC) = 0;
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), var_s5), s32 *, 0x1CC) = 0;
+                        M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x64), var_s5), s32 *, 0x1DC) = 0;
                     }
                     var_s5 += 4;
-                    var_s7 += 1;
                     sp1F4 += 0x14;
                     sp1FC += 0x28;
+                    var_s7 += 1;
                 } while (var_s7 < 4);
-                sp164 = 0;
+                do { sp164 = 0; } while (0);
+                temp_v1_10 = M2C_FIELD(var_s1, void **, 0x8C);
                 var_s5_2 = 0;
                 var_s7 = 0;
                 sp15C = 0;
-                late_contacts = M2C_FIELD(var_s1, void **, 0x8C);
-                if (M2C_FIELD(late_contacts, s32 *, 0x334) > 0) {
-                    sp1F4 = 0x338;
+                if ((contact_count = M2C_FIELD(temp_v1_10, s32 *, 0x334)) > 0) {
+                    sp1EC = 0x338;
                     do {
-                        wheel_context.record = late_contacts + sp1F4;
+                        wheel_context.record = (u8 *) temp_v1_10 + sp1EC;
                         temp_s3_3 = M2C_FIELD(wheel_context.record, s32 *, 0x24);
                         arg0 = (M2C_UNK *)wheel_context.record;
                         mat3_copy_transposed(arg0, stack.sp78);
                         temp_v0_15 = temp_s3_3 * 4;
                         if (sp194 != 0) {
-                            temp_s6_2 = D_8009DC80 + M2C_FIELD(wheel_context.record, s32 *, 0x2C) * 0x38 + M2C_FIELD((temp_v0_15 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x2E0) * 0x1C;
+                            temp_s6 = D_8009DC80 + M2C_FIELD(wheel_context.record, s32 *, 0x2C) * 0x38 + (late_material_state = M2C_FIELD(var_s1, void **, 0x80), M2C_FIELD(WHEEL_ADDRESS(late_material_state, temp_v0_15), s32 *, 0x2E0)) * 0x1C;
                         } else {
-                            temp_s6_2 = D_8009D6D0 + M2C_FIELD(wheel_context.record, s32 *, 0x2C) * 0x38 + M2C_FIELD((temp_v0_15 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x2E0) * 0x1C;
+                            temp_s6 = D_8009D6D0 + M2C_FIELD(wheel_context.record, s32 *, 0x2C) * 0x38 + (late_material_state = M2C_FIELD(var_s1, void **, 0x80), M2C_FIELD(WHEEL_ADDRESS(late_material_state, temp_v0_15), s32 *, 0x2E0)) * 0x1C;
                         }
                         {
                             void *late_state;
                             late_state = M2C_FIELD(var_s1, void **, 0x80);
                             temp_a0_16 = temp_s3_3 * 0x14;
-                            stack.stack_A0[0] = M2C_FIELD((temp_a0_16 + late_state), s32 *, 0x100) * 0xC;
+                            stack.stack_A0[0] = M2C_FIELD(WHEEL_ADDRESS(late_state, temp_a0_16), s32 *, 0x100) * 0xC;
                         }
-                        stack.stack_A0[1] = M2C_FIELD((temp_a0_16 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x104) * 0xC;
-                        stack.stack_A0[2] = M2C_FIELD((temp_a0_16 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x108) * 0xC;
+                        stack.stack_A0[1] = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), temp_a0_16), s32 *, 0x104) * 0xC;
+                        stack.stack_A0[2] = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), temp_a0_16), s32 *, 0x108) * 0xC;
                         func_8002D740(M2C_FIELD(var_s1, void **, 0x58) + 0xAC, stack.stack_A0, sp1B4);
                         temp_a0_17 = stack.stack_F0[0] + ((s32) M2C_FIELD(M2C_FIELD(var_s1, void **, 0x58), s32 *, 0x20) >> 4);
                         stack.stack_F0[0] = temp_a0_17;
@@ -919,17 +920,17 @@ block_91:
                         if (M2C_FIELD(wheel_context.record, s32 *, 0x28) < -0x1F4) {
                             M2C_FIELD(wheel_context.record, s32 *, 0x28) = -0x1F4;
                         }
-                        sp154 = (s32) -(M2C_FIELD(wheel_context.record, s32 *, 0x28) * M2C_FIELD(temp_s6_2, s32 *, 0)) >> 6;
+                        sp154 = (s32) -(M2C_FIELD(wheel_context.record, s32 *, 0x28) * M2C_FIELD(temp_s6, s32 *, 0)) >> 6;
                         mat3_mul_vec3_q12(stack.sp78, sp1B4, stack.stack_D0);
                         if (((u32) (stack.stack_D0[2] + 0x12B) < 0x257U) && ((u32) (stack.stack_D0[0] + 0x12B) < 0x257U)) {
-                            var_s0 = M2C_FIELD(temp_s6_2, s32 *, 0xC) << 5;
+                            var_s0 = M2C_FIELD(temp_s6, s32 *, 0xC) << 5;
                         } else {
-                            var_s0 = (s32) (sp154 * M2C_FIELD(temp_s6_2, s32 *, 0xC)) >> 4;
+                            var_s0 = (s32) (sp154 * M2C_FIELD(temp_s6, s32 *, 0xC)) >> 4;
                         }
                         if (stack.stack_D0[1] < 0) {
-                            var_s2 = sp154 - ((stack.stack_D0[1] >> 6) * M2C_FIELD(temp_s6_2, s32 *, 4));
+                            var_s2 = sp154 - ((stack.stack_D0[1] >> 6) * M2C_FIELD(temp_s6, s32 *, 4));
                         } else {
-                            var_s2 = sp154 - ((stack.stack_D0[1] >> 8) * M2C_FIELD(temp_s6_2, s32 *, 4) * 3);
+                            var_s2 = sp154 - ((stack.stack_D0[1] >> 8) * M2C_FIELD(temp_s6, s32 *, 4) * 3);
                         }
                         stack.stack_E0[0] = (s32) M2C_FIELD(arg0, s16 *, 2);
                         stack.stack_E0[1] = (s32) M2C_FIELD(arg0, s16 *, 8);
@@ -944,10 +945,10 @@ block_91:
                             void *late_wheel_state;
                             late_wheel_state = M2C_FIELD(var_s1, void **, 0x80);
                             temp_v1_25 = temp_s3_3 * 0x14;
-                            stack.stack_B0[0] = M2C_FIELD((temp_v1_25 + late_wheel_state), s32 *, 0x10) << 5;
+                            stack.stack_B0[0] = M2C_FIELD(WHEEL_ADDRESS(late_wheel_state, temp_v1_25), s32 *, 0x10) << 5;
                         }
-                        stack.stack_B0[1] = M2C_FIELD((temp_v1_25 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x14) << 5;
-                        stack.stack_B0[2] = M2C_FIELD((temp_v1_25 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x18) << 5;
+                        stack.stack_B0[1] = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), temp_v1_25), s32 *, 0x14) << 5;
+                        stack.stack_B0[2] = M2C_FIELD(WHEEL_ADDRESS(M2C_FIELD(var_s1, void **, 0x80), temp_v1_25), s32 *, 0x18) << 5;
                         if (M2C_FIELD(wheel_context.record, s32 *, 0x2C) == 0) {
                             stack.stack_B0[1] = M2C_FIELD(M2C_FIELD(var_s1, void **, 0x58), s32 *, 0x4C);
                         }
@@ -965,9 +966,9 @@ block_91:
                             sp15C += 1;
                         }
                         var_s7 += 1;
-                        sp1F4 += 0x30;
-                        late_contacts = M2C_FIELD(var_s1, void **, 0x8C);
-                    } while (var_s7 < M2C_FIELD(late_contacts, s32 *, 0x334));
+                        sp1EC += 0x30;
+                        temp_v1_10 = M2C_FIELD(var_s1, void **, 0x8C);
+                    } while (var_s7 < (contact_count = M2C_FIELD(temp_v1_10, s32 *, 0x334)));
                 }
             }
             M2C_FIELD(M2C_FIELD(var_s1, void **, 0x8C), s32 *, 0x334) = 0;
@@ -983,9 +984,9 @@ block_91:
                     mat3_copy_transposed(arg0, stack.sp78);
                     temp_v0_15 = temp_s3_3 * 4;
                     if (sp194 != 0) {
-                        temp_s6 = D_8009DC80 + M2C_FIELD(temp_s0_5, s32 *, 0x34) * 0x38 + M2C_FIELD((temp_v0_15 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x2E0) * 0x1C;
+                        temp_s6 = D_8009DC80 + M2C_FIELD(temp_s0_5, s32 *, 0x34) * 0x38 + (late_material_state = M2C_FIELD(var_s1, void **, 0x80), M2C_FIELD(WHEEL_ADDRESS(late_material_state, temp_v0_15), s32 *, 0x2E0)) * 0x1C;
                     } else {
-                        temp_s6 = D_8009D6D0 + M2C_FIELD(temp_s0_5, s32 *, 0x34) * 0x38 + M2C_FIELD((temp_v0_15 + M2C_FIELD(var_s1, void **, 0x80)), s32 *, 0x2E0) * 0x1C;
+                        temp_s6 = D_8009D6D0 + M2C_FIELD(temp_s0_5, s32 *, 0x34) * 0x38 + (late_material_state = M2C_FIELD(var_s1, void **, 0x80), M2C_FIELD(WHEEL_ADDRESS(late_material_state, temp_v0_15), s32 *, 0x2E0)) * 0x1C;
                     }
                     stack.stack_B0[0] = M2C_FIELD(temp_s0_5, s16 *, 0) * 0xC;
                     stack.stack_B0[1] = M2C_FIELD(temp_s0_5, s16 *, 2) * 0xC;
@@ -1046,7 +1047,8 @@ block_91:
             *M2C_FIELD(var_s1, s32 **, 0x94) = 0;
             var_s7 = sp15C + sp164;
             if (M2C_FIELD(M2C_FIELD(var_s1, void **, 0x54), s32 *, 0xA0) != var_s7) {
-                var_s5_2 = ((var_s5_2 & ((s32) ~var_s5_2 >> 0x1F)) * 8) + 0x3E8;
+                var_s5_2 &= (s32) ~var_s5_2 >> 31;
+                var_s5_2 = (var_s5_2 * 8) + 0x3E8;
                 if (var_s5_2 >= 0x4000) {
                     var_s5_2 = 0x3FFF;
                 }

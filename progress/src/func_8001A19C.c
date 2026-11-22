@@ -2,7 +2,7 @@ typedef s32 M2C_UNK;
 extern volatile f32 vtx_scale[];
 #define vtx_scale (*vtx_scale)
 extern volatile f32 uv_scale;
-extern volatile f32 D_8009CEC8;
+extern volatile f32 gTrackWidthScale;
 extern s32 rebase_base_addr;
 extern s32 gOrderState;
 void rebase_words(void *, s32, s32);
@@ -35,9 +35,9 @@ void func_8001A19C(void *obj) {
     *fld1c = (s16)(s32)((f32)*fld1c * vtx_scale);
     *fld1a = (s16)(s32)((f32)*fld1a * uv_scale);
     *fld1e = (s16)(s32)((f32)*fld1e * uv_scale);
-    *fld20 = (s16)(s32)((f32)*fld20 * D_8009CEC8);
+    *fld20 = (s16)(s32)((f32)*fld20 * gTrackWidthScale);
     t22 = *fld22;
-    scale8 = D_8009CEC8;
+    scale8 = gTrackWidthScale;
     val22 = (f32)t22 * scale8;
     a2 = rebase_base_addr;
     a1 = 2;

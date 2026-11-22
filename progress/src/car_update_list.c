@@ -2,7 +2,7 @@ s32 car_set_sfx_params(void *);
 void car_fix_path_ends(void *);
 void func_80032FE8(void *);
 void func_8003310C(void *);
-void func_800324B4(void *);
+void updateCarSpeedLimits(void *);
 void UpdateRecordTimers(void);
 void func_80033238(void *);
 void func_80033298(void *);
@@ -38,6 +38,6 @@ void car_update_list(void *head) {
     func_80032FE8(head);
     func_8003310C(head);
     car_fix_path_ends(head);
-    func_800324B4(head);
+    updateCarSpeedLimits(head);
     UpdateRecordTimers();
 }

@@ -1,7 +1,7 @@
 {
  "format": 2,
- "saved_at": 1795138623.4738078,
- "revision": 21982,
+ "saved_at": 1795383274.86904,
+ "revision": 22017,
  "title": "V-RALLY-PAL",
  "platform": "n64",
  "game": {
@@ -1537,12 +1537,12 @@
   "func_800051B4": {
    "vram": 2147504564,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "func_80005428": {
    "vram": 2147505192,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "view_set_rect": {
    "vram": 2147505408,
@@ -1552,7 +1552,7 @@
   "func_800056F4": {
    "vram": 2147505908,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "view_get_ctx_id": {
    "vram": 2147505916,
@@ -1562,12 +1562,12 @@
   "func_80005718": {
    "vram": 2147505944,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80005744": {
    "vram": 2147505988,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_set_objects": {
    "vram": 2147505996,
@@ -1587,12 +1587,12 @@
   "func_80005824": {
    "vram": 2147506212,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80005830": {
    "vram": 2147506224,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "streamObjDestroy": {
    "vram": 2147506232,
@@ -1602,7 +1602,7 @@
   "func_80005890": {
    "vram": 2147506320,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "scene_teardown": {
    "vram": 2147506504,
@@ -1612,17 +1612,17 @@
   "func_800059DC": {
    "vram": 2147506652,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80005A54": {
    "vram": 2147506772,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80005ACC": {
    "vram": 2147506892,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "scene_switch": {
    "vram": 2147506944,
@@ -1632,12 +1632,12 @@
   "func_80005BD4": {
    "vram": 2147507156,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80005BDC": {
    "vram": 2147507164,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "sceneSwapSlots": {
    "vram": 2147507204,
@@ -1657,17 +1657,17 @@
   "func_80005CB8": {
    "vram": 2147507384,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80005D98": {
    "vram": 2147507608,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80005DEC": {
    "vram": 2147507692,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "streamFreeObject": {
    "vram": 2147507772,
@@ -1677,7 +1677,7 @@
   "func_80005EB0": {
    "vram": 2147507888,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "gfx_call_sublist": {
    "vram": 2147507928,
@@ -1697,17 +1697,17 @@
   "func_80005FA4": {
    "vram": 2147508132,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80005FD4": {
    "vram": 2147508180,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80005FDC": {
    "vram": 2147508188,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "gfx_queue_sublist": {
    "vram": 2147508200,
@@ -1732,27 +1732,27 @@
   "func_80006030": {
    "vram": 2147508272,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8000603C": {
    "vram": 2147508284,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80006050": {
    "vram": 2147508304,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80006060": {
    "vram": 2147508320,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80006074": {
    "vram": 2147508340,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "AddDisplayListCall": {
    "vram": 2147508348,
@@ -1787,7 +1787,7 @@
   "func_80006330": {
    "vram": 2147509040,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "dlAddTri": {
    "vram": 2147509048,
@@ -1797,7 +1797,7 @@
   "func_800064AC": {
    "vram": 2147509420,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "dl_reserve_vertices": {
    "vram": 2147509852,
@@ -1807,12 +1807,12 @@
   "func_80006764": {
    "vram": 2147510116,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800067C8": {
    "vram": 2147510216,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "vertex_record_set_xy": {
    "vram": 2147510268,
@@ -1832,17 +1832,17 @@
   "func_80006984": {
    "vram": 2147510660,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800069B8": {
    "vram": 2147510712,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80006A4C": {
    "vram": 2147510860,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "setTableEntryBytes": {
    "vram": 2147511048,
@@ -1852,7 +1852,7 @@
   "func_80006B4C": {
    "vram": 2147511116,
    "matched_by": "claude-opus-6",
-   "readable": true
+   "readable": false
   },
   "gfx_append_quad": {
    "vram": 2147511544,
@@ -1862,7 +1862,7 @@
   "func_80006EF8": {
    "vram": 2147512056,
    "matched_by": "claude-opus-6",
-   "readable": true
+   "readable": false
   },
   "gfx_add_quad_tris": {
    "vram": 2147512524,
@@ -1892,7 +1892,7 @@
   "func_80007538": {
    "vram": 2147513656,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "texture_build_dl": {
    "vram": 2147513788,
@@ -1907,7 +1907,7 @@
   "func_80007F18": {
    "vram": 2147516184,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "gsn_dp_load_texture_block": {
    "vram": 2147517696,
@@ -1917,7 +1917,7 @@
   "func_80008770": {
    "vram": 2147518320,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "gfx_set_quad_uv": {
    "vram": 2147519272,
@@ -1927,12 +1927,12 @@
   "func_80008BD4": {
    "vram": 2147519444,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80008C58": {
    "vram": 2147519576,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "vtx_pool_set_flags": {
    "vram": 2147519628,
@@ -1942,7 +1942,7 @@
   "func_80008CB8": {
    "vram": 2147519672,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "streamSlotSetParams": {
    "vram": 2147519756,
@@ -2002,12 +2002,12 @@
   "func_80009E54": {
    "vram": 2147524180,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80009E7C": {
    "vram": 2147524220,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_ticker_init": {
    "vram": 2147524312,
@@ -2027,7 +2027,7 @@
   "func_80009FC8": {
    "vram": 2147524552,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "entry_pool_alloc": {
    "vram": 2147524580,
@@ -2047,7 +2047,7 @@
   "func_8000A100": {
    "vram": 2147524864,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_stream_init": {
    "vram": 2147524928,
@@ -2057,12 +2057,12 @@
   "func_8000A164": {
    "vram": 2147524964,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8000A188": {
    "vram": 2147525000,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "viewport_build_dl": {
    "vram": 2147525316,
@@ -2072,7 +2072,7 @@
   "func_8000A5EC": {
    "vram": 2147526124,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "func_8000A840": {
    "vram": 2147526720,
@@ -2152,7 +2152,7 @@
   "func_8000D9CC": {
    "vram": 2147539404,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_recv_msg": {
    "vram": 2147539588,
@@ -2162,7 +2162,7 @@
   "func_8000DAA8": {
    "vram": 2147539624,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "video_mode_setup": {
    "vram": 2147539732,
@@ -2172,12 +2172,12 @@
   "func_8000DBC0": {
    "vram": 2147539904,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8000DC68": {
    "vram": 2147540072,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "spawnObjectPair": {
    "vram": 2147540080,
@@ -2187,22 +2187,22 @@
   "func_8000DD40": {
    "vram": 2147540288,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "func_8000DEF0": {
    "vram": 2147540720,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8000DF50": {
    "vram": 2147540816,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8000DF74": {
    "vram": 2147540852,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "displayLoop": {
    "vram": 2147540912,
@@ -2227,12 +2227,12 @@
   "func_8000E2F0": {
    "vram": 2147541744,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8000E2F8": {
    "vram": 2147541752,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_world": {
    "vram": 2147541840,
@@ -2262,12 +2262,12 @@
   "func_8000E7B0": {
    "vram": 2147542960,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8000E844": {
    "vram": 2147543108,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "view_gfx_setup": {
    "vram": 2147543224,
@@ -2277,12 +2277,12 @@
   "func_8000E8FC": {
    "vram": 2147543292,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8000E9D4": {
    "vram": 2147543508,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "gfx_clear_zbuffer_rect": {
    "vram": 2147543896,
@@ -2292,7 +2292,7 @@
   "func_8000EC94": {
    "vram": 2147544212,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "gfx_draw_fill_rect": {
    "vram": 2147544844,
@@ -2312,7 +2312,7 @@
   "func_8000F1D4": {
    "vram": 2147545556,
    "matched_by": "claude-opus-5",
-   "readable": true
+   "readable": false
   },
   "fade_start": {
    "vram": 2147546112,
@@ -2327,7 +2327,7 @@
   "func_8000F570": {
    "vram": 2147546480,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stub_noop_void": {
    "vram": 2147546628,
@@ -2347,12 +2347,12 @@
   "func_80010128": {
    "vram": 2147549480,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800101F8": {
    "vram": 2147549688,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update": {
    "vram": 2147549872,
@@ -2362,12 +2362,12 @@
   "func_80010344": {
    "vram": 2147550020,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800103AC": {
    "vram": 2147550124,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "list_call_nth": {
    "vram": 2147550272,
@@ -2377,7 +2377,7 @@
   "func_80010468": {
    "vram": 2147550312,
    "matched_by": "claude-opus-9",
-   "readable": true
+   "readable": false
   },
   "transform_refresh_world": {
    "vram": 2147550816,
@@ -2402,7 +2402,7 @@
   "func_80010AF4": {
    "vram": 2147551988,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_mtx_visible": {
    "vram": 2147552252,
@@ -2437,7 +2437,7 @@
   "func_80011058": {
    "vram": 2147553368,
    "matched_by": "W3.claude-opus-5-5-1",
-   "readable": true
+   "readable": false
   },
   "update_camera": {
    "vram": 2147553656,
@@ -2447,17 +2447,17 @@
   "func_80012114": {
    "vram": 2147557652,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80012168": {
    "vram": 2147557736,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80012184": {
    "vram": 2147557764,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "vec3_sub_points": {
    "vram": 2147557980,
@@ -2467,7 +2467,7 @@
   "func_80012294": {
    "vram": 2147558036,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "anim_seq_update": {
    "vram": 2147558052,
@@ -2477,17 +2477,17 @@
   "func_80012624": {
    "vram": 2147558948,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80012638": {
    "vram": 2147558968,
    "matched_by": "claude-opus-7",
-   "readable": true
+   "readable": false
   },
   "func_800129DC": {
    "vram": 2147559900,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "find_named_node": {
    "vram": 2147560308,
@@ -2502,17 +2502,17 @@
   "func_80012F7C": {
    "vram": 2147561340,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80013120": {
    "vram": 2147561760,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800131B4": {
    "vram": 2147561908,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_build_dl": {
    "vram": 2147561920,
@@ -2522,42 +2522,42 @@
   "func_80013E60": {
    "vram": 2147565152,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80013EA0": {
    "vram": 2147565216,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80013F3C": {
    "vram": 2147565372,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80013FD0": {
    "vram": 2147565520,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80014090": {
    "vram": 2147565712,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80014130": {
    "vram": 2147565872,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800141D0": {
    "vram": 2147566032,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80014288": {
    "vram": 2147566216,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "timing_ring_push": {
    "vram": 2147566472,
@@ -2567,7 +2567,7 @@
   "func_800144C8": {
    "vram": 2147566792,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_chain": {
    "vram": 2147566800,
@@ -2587,7 +2587,7 @@
   "func_8001477C": {
    "vram": 2147567484,
    "matched_by": "claude-opus-4",
-   "readable": true
+   "readable": false
   },
   "draw_screen_rect_outline": {
    "vram": 2147568752,
@@ -2607,7 +2607,7 @@
   "func_80014DF8": {
    "vram": 2147569144,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "scene_put_pixel": {
    "vram": 2147569912,
@@ -2642,12 +2642,12 @@
   "func_80015420": {
    "vram": 2147570720,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015428": {
    "vram": 2147570728,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "add_pos_bias_words": {
    "vram": 2147570784,
@@ -2667,82 +2667,82 @@
   "func_800154F0": {
    "vram": 2147570928,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800154F8": {
    "vram": 2147570936,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015500": {
    "vram": 2147570944,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015508": {
    "vram": 2147570952,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015534": {
    "vram": 2147570996,
    "matched_by": "claude-opus-9",
-   "readable": true
+   "readable": false
   },
   "func_80015638": {
    "vram": 2147571256,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015640": {
    "vram": 2147571264,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015648": {
    "vram": 2147571272,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015750": {
    "vram": 2147571536,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015758": {
    "vram": 2147571544,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015760": {
    "vram": 2147571552,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015768": {
    "vram": 2147571560,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015770": {
    "vram": 2147571568,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015778": {
    "vram": 2147571576,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80015780": {
    "vram": 2147571584,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "func_80015B00": {
    "vram": 2147572480,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "itemListRunHandlers": {
    "vram": 2147572524,
@@ -2757,7 +2757,7 @@
   "func_80015C74": {
    "vram": 2147572852,
    "matched_by": "claude-opus-3",
-   "readable": true
+   "readable": false
   },
   "draw_object_parts": {
    "vram": 2147573096,
@@ -2772,7 +2772,7 @@
   "func_80015E94": {
    "vram": 2147573396,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "view_write_fog_cmds": {
    "vram": 2147573564,
@@ -2787,17 +2787,17 @@
   "func_80016204": {
    "vram": 2147574276,
    "matched_by": "W3.claude-sonnet-5-5-max-1",
-   "readable": true
+   "readable": false
   },
   "func_80016354": {
    "vram": 2147574612,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800163E4": {
    "vram": 2147574756,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_free_table": {
    "vram": 2147575920,
@@ -2812,7 +2812,7 @@
   "func_800169DC": {
    "vram": 2147576284,
    "matched_by": "W3.claude-opus-5-5-3",
-   "readable": true
+   "readable": false
   },
   "draw_object_dl": {
    "vram": 2147576636,
@@ -2822,7 +2822,7 @@
   "func_80017B38": {
    "vram": 2147580728,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "transform_update_node": {
    "vram": 2147581520,
@@ -2832,17 +2832,17 @@
   "func_80017EE4": {
    "vram": 2147581668,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80017F44": {
    "vram": 2147581764,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80017FA4": {
    "vram": 2147581860,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "track_segments_setup": {
    "vram": 2147582204,
@@ -2857,7 +2857,7 @@
   "func_80018900": {
    "vram": 2147584256,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "stub_noop_80018978": {
    "vram": 2147584376,
@@ -2877,7 +2877,7 @@
   "func_80018BFC": {
    "vram": 2147585020,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "boxListFind": {
    "vram": 2147585028,
@@ -2897,7 +2897,7 @@
   "func_80019000": {
    "vram": 2147586048,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "rebaseRecord": {
    "vram": 2147586196,
@@ -2912,7 +2912,7 @@
   "func_80019130": {
    "vram": 2147586352,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "RebaseObjectPointers": {
    "vram": 2147586768,
@@ -2922,12 +2922,12 @@
   "func_80019314": {
    "vram": 2147586836,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80019440": {
    "vram": 2147587136,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "entry_list_release": {
    "vram": 2147587500,
@@ -2942,7 +2942,7 @@
   "func_800197A4": {
    "vram": 2147588004,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "bank_relocate": {
    "vram": 2147588428,
@@ -2952,12 +2952,12 @@
   "func_800199DC": {
    "vram": 2147588572,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "func_80019C90": {
    "vram": 2147589264,
    "matched_by": "claude-opus-3",
-   "readable": true
+   "readable": false
   },
   "draw_sprite_run": {
    "vram": 2147590044,
@@ -2967,12 +2967,12 @@
   "func_8001A19C": {
    "vram": 2147590556,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001A2E0": {
    "vram": 2147590880,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "draw_object_lod": {
    "vram": 2147590976,
@@ -2987,17 +2987,17 @@
   "func_8001AE40": {
    "vram": 2147593792,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001AF54": {
    "vram": 2147594068,
    "matched_by": "claude-opus-3",
-   "readable": true
+   "readable": false
   },
   "func_8001B140": {
    "vram": 2147594560,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_parented_copy": {
    "vram": 2147594736,
@@ -3017,7 +3017,7 @@
   "func_8001B514": {
    "vram": 2147595540,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "record_reset": {
    "vram": 2147595692,
@@ -3032,7 +3032,7 @@
   "func_8001B654": {
    "vram": 2147595860,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_init_head_node": {
    "vram": 2147595916,
@@ -3052,12 +3052,12 @@
   "func_8001B730": {
    "vram": 2147596080,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001B764": {
    "vram": 2147596132,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "scene_node_refresh": {
    "vram": 2147596192,
@@ -3072,7 +3072,7 @@
   "func_8001B854": {
    "vram": 2147596372,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_handle_pending_flag": {
    "vram": 2147596416,
@@ -3092,12 +3092,12 @@
   "func_8001BAF4": {
    "vram": 2147597044,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001BB50": {
    "vram": 2147597136,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_state_init": {
    "vram": 2147597284,
@@ -3122,7 +3122,7 @@
   "func_8001BC80": {
    "vram": 2147597440,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_state_update": {
    "vram": 2147597448,
@@ -3132,12 +3132,12 @@
   "func_8001BCA4": {
    "vram": 2147597476,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001BCB0": {
    "vram": 2147597488,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_alloc_records": {
    "vram": 2147597536,
@@ -3172,7 +3172,7 @@
   "func_8001BE68": {
    "vram": 2147597928,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "mtx_transform_point": {
    "vram": 2147598276,
@@ -3187,7 +3187,7 @@
   "func_8001C1A8": {
    "vram": 2147598760,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "mtx_concat": {
    "vram": 2147599040,
@@ -3212,12 +3212,12 @@
   "func_8001C444": {
    "vram": 2147599428,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001C524": {
    "vram": 2147599652,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "resolve_obj_path": {
    "vram": 2147599964,
@@ -3227,12 +3227,12 @@
   "func_8001C678": {
    "vram": 2147599992,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001C718": {
    "vram": 2147600152,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "objCopyPositionF": {
    "vram": 2147600284,
@@ -3242,12 +3242,12 @@
   "func_8001C7E0": {
    "vram": 2147600352,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001C8D0": {
    "vram": 2147600592,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_fill_envelope_ch0": {
    "vram": 2147600656,
@@ -3257,47 +3257,47 @@
   "func_8001C92C": {
    "vram": 2147600684,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001C948": {
    "vram": 2147600712,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001C964": {
    "vram": 2147600740,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001C9A4": {
    "vram": 2147600804,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001C9E4": {
    "vram": 2147600868,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001CA24": {
    "vram": 2147600932,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001CA48": {
    "vram": 2147600968,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001CA88": {
    "vram": 2147601032,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001CAC8": {
    "vram": 2147601096,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "main_obj_setup": {
    "vram": 2147601160,
@@ -3322,12 +3322,12 @@
   "func_8001CC24": {
    "vram": 2147601444,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001CC54": {
    "vram": 2147601492,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_copy_state_0x90": {
    "vram": 2147601556,
@@ -3342,7 +3342,7 @@
   "func_8001CE1C": {
    "vram": 2147601948,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "initRangeParams": {
    "vram": 2147602028,
@@ -3352,12 +3352,12 @@
   "func_8001CE94": {
    "vram": 2147602068,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001CF00": {
    "vram": 2147602176,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "objLoadShadeMode": {
    "vram": 2147602204,
@@ -3367,7 +3367,7 @@
   "func_8001CF3C": {
    "vram": 2147602236,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "statLoadFile": {
    "vram": 2147602276,
@@ -3377,7 +3377,7 @@
   "func_8001CFD0": {
    "vram": 2147602384,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "camera_update_slots": {
    "vram": 2147602556,
@@ -3392,17 +3392,17 @@
   "func_8001D14C": {
    "vram": 2147602764,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001D178": {
    "vram": 2147602808,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001D1A4": {
    "vram": 2147602852,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "record_set_name_suffix": {
    "vram": 2147602936,
@@ -3417,12 +3417,12 @@
   "func_8001D2C8": {
    "vram": 2147603144,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001D344": {
    "vram": 2147603268,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_sync_obj_param": {
    "vram": 2147603380,
@@ -3432,17 +3432,17 @@
   "func_8001D3D4": {
    "vram": 2147603412,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001D400": {
    "vram": 2147603456,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001D42C": {
    "vram": 2147603500,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_sync_slot": {
    "vram": 2147603544,
@@ -3467,7 +3467,7 @@
   "func_8001D4EC": {
    "vram": 2147603692,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_apply_name_value": {
    "vram": 2147603908,
@@ -3477,7 +3477,7 @@
   "func_8001D600": {
    "vram": 2147603968,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "copySnapshotFields": {
    "vram": 2147604044,
@@ -3487,17 +3487,17 @@
   "func_8001D69C": {
    "vram": 2147604124,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001D720": {
    "vram": 2147604256,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001D7D8": {
    "vram": 2147604440,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_apply_rect_scale": {
    "vram": 2147604508,
@@ -3517,12 +3517,12 @@
   "func_8001D8E0": {
    "vram": 2147604704,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001D908": {
    "vram": 2147604744,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_setup_texture_pack_for_obj": {
    "vram": 2147604792,
@@ -3532,7 +3532,7 @@
   "func_8001D954": {
    "vram": 2147604820,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "leaderboard_fill_entry_from_stream": {
    "vram": 2147604872,
@@ -3587,7 +3587,7 @@
   "func_8001DAF0": {
    "vram": 2147605232,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "snap_copy_car_state_stub": {
    "vram": 2147605464,
@@ -3602,7 +3602,7 @@
   "func_8001DC10": {
    "vram": 2147605520,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_load_slot_text": {
    "vram": 2147607464,
@@ -3622,7 +3622,7 @@
   "func_8001E508": {
    "vram": 2147607816,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_refresh_stats": {
    "vram": 2147607844,
@@ -3637,42 +3637,42 @@
   "func_8001E590": {
    "vram": 2147607952,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001E5AC": {
    "vram": 2147607980,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001E5C8": {
    "vram": 2147608008,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001E5D0": {
    "vram": 2147608016,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001E5D8": {
    "vram": 2147608024,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001E5E0": {
    "vram": 2147608032,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001E5E8": {
    "vram": 2147608040,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001E5F0": {
    "vram": 2147608048,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stub_noop_8001E5F8": {
    "vram": 2147608056,
@@ -3682,7 +3682,7 @@
   "func_8001E600": {
    "vram": 2147608064,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "game_store_obj_mode": {
    "vram": 2147608112,
@@ -3702,17 +3702,17 @@
   "func_8001F480": {
    "vram": 2147611776,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001F488": {
    "vram": 2147611784,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001F4B0": {
    "vram": 2147611824,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "alSaveVoiceState": {
    "vram": 2147611928,
@@ -3722,7 +3722,7 @@
   "func_8001F614": {
    "vram": 2147612180,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_check_sub_state": {
    "vram": 2147612196,
@@ -3732,7 +3732,7 @@
   "func_8001F650": {
    "vram": 2147612240,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "isBoundingBoxVisible": {
    "vram": 2147612388,
@@ -3752,22 +3752,22 @@
   "func_8001FC14": {
    "vram": 2147613716,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001FC80": {
    "vram": 2147613824,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001FD14": {
    "vram": 2147613972,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001FEDC": {
    "vram": 2147614428,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "getCounterValue": {
    "vram": 2147614440,
@@ -3782,12 +3782,12 @@
   "func_8001FF80": {
    "vram": 2147614592,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8001FFC4": {
    "vram": 2147614660,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "stream_fill_envelope": {
    "vram": 2147614872,
@@ -3797,12 +3797,12 @@
   "func_800201B0": {
    "vram": 2147615152,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800201E4": {
    "vram": 2147615204,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "init_obj_state": {
    "vram": 2147615784,
@@ -3812,7 +3812,7 @@
   "func_80020694": {
    "vram": 2147616404,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "initObjectSubState": {
    "vram": 2147616792,
@@ -3822,17 +3822,17 @@
   "func_80020864": {
    "vram": 2147616868,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800208DC": {
    "vram": 2147616988,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80020938": {
    "vram": 2147617080,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_reset_subobject_records": {
    "vram": 2147617136,
@@ -3847,7 +3847,7 @@
   "func_80020B04": {
    "vram": 2147617540,
    "matched_by": "W3.claude-sonnet-5-5-low-2",
-   "readable": true
+   "readable": false
   },
   "streamCollectReadyNodes": {
    "vram": 2147618136,
@@ -3857,12 +3857,12 @@
   "func_80020DB0": {
    "vram": 2147618224,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80020E0C": {
    "vram": 2147618316,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "emitter_list_update": {
    "vram": 2147618916,
@@ -3872,22 +3872,22 @@
   "func_80021A10": {
    "vram": 2147621392,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80021A4C": {
    "vram": 2147621452,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80021AB8": {
    "vram": 2147621560,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80021DA8": {
    "vram": 2147622312,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_free_sub_block": {
    "vram": 2147622320,
@@ -3902,12 +3902,12 @@
   "func_80021E20": {
    "vram": 2147622432,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80021EDC": {
    "vram": 2147622620,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "carSetSoundVolume": {
    "vram": 2147622628,
@@ -3917,7 +3917,7 @@
   "func_80022068": {
    "vram": 2147623016,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_parented_copy3": {
    "vram": 2147623152,
@@ -3952,7 +3952,7 @@
   "func_80022214": {
    "vram": 2147623444,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_state_init": {
    "vram": 2147623544,
@@ -4022,22 +4022,22 @@
   "func_800226B0": {
    "vram": 2147624624,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80022744": {
    "vram": 2147624772,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800227AC": {
    "vram": 2147624876,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800227C8": {
    "vram": 2147624904,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "initRaceSession": {
    "vram": 2147625020,
@@ -4062,17 +4062,17 @@
   "func_80022988": {
    "vram": 2147625352,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800229C0": {
    "vram": 2147625408,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80022A5C": {
    "vram": 2147625564,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_get_word_0x18": {
    "vram": 2147625616,
@@ -4082,17 +4082,17 @@
   "func_80022A98": {
    "vram": 2147625624,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80022BE8": {
    "vram": 2147625960,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "func_80022DF0": {
    "vram": 2147626480,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_set_flag_slot": {
    "vram": 2147626532,
@@ -4102,7 +4102,7 @@
   "func_80022E64": {
    "vram": 2147626596,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_run_stages": {
    "vram": 2147626712,
@@ -4127,17 +4127,17 @@
   "func_800230A4": {
    "vram": 2147627172,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800230C0": {
    "vram": 2147627200,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80023134": {
    "vram": 2147627316,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "StreamListClaimAny": {
    "vram": 2147627432,
@@ -4162,12 +4162,12 @@
   "func_80023380": {
    "vram": 2147627904,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800234AC": {
    "vram": 2147628204,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_list_clear_flags": {
    "vram": 2147628256,
@@ -4192,7 +4192,7 @@
   "func_80023604": {
    "vram": 2147628548,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_release_head_entry": {
    "vram": 2147628588,
@@ -4232,22 +4232,22 @@
   "func_80023CE0": {
    "vram": 2147630304,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80023D64": {
    "vram": 2147630436,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80023EF4": {
    "vram": 2147630836,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80023F58": {
    "vram": 2147630936,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_copy_0x78_to_sub": {
    "vram": 2147631872,
@@ -4267,7 +4267,7 @@
   "func_8002441C": {
    "vram": 2147632156,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "UpdateEngineSoundList": {
    "vram": 2147632516,
@@ -4277,7 +4277,7 @@
   "func_80024754": {
    "vram": 2147632980,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "applyDeadZoneScale": {
    "vram": 2147633772,
@@ -4292,17 +4292,17 @@
   "func_80024B28": {
    "vram": 2147633960,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80024D60": {
    "vram": 2147634528,
-   "best_score": 4675,
-   "best_by": "manual-f1c742ab0b8d4375"
+   "best_score": 450,
+   "best_by": "manual-23b7b2b23a8a4d4c"
   },
   "func_80026E3C": {
    "vram": 2147642940,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "update_objects_physics": {
    "vram": 2147643092,
@@ -4312,22 +4312,22 @@
   "func_80027BA4": {
    "vram": 2147646372,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80027BAC": {
    "vram": 2147646380,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80027BB4": {
    "vram": 2147646388,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80027BBC": {
    "vram": 2147646396,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_parented_copy4": {
    "vram": 2147646416,
@@ -4352,37 +4352,37 @@
   "func_80027CFC": {
    "vram": 2147646716,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80027D24": {
    "vram": 2147646756,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80027D7C": {
    "vram": 2147646844,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80027DB4": {
    "vram": 2147646900,
    "matched_by": "W3.claude-opus-5-5-1",
-   "readable": true
+   "readable": false
   },
   "func_80027E8C": {
    "vram": 2147647116,
    "matched_by": "W3.claude-sonnet-5-5-low-1",
-   "readable": true
+   "readable": false
   },
   "func_800280AC": {
    "vram": 2147647660,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800280EC": {
    "vram": 2147647724,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "car_dispatch_cmd": {
    "vram": 2147647832,
@@ -4392,14 +4392,14 @@
   "func_80028300": {
    "vram": 2147648256,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
-  "func_80028394": {
+  "cullTrackCells": {
    "vram": 2147648404,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
-  "func_80028740": {
+  "setupTrackGridRing": {
    "vram": 2147649344,
    "matched_by": "claude-opus-10",
    "readable": true
@@ -4407,7 +4407,7 @@
   "func_80028D6C": {
    "vram": 2147650924,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "find_zone_at_pos": {
    "vram": 2147650932,
@@ -4422,14 +4422,14 @@
   "func_80028E94": {
    "vram": 2147651220,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "func_80029AA8": {
    "vram": 2147654312,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
-  "func_80029EAC": {
+  "addTrackPlaneRecord": {
    "vram": 2147655340,
    "matched_by": "manual-94c2f584df8f492c",
    "readable": true
@@ -4462,17 +4462,17 @@
   "func_8002AA6C": {
    "vram": 2147658348,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "func_8002ABC0": {
    "vram": 2147658688,
    "matched_by": "claude-opus-6",
-   "readable": true
+   "readable": false
   },
   "func_8002B180": {
    "vram": 2147660160,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "textSkipToEntry": {
    "vram": 2147660508,
@@ -4482,12 +4482,12 @@
   "func_8002B344": {
    "vram": 2147660612,
    "matched_by": "claude-opus-12",
-   "readable": true
+   "readable": false
   },
   "func_8002B540": {
    "vram": 2147661120,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "text_load_and_parse": {
    "vram": 2147661336,
@@ -4502,17 +4502,17 @@
   "func_8002B7D4": {
    "vram": 2147661780,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "func_8002B970": {
    "vram": 2147662192,
    "matched_by": "claude-opus-3",
-   "readable": true
+   "readable": false
   },
   "func_8002BD40": {
    "vram": 2147663168,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "update_car_slots": {
    "vram": 2147663524,
@@ -4522,17 +4522,17 @@
   "func_8002C044": {
    "vram": 2147663940,
    "matched_by": "claude-opus-12",
-   "readable": true
+   "readable": false
   },
   "func_8002C6EC": {
    "vram": 2147665644,
    "matched_by": "autopilot",
-   "readable": true
+   "readable": false
   },
   "func_8002D270": {
    "vram": 2147668592,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "int_sqrt": {
    "vram": 2147668640,
@@ -4562,7 +4562,7 @@
   "func_8002D460": {
    "vram": 2147669088,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "vec3_blend_q12": {
    "vram": 2147669216,
@@ -4592,17 +4592,17 @@
   "func_8002D740": {
    "vram": 2147669824,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002D75C": {
    "vram": 2147669852,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002D7E4": {
    "vram": 2147669988,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "mat3_set_current": {
    "vram": 2147670064,
@@ -4662,7 +4662,7 @@
   "func_8002DF40": {
    "vram": 2147671872,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "buildPoseMatrix": {
    "vram": 2147672052,
@@ -4697,12 +4697,12 @@
   "func_8002E530": {
    "vram": 2147673392,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002E54C": {
    "vram": 2147673420,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "orderTransformPoint": {
    "vram": 2147673568,
@@ -4717,12 +4717,12 @@
   "func_8002E670": {
    "vram": 2147673712,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002E67C": {
    "vram": 2147673724,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "vec3_normalize_fixed": {
    "vram": 2147673736,
@@ -4732,7 +4732,7 @@
   "func_8002E778": {
    "vram": 2147673976,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "vec3_add": {
    "vram": 2147674044,
@@ -4742,12 +4742,12 @@
   "func_8002E7F0": {
    "vram": 2147674096,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002E7FC": {
    "vram": 2147674108,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "wave_table_get": {
    "vram": 2147674128,
@@ -4762,7 +4762,7 @@
   "func_8002E850": {
    "vram": 2147674192,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "wave_table_interp": {
    "vram": 2147674248,
@@ -4787,12 +4787,12 @@
   "func_8002E9E8": {
    "vram": 2147674600,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002EA18": {
    "vram": 2147674648,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_parented_copy5": {
    "vram": 2147674784,
@@ -4802,7 +4802,7 @@
   "func_8002EB34": {
    "vram": 2147674932,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "particle_list_advance": {
    "vram": 2147675228,
@@ -4817,17 +4817,17 @@
   "func_8002EE00": {
    "vram": 2147675648,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "func_8002F270": {
    "vram": 2147676784,
    "matched_by": "claude-opus-3",
-   "readable": true
+   "readable": false
   },
   "func_8002F7D8": {
    "vram": 2147678168,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "records_clear_heads": {
    "vram": 2147678664,
@@ -4852,42 +4852,42 @@
   "func_8002FB5C": {
    "vram": 2147679068,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002FB64": {
    "vram": 2147679076,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002FBD4": {
    "vram": 2147679188,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002FD68": {
    "vram": 2147679592,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002FE78": {
    "vram": 2147679864,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002FF00": {
    "vram": 2147680000,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002FF94": {
    "vram": 2147680148,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8002FFA4": {
    "vram": 2147680164,
    "matched_by": "manual-c0503f20e7ab4b05",
-   "readable": true
+   "readable": false
   },
   "route_interp_point": {
    "vram": 2147680640,
@@ -4897,7 +4897,7 @@
   "func_8003035C": {
    "vram": 2147681116,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "track_sample_lookup": {
    "vram": 2147681960,
@@ -4907,32 +4907,32 @@
   "func_8003076C": {
    "vram": 2147682156,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800307C8": {
    "vram": 2147682248,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800308B8": {
    "vram": 2147682488,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800308EC": {
    "vram": 2147682540,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80030A0C": {
    "vram": 2147682828,
    "matched_by": "manual-a5815a0163664d89",
-   "readable": true
+   "readable": false
   },
   "func_800316C4": {
    "vram": 2147686084,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "track_resample_path": {
    "vram": 2147686356,
@@ -4944,7 +4944,7 @@
    "matched_by": "claude-opus-2",
    "readable": true
   },
-  "func_800324B4": {
+  "updateCarSpeedLimits": {
    "vram": 2147689652,
    "matched_by": "claude-opus-low-2",
    "readable": true
@@ -4957,12 +4957,12 @@
   "func_80032FE8": {
    "vram": 2147692520,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003310C": {
    "vram": 2147692812,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "statBarsUpdate": {
    "vram": 2147693016,
@@ -4972,12 +4972,12 @@
   "func_80033238": {
    "vram": 2147693112,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80033298": {
    "vram": 2147693208,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "car_reset_path_timers": {
    "vram": 2147693384,
@@ -5007,7 +5007,7 @@
   "func_80033724": {
    "vram": 2147694372,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "timing_defaults_apply": {
    "vram": 2147695136,
@@ -5017,7 +5017,7 @@
   "func_80033C30": {
    "vram": 2147695664,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "getTrackPoint": {
    "vram": 2147695828,
@@ -5027,27 +5027,27 @@
   "func_80033DB8": {
    "vram": 2147696056,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80033E34": {
    "vram": 2147696180,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80033F20": {
    "vram": 2147696416,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "func_80034134": {
    "vram": 2147696948,
    "matched_by": "claude-opus-2",
-   "readable": true
+   "readable": false
   },
   "func_800344F0": {
    "vram": 2147697904,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "ai_drive_compute": {
    "vram": 2147698596,
@@ -5072,7 +5072,7 @@
   "func_800354F4": {
    "vram": 2147702004,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "ent_list_setup": {
    "vram": 2147702404,
@@ -5082,12 +5082,12 @@
   "func_80035A10": {
    "vram": 2147703312,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80035B04": {
    "vram": 2147703556,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "update_part_scroll": {
    "vram": 2147703884,
@@ -5102,7 +5102,7 @@
   "func_80036260": {
    "vram": 2147705440,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "smoke_update_particles": {
    "vram": 2147705980,
@@ -5112,22 +5112,22 @@
   "func_8003678C": {
    "vram": 2147706764,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80036C48": {
    "vram": 2147707976,
    "matched_by": "claude-opus-7",
-   "readable": true
+   "readable": false
   },
   "func_80036FD0": {
    "vram": 2147708880,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80036FD8": {
    "vram": 2147708888,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "place_elem_on_line": {
    "vram": 2147709160,
@@ -5137,7 +5137,7 @@
   "func_80037374": {
    "vram": 2147709812,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "draw_car_shadow": {
    "vram": 2147709820,
@@ -5147,17 +5147,17 @@
   "func_800376C8": {
    "vram": 2147710664,
    "matched_by": "W3.claude-sonnet-5-5-low-3",
-   "readable": true
+   "readable": false
   },
   "func_80037A10": {
    "vram": 2147711504,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80037AA4": {
    "vram": 2147711652,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "streamOpenPath": {
    "vram": 2147712484,
@@ -5167,7 +5167,7 @@
   "func_80037E28": {
    "vram": 2147712552,
    "matched_by": "manual-32fac494a96b4720",
-   "readable": true
+   "readable": false
   },
   "streamSetModeByName": {
    "vram": 2147714628,
@@ -5192,7 +5192,7 @@
   "func_800388CC": {
    "vram": 2147715276,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_clear_flag0": {
    "vram": 2147715324,
@@ -5207,12 +5207,12 @@
   "func_80038A24": {
    "vram": 2147715620,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80038A8C": {
    "vram": 2147715724,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "voice_queue_add_slot": {
    "vram": 2147715812,
@@ -5247,12 +5247,12 @@
   "func_80038ED4": {
    "vram": 2147716820,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80038F0C": {
    "vram": 2147716876,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "setSoundEntryTable": {
    "vram": 2147716964,
@@ -5272,7 +5272,7 @@
   "func_8003946C": {
    "vram": 2147718252,
    "matched_by": "manual-97a43a5dcd9b4395",
-   "readable": true
+   "readable": false
   },
   "hud_spawn_position_icons": {
    "vram": 2147718924,
@@ -5287,7 +5287,7 @@
   "func_8003A594": {
    "vram": 2147722644,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "set_display_color": {
    "vram": 2147722964,
@@ -5297,7 +5297,7 @@
   "func_8003A73C": {
    "vram": 2147723068,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "add_label_sprites": {
    "vram": 2147723156,
@@ -5307,7 +5307,7 @@
   "func_8003A9AC": {
    "vram": 2147723692,
    "matched_by": "manual-2251a3a1c0534a21",
-   "readable": true
+   "readable": false
   },
   "format_time_text": {
    "vram": 2147724088,
@@ -5322,7 +5322,7 @@
   "func_8003AD18": {
    "vram": 2147724568,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_update_time_color": {
    "vram": 2147724780,
@@ -5332,7 +5332,7 @@
   "func_8003AE84": {
    "vram": 2147724932,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "orderFindNeighbor": {
    "vram": 2147725048,
@@ -5342,12 +5342,12 @@
   "func_8003AF74": {
    "vram": 2147725172,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003B008": {
    "vram": 2147725320,
    "matched_by": "claude-opus-5",
-   "readable": true
+   "readable": false
   },
   "timer_update_from_time": {
    "vram": 2147725720,
@@ -5387,7 +5387,7 @@
   "func_8003B7BC": {
    "vram": 2147727292,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_update_layout_flags": {
    "vram": 2147727492,
@@ -5402,17 +5402,17 @@
   "func_8003BA58": {
    "vram": 2147727960,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003BA9C": {
    "vram": 2147728028,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003BADC": {
    "vram": 2147728092,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "voice_update_from_cue": {
    "vram": 2147728236,
@@ -5432,12 +5432,12 @@
   "func_8003BEBC": {
    "vram": 2147729084,
    "matched_by": "claude-opus-4",
-   "readable": true
+   "readable": false
   },
   "func_8003C0CC": {
    "vram": 2147729612,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "updateCounterDigits": {
    "vram": 2147730004,
@@ -5452,27 +5452,27 @@
   "func_8003C698": {
    "vram": 2147731096,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003C6D8": {
    "vram": 2147731160,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003C864": {
    "vram": 2147731556,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003C8A4": {
    "vram": 2147731620,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003C968": {
    "vram": 2147731816,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_sync_counter": {
    "vram": 2147732364,
@@ -5507,12 +5507,12 @@
   "func_8003D8F4": {
    "vram": 2147735796,
    "matched_by": "claude-opus-9",
-   "readable": true
+   "readable": false
   },
   "func_8003D9C8": {
    "vram": 2147736008,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "hud_update_slots": {
    "vram": 2147737020,
@@ -5527,22 +5527,22 @@
   "func_8003E0D4": {
    "vram": 2147737812,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003E134": {
    "vram": 2147737908,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003E1BC": {
    "vram": 2147738044,
    "matched_by": "claude-opus-2",
-   "readable": true
+   "readable": false
   },
   "func_8003E3E0": {
    "vram": 2147738592,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "add_gray_label_rows": {
    "vram": 2147738792,
@@ -5552,7 +5552,7 @@
   "func_8003E628": {
    "vram": 2147739176,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_build_slot_sprites": {
    "vram": 2147739352,
@@ -5562,37 +5562,37 @@
   "func_8003ED04": {
    "vram": 2147740932,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003ED94": {
    "vram": 2147741076,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003EE84": {
    "vram": 2147741316,
    "matched_by": "W3.claude-sonnet-1",
-   "readable": true
+   "readable": false
   },
   "func_8003EF20": {
    "vram": 2147741472,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003EFF8": {
    "vram": 2147741688,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003F05C": {
    "vram": 2147741788,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003F11C": {
    "vram": 2147741980,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_update_timer": {
    "vram": 2147742412,
@@ -5602,7 +5602,7 @@
   "func_8003F34C": {
    "vram": 2147742540,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "draw_race_position_sprites": {
    "vram": 2147742652,
@@ -5612,7 +5612,7 @@
   "func_8003F834": {
    "vram": 2147743796,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_spawn_sprite_row": {
    "vram": 2147744584,
@@ -5627,12 +5627,12 @@
   "func_8003FD04": {
    "vram": 2147745028,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8003FD0C": {
    "vram": 2147745036,
    "matched_by": "claude-opus-7",
-   "readable": true
+   "readable": false
   },
   "transform_update_parented_copy7": {
    "vram": 2147745568,
@@ -5647,7 +5647,7 @@
   "func_80040084": {
    "vram": 2147745924,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "nameTableLookup": {
    "vram": 2147746300,
@@ -5672,7 +5672,7 @@
   "func_800405D8": {
    "vram": 2147747288,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "orderSlotCallback": {
    "vram": 2147747476,
@@ -5687,22 +5687,22 @@
   "func_80040718": {
    "vram": 2147747608,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80040770": {
    "vram": 2147747696,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800407B4": {
    "vram": 2147747764,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800407D0": {
    "vram": 2147747792,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "scene_node_update_e": {
    "vram": 2147748960,
@@ -5712,7 +5712,7 @@
   "func_80040CF4": {
    "vram": 2147749108,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "race_draw_views": {
    "vram": 2147750652,
@@ -5722,17 +5722,17 @@
   "func_80041320": {
    "vram": 2147750688,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80041530": {
    "vram": 2147751216,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80041564": {
    "vram": 2147751268,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "findAndReserveObj": {
    "vram": 2147751336,
@@ -5742,17 +5742,17 @@
   "func_800415EC": {
    "vram": 2147751404,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800416E4": {
    "vram": 2147751652,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800416EC": {
    "vram": 2147751660,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "car_queue_phase_step": {
    "vram": 2147752452,
@@ -5767,7 +5767,7 @@
   "func_80041E04": {
    "vram": 2147753476,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "streamOrderInit": {
    "vram": 2147753484,
@@ -5787,12 +5787,12 @@
   "func_80041FF4": {
    "vram": 2147753972,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80042078": {
    "vram": 2147754104,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "obj_setup_pooled_lists": {
    "vram": 2147754404,
@@ -5812,7 +5812,7 @@
   "func_800422C8": {
    "vram": 2147754696,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_link_slot_entries": {
    "vram": 2147754872,
@@ -5842,7 +5842,7 @@
   "func_800424C0": {
    "vram": 2147755200,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "streamProcessList": {
    "vram": 2147755348,
@@ -5872,17 +5872,17 @@
   "func_800427CC": {
    "vram": 2147755980,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80042824": {
    "vram": 2147756068,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800428D0": {
    "vram": 2147756240,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "fillEntryFromTrackRecord": {
    "vram": 2147756388,
@@ -5897,27 +5897,27 @@
   "func_80042A7C": {
    "vram": 2147756668,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80042AB0": {
    "vram": 2147756720,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80042ACC": {
    "vram": 2147756748,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80042B2C": {
    "vram": 2147756844,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80042B84": {
    "vram": 2147756932,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "scene_node_update_f": {
    "vram": 2147757104,
@@ -5927,17 +5927,17 @@
   "func_80042CC4": {
    "vram": 2147757252,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80042D20": {
    "vram": 2147757344,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80042DE0": {
    "vram": 2147757536,
    "matched_by": "W3.claude-sonnet-1",
-   "readable": true
+   "readable": false
   },
   "race_reset": {
    "vram": 2147757888,
@@ -5957,12 +5957,12 @@
   "func_800437B8": {
    "vram": 2147760056,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80043A78": {
    "vram": 2147760760,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "select_step_menu": {
    "vram": 2147762032,
@@ -5972,12 +5972,12 @@
   "func_800446D0": {
    "vram": 2147763920,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800447A0": {
    "vram": 2147764128,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_hierarchy_2": {
    "vram": 2147764240,
@@ -5987,12 +5987,12 @@
   "func_800448A4": {
    "vram": 2147764388,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80044908": {
    "vram": 2147764488,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "car_race_position_update": {
    "vram": 2147765660,
@@ -6007,7 +6007,7 @@
   "func_80045404": {
    "vram": 2147767300,
    "matched_by": "claude-opus-4",
-   "readable": true
+   "readable": false
   },
   "car_race_event_update": {
    "vram": 2147767960,
@@ -6027,17 +6027,17 @@
   "func_80046414": {
    "vram": 2147771412,
    "matched_by": "claude-opus-9",
-   "readable": true
+   "readable": false
   },
   "func_800464B0": {
    "vram": 2147771568,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80046530": {
    "vram": 2147771696,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "updateSfxVolume": {
    "vram": 2147772192,
@@ -6047,17 +6047,17 @@
   "func_80046804": {
    "vram": 2147772420,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "func_800469E0": {
    "vram": 2147772896,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80046AB0": {
    "vram": 2147773104,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_compute_values": {
    "vram": 2147774036,
@@ -6082,7 +6082,7 @@
   "func_800474D0": {
    "vram": 2147775696,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_arm_flush": {
    "vram": 2147775844,
@@ -6092,7 +6092,7 @@
   "func_800475A0": {
    "vram": 2147775904,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "draw_rect_strips": {
    "vram": 2147775972,
@@ -6107,7 +6107,7 @@
   "func_80047C2C": {
    "vram": 2147777580,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_flush_if_pending": {
    "vram": 2147777656,
@@ -6127,7 +6127,7 @@
   "func_80047D78": {
    "vram": 2147777912,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "list_remove_at": {
    "vram": 2147778000,
@@ -6147,7 +6147,7 @@
   "func_80047F3C": {
    "vram": 2147778364,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "asset_list_teardown": {
    "vram": 2147778452,
@@ -6162,17 +6162,17 @@
   "func_800480B0": {
    "vram": 2147778736,
    "matched_by": "claude-opus-3",
-   "readable": true
+   "readable": false
   },
   "func_80048268": {
    "vram": 2147779176,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80048394": {
    "vram": 2147779476,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "drawPanelFill": {
    "vram": 2147780088,
@@ -6182,22 +6182,22 @@
   "func_80048878": {
    "vram": 2147780728,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "func_800489D8": {
    "vram": 2147781080,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80048ADC": {
    "vram": 2147781340,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80048B38": {
    "vram": 2147781432,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "listAppendDefaultNode": {
    "vram": 2147781748,
@@ -6212,7 +6212,7 @@
   "func_80048D4C": {
    "vram": 2147781964,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "order_set_ready_flag": {
    "vram": 2147782868,
@@ -6222,17 +6222,17 @@
   "func_800490F0": {
    "vram": 2147782896,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80049200": {
    "vram": 2147783168,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80049294": {
    "vram": 2147783316,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "init_cars_from_records": {
    "vram": 2147783760,
@@ -6242,7 +6242,7 @@
   "func_800494D4": {
    "vram": 2147783892,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "init_slot_names": {
    "vram": 2147783988,
@@ -6262,7 +6262,7 @@
   "func_80049DB0": {
    "vram": 2147786160,
    "matched_by": "manual-622d10ab08d14404",
-   "readable": true
+   "readable": false
   },
   "updateRaceStart": {
    "vram": 2147786280,
@@ -6272,7 +6272,7 @@
   "func_80049F18": {
    "vram": 2147786520,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "hud_draw_race_panel": {
    "vram": 2147786912,
@@ -6287,7 +6287,7 @@
   "func_8004BEB4": {
    "vram": 2147794612,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "race_ctx_free": {
    "vram": 2147794924,
@@ -6302,17 +6302,17 @@
   "func_8004C088": {
    "vram": 2147795080,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004C0C4": {
    "vram": 2147795140,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004C100": {
    "vram": 2147795200,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "drawQuadEdges": {
    "vram": 2147795380,
@@ -6327,17 +6327,17 @@
   "func_8004C370": {
    "vram": 2147795824,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004C4D0": {
    "vram": 2147796176,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004C5BC": {
    "vram": 2147796412,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "object_list_release": {
    "vram": 2147796584,
@@ -6347,22 +6347,22 @@
   "func_8004C700": {
    "vram": 2147796736,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004C794": {
    "vram": 2147796884,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004C7B8": {
    "vram": 2147796920,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004C7F0": {
    "vram": 2147796976,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_release_list": {
    "vram": 2147797044,
@@ -6387,17 +6387,17 @@
   "func_8004CEB4": {
    "vram": 2147798708,
    "matched_by": "claude-opus-6",
-   "readable": true
+   "readable": false
   },
   "func_8004CF7C": {
    "vram": 2147798908,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004D08C": {
    "vram": 2147799180,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "draw_item_bar": {
    "vram": 2147799464,
@@ -6417,7 +6417,7 @@
   "func_8004D414": {
    "vram": 2147800084,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "updatePathDirection": {
    "vram": 2147800280,
@@ -6432,7 +6432,7 @@
   "func_8004D7D4": {
    "vram": 2147801044,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "assignEntryIndices": {
    "vram": 2147801904,
@@ -6442,32 +6442,32 @@
   "func_8004DC50": {
    "vram": 2147802192,
    "matched_by": "claude-opus-7",
-   "readable": true
+   "readable": false
   },
   "func_8004E000": {
    "vram": 2147803136,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004E094": {
    "vram": 2147803284,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "func_8004E18C": {
    "vram": 2147803532,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004E218": {
    "vram": 2147803672,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004E224": {
    "vram": 2147803684,
    "matched_by": "W3.claude-sonnet-5-5-low-3",
-   "readable": true
+   "readable": false
   },
   "transform_update_parented_copy8": {
    "vram": 2147804352,
@@ -6477,32 +6477,32 @@
   "func_8004E554": {
    "vram": 2147804500,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004E5B0": {
    "vram": 2147804592,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "func_8004ECA8": {
    "vram": 2147806376,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004ED08": {
    "vram": 2147806472,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8004EF40": {
    "vram": 2147807040,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "func_8004F27C": {
    "vram": 2147807868,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_hierarchy_5": {
    "vram": 2147808048,
@@ -6512,7 +6512,7 @@
   "func_8004F3C4": {
    "vram": 2147808196,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "objSetStateFromMode": {
    "vram": 2147808444,
@@ -6527,7 +6527,7 @@
   "func_8004F54C": {
    "vram": 2147808588,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "race_entries_clear": {
    "vram": 2147808604,
@@ -6542,7 +6542,7 @@
   "func_8004F89C": {
    "vram": 2147809436,
    "matched_by": "claude-opus-9",
-   "readable": true
+   "readable": false
   },
   "car_slot_reset": {
    "vram": 2147810404,
@@ -6557,12 +6557,12 @@
   "func_8004FD5C": {
    "vram": 2147810652,
    "matched_by": "W3.claude-opus-5-5-1",
-   "readable": true
+   "readable": false
   },
   "func_80050048": {
    "vram": 2147811400,
    "matched_by": "W3.claude-sonnet-5-5-low-3",
-   "readable": true
+   "readable": false
   },
   "seq_next_entry": {
    "vram": 2147812052,
@@ -6587,12 +6587,12 @@
   "func_80050AB8": {
    "vram": 2147814072,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80050B38": {
    "vram": 2147814200,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_reset_state_bytes": {
    "vram": 2147814868,
@@ -6602,32 +6602,32 @@
   "func_80050DF4": {
    "vram": 2147814900,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80050F08": {
    "vram": 2147815176,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80050FC4": {
    "vram": 2147815364,
    "matched_by": "claude-opus-5",
-   "readable": true
+   "readable": false
   },
   "func_80051404": {
    "vram": 2147816452,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005147C": {
    "vram": 2147816572,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800515D0": {
    "vram": 2147816912,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "race_check_finish": {
    "vram": 2147817148,
@@ -6637,7 +6637,7 @@
   "func_80051860": {
    "vram": 2147817568,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_setup_texture_pack": {
    "vram": 2147817716,
@@ -6652,7 +6652,7 @@
   "func_80051994": {
    "vram": 2147817876,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "hud_draw_panel": {
    "vram": 2147818768,
@@ -6672,32 +6672,32 @@
   "func_80052108": {
    "vram": 2147819784,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80052194": {
    "vram": 2147819924,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80052224": {
    "vram": 2147820068,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800522B0": {
    "vram": 2147820208,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005235C": {
    "vram": 2147820380,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800523EC": {
    "vram": 2147820524,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "text_table_load": {
    "vram": 2147820568,
@@ -6712,57 +6712,57 @@
   "func_80052644": {
    "vram": 2147821124,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80052650": {
    "vram": 2147821136,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800526E4": {
    "vram": 2147821284,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "func_80052844": {
    "vram": 2147821636,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800528A4": {
    "vram": 2147821732,
    "matched_by": "claude-opus-9",
-   "readable": true
+   "readable": false
   },
   "func_800529F0": {
    "vram": 2147822064,
    "matched_by": "manual-a2a1c1ed74a140e7",
-   "readable": true
+   "readable": false
   },
   "func_80052BB0": {
    "vram": 2147822512,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80052C10": {
    "vram": 2147822608,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80052C18": {
    "vram": 2147822616,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80052C7C": {
    "vram": 2147822716,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80052CF4": {
    "vram": 2147822836,
    "matched_by": "W3.claude-sonnet-5-5-low-4",
-   "readable": true
+   "readable": false
   },
   "transform_update_hierarchy_6": {
    "vram": 2147823104,
@@ -6772,7 +6772,7 @@
   "func_80052E94": {
    "vram": 2147823252,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "update_record_entries": {
    "vram": 2147823520,
@@ -6782,7 +6782,7 @@
   "func_8005322C": {
    "vram": 2147824172,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "update_records": {
    "vram": 2147824512,
@@ -6797,7 +6797,7 @@
   "func_80053784": {
    "vram": 2147825540,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "records_restore_from_order": {
    "vram": 2147826296,
@@ -6822,27 +6822,27 @@
   "func_80053F44": {
    "vram": 2147827524,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "func_800540A0": {
    "vram": 2147827872,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "func_800544D4": {
    "vram": 2147828948,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800545E4": {
    "vram": 2147829220,
    "matched_by": "claude-opus-2",
-   "readable": true
+   "readable": false
   },
   "func_80054740": {
    "vram": 2147829568,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "clearRaceData": {
    "vram": 2147829816,
@@ -6877,7 +6877,7 @@
   "func_80055378": {
    "vram": 2147832696,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hiscore_refresh_all": {
    "vram": 2147832704,
@@ -6897,27 +6897,27 @@
   "func_80055424": {
    "vram": 2147832868,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800555A0": {
    "vram": 2147833248,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800556BC": {
    "vram": 2147833532,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800556C4": {
    "vram": 2147833540,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80055738": {
    "vram": 2147833656,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_release_block": {
    "vram": 2147833772,
@@ -6932,27 +6932,27 @@
   "func_80055904": {
    "vram": 2147834116,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "func_80055B1C": {
    "vram": 2147834652,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80055D18": {
    "vram": 2147835160,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "func_80055EE8": {
    "vram": 2147835624,
    "matched_by": "W3.permuter-1083",
-   "readable": true
+   "readable": false
   },
   "func_800560E0": {
    "vram": 2147836128,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "updateMaxExtent": {
    "vram": 2147836412,
@@ -6962,7 +6962,7 @@
   "func_800562D0": {
    "vram": 2147836624,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "emit_model_verts": {
    "vram": 2147836828,
@@ -7007,12 +7007,12 @@
   "func_80056F8C": {
    "vram": 2147839884,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80056FE4": {
    "vram": 2147839972,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "sort_partition": {
    "vram": 2147840020,
@@ -7032,12 +7032,12 @@
   "func_800572A0": {
    "vram": 2147840672,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80057334": {
    "vram": 2147840820,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "buildFlagMasks": {
    "vram": 2147841168,
@@ -7057,7 +7057,7 @@
   "func_80057810": {
    "vram": 2147842064,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "object_free_blocks": {
    "vram": 2147842272,
@@ -7077,7 +7077,7 @@
   "func_80057998": {
    "vram": 2147842456,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_state_free": {
    "vram": 2147842732,
@@ -7087,12 +7087,12 @@
   "func_80057B40": {
    "vram": 2147842880,
    "matched_by": "manual-0d351f8162ef4d61",
-   "readable": true
+   "readable": false
   },
   "func_80057D5C": {
    "vram": 2147843420,
    "matched_by": "manual-0d351f8162ef4d61",
-   "readable": true
+   "readable": false
   },
   "select_group_set_value": {
    "vram": 2147844156,
@@ -7107,7 +7107,7 @@
   "func_80058190": {
    "vram": 2147844496,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "car_hud_add_if_room": {
    "vram": 2147844556,
@@ -7152,22 +7152,22 @@
   "func_800585DC": {
    "vram": 2147845596,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005861C": {
    "vram": 2147845660,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80058674": {
    "vram": 2147845748,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800586A0": {
    "vram": 2147845792,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_add_car_if_ready": {
    "vram": 2147845836,
@@ -7182,7 +7182,7 @@
   "func_800588E0": {
    "vram": 2147846368,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_request_refresh": {
    "vram": 2147846408,
@@ -7192,7 +7192,7 @@
   "func_8005891C": {
    "vram": 2147846428,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_copy_entry_name": {
    "vram": 2147847052,
@@ -7212,22 +7212,22 @@
   "func_80058C04": {
    "vram": 2147847172,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80058E28": {
    "vram": 2147847720,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "func_8005914C": {
    "vram": 2147848524,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80059154": {
    "vram": 2147848532,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "selectStateSyncFromOrder": {
    "vram": 2147848640,
@@ -7237,7 +7237,7 @@
   "func_800591E4": {
    "vram": 2147848676,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_get_entry": {
    "vram": 2147848876,
@@ -7257,7 +7257,7 @@
   "func_8005937C": {
    "vram": 2147849084,
    "matched_by": "manual-0d351f8162ef4d61",
-   "readable": true
+   "readable": false
   },
   "select_copy_entry_state": {
    "vram": 2147849212,
@@ -7302,7 +7302,7 @@
   "func_80059A60": {
    "vram": 2147850848,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "selectStateSetDefaults": {
    "vram": 2147852160,
@@ -7312,7 +7312,7 @@
   "func_80059FB4": {
    "vram": 2147852212,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_clear_entry_flag2": {
    "vram": 2147852300,
@@ -7332,12 +7332,12 @@
   "func_8005A100": {
    "vram": 2147852544,
    "matched_by": "manual-0d351f8162ef4d61",
-   "readable": true
+   "readable": false
   },
   "func_8005A2D0": {
    "vram": 2147853008,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "selectStateReset": {
    "vram": 2147853044,
@@ -7362,7 +7362,7 @@
   "func_8005A3BC": {
    "vram": 2147853244,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "select_countdown_tick": {
    "vram": 2147853348,
@@ -7397,7 +7397,7 @@
   "func_8005A5D4": {
    "vram": 2147853780,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "select_read_entry_fields": {
    "vram": 2147853844,
@@ -7407,7 +7407,7 @@
   "func_8005A654": {
    "vram": 2147853908,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "select_get_entry_handler": {
    "vram": 2147853960,
@@ -7442,12 +7442,12 @@
   "func_8005A764": {
    "vram": 2147854180,
    "matched_by": "manual-0d351f8162ef4d61",
-   "readable": true
+   "readable": false
   },
   "func_8005A790": {
    "vram": 2147854224,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "records_mode_update": {
    "vram": 2147857324,
@@ -7457,7 +7457,7 @@
   "func_8005B6A8": {
    "vram": 2147858088,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "renderTwoPasses": {
    "vram": 2147858992,
@@ -7472,7 +7472,7 @@
   "func_8005BB5C": {
    "vram": 2147859292,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_clear_slots": {
    "vram": 2147859552,
@@ -7482,7 +7482,7 @@
   "func_8005BCD4": {
    "vram": 2147859668,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_propagate_values": {
    "vram": 2147860712,
@@ -7497,7 +7497,7 @@
   "func_8005C1C0": {
    "vram": 2147860928,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_league_setup": {
    "vram": 2147861076,
@@ -7517,17 +7517,17 @@
   "func_8005D4A4": {
    "vram": 2147865764,
    "matched_by": "W3.claude-sonnet-1",
-   "readable": true
+   "readable": false
   },
   "func_8005D844": {
    "vram": 2147866692,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005D84C": {
    "vram": 2147866700,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_league_hud_setup": {
    "vram": 2147866708,
@@ -7547,17 +7547,17 @@
   "func_8005D8B0": {
    "vram": 2147866800,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005D958": {
    "vram": 2147866968,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005D96C": {
    "vram": 2147866988,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_reset_text_state": {
    "vram": 2147867676,
@@ -7567,12 +7567,12 @@
   "func_8005DC40": {
    "vram": 2147867712,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "func_8005DD2C": {
    "vram": 2147867948,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "enterSelectState": {
    "vram": 2147868616,
@@ -7617,7 +7617,7 @@
   "func_8005E2F0": {
    "vram": 2147869424,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_reset_with_flags": {
    "vram": 2147869480,
@@ -7627,12 +7627,12 @@
   "func_8005E360": {
    "vram": 2147869536,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005E38C": {
    "vram": 2147869580,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_reset_all": {
    "vram": 2147869808,
@@ -7642,7 +7642,7 @@
   "func_8005E49C": {
    "vram": 2147869852,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "order_set_timeout": {
    "vram": 2147870348,
@@ -7652,7 +7652,7 @@
   "func_8005E6AC": {
    "vram": 2147870380,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "select_reset_request_cb": {
    "vram": 2147870616,
@@ -7667,7 +7667,7 @@
   "func_8005E7F8": {
    "vram": 2147870712,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_touch_first_entry": {
    "vram": 2147870752,
@@ -7687,12 +7687,12 @@
   "func_8005E8B0": {
    "vram": 2147870896,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005E928": {
    "vram": 2147871016,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "selectSetCallbacks": {
    "vram": 2147871196,
@@ -7702,17 +7702,17 @@
   "func_8005EA28": {
    "vram": 2147871272,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005EB48": {
    "vram": 2147871560,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "func_8005ED88": {
    "vram": 2147872136,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_free_all": {
    "vram": 2147872308,
@@ -7722,7 +7722,7 @@
   "func_8005EE50": {
    "vram": 2147872336,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "rampFloatToOne": {
    "vram": 2147872716,
@@ -7737,17 +7737,17 @@
   "func_8005F050": {
    "vram": 2147872848,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005F0A4": {
    "vram": 2147872932,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005F0F8": {
    "vram": 2147873016,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_clamp_speed_cb": {
    "vram": 2147873052,
@@ -7767,12 +7767,12 @@
   "func_8005F188": {
    "vram": 2147873160,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005F1D4": {
    "vram": 2147873236,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "slot_cycle_selection": {
    "vram": 2147873308,
@@ -7782,12 +7782,12 @@
   "func_8005F258": {
    "vram": 2147873368,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005F290": {
    "vram": 2147873424,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "selectStepBack": {
    "vram": 2147873552,
@@ -7807,17 +7807,17 @@
   "func_8005F430": {
    "vram": 2147873840,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005F460": {
    "vram": 2147873888,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005F53C": {
    "vram": 2147874108,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_label_state_enter": {
    "vram": 2147874172,
@@ -7827,12 +7827,12 @@
   "func_8005F5BC": {
    "vram": 2147874236,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005F5C4": {
    "vram": 2147874244,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "select_hook_callbacks": {
    "vram": 2147875472,
@@ -7862,7 +7862,7 @@
   "func_8005FE80": {
    "vram": 2147876480,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "toggleStreamFlag200": {
    "vram": 2147876560,
@@ -7872,22 +7872,22 @@
   "func_8005FF20": {
    "vram": 2147876640,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005FF70": {
    "vram": 2147876720,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8005FFE0": {
    "vram": 2147876832,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80060054": {
    "vram": 2147876948,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_update_car_mask": {
    "vram": 2147877072,
@@ -7897,12 +7897,12 @@
   "func_80060178": {
    "vram": 2147877240,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800601B4": {
    "vram": 2147877300,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "toggle_slot_sel_bit4": {
    "vram": 2147877380,
@@ -7912,12 +7912,12 @@
   "func_80060254": {
    "vram": 2147877460,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800602A4": {
    "vram": 2147877540,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "classifyStreamCode": {
    "vram": 2147877620,
@@ -7947,17 +7947,17 @@
   "func_800616D8": {
    "vram": 2147882712,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80061740": {
    "vram": 2147882816,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006185C": {
    "vram": 2147883100,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "loadTexturePacks": {
    "vram": 2147884472,
@@ -7972,7 +7972,7 @@
   "func_80061F34": {
    "vram": 2147884852,
    "matched_by": "W3.claude-opus-5-5-2",
-   "readable": true
+   "readable": false
   },
   "select_stream_char": {
    "vram": 2147885132,
@@ -7992,12 +7992,12 @@
   "func_80062304": {
    "vram": 2147885828,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "func_80062334": {
    "vram": 2147885876,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "scene_node_update_h": {
    "vram": 2147885936,
@@ -8012,12 +8012,12 @@
   "func_80062B70": {
    "vram": 2147887984,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80062C48": {
    "vram": 2147888200,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stepStreamSlot": {
    "vram": 2147888284,
@@ -8032,27 +8032,27 @@
   "func_80062D6C": {
    "vram": 2147888492,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80062DF4": {
    "vram": 2147888628,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80062E68": {
    "vram": 2147888744,
    "matched_by": "W3.claude-sonnet-5-5-low-2",
-   "readable": true
+   "readable": false
   },
   "func_80063104": {
    "vram": 2147889412,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800631A4": {
    "vram": 2147889572,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_install_callbacks": {
    "vram": 2147889700,
@@ -8067,7 +8067,7 @@
   "func_80063328": {
    "vram": 2147889960,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "InitRaceHud": {
    "vram": 2147890592,
@@ -8087,7 +8087,7 @@
   "func_80063C60": {
    "vram": 2147892320,
    "matched_by": "claude-opus-3",
-   "readable": true
+   "readable": false
   },
   "record_cycle_next_option": {
    "vram": 2147892636,
@@ -8097,7 +8097,7 @@
   "func_80063EC8": {
    "vram": 2147892936,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_state_reset": {
    "vram": 2147893100,
@@ -8112,7 +8112,7 @@
   "func_8006425C": {
    "vram": 2147893852,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_init_flags": {
    "vram": 2147893880,
@@ -8127,7 +8127,7 @@
   "func_800642F8": {
    "vram": 2147894008,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_exit_to_race": {
    "vram": 2147894144,
@@ -8137,17 +8137,17 @@
   "func_800643F0": {
    "vram": 2147894256,
    "matched_by": "W3.claude-sonnet-1",
-   "readable": true
+   "readable": false
   },
   "func_80064504": {
    "vram": 2147894532,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80064600": {
    "vram": 2147894784,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_setup_league_hooks": {
    "vram": 2147894932,
@@ -8157,7 +8157,7 @@
   "func_80064E48": {
    "vram": 2147896904,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_draw_counter_text": {
    "vram": 2147896912,
@@ -8172,12 +8172,12 @@
   "func_80064F04": {
    "vram": 2147897092,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80064F88": {
    "vram": 2147897224,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stubReturnOne": {
    "vram": 2147897232,
@@ -8187,7 +8187,7 @@
   "func_80064F98": {
    "vram": 2147897240,
    "matched_by": "claude-opus-low-2",
-   "readable": true
+   "readable": false
   },
   "select_screen_setup": {
    "vram": 2147898540,
@@ -8197,7 +8197,7 @@
   "func_8006552C": {
    "vram": 2147898668,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "league_season_setup": {
    "vram": 2147898732,
@@ -8207,12 +8207,12 @@
   "func_80065860": {
    "vram": 2147899488,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80065C04": {
    "vram": 2147900420,
    "matched_by": "claude-opus-7",
-   "readable": true
+   "readable": false
   },
   "streamStepCountdown": {
    "vram": 2147900780,
@@ -8227,17 +8227,17 @@
   "func_80065E40": {
    "vram": 2147900992,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80065F28": {
    "vram": 2147901224,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80065F9C": {
    "vram": 2147901340,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "init_stage_screen": {
    "vram": 2147901500,
@@ -8247,17 +8247,17 @@
   "func_800662A8": {
    "vram": 2147902120,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006632C": {
    "vram": 2147902252,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80066384": {
    "vram": 2147902340,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_shutdown_pending_stub": {
    "vram": 2147902576,
@@ -8287,12 +8287,12 @@
   "func_80066634": {
    "vram": 2147903028,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80066B88": {
    "vram": 2147904392,
    "matched_by": "claude-opus-4",
-   "readable": true
+   "readable": false
   },
   "select_init_screen": {
    "vram": 2147905056,
@@ -8302,7 +8302,7 @@
   "func_80066EBC": {
    "vram": 2147905212,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_advance_slot": {
    "vram": 2147905316,
@@ -8347,12 +8347,12 @@
   "func_800671A0": {
    "vram": 2147905952,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80067248": {
    "vram": 2147906120,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "toggle_selected_record": {
    "vram": 2147906256,
@@ -8372,7 +8372,7 @@
   "func_80067474": {
    "vram": 2147906676,
    "matched_by": "W3.claude-sonnet-5-5-low-4",
-   "readable": true
+   "readable": false
   },
   "select_anim_step": {
    "vram": 2147907048,
@@ -8382,27 +8382,27 @@
   "func_80067644": {
    "vram": 2147907140,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800676A0": {
    "vram": 2147907232,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800677E8": {
    "vram": 2147907560,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006786C": {
    "vram": 2147907692,
    "matched_by": "claude-opus-4",
-   "readable": true
+   "readable": false
   },
   "func_800679D8": {
    "vram": 2147908056,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "draw_name_entry_wheel": {
    "vram": 2147908292,
@@ -8417,12 +8417,12 @@
   "func_80068130": {
    "vram": 2147909936,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800683CC": {
    "vram": 2147910604,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_reset_group0": {
    "vram": 2147910848,
@@ -8432,7 +8432,7 @@
   "func_800684F4": {
    "vram": 2147910900,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_clear_group0": {
    "vram": 2147911104,
@@ -8467,22 +8467,22 @@
   "func_80068C78": {
    "vram": 2147912824,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80068CA4": {
    "vram": 2147912868,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80068CD4": {
    "vram": 2147912916,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80068D9C": {
    "vram": 2147913116,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_mark_pending": {
    "vram": 2147913308,
@@ -8507,42 +8507,42 @@
   "func_80069158": {
    "vram": 2147914072,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800693CC": {
    "vram": 2147914700,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80069424": {
    "vram": 2147914788,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006951C": {
    "vram": 2147915036,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800695D0": {
    "vram": 2147915216,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80069648": {
    "vram": 2147915336,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80069690": {
    "vram": 2147915408,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80069734": {
    "vram": 2147915572,
    "matched_by": "claude-opus-7",
-   "readable": true
+   "readable": false
   },
   "transform_update_hierarchy_7": {
    "vram": 2147916000,
@@ -8552,12 +8552,12 @@
   "func_80069974": {
    "vram": 2147916148,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800699E4": {
    "vram": 2147916260,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_screen_draw": {
    "vram": 2147916296,
@@ -8592,7 +8592,7 @@
   "func_8006AAAC": {
    "vram": 2147920556,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "scene_copy_pixels_strided": {
    "vram": 2147920748,
@@ -8602,27 +8602,27 @@
   "func_8006AC04": {
    "vram": 2147920900,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006ADA0": {
    "vram": 2147921312,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006AE34": {
    "vram": 2147921460,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006AFC0": {
    "vram": 2147921856,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006B02C": {
    "vram": 2147921964,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_slot_select_prev": {
    "vram": 2147922112,
@@ -8632,12 +8632,12 @@
   "func_8006B150": {
    "vram": 2147922256,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006B220": {
    "vram": 2147922464,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_slot_advance": {
    "vram": 2147922668,
@@ -8647,17 +8647,17 @@
   "func_8006B380": {
    "vram": 2147922816,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006B410": {
    "vram": 2147922960,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006B4A4": {
    "vram": 2147923108,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_pick_next_state": {
    "vram": 2147923252,
@@ -8667,7 +8667,7 @@
   "func_8006B664": {
    "vram": 2147923556,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_hierarchy_8": {
    "vram": 2147923776,
@@ -8677,7 +8677,7 @@
   "func_8006B7D4": {
    "vram": 2147923924,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "race_reset_and_save": {
    "vram": 2147924164,
@@ -8687,12 +8687,12 @@
   "func_8006B924": {
    "vram": 2147924260,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006B9E0": {
    "vram": 2147924448,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "build_record_entry": {
    "vram": 2147924548,
@@ -8702,7 +8702,7 @@
   "func_8006BE50": {
    "vram": 2147925584,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "record_put_glyphs": {
    "vram": 2147925808,
@@ -8727,7 +8727,7 @@
   "func_8006C780": {
    "vram": 2147927936,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "UpdateChannelDeltas": {
    "vram": 2147928476,
@@ -8737,12 +8737,12 @@
   "func_8006CB9C": {
    "vram": 2147928988,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006CCD0": {
    "vram": 2147929296,
    "matched_by": "W3.claude-sonnet-5-5-max-1",
-   "readable": true
+   "readable": false
   },
   "update_split_deltas": {
    "vram": 2147929628,
@@ -8752,7 +8752,7 @@
   "func_8006CF7C": {
    "vram": 2147929980,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "pack_tile_rows": {
    "vram": 2147930380,
@@ -8807,7 +8807,7 @@
   "func_8006ECB4": {
    "vram": 2147937460,
    "matched_by": "W3.claude-opus-5-5-1",
-   "readable": true
+   "readable": false
   },
   "unpackRecord": {
    "vram": 2147937852,
@@ -8827,12 +8827,12 @@
   "func_8006F3C0": {
    "vram": 2147939264,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "func_8006F424": {
    "vram": 2147939364,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "glyph_record_reset": {
    "vram": 2147939496,
@@ -8842,7 +8842,7 @@
   "func_8006F5B0": {
    "vram": 2147939760,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_header_is_valid": {
    "vram": 2147939816,
@@ -8852,12 +8852,12 @@
   "func_8006F628": {
    "vram": 2147939880,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8006F69C": {
    "vram": 2147939996,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "save_race_to_pak": {
    "vram": 2147940188,
@@ -8882,7 +8882,7 @@
   "func_8006F8E0": {
    "vram": 2147940576,
    "matched_by": "claude-haiku-5-5-14",
-   "readable": true
+   "readable": false
   },
   "stream_refresh_car_flags": {
    "vram": 2147941004,
@@ -8907,17 +8907,17 @@
   "func_80070630": {
    "vram": 2147943984,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80070750": {
    "vram": 2147944272,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800707D0": {
    "vram": 2147944400,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "slot7ToggleSelected": {
    "vram": 2147944476,
@@ -8927,7 +8927,7 @@
   "func_80070864": {
    "vram": 2147944548,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "InitSelectHandlers": {
    "vram": 2147944556,
@@ -8942,7 +8942,7 @@
   "func_800708F4": {
    "vram": 2147944692,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_refresh_entry": {
    "vram": 2147945012,
@@ -8962,12 +8962,12 @@
   "func_80070B70": {
    "vram": 2147945328,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80070BC8": {
    "vram": 2147945416,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "finish_race_results": {
    "vram": 2147945524,
@@ -8982,7 +8982,7 @@
   "func_80070FE4": {
    "vram": 2147946468,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_state_reset_b": {
    "vram": 2147946540,
@@ -9007,32 +9007,32 @@
   "func_800718F4": {
    "vram": 2147948788,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80071978": {
    "vram": 2147948920,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80071A0C": {
    "vram": 2147949068,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80071A48": {
    "vram": 2147949128,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80071B3C": {
    "vram": 2147949372,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80071E08": {
    "vram": 2147950088,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_mark_refresh": {
    "vram": 2147950132,
@@ -9042,7 +9042,7 @@
   "func_80071E74": {
    "vram": 2147950196,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_screen_enter": {
    "vram": 2147950260,
@@ -9062,12 +9062,12 @@
   "func_80072018": {
    "vram": 2147950616,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80072090": {
    "vram": 2147950736,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "select_init_handlers": {
    "vram": 2147951228,
@@ -9082,7 +9082,7 @@
   "func_80072364": {
    "vram": 2147951460,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "selectEnterPhase3": {
    "vram": 2147951704,
@@ -9092,12 +9092,12 @@
   "func_800724A4": {
    "vram": 2147951780,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80072984": {
    "vram": 2147953028,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_hierarchy_10": {
    "vram": 2147953664,
@@ -9107,22 +9107,22 @@
   "func_80072C94": {
    "vram": 2147953812,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007301C": {
    "vram": 2147954716,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80073108": {
    "vram": 2147954952,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80073320": {
    "vram": 2147955488,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "draw_panel_quad": {
    "vram": 2147955836,
@@ -9132,17 +9132,17 @@
   "func_800735D0": {
    "vram": 2147956176,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80073640": {
    "vram": 2147956288,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80073708": {
    "vram": 2147956488,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "draw_select_screen_options": {
    "vram": 2147957604,
@@ -9177,7 +9177,7 @@
   "func_80076E7C": {
    "vram": 2147970684,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_list_free": {
    "vram": 2147970916,
@@ -9192,7 +9192,7 @@
   "func_80077054": {
    "vram": 2147971156,
    "matched_by": "W3.claude-sonnet-1",
-   "readable": true
+   "readable": false
   },
   "order_next_entry_send": {
    "vram": 2147971604,
@@ -9202,7 +9202,7 @@
   "func_80077280": {
    "vram": 2147971712,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_draw_track_panel": {
    "vram": 2147972900,
@@ -9212,27 +9212,27 @@
   "func_80077FA8": {
    "vram": 2147975080,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "func_80078018": {
    "vram": 2147975192,
    "matched_by": "claude-opus-3",
-   "readable": true
+   "readable": false
   },
   "func_80078338": {
    "vram": 2147975992,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800783A8": {
    "vram": 2147976104,
    "matched_by": "claude-opus-9",
-   "readable": true
+   "readable": false
   },
   "func_80078724": {
    "vram": 2147976996,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80078760": {
    "vram": 2147977056,
@@ -9257,7 +9257,7 @@
   "func_8007A01C": {
    "vram": 2147983388,
    "matched_by": "claude-opus-5",
-   "readable": true
+   "readable": false
   },
   "select_state_init_hooks": {
    "vram": 2147983948,
@@ -9267,7 +9267,7 @@
   "func_8007A29C": {
    "vram": 2147984028,
    "matched_by": "manual-4b5e522973654a6d",
-   "readable": true
+   "readable": false
   },
   "UpdateSelectedEntry": {
    "vram": 2147985032,
@@ -9282,47 +9282,47 @@
   "func_8007A794": {
    "vram": 2147985300,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007A7D0": {
    "vram": 2147985360,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007A9A8": {
    "vram": 2147985832,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007AA94": {
    "vram": 2147986068,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007AAFC": {
    "vram": 2147986172,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007AC68": {
    "vram": 2147986536,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007ACE0": {
    "vram": 2147986656,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007AD68": {
    "vram": 2147986792,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "func_8007B0B8": {
    "vram": 2147987640,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "transform_update_parented_copy14": {
    "vram": 2147987824,
@@ -9352,12 +9352,12 @@
   "func_8007BA1C": {
    "vram": 2147990044,
    "matched_by": "claude-opus-5",
-   "readable": true
+   "readable": false
   },
   "func_8007BD30": {
    "vram": 2147990832,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "hud_draw_air_stats": {
    "vram": 2147990980,
@@ -9367,7 +9367,7 @@
   "func_8007C3E0": {
    "vram": 2147992544,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_check_buttons": {
    "vram": 2147992944,
@@ -9402,12 +9402,12 @@
   "func_8007EBF4": {
    "vram": 2148002804,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "func_8007ED48": {
    "vram": 2148003144,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "heapFreeBlock": {
    "vram": 2148003484,
@@ -9417,7 +9417,7 @@
   "func_8007EF5C": {
    "vram": 2148003676,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "heapQueryFreeSize": {
    "vram": 2148003920,
@@ -9427,7 +9427,7 @@
   "func_8007F12C": {
    "vram": 2148004140,
    "matched_by": "permuter-1578",
-   "readable": true
+   "readable": false
   },
   "stream_callback_stub": {
    "vram": 2148004464,
@@ -9442,7 +9442,7 @@
   "func_8007F38C": {
    "vram": 2148004748,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "msg_list_send_all": {
    "vram": 2148004756,
@@ -9457,7 +9457,7 @@
   "func_8007F490": {
    "vram": 2148005008,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "taskOpen": {
    "vram": 2148005092,
@@ -9467,7 +9467,7 @@
   "func_8007F634": {
    "vram": 2148005428,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "taskRecvMsg": {
    "vram": 2148005600,
@@ -9477,7 +9477,7 @@
   "func_8007F73C": {
    "vram": 2148005692,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "orderSendMsgToSlot": {
    "vram": 2148005784,
@@ -9492,7 +9492,7 @@
   "func_8007F820": {
    "vram": 2148005920,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "heapInitBlock": {
    "vram": 2148005928,
@@ -9512,7 +9512,7 @@
   "func_8007F910": {
    "vram": 2148006160,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_setup_links": {
    "vram": 2148006276,
@@ -9527,12 +9527,12 @@
   "func_8007F9D4": {
    "vram": 2148006356,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007F9FC": {
    "vram": 2148006396,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_buffers_ready": {
    "vram": 2148006436,
@@ -9542,12 +9542,12 @@
   "func_8007FA70": {
    "vram": 2148006512,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007FB34": {
    "vram": 2148006708,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "create_thread_on_ctx": {
    "vram": 2148006716,
@@ -9557,12 +9557,12 @@
   "func_8007FBE4": {
    "vram": 2148006884,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8007FC14": {
    "vram": 2148006932,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "GfxTaskThread": {
    "vram": 2148006980,
@@ -9572,7 +9572,7 @@
   "func_8007FE1C": {
    "vram": 2148007452,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "boot_start": {
    "vram": 2148007744,
@@ -9582,7 +9582,7 @@
   "func_8007FF9C": {
    "vram": 2148007836,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "debug_printf_stub": {
    "vram": 2148008024,
@@ -9592,7 +9592,7 @@
   "func_80080070": {
    "vram": 2148008048,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_start_check": {
    "vram": 2148008064,
@@ -9602,7 +9602,7 @@
   "func_800800D0": {
    "vram": 2148008144,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "listAppendNode": {
    "vram": 2148008208,
@@ -9672,12 +9672,12 @@
   "func_80080514": {
    "vram": 2148009236,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80080570": {
    "vram": 2148009328,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "heap_region_init": {
    "vram": 2148009472,
@@ -9707,7 +9707,7 @@
   "func_80080DF8": {
    "vram": 2148011512,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "heapMaxFreeSize": {
    "vram": 2148011680,
@@ -9722,12 +9722,12 @@
   "func_80080F68": {
    "vram": 2148011880,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80080F90": {
    "vram": 2148011920,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "heap_alloc_chunk": {
    "vram": 2148011960,
@@ -9737,7 +9737,7 @@
   "func_80080FE0": {
    "vram": 2148012000,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "heap_alloc_default": {
    "vram": 2148012040,
@@ -9747,12 +9747,12 @@
   "func_80081030": {
    "vram": 2148012080,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80081038": {
    "vram": 2148012088,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "dmaCopyChunks": {
    "vram": 2148012096,
@@ -9772,7 +9772,7 @@
   "func_80081260": {
    "vram": 2148012640,
    "matched_by": "claude-opus-4",
-   "readable": true
+   "readable": false
   },
   "nameNodeFind": {
    "vram": 2148013168,
@@ -9782,12 +9782,12 @@
   "func_800814F8": {
    "vram": 2148013304,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80081514": {
    "vram": 2148013332,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "resolve_path": {
    "vram": 2148013376,
@@ -9797,7 +9797,7 @@
   "func_80081664": {
    "vram": 2148013668,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "str_compare_fold": {
    "vram": 2148013724,
@@ -9812,7 +9812,7 @@
   "func_8008188C": {
    "vram": 2148014220,
    "matched_by": "you",
-   "readable": true
+   "readable": false
   },
   "streamLoadRecord": {
    "vram": 2148014516,
@@ -9847,7 +9847,7 @@
   "func_80081C30": {
    "vram": 2148015152,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "allocate_stream_entry": {
    "vram": 2148015440,
@@ -9857,7 +9857,7 @@
   "func_80081D8C": {
    "vram": 2148015500,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "order_sync_stream_pos": {
    "vram": 2148015628,
@@ -9877,7 +9877,7 @@
   "func_800821A4": {
    "vram": 2148016548,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "order_stream_read_block": {
    "vram": 2148016784,
@@ -9912,7 +9912,7 @@
   "func_80082438": {
    "vram": 2148017208,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "tree_find_node": {
    "vram": 2148017408,
@@ -9937,7 +9937,7 @@
   "func_800826DC": {
    "vram": 2148017884,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_build_path_tree": {
    "vram": 2148018028,
@@ -9977,7 +9977,7 @@
   "func_80083B40": {
    "vram": 2148023104,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "huftFreeTables": {
    "vram": 2148023252,
@@ -10007,7 +10007,7 @@
   "func_80084740": {
    "vram": 2148026176,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "streamReadHeader": {
    "vram": 2148026216,
@@ -10047,7 +10047,7 @@
   "func_80084AD8": {
    "vram": 2148027096,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stub_noop_80084AF4": {
    "vram": 2148027124,
@@ -10057,12 +10057,12 @@
   "func_80084AFC": {
    "vram": 2148027132,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80084B50": {
    "vram": 2148027216,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "input_mark_button": {
    "vram": 2148027300,
@@ -10097,17 +10097,17 @@
   "func_80084E10": {
    "vram": 2148027920,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80084E48": {
    "vram": 2148027976,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80084EEC": {
    "vram": 2148028140,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "contClearEntryWords": {
    "vram": 2148028268,
@@ -10122,7 +10122,7 @@
   "func_800852FC": {
    "vram": 2148029180,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "getPressedButtonValue": {
    "vram": 2148029300,
@@ -10132,12 +10132,12 @@
   "func_800855F8": {
    "vram": 2148029944,
    "matched_by": "claude-opus-10",
-   "readable": true
+   "readable": false
   },
   "func_80085714": {
    "vram": 2148030228,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "input_clear_flags": {
    "vram": 2148030328,
@@ -10157,12 +10157,12 @@
   "func_800857EC": {
    "vram": 2148030444,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800858A4": {
    "vram": 2148030628,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "cont_issue_command": {
    "vram": 2148030704,
@@ -10187,12 +10187,12 @@
   "func_80085D90": {
    "vram": 2148031888,
    "matched_by": "permuter",
-   "readable": true
+   "readable": false
   },
   "func_80085FB8": {
    "vram": 2148032440,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "taskSetupWorker": {
    "vram": 2148032692,
@@ -10202,12 +10202,12 @@
   "func_80086138": {
    "vram": 2148032824,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "func_800862A0": {
    "vram": 2148033184,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "osSetControllerMotor": {
    "vram": 2148033392,
@@ -10222,7 +10222,7 @@
   "func_800864C0": {
    "vram": 2148033728,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "MusInitialize": {
    "vram": 2148033784,
@@ -10247,7 +10247,7 @@
   "func_80086A94": {
    "vram": 2148035220,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "voicesSetParamsByKey": {
    "vram": 2148035288,
@@ -10262,7 +10262,7 @@
   "func_80086C00": {
    "vram": 2148035584,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "MusSetMasterVolume": {
    "vram": 2148035848,
@@ -10287,17 +10287,17 @@
   "func_80086E30": {
    "vram": 2148036144,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80086E8C": {
    "vram": 2148036236,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80086EEC": {
    "vram": 2148036332,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "initAudioDriveAndGetLoader": {
    "vram": 2148036352,
@@ -10312,12 +10312,12 @@
   "func_80087114": {
    "vram": 2148036884,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800871FC": {
    "vram": 2148037116,
    "matched_by": "claude-opus-8",
-   "readable": true
+   "readable": false
   },
   "handleAudioUnderrun": {
    "vram": 2148037628,
@@ -10327,7 +10327,7 @@
   "func_8008743C": {
    "vram": 2148037692,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "audio_thread_main": {
    "vram": 2148037744,
@@ -10357,7 +10357,7 @@
   "func_8008797C": {
    "vram": 2148039036,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "read_rate_params": {
    "vram": 2148039048,
@@ -10372,7 +10372,7 @@
   "func_80087BA8": {
    "vram": 2148039592,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "read_be16_field_aa": {
    "vram": 2148039612,
@@ -10382,7 +10382,7 @@
   "func_80087BE0": {
    "vram": 2148039648,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_read_obj_params": {
    "vram": 2148039720,
@@ -10392,7 +10392,7 @@
   "func_80087C74": {
    "vram": 2148039796,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "decodeVarLenAndStore": {
    "vram": 2148039812,
@@ -10402,22 +10402,22 @@
   "func_80087CC4": {
    "vram": 2148039876,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087CD4": {
    "vram": 2148039892,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087CE4": {
    "vram": 2148039908,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087CF4": {
    "vram": 2148039924,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "read_rate_entry": {
    "vram": 2148040012,
@@ -10427,32 +10427,32 @@
   "func_80087DAC": {
    "vram": 2148040108,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087DBC": {
    "vram": 2148040124,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087DC8": {
    "vram": 2148040136,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087DD8": {
    "vram": 2148040152,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087DE4": {
    "vram": 2148040164,
    "matched_by": "claude-opus-2",
-   "readable": true
+   "readable": false
   },
   "func_80087E9C": {
    "vram": 2148040348,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "Fwobble": {
    "vram": 2148040524,
@@ -10462,22 +10462,22 @@
   "func_80087F74": {
    "vram": 2148040564,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087F80": {
    "vram": 2148040576,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087F90": {
    "vram": 2148040592,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80087F9C": {
    "vram": 2148040604,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "parse_half_byte_field": {
    "vram": 2148040624,
@@ -10487,7 +10487,7 @@
   "func_80087FC4": {
    "vram": 2148040644,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "Fdrums": {
    "vram": 2148040652,
@@ -10497,22 +10497,22 @@
   "func_80087FF4": {
    "vram": 2148040692,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80088000": {
    "vram": 2148040704,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80088008": {
    "vram": 2148040712,
    "matched_by": "W3.claude-sonnet-5-5-max-1",
-   "readable": true
+   "readable": false
   },
   "func_80088078": {
    "vram": 2148040824,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "stream_read_rand_pair": {
    "vram": 2148040840,
@@ -10547,7 +10547,7 @@
   "func_80088294": {
    "vram": 2148041364,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "update_voices": {
    "vram": 2148041392,
@@ -10557,7 +10557,7 @@
   "func_80088514": {
    "vram": 2148042004,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "voice_reset": {
    "vram": 2148042188,
@@ -10567,7 +10567,7 @@
   "func_8008871C": {
    "vram": 2148042524,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "voice_slot_restart": {
    "vram": 2148043428,
@@ -10577,22 +10577,22 @@
   "func_80088B30": {
    "vram": 2148043568,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80088BF4": {
    "vram": 2148043764,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80088D10": {
    "vram": 2148044048,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80088F1C": {
    "vram": 2148044572,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "blinkTick": {
    "vram": 2148044700,
@@ -10607,17 +10607,17 @@
   "func_8008910C": {
    "vram": 2148045068,
    "matched_by": "claude-opus-7",
-   "readable": true
+   "readable": false
   },
   "func_80089298": {
    "vram": 2148045464,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80089300": {
    "vram": 2148045568,
    "matched_by": "W3.claude-opus-5-5-1",
-   "readable": true
+   "readable": false
   },
   "rand_scaled": {
    "vram": 2148045980,
@@ -10637,7 +10637,7 @@
   "func_800896DC": {
    "vram": 2148046556,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "ptrbank_relocate": {
    "vram": 2148046596,
@@ -10652,17 +10652,17 @@
   "func_800898D0": {
    "vram": 2148047056,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80089980": {
    "vram": 2148047232,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_800899D4": {
    "vram": 2148047316,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "voice_queue_add": {
    "vram": 2148047324,
@@ -10672,7 +10672,7 @@
   "func_80089A7C": {
    "vram": 2148047484,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "voice_queue_service": {
    "vram": 2148047508,
@@ -10682,22 +10682,22 @@
   "func_80089B70": {
    "vram": 2148047728,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80089B80": {
    "vram": 2148047744,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80089B8C": {
    "vram": 2148047756,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80089C48": {
    "vram": 2148047944,
    "matched_by": "claude-opus-9",
-   "readable": true
+   "readable": false
   },
   "workSlotInit": {
    "vram": 2148048768,
@@ -10712,7 +10712,7 @@
   "func_80089FD4": {
    "vram": 2148048852,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "getRecordValueFromRange": {
    "vram": 2148048912,
@@ -10737,7 +10737,7 @@
   "func_8008A104": {
    "vram": 2148049156,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "league_set_flag14": {
    "vram": 2148049216,
@@ -10747,12 +10747,12 @@
   "func_8008A14C": {
    "vram": 2148049228,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8008A178": {
    "vram": 2148049272,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "league_set_hook": {
    "vram": 2148049356,
@@ -10772,12 +10772,12 @@
   "func_8008A2FC": {
    "vram": 2148049660,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8008A31C": {
    "vram": 2148049692,
    "matched_by": "claude-opus-1",
-   "readable": true
+   "readable": false
   },
   "ai_get_len": {
    "vram": 2148050320,
@@ -10874,10 +10874,10 @@
    "matched_by": "restored",
    "readable": true
   },
-  "func_8008BB80": {
+  "osInitialize": {
    "vram": 2148055936,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "guLookAtReflectF": {
    "vram": 2148056832,
@@ -10942,7 +10942,7 @@
   "func_8008CE60": {
    "vram": 2148060768,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "osPiStartDma": {
    "vram": 2148060960,
@@ -10954,10 +10954,10 @@
    "matched_by": "restored",
    "readable": true
   },
-  "func_8008CFF0": {
+  "osPiRawReadIo": {
    "vram": 2148061168,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "osRecvMesg": {
    "vram": 2148061328,
@@ -10992,7 +10992,7 @@
   "func_8008D6E0": {
    "vram": 2148062944,
    "matched_by": "manual-953256c30e6b462f",
-   "readable": true
+   "readable": false
   },
   "osSetThreadPri": {
    "vram": 2148062960,
@@ -11007,7 +11007,7 @@
   "func_8008D860": {
    "vram": 2148063328,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "pif_lock": {
    "vram": 2148063412,
@@ -11059,10 +11059,10 @@
    "matched_by": "restored",
    "readable": true
   },
-  "func_8008DD00": {
+  "osSpTaskLoad": {
    "vram": 2148064512,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "osSpTaskStartGo": {
    "vram": 2148065036,
@@ -11122,17 +11122,17 @@
   "func_8008E3A0": {
    "vram": 2148066208,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8008E3B4": {
    "vram": 2148066228,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_8008E3D0": {
    "vram": 2148066256,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "alSynSetFXMix": {
    "vram": 2148066272,
@@ -11322,7 +11322,7 @@
   "func_800903F0": {
    "vram": 2148074480,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "osContStartReadData": {
    "vram": 2148074672,
@@ -11392,7 +11392,7 @@
   "func_800914E0": {
    "vram": 2148078816,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "alAuxBusPull": {
    "vram": 2148078832,
@@ -11402,7 +11402,7 @@
   "func_800915CC": {
    "vram": 2148079052,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "__osDevMgrMain": {
    "vram": 2148080064,
@@ -11497,7 +11497,7 @@
   "func_80093640": {
    "vram": 2148087360,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "alFilterNew": {
    "vram": 2148087696,
@@ -11517,7 +11517,7 @@
   "func_800937D0": {
    "vram": 2148087760,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "osJamMesg": {
    "vram": 2148087792,
@@ -11552,7 +11552,7 @@
   "func_80094580": {
    "vram": 2148091264,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "guNormalize": {
    "vram": 2148091312,
@@ -11602,7 +11602,7 @@
   "func_80094F90": {
    "vram": 2148093840,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "alFxParamHdl": {
    "vram": 2148093860,
@@ -11689,10 +11689,10 @@
    "matched_by": "restored",
    "readable": true
   },
-  "func_80095B70": {
+  "__osViInit": {
    "vram": 2148096880,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "vi_get_pending": {
    "vram": 2148097152,
@@ -11707,7 +11707,7 @@
   "func_80095CE0": {
    "vram": 2148097248,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "__osSumcalc": {
    "vram": 2148097440,
@@ -11802,7 +11802,7 @@
   "func_80097770": {
    "vram": 2148104048,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "atan": {
    "vram": 2148104484,
@@ -11822,7 +11822,7 @@
   "func_80097CC0": {
    "vram": 2148105408,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "mem_move": {
    "vram": 2148105668,
@@ -11922,17 +11922,17 @@
   "func_800988C8": {
    "vram": 2148108488,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80098998": {
    "vram": 2148108696,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80098A1C": {
    "vram": 2148108828,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "ecvt_digits": {
    "vram": 2148109180,
@@ -11942,12 +11942,12 @@
   "func_80098E88": {
    "vram": 2148109960,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "func_80098F34": {
    "vram": 2148110132,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "format_vargs": {
    "vram": 2148110636,
@@ -11982,7 +11982,7 @@
   "func_8009A580": {
    "vram": 2148115840,
    "matched_by": "restored",
-   "readable": true
+   "readable": false
   },
   "modf": {
    "vram": 2148115856,
@@ -15476,13 +15476,13 @@
    "status": "open"
   },
   {
-   "name": "func_80028394",
+   "name": "cullTrackCells",
    "vram": 2147648404,
    "size": 940,
    "status": "open"
   },
   {
-   "name": "func_80028740",
+   "name": "setupTrackGridRing",
    "vram": 2147649344,
    "size": 1580,
    "status": "open"
@@ -15518,7 +15518,7 @@
    "status": "open"
   },
   {
-   "name": "func_80029EAC",
+   "name": "addTrackPlaneRecord",
    "vram": 2147655340,
    "size": 1560,
    "status": "open"
@@ -16136,7 +16136,7 @@
    "status": "open"
   },
   {
-   "name": "func_800324B4",
+   "name": "updateCarSpeedLimits",
    "vram": 2147689652,
    "size": 1584,
    "status": "open"
@@ -23288,7 +23288,7 @@
    "status": "open"
   },
   {
-   "name": "func_8008BB80",
+   "name": "osInitialize",
    "vram": 2148055936,
    "size": 528,
    "status": "open"
@@ -23414,7 +23414,7 @@
    "status": "open"
   },
   {
-   "name": "func_8008CFF0",
+   "name": "osPiRawReadIo",
    "vram": 2148061168,
    "size": 148,
    "status": "open"
@@ -23546,7 +23546,7 @@
    "status": "open"
   },
   {
-   "name": "func_8008DD00",
+   "name": "osSpTaskLoad",
    "vram": 2148064512,
    "size": 524,
    "status": "open"
@@ -24332,7 +24332,7 @@
    "status": "open"
   },
   {
-   "name": "func_80095B70",
+   "name": "__osViInit",
    "vram": 2148096880,
    "size": 260,
    "status": "open"
@@ -26650,6 +26650,18 @@
    "kind": "func"
   },
   {
+   "name": "cullTrackCells",
+   "address": 2147648404,
+   "size": 940,
+   "kind": "func"
+  },
+  {
+   "name": "setupTrackGridRing",
+   "address": 2147649344,
+   "size": 1580,
+   "kind": "func"
+  },
+  {
    "name": "find_zone_at_pos",
    "address": 2147650932,
    "size": 176,
@@ -26659,6 +26671,12 @@
    "name": "find_region_containing",
    "address": 2147651108,
    "size": 112,
+   "kind": "func"
+  },
+  {
+   "name": "addTrackPlaneRecord",
+   "address": 2147655340,
+   "size": 1560,
    "kind": "func"
   },
   {
@@ -27001,6 +27019,12 @@
    "name": "car_set_sfx_params",
    "address": 2147688236,
    "size": 1416,
+   "kind": "func"
+  },
+  {
+   "name": "updateCarSpeedLimits",
+   "address": 2147689652,
+   "size": 1584,
    "kind": "func"
   },
   {
@@ -30916,6 +30940,12 @@
    "kind": "func"
   },
   {
+   "name": "osInitialize",
+   "address": 2148055936,
+   "size": 528,
+   "kind": "func"
+  },
+  {
    "name": "osDisableInt",
    "address": 2148056464,
    "size": 32,
@@ -31021,6 +31051,12 @@
    "name": "osPiGetCommandQueuePtr",
    "address": 2148061136,
    "size": 32,
+   "kind": "func"
+  },
+  {
+   "name": "osPiRawReadIo",
+   "address": 2148061168,
+   "size": 148,
    "kind": "func"
   },
   {
@@ -31135,6 +31171,12 @@
    "name": "alUnlink",
    "address": 2148064460,
    "size": 48,
+   "kind": "func"
+  },
+  {
+   "name": "osSpTaskLoad",
+   "address": 2148064512,
+   "size": 524,
    "kind": "func"
   },
   {
@@ -31846,6 +31888,12 @@
    "kind": "func"
   },
   {
+   "name": "__osViInit",
+   "address": 2148096880,
+   "size": 260,
+   "kind": "func"
+  },
+  {
    "name": "vi_get_pending",
    "address": 2148097152,
    "size": 12,
@@ -32326,6 +32374,12 @@
    "kind": "data"
   },
   {
+   "name": "gTrackWidthScale",
+   "address": 2148126408,
+   "size": 0,
+   "kind": "data"
+  },
+  {
    "name": "rebase_base_addr",
    "address": 2148127980,
    "size": 0,
@@ -32346,6 +32400,12 @@
   {
    "name": "gRecordTimeScale",
    "address": 2148128064,
+   "size": 0,
+   "kind": "data"
+  },
+  {
+   "name": "gTrackFillParams",
+   "address": 2148131408,
    "size": 0,
    "kind": "data"
   },
@@ -32376,6 +32436,12 @@
   {
    "name": "gDraftFactor",
    "address": 2148133772,
+   "size": 0,
+   "kind": "data"
+  },
+  {
+   "name": "gSnapLimitRules",
+   "address": 2148135980,
    "size": 0,
    "kind": "data"
   },
@@ -33574,6 +33640,12 @@
    "kind": "data"
   },
   {
+   "name": "gTrackFlags",
+   "address": 2148301100,
+   "size": 0,
+   "kind": "data"
+  },
+  {
    "name": "gDmaRequestQueue",
    "address": 2148301112,
    "size": 0,
@@ -33745,7 +33817,25 @@
      "t": 1793564105.480083
     }
    },
-   "asm_code": "3 agents (W3.claude-sonnet, claude-opus, claude-sonnet-5-5) found no C makes it: This is libultra osEnqueueThread-style code. It uses t6-t9 and $at with explicit nops in the branch delay slots, and it was probably built with a different compiler (IDO). A clean C version (pp/np loop, 18 insns) scores 665 with a2/a3/v0 allocation and no nops. The earlier 170 permuter result is the best so far."
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "__osEnqueueThread",
+    "names": [
+     "__osEnqueueThread"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 72,
+    "target_sha256": "482c149f613482f79eda678641c3b4a0a160a6346976865d6055c4494c476ad9",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/exceptasm.s",
+    "variant": "scheduler priority enqueue",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "068f2e0d1f2591febf10df3aa48538b8050a328577c651b9411dc0787de648e6",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795344059.0105479
+   }
   },
   {
    "name": "func_8008B624",
@@ -33767,7 +33857,25 @@
      "t": 1793197034.238753
     }
    },
-   "asm_code": "3 agents (codex-gpt-6.1-sol-low, cursor-cli-composer-2.5, cursor-cli-grok-4.7-low) found no C makes it: Full budget tested return-old typed list pop, const old and volatile next/head; same four instructions score10 successor v1 versus target t9. Target likely hand-written list primitive with t9 scratch."
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "__osPopThread",
+    "names": [
+     "__osPopThread"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 16,
+    "target_sha256": "9cfacc440af965d2989166dd711ef58ae5a92e68c6ef3cf399a0403e1fd36afe",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/exceptasm.s",
+    "variant": "scheduler queue pop",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "1a343bcafe2c80505f6b9509239739c2097d7f43514eff9ff563befe40b06349",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795344059.0132139
+   }
   },
   {
    "name": "func_8008B634",
@@ -33777,12 +33885,48 @@
   {
    "name": "osDisableInt",
    "vram": 2148056464,
-   "asm_code": "uses coprocessor 0 (the system's: mfc0, mtc0, rfe, eret): no C compiler emits it"
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "__osDisableInt",
+    "names": [
+     "__osDisableInt"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 32,
+    "target_sha256": "b5ec893cd5c1e37c723f982142b67fc24befcf35b6e48b596abbcca4c4d44560",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/interrupt.s",
+    "variant": "libultra 2.0I",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "86eb3ddd66df1c94d5eacdb2a1472826a36d6bd4577a0d04c95d4b855421693b",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795382919.20494
+   }
   },
   {
    "name": "osRestoreInt",
    "vram": 2148056496,
-   "asm_code": "uses coprocessor 0 (the system's: mfc0, mtc0, rfe, eret): no C compiler emits it"
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "__osRestoreInt",
+    "names": [
+     "__osRestoreInt"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 28,
+    "target_sha256": "b6f58a0412d63a52440645623c5a49320459a39befc7ea4359a374051eceb105",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/interrupt.s",
+    "variant": "libultra 2.0I\u20132.0L",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "63c8340563a382de231254392d85788987417c2417695b4be424cde8cf35a039",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795382920.6324852
+   }
   },
   {
    "name": "osInvalDCache",
@@ -33804,7 +33948,25 @@
      "t": 1793042720.346234
     }
    },
-   "asm_code": "3 agents (codex-gpt-6-astra-low, codex-gpt-6-luna, codex-gpt-6.1-sol-low) found no C makes it: Compiled inherited control-flow candidate (3145). Target requires privileged CACHE 0x15, 0x11 and 0x01 instructions; pure C in the supplied compilers cannot express cache invalidation. Register qualifier cannot restore these missing operations; handwritten SDK routine."
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "osInvalDCache",
+    "names": [
+     "osInvalDCache"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 176,
+    "target_sha256": "8ae1ab78f7b451eff125bd297f76cbcc5f2e3c7a54c6c1497d3f3c0b281f886f",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/invaldcache.s",
+    "variant": "scheduled data cache invalidation",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "beda2b645bd1c9d14f0a87e4b97f8a0e189b40f7802f0c58ef35722d5ba0c466",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795344059.014805
+   }
   },
   {
    "name": "osInvalICache",
@@ -33826,12 +33988,48 @@
      "t": 1793042642.235383
     }
    },
-   "asm_code": "3 agents (codex-gpt-5.6-luna-low, codex-gpt-6.1-sol-low, codex-gpt-6.1-sol-medium) found no C makes it: Compiled corrected loop test skeleton (1895). Target is handwritten SDK cache invalidation: CACHE 0x10 and CACHE 0x00 cannot be generated by pure C in this toolchain. No inline asm allowed. Original best retained."
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "osInvalICache",
+    "names": [
+     "osInvalICache"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 116,
+    "target_sha256": "b868489aa115fdc2f51ebae88065f21a34d22bfd3e4c0f14ab431fe181859810",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/invalicache.s",
+    "variant": "scheduled instruction cache invalidation",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "c9b999bbbfae62755f4c323f8edb8cb764e0d8ddbe97b616d7e334153f8adcbf",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795344059.118109
+   }
   },
   {
    "name": "func_8008C4F0",
    "vram": 2148058352,
-   "asm_code": "uses coprocessor 0 (the system's: mfc0, mtc0, rfe, eret): no C compiler emits it"
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "osMapTLBRdb",
+    "names": [
+     "osMapTLBRdb"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 88,
+    "target_sha256": "faf6c1366ff17c109e9fde902f3c1520ad4afa1d1c95ec9819b045cf211ddd60",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/maptlbrdb.s",
+    "variant": "libultra 2.0I\u20132.0L",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "54c677c475908836f93d2d05499c5f461554bb376eadeb9b1a93ab664da9d248",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795382923.017788
+   }
   },
   {
    "name": "osSetIntState",
@@ -33858,7 +34056,25 @@
      "t": 1793042695.9142091
     }
    },
-   "asm_code": "3 agents (codex-gpt-5.6-luna-low, codex-gpt-6.1-sol-low, codex-gpt-6.1-sol-medium) found no C makes it: Compiled retained control-flow draft, score1795. Both loops require R4300 CACHE instructions (0x19 hit writeback D, 0x01 index writeback-invalidate D), which pure C cannot express with the mapped compiler. Target also uses assembler $at/t0-t3 scheduling. No inline assembly used."
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "osWritebackDCache",
+    "names": [
+     "osWritebackDCache"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 116,
+    "target_sha256": "1f0c92717c0320c652883aff97a82af6fc935d0aba9eab058253f183113ec924",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/writebackdcache.s",
+    "variant": "scheduled data cache writeback",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "6ef530194b14cdea334f94814fef6f984e370eadcb5ce8c6a828b2096099efe8",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795344059.1214862
+   }
   },
   {
    "name": "osWritebackDCacheAll",
@@ -33880,7 +34096,25 @@
      "t": 1793028499.14115
     }
    },
-   "asm_code": "3 agents (codex-gpt-5.6-luna-low, codex-gpt-6.1-sol-low) found no C makes it: Compiled retained pure C loop630; target cache 0x01,0(t0) is a privileged hardware cache instruction absent from pure C and KMC builtins. C can model address loop but cannot perform cache writeback/invalidate; original hand-written SDK assembly. No inline asm allowed."
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "osWritebackDCacheAll",
+    "names": [
+     "osWritebackDCacheAll"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 40,
+    "target_sha256": "394d3bf1ec1a51ef7eff9113ae1103280d0f09b29035cfd8630a0843d890c4f5",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/writebackdcacheall.s",
+    "variant": "whole data cache writeback",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "d47c6c1bf60b4606b710f10d365b247a879226e06fa361c67d816c2d46e23c4a",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795382923.6719291
+   }
   },
   {
    "name": "__osCopyBytes",
@@ -33902,7 +34136,25 @@
      "t": 1793377578.755696
     }
    },
-   "asm_code": "3 agents (codex-gpt-6.1-terra-low, codex-gpt-6.1-terra-medium, cursor-cli-grok-4.7-low) found no C makes it: Hand-written memmove: target uses trapping ADD and explicit $at comparisons, with manually scheduled copy loops. Six local repairs retained score 14830; prior full-budget attempts could not reproduce the instruction layout in C."
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "bcopy",
+    "names": [
+     "bcopy"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 796,
+    "target_sha256": "7a8576245f42a86f8db2583eda5f1e2ae908120fa2abda59d18eb9e53c614ad5",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/libc/bcopy.s",
+    "variant": "overlap-aware scheduled copy",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "b252814dec859f10d0b2755eb216228c98ab72b409cf6143baa215ba4cdec4b2",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795344059.124701
+   }
   },
   {
    "name": "func_80091920",
@@ -33976,7 +34228,25 @@
   {
    "name": "func_80094820",
    "vram": 2148091936,
-   "asm_code": "uses coprocessor 0 (the system's: mfc0, mtc0, rfe, eret): no C compiler emits it"
+   "asm_code": "Verified SDK assembly; excluded from C matching.",
+   "verified_assembly": {
+    "name": "__osProbeTLB",
+    "names": [
+     "__osProbeTLB"
+    ],
+    "corpus": "libultra handwritten assembly",
+    "bytes": 184,
+    "target_sha256": "12b6f5b60134817aeedf2b981de4b804b3c6fa887e20414084efbbacb88b0052",
+    "reference": "https://github.com/decompals/ultralib/blob/main/src/os/probetlb.s",
+    "variant": "libultra 2.0I\u20132.0L",
+    "verified": true,
+    "kind": "sdk",
+    "verification_method": "builtin-sdk-digest",
+    "alias_schema": 1,
+    "fingerprint": "c65d5b135ebac686939beafe6bdcd99cb10d59f95e68901d844bcc45784ddec0",
+    "evidence": "Exact complete bytes of a verified self-contained handwritten SDK routine; no C coverage.",
+    "at": 1795382927.845376
+   }
   },
   {
    "name": "func_80097620",

@@ -50,7 +50,7 @@ typedef struct
   u16 cur;
 } Info;
 void func_80017FA4(Seg *);
-void func_80028740(Seg *);
+void setupTrackGridRing(Seg *);
 void func_800307C8(Seg *);
 void func_80030A0C(Seg *);
 void car_update_list(Seg *);
@@ -282,7 +282,7 @@ segs[i].s64 = segs + ((s32) segs[i].s64);
     }
   }
 
-  func_80028740(gMirrorListHead);
+  setupTrackGridRing(gMirrorListHead);
   for (i = 0; i < t->n; i++)
   {
     func_800307C8(&segs[i]);
