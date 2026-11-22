@@ -1468,6 +1468,20 @@
     "-O2",
     "-g3"
    ]
+  },
+  "35608:2147516184": {
+   "toolchain": "gcc-2.7.2-kmc",
+   "flags": [
+    "-G0",
+    "-mips3",
+    "-mgp32",
+    "-mfp32",
+    "-O2",
+    "-g3"
+   ],
+   "timeout": 20,
+   "function": "gfxLoadTextureTiles",
+   "vram": 2147516184
   }
  },
  "instructions": "Try your best, doesn\u2019t matter how big the function or how hard you can do this! Just improve the functions score as much as you can!",
@@ -1526,7 +1540,8 @@
   "local_source_21474836915": "common_local_source_21474836915.h",
   "local_source_599": "common_local_source_599.h",
   "local_source_671": "common_local_source_671.h",
-  "local_source_894": "common_local_source_894.h"
+  "local_source_894": "common_local_source_894.h",
+  "code_80005098": "common_code_80005098.h"
  },
  "functions": {
   "TransformUpdate": {
@@ -12012,6 +12027,11 @@
   "print_write_char": {
    "vram": 2148116208,
    "matched_by": "restored",
+   "readable": true
+  },
+  "gfxLoadTextureTiles": {
+   "vram": 2147516184,
+   "matched_by": "claude-opus-8",
    "readable": true
   }
  },
