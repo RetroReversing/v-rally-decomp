@@ -833,13 +833,10 @@ Reports distinguish completed/linked progress from raw object matching.
 Some linked C units can have small object-level differences even when the full
 cartridge is identical; neither measure is a whole-game completion percentage.
 
-The workflow uploads only `NVLP_report`, containing `report.json`, on main pushes
-or manual dispatch. It requires a **dedicated self-hosted runner** labelled
-`bytematch`, with Git and a supported build host (including Rosetta on Apple Silicon).
-CI installs Python, the pinned build dependency, and its pinned objdiff tool. Set repository Actions variable
-`NVLP_ROM_PATH` to an absolute path to your legally supplied ROM **outside** the
-checkout. No secrets or ROM uploads are used. Do not enable pull-request triggers
-on this runner. A hosted runner cannot rebuild this project without game data.
+The workflow uploads only `NVLP_report`, containing `report.json`, when the build changes on `main` or when it
+is started by hand. It runs on GitHub's own runner and needs no game data: it uploads the report kept on the
+`bytematch-report` branch, which is generated locally after a verified byte-identical build. The workflow
+doesn't rebuild the game, so that report must be regenerated for new matches to show. No ROM is uploaded.
 
 After ByteMatch has read a successful default-branch run, use its source-link
 checker as described in [the source-linking guide](https://bytematch.dev/docs/source-linking):
