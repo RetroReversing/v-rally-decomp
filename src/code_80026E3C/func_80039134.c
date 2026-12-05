@@ -1,14 +1,14 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef void (*SpriteHook)(void *);
 extern u8 *gRecords;
-extern u8 *g_camera;
+extern u8 *gCamera;
 extern s32 getTexturePack(s32, s32);
-extern void func_8003C6D8(void *, s32, s32);
-void *sprite_create(void *, s16, s16, s32, SpriteHook, s32);
-extern void *find_object_by_id(s32);
-extern void func_8003BA58(void *);
-extern void func_8003BADC(void *);
+extern void spawnRecordSprites(void *, s32, s32);
+void *spriteCreate(void *, s16, s16, s32, SpriteHook, s32);
+extern void *findObjectById(s32);
+extern void updateObjectFlagFromSub(void *);
+extern void hudSpriteUpdateState(void *);
 typedef struct 
 {
   u8 pad_0[0x78];
@@ -33,7 +33,7 @@ typedef struct
 /* Spawns the HUD sprites for the current screen mode: mode 1 adds one pair of
  * marker sprites, mode 2 adds a pair per player (1..N) whose flag at 0x48 is set,
  * each pair being a draw sprite plus its clear hook. Does nothing on screen 7. */
-void func_80039134(void *arg0, s32 arg1)
+void hud_spawn_sprites(void *arg0, s32 arg1)
 {
   s32 mode;
   u8 *g = gRecords;
@@ -64,25 +64,25 @@ void func_80039134(void *arg0, s32 arg1)
       Rect *r1;
       s32 cx;
       s32 cy;
-      t1 = find_object_by_id(1);
+      t1 = findObjectById(1);
       r1 = *((Rect **) (t1 + 0x178));
-      g_camera = t1;
+      gCamera = t1;
       sx = r1->unkC;
       cy = r1->unkE;
       y = sx - 0x66;
       x = cy - 0x54;
-      o = ((void *)sprite_create(arg0, y, x, 5, (SpriteHook)(0), mode));
+      o = ((void *)spriteCreate(arg0, y, x, 5, (SpriteHook)(0), mode));
       o->unkA4 = getTexturePack(arg1 + 0x4C, 0);
       o->unk7A = 0xC;
       o->unkA0 = 2;
-      o->unkA8 = g_camera;
+      o->unkA8 = gCamera;
       o->unk93 = 0x64;
-      func_8003C6D8(arg0, arg1, 0);
-      o = ((void *)sprite_create(arg0, y, x, 5, func_8003BADC, mode));
+      spawnRecordSprites(arg0, arg1, 0);
+      o = ((void *)spriteCreate(arg0, y, x, 5, hudSpriteUpdateState, mode));
       o->unk78 = 0;
       o->unkA4 = getTexturePack(arg1 + 0x4C, 0);
       o->unk7A = 8;
-      o->unkA8 = g_camera;
+      o->unkA8 = gCamera;
     }
       break;
 
@@ -93,9 +93,9 @@ void func_80039134(void *arg0, s32 arg1)
       g += (g + i)[0x31] * 0x28;
       if (g[0x48] & 2)
       {
-        t = find_object_by_id(i * 2 - 1);
+        t = findObjectById(i * 2 - 1);
         r = *((Rect **) (t + 0x178));
-        g_camera = t;
+        gCamera = t;
         add = 0;
         sx = r->unk8 + r->unkC;
         sy = r->unkA + r->unkE;
@@ -107,17 +107,17 @@ void func_80039134(void *arg0, s32 arg1)
         }
         x = (u16)sx + (u16)-0x39 + add;
         y = sy - 0x38;
-        o = ((void *)sprite_create(arg0, x, y, 5, func_8003BA58, 1));
+        o = ((void *)spriteCreate(arg0, x, y, 5, updateObjectFlagFromSub, 1));
         o->unkA4 = getTexturePack(arg1 + 0x4C, 0);
         o->unk7A = 0xD;
         o->unkA0 = 2;
-        o->unkA8 = g_camera;
-        func_8003C6D8(arg0, arg1, i);
-        o = ((void *)sprite_create(arg0, x, y, 5, func_8003BADC, 1));
+        o->unkA8 = gCamera;
+        spawnRecordSprites(arg0, arg1, i);
+        o = ((void *)spriteCreate(arg0, x, y, 5, hudSpriteUpdateState, 1));
         o->unk78 = 0;
         o->unkA4 = getTexturePack(arg1 + 0x4C, 0);
         o->unk7A = 0xA;
-        o->unkA8 = g_camera;
+        o->unkA8 = gCamera;
       }
     }
 
@@ -126,4 +126,3 @@ void func_80039134(void *arg0, s32 arg1)
   }
 
 }
-

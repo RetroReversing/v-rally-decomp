@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_80018BFC(void) {
-
+/* Empty function: does nothing and returns. */
+/* Empty placeholder callback; does nothing. */ void hookNoopVoid4(void) {
 }

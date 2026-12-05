@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   u8 p[0x14];
@@ -24,7 +24,7 @@ extern void vtx_pool_set_flags(void *, s32);
  * the vertex is appended. Writes each slot index to indices (0xFFFF = none
  * yet), and emits a G_VTX load into the pool's display list when a 32-vertex
  * block is started. */
-void func_80008E80(VtxPool *pool, VtxIn *verts, s32 n, u16 *indices)
+void vtx_pool_add(VtxPool *pool, VtxIn *verts, s32 n, u16 *indices)
 {
   VtxPool *o = pool;
   s32 remaining = n;
@@ -135,4 +135,3 @@ void func_80008E80(VtxPool *pool, VtxIn *verts, s32 n, u16 *indices)
     }
   }
 }
-

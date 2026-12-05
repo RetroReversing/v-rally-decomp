@@ -1,15 +1,18 @@
 #include "common.h"
 
-extern char D_800C02AE[];
-void func_8007F394();
+extern char stream_state[];
+void msg_list_send_all();
 void osRecvMesg();
 
-void func_8007F424(char *arg0) {
-    s32 sp10;
+/* Message loop: waits on the queue at obj+0x14, calls the handler for the message type at
+   obj+0xE (from the stream_state handler table), then forwards the message to the list at obj.
+   Never returns. */
+void msg_dispatch_loop(char *obj) {
+    s32 msg;
 
     for (;;) {
-        osRecvMesg(arg0 + 0x14, &sp10, 1);
-        (*(void (**)())(D_800C02AE + 0x7D8A + *(u16 *)(arg0 + 0xE) * 4))();
-        func_8007F394(arg0, &sp10);
+        osRecvMesg(obj + 0x14, &msg, 1);
+        (*(void (**)())(stream_state + 0x7D8A + *(u16 *)(obj + 0xE) * 4))();
+        msg_list_send_all(obj, &msg);
     }
 }

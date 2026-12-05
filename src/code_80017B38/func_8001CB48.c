@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80022E24(s32, M2C_UNK);                /* extern */
-M2C_UNK func_80038868(s32, s32);                    /* extern */
-extern s32 D_800B0C20;
+M2C_UNK objSetFlagSlot(s32, M2C_UNK);                /* extern */
+M2C_UNK obj_copy_mode_result(s32, s32);                    /* extern */
+extern s32 gMainObj;
 
-void func_8001CB48(s32 arg0) {
-    func_80022E24(D_800B0C20, 8);
-    func_80038868(arg0, D_800B0C20);
+/* Adds flag 8 to the main object's flag slots, then copies src's mode into it. */ void main_obj_update_mode(s32 src) {
+    objSetFlagSlot(gMainObj, 8);
+    obj_copy_mode_result(src, gMainObj);
 }

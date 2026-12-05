@@ -1,14 +1,14 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef void (*SpriteHook)(void *);
 void add_label_sprites(s32,s32,s32,SpriteHook,u8*,u16,u8*);
 extern char stream_state[];
-void func_8003AD18(void *);
+void updateTimeDigitDisplay(void *);
 
 /* Adds the position label sprites for the HUD of one view (arg0), using the view's text
  * block (arg1). The layout depends on the HUD mode (1 or 2) and whether the label is
  * shown with its value (hud + 0x1E != 0). */
-void func_8003D780(s32 view, u8 *text)
+void hudAddLabels(s32 view, u8 *text)
 {
     u8 col[4];
     u8 *car;
@@ -38,9 +38,9 @@ void func_8003D780(s32 view, u8 *text)
     case 1:
         if (*(u16 *)(hud + 0x1E) == 0) {
             yl = *(s16 *)(*(u8 **)(car + 0x178) + 0xA) + xr - 0x12;
-            add_label_sprites((s32)(view), xl, yl, &func_8003AD18, (u8 *)(text), 0, col);
+            add_label_sprites((s32)(view), xl, yl, &updateTimeDigitDisplay, (u8 *)(text), 0, col);
         } else {
-            add_label_sprites((s32)(view), yr - 0x4A, yl, &func_8003AD18, (u8 *)(text), 0, 0);
+            add_label_sprites((s32)(view), yr - 0x4A, yl, &updateTimeDigitDisplay, (u8 *)(text), 0, 0);
         }
         break;
     case 2:
@@ -55,7 +55,7 @@ void func_8003D780(s32 view, u8 *text)
             }
             xl -= 0x14;
             yl = yl + xr - 0x14;
-            add_label_sprites((s32)(view), xl, yl, &func_8003AD18, (u8 *)(text), 0, col);
+            add_label_sprites((s32)(view), xl, yl, &updateTimeDigitDisplay, (u8 *)(text), 0, col);
         } else {
             if (*(u16 *)(hud + 0x12) & 1) {
                 if (*(s32 *)(car + 0xC) == 3) {
@@ -70,9 +70,8 @@ void func_8003D780(s32 view, u8 *text)
                 }
                 yl = xr - 0x1C;
             }
-            add_label_sprites((s32)(view), xl, yl, &func_8003AD18, (u8 *)(text), 0, 0);
+            add_label_sprites((s32)(view), xl, yl, &updateTimeDigitDisplay, (u8 *)(text), 0, 0);
         }
         break;
     }
 }
-

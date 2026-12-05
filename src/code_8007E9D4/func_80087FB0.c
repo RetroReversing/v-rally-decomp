@@ -14,7 +14,7 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void *func_80087FB0(void *arg0, u8 *arg1) {
-    M2C_FIELD(arg0, s8 *, 0xB5) = (s8) ((u8) *arg1 >> 1);
-    return arg1 + 1;
+/* Reads one byte from cursor, stores half its value at obj+0xB5, and returns cursor advanced by one. */ void *parse_half_byte_field(void *obj, u8 *cursor) {
+    M2C_FIELD(obj, s8 *, 0xB5) = (s8) ((u8) *cursor >> 1);
+    return cursor + 1;
 }

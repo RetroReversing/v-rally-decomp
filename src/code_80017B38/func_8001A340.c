@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { s32 words[8]; } Copy32;
 #ifdef PORT
 typedef struct { uintptr_t w0; uintptr_t w1; } Gfx;
@@ -40,7 +40,7 @@ Gfx *gfx_get_dl(Render *);
 void gfx_set_dl(Render *, Gfx *);
 void *mtx_pool_alloc(void);
 void buildPoseMatrix(Matrix *, Matrix *);
-void obj_mtx_visible(void *, s32, Matrix *);
+void objBuildWorldMatrix(void *, s32, Matrix *);
 void mesh_build_slot_data(void);
 u32 osVirtualToPhysical(void *);
 void checkNearPoint(void *, Matrix *);
@@ -50,9 +50,9 @@ s32 render_state_apply(Render *, s32);
 s32 draw_object_dl(Actor *, s32, s32);
 s32 draw_sprite_run(void *, u16, Render *, s32);
 s32 isBoundingBoxVisible(s32, s16 *, s32);
-extern u8 g_dark_mode;
+extern u8 gDarkMode;
 extern u8 D_800C792E;
-extern Cam *g_camera;
+extern Cam *gCamera;
 extern s32 D_800C72D0;
 extern ActorList D_800C5CF8;
 extern u8 D_800ADFB9;
@@ -73,7 +73,7 @@ extern u8 D_8009CBC4[];
 extern u8 D_8009CBD0[][4][7][12];
 extern s32 gShadeMode;
 
-/* Emits the display list for one object at the given level of detail: shading setup, transform, then each model part whose flags and LOD mask allow it, plus any sprite parts and attached actors. */ s32 func_8001A340(Object *obj, s32 lod, Render *r, s32 arg3)
+/* Emits the display list for one object at the given level of detail: shading setup, transform, then each model part whose flags and LOD mask allow it, plus any sprite parts and attached actors. */ s32 draw_object_lod(Object *obj, s32 lod, Render *r, s32 arg3)
 {
   Matrix mtx;
   void *m;
@@ -92,20 +92,20 @@ extern s32 gShadeMode;
   }
   m = mtx_pool_alloc();
   buildPoseMatrix(&mtx, &obj->transform->matrix);
-  obj_mtx_visible(m, arg3, &mtx);
+  objBuildWorldMatrix(m, arg3, &mtx);
   {
   Gfx *start = gfx_get_dl(r);
   dl = start;
   }
   D_8009CBBC = 0;
-  dark_sel = g_dark_mode;
+  dark_sel = gDarkMode;
   dark_sel = (dark_sel & -(D_800C792E & 1)) & 0xFF;
   dark_sel &= 0xFF;
   switch (lod) {
   case 0:
   case 1:
   case 2:
-    if (gShadeMode == 2 && g_dark_mode == 0) {
+    if (gShadeMode == 2 && gDarkMode == 0) {
       gCmd(dl++, 0xDE000000, D_8009C390);
     } else {
       gCmd(dl++, 0xDE000000, D_8009C328);
@@ -115,7 +115,7 @@ extern s32 gShadeMode;
   case 4:
   case 5:
   case 6:
-    if (gShadeMode == 2 && g_dark_mode == 0) {
+    if (gShadeMode == 2 && gDarkMode == 0) {
       gCmd(dl++, 0xDE000000, D_8009C460);
     } else {
       gCmd(dl++, 0xDE000000, D_8009C3F8);
@@ -131,10 +131,10 @@ extern s32 gShadeMode;
     if (fog_level > 996) fog_level = 996;
     gCmd(dl++, 0xDB080000, ((128000 / (1000 - fog_level)) << 16) | (((500 - fog_level) * 256 / (1000 - fog_level)) & 0xFFFF));
   }
-  if (isBoundingBoxVisible(arg3, obj->bounds, g_camera->vis) != 0 || lod == 0) {
+  if (isBoundingBoxVisible(arg3, obj->bounds, gCamera->vis) != 0 || lod == 0) {
     D_800B56C8 = *(Copy32 *)&obj->transform->matrix;
-    cam_player = g_camera->player;
-    if (cam_player != NULL && (gShadeMode == 2) & (lod < 3) && g_dark_mode == 0) {
+    cam_player = gCamera->player;
+    if (cam_player != NULL && (gShadeMode == 2) & (lod < 3) && gDarkMode == 0) {
       checkNearPoint(cam_player, &obj->transform->matrix);
       light_object_vertices(obj->lists, 0);
     }
@@ -143,7 +143,7 @@ extern s32 gShadeMode;
     near_flag = lod < 3;
     for (i = 0; i < 12; i++) {
       part_idx = D_8009CBC4[i];
-      lod_ent = &D_8009C5F4[g_dark_mode][lod][part_idx];
+      lod_ent = &D_8009C5F4[gDarkMode][lod][part_idx];
       if (obj->flags & lod_ent->mask) {
         if (obj->lists->list[part_idx] != NULL && lod_ent->a >= 0) {
           if (D_8009CBD0[D_800B5B50][dark_sel][lod][part_idx] == 1) {
@@ -178,7 +178,7 @@ extern s32 gShadeMode;
       gfx_set_dl(r, dl);
       for (i = 0; i < D_800C5CF8.count; i++) {
         Actor *a = D_800C5CF8.items[i];
-        if (a->body->transform == obj->transform && a != g_camera->player) {
+        if (a->body->transform == obj->transform && a != gCamera->player) {
           draw_object_dl(a, D_800C72D0, arg3);
         }
       }
@@ -188,4 +188,3 @@ extern s32 gShadeMode;
   gfx_set_dl(r, dl);
   return 1;
 }
-

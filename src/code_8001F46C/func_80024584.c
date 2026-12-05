@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { s32 state; s32 pos; s32 out; s32 c; s32 d; s32 vol; s32 timer; } Snd;
 typedef struct { s32 start; s32 p4; s32 base; s32 k; s32 tbl[1]; } Curve;
 typedef struct { u8 pad[0xC]; s32 thr; s32 thr2; u8 p14[4]; s32 damp; } Cfg;
@@ -19,7 +19,7 @@ typedef struct Node {
  * playback (2) after a 25-tick delay when the throttle is up, interpolates the
  * curve table at the playback position, and writes the resulting pitch (c, d)
  * and output volume (out). Low gear/throttle thresholds come from cfg. */
-void func_80024584(Node **list)
+void UpdateEngineSoundList(Node **list)
 {
   Node *n;
   Snd *s;
@@ -73,4 +73,3 @@ void func_80024584(Node **list)
     } while (n != NULL);
   }
 }
-

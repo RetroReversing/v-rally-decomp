@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Vec3s {
     s16 x;
     s16 y;
@@ -29,27 +29,26 @@ void angle_atan2_thunk(s32, s32);
 #define VEC_AT(p, o) ((Vec3s *)((o) + (int)(p)))
 #endif
 
-/* Writes the world position of the grid point at (row arg3, column arg2) to out, then steps
+/* Writes the world position of the track grid point at (row, col) to outPos, then steps
  * to the next row and passes the x/z offset between the two points to angle_atan2_thunk. */
-void func_8001FFC4(s32 *out, Track *track, s32 col, s32 row) {
-    s32 i;
-    s32 off;
-    s32 t;
-    s32 x;
+void trackGridPointHeading(s32 *outPos, Track *track, s32 colIdx, s32 rowIdx) {
+    s32 gridIdx;
+    s32 byteOff;
+    s32 colVal;
+    s32 originXVal;
     Vec3s *base;
-    Vec3s *w;
+    Vec3s *nextPoint;
 
-    i = (s16)row;
-    i *= track->rowWidth; t = (s16)col;
-    i += track->baseIndex; i += t;
-    x = track->originX;
+    gridIdx = (s16)rowIdx;
+    gridIdx *= track->rowWidth; colVal = (s16)colIdx;
+    gridIdx += track->baseIndex; gridIdx += colVal;
+    originXVal = track->originX;
     base = track->points;
-    off = i * 6;
-    out[0] = VEC_AT(base, off)->x + x;
-    out[1] = VEC_AT(track->points, off)->y + track->originY;
-    out[2] = VEC_AT(track->points, off)->z + track->originZ;
-    i += track->rowWidth;
-    w = VEC_AT(track->points, i * 6);
-    angle_atan2_thunk(w->x - VEC_AT(track->points, off)->x, w->z - VEC_AT(track->points, off)->z);
+    byteOff = gridIdx * 6;
+    outPos[0] = VEC_AT(base, byteOff)->x + originXVal;
+    outPos[1] = VEC_AT(track->points, byteOff)->y + track->originY;
+    outPos[2] = VEC_AT(track->points, byteOff)->z + track->originZ;
+    gridIdx += track->rowWidth;
+    nextPoint = VEC_AT(track->points, gridIdx * 6);
+    angle_atan2_thunk(nextPoint->x - VEC_AT(track->points, byteOff)->x, nextPoint->z - VEC_AT(track->points, byteOff)->z);
 }
-

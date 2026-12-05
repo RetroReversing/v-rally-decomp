@@ -1,42 +1,30 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 heapFreeBlock();
 
+/* Frees an object and the two heap blocks it owns (at +0x10 and +0x70), clearing their
+ * pointers first. Returns the result of freeing the object itself, or 0 for NULL. */
+s32 streamFreeObject(void *obj)
+{
+    void *blockA;
+    void *blockB;
+    void *cur;
+    void *objPtr;
 
-
-s32 func_8007EE9C();
-
-s32 func_80005E3C(void *arg0) {
-    void *temp_a0;
-    void *temp_a0_2;
-    void *var_s0;
-    void *var_s1;
-
-    var_s0 = arg0;
-    var_s1 = var_s0;
-    if (var_s0 != NULL) {
-        temp_a0 = *(void * *)((char *)var_s0 + 0x10);
-        if (temp_a0 != NULL) {
-            func_8007EE9C(temp_a0);
-            *(void * *)((char *)var_s0 + 0x10) = NULL;
+    cur = obj;
+    objPtr = cur;
+    if (cur != NULL) {
+        blockA = *(void **)((char *)cur + 0x10);
+        if (blockA != NULL) {
+            heapFreeBlock(blockA);
+            *(void **)((char *)cur + 0x10) = NULL;
         }
-        temp_a0_2 = *(void * *)((char *)var_s0 + 0x70);
-        if (temp_a0_2 != NULL) {
-            func_8007EE9C(temp_a0_2);
-            *(void * *)((char *)var_s0 + 0x70) = NULL;
+        blockB = *(void **)((char *)cur + 0x70);
+        if (blockB != NULL) {
+            heapFreeBlock(blockB);
+            *(void **)((char *)cur + 0x70) = NULL;
         }
-        return func_8007EE9C(var_s1);
+        return heapFreeBlock(objPtr);
     }
     return 0;
 }

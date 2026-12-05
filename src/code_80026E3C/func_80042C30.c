@@ -1,15 +1,15 @@
 #include "common.h"
 
-/* identical to func_80005120 (matched), with its names changed by decompdecomp */
+/* Refreshes a scene node's world matrix. If the node has a parent, the parent is refreshed first and the world matrix is the parent's world matrix times this node's local matrix. A root node with its dirty flag set copies its local matrix to the world matrix and clears the flag. */
+struct SceneMatrix { int m[16]; };
+void mtxConcat(char *a, char *b, char *c);
 
-struct M { int m[16]; };
-void func_8001C2C0(char *a, char *b, char *c);
-void func_80042C30(char *arg0) {
-    if (*(char **)(arg0 + 4) != 0) {
-        func_80042C30(*(char **)(arg0 + 4));
-        func_8001C2C0(*(char **)(arg0 + 4) + 0x48, arg0 + 8, arg0 + 0x48);
-    } else if (*(int *)arg0 != 0) {
-        *(int *)arg0 = 0;
-        *(struct M *)(arg0 + 0x48) = *(struct M *)(arg0 + 8);
+void scene_node_update_f(char *node) {
+    if (*(char **)(node + 4) != 0) {
+        scene_node_update_f(*(char **)(node + 4));
+        mtxConcat(*(char **)(node + 4) + 0x48, node + 8, node + 0x48);
+    } else if (*(int *)node != 0) {
+        *(int *)node = 0;
+        *(struct SceneMatrix *)(node + 0x48) = *(struct SceneMatrix *)(node + 8);
     }
 }

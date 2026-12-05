@@ -1,15 +1,20 @@
 #include "common.h"
 
-/* identical to func_80005120 (matched), with its names changed by decompdecomp */
+typedef struct Mtx { s32 m[16]; } Mtx;
 
-struct M { int m[16]; };
-void func_8001C2C0(char *a, char *b, char *c);
-void func_8004F330(char *arg0) {
-    if (*(char **)(arg0 + 4) != 0) {
-        func_8004F330(*(char **)(arg0 + 4));
-        func_8001C2C0(*(char **)(arg0 + 4) + 0x48, arg0 + 8, arg0 + 0x48);
-    } else if (*(int *)arg0 != 0) {
-        *(int *)arg0 = 0;
-        *(struct M *)(arg0 + 0x48) = *(struct M *)(arg0 + 8);
+/* Transform node: dirty flag, parent link, local matrix at +0x08, world matrix at +0x48. */
+typedef struct Transform { s32 dirty; struct Transform *parent; Mtx local; Mtx world; } Transform;
+
+/* Multiplies two matrices (the third argument is not used by the callee). */
+void mtxConcat(Mtx *a, Mtx *b, Mtx *c);
+
+/* Updates the world matrix of a node after its parents. A root that is dirty gets its world matrix from its local matrix. */
+void transform_update_hierarchy_5(Transform *node) {
+    if (node->parent != NULL) {
+        transform_update_hierarchy_5(node->parent);
+        mtxConcat(&node->parent->world, &node->local, &node->world);
+    } else if (node->dirty != 0) {
+        node->dirty = 0;
+        node->world = node->local;
     }
 }

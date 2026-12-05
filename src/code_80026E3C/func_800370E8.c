@@ -1,7 +1,7 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 s32 draw_sprite_obj();
-extern u8 *g_camera;
+extern u8 *gCamera;
 typedef struct { u8 pad[6]; u16 w; u16 h; } Size;
 typedef struct { u8 pad[0x10]; u8 obj_head[0xC]; Size *size; } Spr;
 typedef struct { u8 pad[0xC]; Spr *spr; s16 x; s16 y; u8 scale; u8 pct; u8 r; u8 g; u8 b; } Elem;
@@ -9,7 +9,7 @@ typedef struct { u8 pad[0x10]; u16 x; u16 y; } Pt;
 
 /* Moves elem to elem->pct percent of the way from 'from' to 'to', then draws its sprite
  * centred on that point, shrunk or grown by elem->scale (a percentage). */
-void func_800370E8(Pt *from, Pt *to, Elem *elem)
+void place_elem_on_line(Pt *from, Pt *to, Elem *elem)
 {
   s16 dx;
   s16 dy;
@@ -49,6 +49,5 @@ void func_800370E8(Pt *from, Pt *to, Elem *elem)
     y = new_y - (elem->spr->size->h >> 3);
     break;
   }
-  draw_sprite_obj(*(s32 *)(g_camera + 0x178), x, y, elem->spr->obj_head, 0, elem->scale, elem->r, elem->g, elem->b, 0x87);
+  draw_sprite_obj(*(s32 *)(gCamera + 0x178), x, y, elem->spr->obj_head, 0, elem->scale, elem->r, elem->g, elem->b, 0x87);
 }
-

@@ -14,20 +14,21 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_8002E850(s32 arg0) {
-    s32 var_a0;
-    s32 var_v0;
+/* Wraps angle into the range [-0x800, 0x800) for a 4096-unit circle (one turn = 0x1000). */
+/* Wraps an angle into [-0x800, 0x800) on a 4096-unit circle (one turn = 0x1000). */ s32 wrapAngle4096(s32 angle) {
+    s32 adjusted;
+    s32 result;
 
-    var_v0 = arg0;
-    if (arg0 < 0) {
-        var_v0 = arg0 + 0xFFF;
+    adjusted = angle;
+    if (angle < 0) {
+        adjusted = angle + 0xFFF;
     }
-    var_a0 = arg0 - ((var_v0 >> 0xC) << 0xC);
-    if (var_a0 >= 0x800) {
-        var_a0 -= 0x1000;
+    result = angle - ((adjusted >> 0xC) << 0xC);
+    if (result >= 0x800) {
+        result -= 0x1000;
     }
-    if (var_a0 < -0x800) {
-        var_a0 += 0x1000;
+    if (result < -0x800) {
+        result += 0x1000;
     }
-    return var_a0;
+    return result;
 }

@@ -1,24 +1,34 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
 typedef struct {s32 a,b,c,d;} W55;
 typedef struct {s32 a,b,c,d;} __attribute__((packed)) P55;
-typedef struct {u8 *p;u16 n;} H55;
-extern u8 D_800AE850[],D_800A1300[],D_800A1308[];
-s32 func_80098180(void *,void *);
-void func_80055B1C(u8 **arg0,H55 *arg1){
-u8 *base;u8 *s;u8 *src,*dst,*end;u16 *tail;u16 n;s32 i;s32 pad[2];
-n=arg1->n;src=arg1->p;i=0;
-if(n){u8 fill=255;tail=(u16 *)(src+32);do {
-dst=*arg0;
-s=src;if(((u32)src|(u32)dst)&3){end=(u8 *)tail;do{*(P55 *)dst=*(P55 *)s;s+=16;dst+=16;}while(s!=end);}
-else {end=(u8 *)tail;do{*(W55 *)dst=*(W55 *)s;s+=16;dst+=16;}while(s!=end);}
-{ s32 half=*(s16 *)s; *(s16 *)dst=half; }
-(*arg0)[3]=10;
-base=*(u8 **)(D_800AE850+0x237c)+*tail*20;
-if(func_80098180(base,D_800A1300)==0 || func_80098180(base,D_800A1308)==0){
-(*arg0)[0]=fill;(*arg0)[1]=fill;(*arg0)[2]=fill;
-(*arg0)[4]=fill;(*arg0)[5]=fill;(*arg0)[6]=fill;(*arg0)[7]=fill;
-(*arg0)[8]=fill;(*arg0)[9]=fill;(*arg0)[10]=fill;(*arg0)[11]=fill;
-(*arg0)[12]=fill;(*arg0)[13]=fill;(*arg0)[14]=fill;(*arg0)[15]=fill;}
-tail+=17;i++;*arg0+=34;src+=34;
-}while(i<n);}}
+typedef struct {u8 *data;u16 count;} SrcBlock;
+extern u8 gOrderState[],textNameFeux[],textNameStop[];
+s32 strCmp(void *,void *);
+
+/* Copies rows of 16 bytes from a source block into the output, 34 bytes of output per
+ * row, and writes an all-0xFF pattern into the row when its record name is FEUX or STOP.
+ * Advances the output pointer past each row. */
+void hudCopyRecordRows(u8 **outPtr,SrcBlock *block){
+u8 *name;u8 *srcCur;u8 *srcBase,*dstCur,*rowEnd;u16 *idxPtr;u16 rowCount;s32 rowNum;s32 pad[2];
+rowCount=block->count;srcBase=block->data;rowNum=0;
+if(rowCount){u8 blankByte=255;idxPtr=(u16 *)(srcBase+32);do {
+dstCur=*outPtr;
+srcCur=srcBase;
+#ifdef PORT
+if(((uintptr_t)srcBase|(uintptr_t)dstCur)&3){
+#else
+if(((u32)srcBase|(u32)dstCur)&3){
+#endif
+rowEnd=(u8 *)idxPtr;do{*(P55 *)dstCur=*(P55 *)srcCur;srcCur+=16;dstCur+=16;}while(srcCur!=rowEnd);}
+else {rowEnd=(u8 *)idxPtr;do{*(W55 *)dstCur=*(W55 *)srcCur;srcCur+=16;dstCur+=16;}while(srcCur!=rowEnd);}
+{ s32 head=*(s16 *)srcCur; *(s16 *)dstCur=head; }
+(*outPtr)[3]=10;
+name=*(u8 **)(gOrderState+0x237c)+*idxPtr*20;
+if(strCmp(name,textNameFeux)==0 || strCmp(name,textNameStop)==0){
+(*outPtr)[0]=blankByte;(*outPtr)[1]=blankByte;(*outPtr)[2]=blankByte;
+(*outPtr)[4]=blankByte;(*outPtr)[5]=blankByte;(*outPtr)[6]=blankByte;(*outPtr)[7]=blankByte;
+(*outPtr)[8]=blankByte;(*outPtr)[9]=blankByte;(*outPtr)[10]=blankByte;(*outPtr)[11]=blankByte;
+(*outPtr)[12]=blankByte;(*outPtr)[13]=blankByte;(*outPtr)[14]=blankByte;(*outPtr)[15]=blankByte;}
+idxPtr+=17;rowNum++;*outPtr+=34;srcBase+=34;
+}while(rowNum<rowCount);}}

@@ -2,17 +2,20 @@
 
 s32 osSendMesg();
 
-void func_8007F394(void **arg0, s32 arg1)
+/* Walks the node list at *head (next at +4). Each node carries a 32-bit word at +0xC (type in the low
+ * half); nodes are sent `msg` through the queue at +0x10, except nodes whose type is 4 unless the
+ * flag bits match 0x40001. */
+void msg_list_send_all(void **head, s32 msg)
 {
-    char *s0;
+    char *node;
 
-    s0 = *arg0;
-    if (s0 != NULL) {
+    node = *head;
+    if (node != NULL) {
         do {
-            if (((*(s32 *)(s0 + 0xC)) & 0xFFFF0001) == 0x40001 || *(u16 *)(s0 + 0xC) != 4) {
-                osSendMesg(s0 + 0x10, arg1, 0);
+            if (((*(s32 *)(node + 0xC)) & 0xFFFF0001) == 0x40001 || *(u16 *)(node + 0xC) != 4) {
+                osSendMesg(node + 0x10, msg, 0);
             }
-            s0 = *(char **)(s0 + 4);
-        } while (s0 != NULL);
+            node = *(char **)(node + 4);
+        } while (node != NULL);
     }
 }

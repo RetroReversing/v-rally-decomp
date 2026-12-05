@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern f64 D_800A6D48;
 extern f64 D_800A6D50;
 extern f64 D_800A6D58;
@@ -16,24 +16,23 @@ extern f64 D_800A6DA8;
 extern f64 D_800A6DB0;
 /* Approximates a special function of x with polynomials: returns 1 at x == 0, a degree-6 polynomial
  * in x for x > 0, and 1 / (degree-6 polynomial in |x|) for x < 0. */
-f32 func_80089300(f32 x)
+/* Polynomial approximation of a special function: 1 at x == 0, a degree-6 polynomial for x > 0, and 1 / polynomial(|x|) for x < 0. */ f32 approxSpecialFunc(f32 x)
 {
-  f32 x4;
-  f32 x2;
+  f32 xQuad;
+  f32 xSq;
   if (x == 0.0f)
   {
     return 1.0f;
   }
   if (x > 0.0f)
   {
-    x2 = x * x;
-    return x * D_800A6D80 + D_800A6DA0 + x2 * D_800A6D88 + (x2 * x) * D_800A6D90
-         + (x2 * x2) * D_800A6D98 + ((x2 * x2) * x) * D_800A6DA8 + ((x2 * x2) * x2) * D_800A6DB0;
+    xSq = x * x;
+    return x * D_800A6D80 + D_800A6DA0 + xSq * D_800A6D88 + (xSq * x) * D_800A6D90
+         + (xSq * xSq) * D_800A6D98 + ((xSq * xSq) * x) * D_800A6DA8 + ((xSq * xSq) * xSq) * D_800A6DB0;
   }
   x = -x;
-  x2 = x * x;
-  x4 = x2 * x2;
-  return D_800A6D68 / (x * D_800A6D48 + D_800A6D68 + x2 * D_800A6D50 + (x2 * x) * D_800A6D58
-         + x4 * D_800A6D60 + (x4 * x) * D_800A6D70 + (x4 * x2) * D_800A6D78);
+  xSq = x * x;
+  xQuad = xSq * xSq;
+  return D_800A6D68 / (x * D_800A6D48 + D_800A6D68 + xSq * D_800A6D50 + (xSq * x) * D_800A6D58
+         + xQuad * D_800A6D60 + (xQuad * x) * D_800A6D70 + (xQuad * xSq) * D_800A6D78);
 }
-

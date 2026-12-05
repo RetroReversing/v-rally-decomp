@@ -1,39 +1,41 @@
 #include "common.h"
 
 u64 osGetTime(void);
-s32 func_80098090(void);
-void func_800980C4(s32);
+s32 rand_next15(void);
+void rand_seed(s32);
 extern s32 D_8009F4F0[];
 extern s32 D_8009F4F4[];
 extern s32 D_8009F4F8[];
 extern s32 D_8009F4FC[];
 extern s32 D_8009F510[];
 
-void func_80033724(void)
+/* Seeds the random generator from the OS clock, then randomises three entries
+ * of five 0x30-byte tables: each value moves by up to +/-5% of itself. */
+void randomizeTimingTables(void)
 {
-    s32 var_s3;
-    s32 v;
-    s32 idx;
+    s32 entry;
+    s32 jitter;
+    s32 offset;
     s32 ten;
     s32 five;
-    s32 a;
+    s32 value;
 
-    func_800980C4((s32)osGetTime());
-    var_s3 = 0;
+    rand_seed((s32)osGetTime());
+    entry = 0;
     ten = 10;
     five = 5;
     do {
-        v = func_80098090() % ten;
-        idx = (var_s3 & 0xFF) * 0x30;
-        a = *(s32 *)(idx + (int)D_8009F4F0); v -= five; v *= a; v /= 100; a += v; *(s32 *)((char *)D_8009F4F0 + idx) = a;
-        var_s3 += 1;
-        v = func_80098090() % ten;
-        a = *(s32 *)((char *)D_8009F4F4 + idx); v -= five; v *= a; v /= 100; a += v; *(s32 *)((char *)D_8009F4F4 + idx) = a;
-        v = func_80098090() % ten;
-        a = *(s32 *)((char *)D_8009F4F8 + idx); v -= five; v *= a; v /= 100; a += v; *(s32 *)((char *)D_8009F4F8 + idx) = a;
-        v = func_80098090() % ten;
-        a = *(s32 *)((char *)D_8009F4FC + idx); v -= five; v *= a; v /= 100; a += v; *(s32 *)((char *)D_8009F4FC + idx) = a;
-        v = func_80098090() % ten;
-        a = *(s32 *)((char *)D_8009F510 + idx); v -= five; v *= a; v /= 100; a += v; *(s32 *)((char *)D_8009F510 + idx) = a;
-    } while ((u32)(var_s3 & 0xFF) < 3);
+        jitter = rand_next15() % ten;
+        offset = (entry & 0xFF) * 0x30;
+        value = *(s32 *)((char *)D_8009F4F0 + offset); jitter -= five; jitter *= value; jitter /= 100; value += jitter; *(s32 *)((char *)D_8009F4F0 + offset) = value;
+        entry += 1;
+        jitter = rand_next15() % ten;
+        value = *(s32 *)((char *)D_8009F4F4 + offset); jitter -= five; jitter *= value; jitter /= 100; value += jitter; *(s32 *)((char *)D_8009F4F4 + offset) = value;
+        jitter = rand_next15() % ten;
+        value = *(s32 *)((char *)D_8009F4F8 + offset); jitter -= five; jitter *= value; jitter /= 100; value += jitter; *(s32 *)((char *)D_8009F4F8 + offset) = value;
+        jitter = rand_next15() % ten;
+        value = *(s32 *)((char *)D_8009F4FC + offset); jitter -= five; jitter *= value; jitter /= 100; value += jitter; *(s32 *)((char *)D_8009F4FC + offset) = value;
+        jitter = rand_next15() % ten;
+        value = *(s32 *)((char *)D_8009F510 + offset); jitter -= five; jitter *= value; jitter /= 100; value += jitter; *(s32 *)((char *)D_8009F510 + offset) = value;
+    } while ((u32)(entry & 0xFF) < 3);
 }

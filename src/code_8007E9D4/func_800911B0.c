@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u16 flags; u16 pad; s32 buffer; struct Mode *mode; s32 control; u8 pad10[16];
     u32 xscale; f32 yfactor; u16 origin; u16 pad2a; u32 yscale;
@@ -32,7 +32,7 @@ extern s32 osVirtualToPhysical(s32);
  * active and pending contexts. Context flags: 0x02 keep the mode's xscale
  * fraction, 0x04 scale yscale by yfactor, 0x20 blank horizontal video,
  * 0x40 black frame (no yscale, buffer origin), 0x80 yscale from origin. */
-void func_800911B0(void) {
+void vi_apply_context(void) {
     ViContext *prev;
     ViContext *cur;
     Mode *mode;
@@ -76,4 +76,3 @@ void func_800911B0(void) {
     VI_CONTROL = ctrl;
     __builtin_memcpy(prev, cur, sizeof(ViContext));
 }
-

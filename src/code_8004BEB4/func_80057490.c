@@ -1,56 +1,65 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-typedef struct 
+typedef struct
 {
-  u8 b[32];
-} Tab;
-typedef struct 
+  u8 flag[32];
+} FlagBlock;
+
+typedef struct
 {
   u8 pad[0x14];
-  u16 n;
+  u16 count;
   u8 pad2[0x2AE];
-} Ent;
-extern Tab D_800A51F4;
-extern u8 D_800A1548[];
-extern u8 D_800C832C[];
-extern Ent *D_800D0634;
-extern Ent *D_800D0648;
-void func_80057490(void)
+} SlotTableEntry;
+
+extern FlagBlock gFlagBlock;
+extern u8 gMaskSlot[];
+extern u8 gFlagMasks[];
+extern SlotTableEntry *gRoomTable;
+extern SlotTableEntry *gEventRecs;
+
+/* Clears the 8 direct flag masks, then walks 12 groups of flags (group g has
+ * gEventRecs[g].count entries, numbered across groups by flagIdx). A set flag
+ * in group g < 8 sets bit `bit` of gFlagMasks[g]; for g >= 8 it sets bit
+ * (gRoomTable[slot].count + bit - 2) of gFlagMasks[slot], where slot = gMaskSlot[g]. */
+void buildFlagMasks(void)
 {
-  Tab local;
-  u32 t0;
-  u8 a3;
-  u8 o;
-  u8 a2;
-  local = D_800A51F4;
-  t0 = 0;
-  for (o = 0; o < 8; o++)
+  FlagBlock flags;
+  u32 flagIdx;
+  u8 group;
+  u8 bit;
+
+  flags = gFlagBlock;
+  flagIdx = 0;
+  for (group = 0; group < 8; group++)
   {
-    D_800C832C[o] = 0;
+    gFlagMasks[group] = 0;
   }
 
-  o = 0;
-  a2 = 0;
+  group = 0;
+  bit = 0;
   do
   {
-    for (a2 = 0; a2 < D_800D0648[o].n; a2++)
+    for (bit = 0; bit < gEventRecs[group].count; bit++)
     {
-      if (local.b[(u8) t0])
+      if (flags.flag[(u8) flagIdx])
       {
-        if (o < 8)
+        if (group < 8)
         {
-          D_800C832C[o] |= 1 << a2;
+          gFlagMasks[group] |= 1 << bit;
         }
         else
         {
-          u8 idx = D_800A1548[o];
-          s32 n=D_800D0634[idx].n; s32 shift=a2-2; D_800C832C[idx] |= 1 << (n+shift);
+          u8 slot = gMaskSlot[group];
+          s32 count = gRoomTable[slot].count;
+          s32 shift = bit - 2;
+          gFlagMasks[slot] |= 1 << (count + shift);
         }
       }
-      t0++;
+      flagIdx++;
     }
 
-    o++;
+    group++;
   }
-  while (o < 12);
+  while (group < 12);
 }

@@ -1,37 +1,41 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-extern s32 D_800A1BA0;
-extern u32 D_800A1BA4;
+extern s32 gPrevAudioDoneCallback;
+extern u32 gAudioCacheTick;
 extern s32 D_800A1BB4;
-extern u8 D_800C02AE[];
+extern u8 stream_state[];
 extern s32 D_800B0AD4[];
-extern void func_8008743C(void);
-extern s32 func_8007F4E4(s32, s32, s32);
-extern void *func_8007F6E0(s32);
-extern s32 func_800871FC(s32, s32);
+extern void audioDoneCallback(void);
+extern s32 taskOpen(s32, s32, s32);
+extern void *taskRecvMsg(s32);
+extern s32 runAudioFrame(s32, s32);
 extern void handleAudioUnderrun(s32);
 extern void osSetThreadPri(s32, s32);
 
-void func_80087470(void) {
-    s32 s4;
+/* Audio thread body: registers the audio-done callback, then loops servicing the
+ * audio buffer queue. When the queue has a free slot the next buffer is fetched
+ * and checked for underrun; otherwise the thread drops to priority 6 and waits.
+ * The loop never exits (the exit flag s4 is never set). */
+void audio_thread_main(void) {
+    s32 exit_flag;
     s32 old;
-    s32 s2;
-    void *s0;
+    s32 msg;
+    void *buf;
 
-    s4 = 0;
-    *(s32 *)(D_800C02AE + 0x8072) = func_8007F4E4(4, 0, 1);
-    old = *(s32 *)(D_800C02AE + 0x7DA6);
-    *(s32 *)(D_800C02AE + 0x7DA6) = (s32)func_8008743C;
-    D_800A1BA0 = old;
-    s2 = func_8007F4E4(0x26, 1, 1);
+    exit_flag = 0;
+    *(s32 *)(stream_state + 0x8072) = taskOpen(4, 0, 1);
+    old = *(s32 *)(stream_state + 0x7DA6);
+    *(void **)(stream_state + 0x7DA6) = (void *)audioDoneCallback;
+    gPrevAudioDoneCallback = old;
+    msg = taskOpen(0x26, 1, 1);
     do {
-        if (func_800871FC(D_800B0AD4[D_800A1BA4 % 3], D_800A1BB4)) {
-            s0 = func_8007F6E0(s2);
-            handleAudioUnderrun(*(s32 *)((u8 *)s0 + 4));
-            D_800A1BB4 = *(s32 *)((u8 *)s0 + 4);
+        if (runAudioFrame(D_800B0AD4[gAudioCacheTick % 3], D_800A1BB4)) {
+            buf = taskRecvMsg(msg);
+            handleAudioUnderrun(*(s32 *)((u8 *)buf + 4));
+            D_800A1BB4 = *(s32 *)((u8 *)buf + 4);
         } else {
-            func_8007F6E0(*(s32 *)(D_800C02AE + 0x8072));
+            taskRecvMsg(*(s32 *)(stream_state + 0x8072));
             osSetThreadPri(D_800B0AD4[3], 6);
         }
-    } while (s4 == 0);
+    } while (exit_flag == 0);
 }

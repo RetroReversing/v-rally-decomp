@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u8 pad0[0x14];
     u16 count;
@@ -12,46 +12,45 @@ typedef struct {
 } St;
 extern u8 D_800C352C[];
 extern St *gRecords;
-extern Obj *gSlotTableB;
-void select_set_active_sub(s32, u16);
+extern Obj *gRoomTable;
+void selectSetActiveSub(s32, u16);
 
-/* Scans the bit table D_800C352C for the next set bit, walking down from the saved bit index in
- * gRecords[0x23] and across the slot-table entries. If a bit is found, stores it as the current
- * slot and calls select_set_active_sub with it. Always returns 0. */
-s32 func_80063C60(s32 arg0)
+/* Walks the active-bit table D_800C352C backwards from the saved bit index in gRecords[0x23]
+ * and across the entries. Selects the first set bit found, stores it as the current slot, and
+ * calls selectSetActiveSub with it. Always returns 0. */
+s32 selectFindActiveBit(s32 slot)
 {
-    St *st;
-    s8 found = -1;
-    s8 bit;
-    s8 tries;
-    s32 mask;
-    u16 id;
-    Obj *base = gSlotTableB;
+    St *entry;
+    s8 foundBit = -1;
+    s8 bitIndex;
+    s8 tryCount;
+    s32 bitMask;
+    u16 entryId;
+    Obj *rooms = gRoomTable;
 
-    bit = ((u8 *)gRecords)[0x23];
-    tries = 0;
-    if (base[gRecords->id].count - 1 > 0) {
-        st = gRecords;
+    bitIndex = ((u8 *)gRecords)[0x23];
+    tryCount = 0;
+    if (rooms[gRecords->id].count - 1 > 0) {
+        entry = gRecords;
         do {
-            if (bit > 0) {
-                bit--;
+            if (bitIndex > 0) {
+                bitIndex--;
             } else {
-                bit = ((u8 *)&base[st->id])[0x15] - 1;
+                bitIndex = ((u8 *)&rooms[entry->id])[0x15] - 1;
             }
-            id = st->id;
-            mask = 1 << bit;
-            if ((D_800C352C[id] & mask) == mask) {
-                found = bit;
+            entryId = entry->id;
+            bitMask = 1 << bitIndex;
+            if ((D_800C352C[entryId] & bitMask) == bitMask) {
+                foundBit = bitIndex;
                 break;
             }
-            tries++;
-            base = gSlotTableB;
-        } while (tries < base[id].count - 1);
+            tryCount++;
+            rooms = gRoomTable;
+        } while (tryCount < rooms[entryId].count - 1);
     }
-    if (found != -1) {
-        gRecords->cur = found;
-        select_set_active_sub(arg0, found);
+    if (foundBit != -1) {
+        gRecords->cur = foundBit;
+        selectSetActiveSub(slot, foundBit);
     }
     return 0;
 }
-

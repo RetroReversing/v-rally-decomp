@@ -1,68 +1,57 @@
-#include "snapshot31_verified.h"
+#include "common.h"
 
-extern unsigned int func_8004D31C();
-extern void func_8005A388(s32, s32);
-extern void func_8006AE34(void);
-extern u8 *D_800A1468;
-extern u8 D_800A16D4;
-extern u8 D_800C02AE[];
-s32 func_8006B664(s32 arg0, s32 arg1)
+extern unsigned int stream_free_all_blocks();
+extern void select_copy_entry_label(s32, s32);
+extern void carSelectRefreshScreen(void);
+extern u8 *gSelectState;
+extern u8 gStreamPhase;
+extern u8 stream_state[];
+
+/* Resets the select-screen state: installs the update handler at +0x288, sets the mode byte
+ * gStreamPhase to 3, and sets the select-screen field +0x228 to the current entry's
+ * timing value minus an offset chosen by the stream record's mode (+0x1E). */
+/* Resets the car select screen: installs the refresh handler, sets the stream phase to 3, and sets the select timing from the current entry minus an offset chosen by the stream record's mode. */ s32 initCarSelectScreen(s32 menu, s32 slot)
 {
-  s8 *new_var3;
-  u8 *new_var;
-  s8 *header;
-  u8 *state;
-  u8 *rec;
-  u8 *element;
-  u8 *new_var4;
-  s32 idx;
-  s32 offset;
-  void **new_var2;
+  u8 *selState;
+  u8 *streamState;
+  u8 *streamRecord;
+  u8 *entry;
+  s32 entryIdx;
+  s32 timingOffset;
+  void **handler;
   s32 mode;
-  offset = 0;
-  func_8004D31C();
-  func_8005A388(arg0, arg1);
-  header = D_800A1468;
-  state = *((u8 **) (D_800C02AE + 0x325A));
-  new_var3 = header;
-  new_var4 = state;
-  new_var = new_var3 + 0x288;
-  new_var2 = (void **) new_var;
-  *new_var2 = func_8006AE34;
-  idx = *((s16 *) (new_var4 + 2));
 
-  D_800A16D4 = 3;
-  element = (*((u8 **) (new_var4 + 0x10))) - (-(4 * (idx * 5)));
-  rec = *((u8 **) (D_800C02AE + 0x32F2));
-  mode = *((u16 *) (rec + 0x1E));
+  timingOffset = 0;
+  stream_free_all_blocks();
+  select_copy_entry_label(menu, slot);
+  selState = gSelectState;
+  streamState = *((u8 **) (stream_state + 0x325A));
+  handler = (void **) (selState + 0x288);
+  *handler = carSelectRefreshScreen;
+  entryIdx = *((s16 *) (streamState + 2));
+
+  gStreamPhase = 3;
+  entry = (*((u8 **) (streamState + 0x10))) + 20 * entryIdx;
+  streamRecord = *((u8 **) (stream_state + 0x32F2));
+  mode = *((u16 *) (streamRecord + 0x1E));
   switch (mode)
   {
     case 0:
-      offset = 25;
+      timingOffset = 25;
       break;
 
     case 1:
-      if (1)
-    {
-    }
-
     case 2:
-      if (1)
-    {
-    }
-
     case 3:
-
     case 4:
-      offset = 15;
+      timingOffset = 15;
       break;
 
     case 5:
-      offset = 38;
+      timingOffset = 38;
       break;
-
   }
 
-  *((u8 *) (D_800A1468 + 0x228)) = element[0xE] - offset;
+  *((u8 *) (gSelectState + 0x228)) = entry[0xE] - timingOffset;
   return 1;
 }

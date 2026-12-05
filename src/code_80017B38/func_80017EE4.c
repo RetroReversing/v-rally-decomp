@@ -1,29 +1,16 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern f32 gVtxScale;
+extern f32 uv_scale;
+extern f32 gTrackWidthScale;
 
+/* Scales the three s32 values at +0, +4 and +8 of the record that *rec points
+ * to: the first by gVtxScale, the second by uv_scale, the third by gTrackWidthScale. */
+/* Scales the three s32 values at offsets 0, 4 and 8 of the record that *recordPtr points to by gVtxScale, uv_scale and gTrackWidthScale. */ void scaleRecordWithTrackScales(void **recordPtr) {
+    void *record;
 
-
-extern f32 D_8009CEC0;
-extern f32 D_8009CEC4;
-extern f32 D_8009CEC8;
-
-void func_80017EE4(void **arg0) {
-    void *temp_v0;
-
-    temp_v0 = *arg0;
-    *(s32 *)((char *)temp_v0 + 0) = (s32) ((f32) *(s32 *)((char *)temp_v0 + 0) * D_8009CEC0);
-    *(s32 *)((char *)temp_v0 + 4) = (s32) ((f32) *(s32 *)((char *)temp_v0 + 4) * D_8009CEC4);
-    *(s32 *)((char *)temp_v0 + 8) = (s32) ((f32) *(s32 *)((char *)temp_v0 + 8) * D_8009CEC8);
+    record = *recordPtr;
+    *(s32 *)((s8 *)record + 0) = (s32) ((f32) *(s32 *)((s8 *)record + 0) * gVtxScale);
+    *(s32 *)((s8 *)record + 4) = (s32) ((f32) *(s32 *)((s8 *)record + 4) * uv_scale);
+    *(s32 *)((s8 *)record + 8) = (s32) ((f32) *(s32 *)((s8 *)record + 8) * gTrackWidthScale);
 }

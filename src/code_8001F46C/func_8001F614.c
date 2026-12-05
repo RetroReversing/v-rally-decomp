@@ -1,3 +1,3 @@
 #include "common.h"
 
-extern unsigned short D_800C792C; void func_8001F614(void) { D_800C792C = 0xC000; }
+/* Resets the track state word to its default value, with bits 15 and 14 set. */ /* Resets the 16-bit state word gTrackFlags to 0xC000 (bits 15 and 14 set). */ extern unsigned short gTrackFlags; void resetTrackFlags(void) { gTrackFlags = 0xC000; }

@@ -1,28 +1,37 @@
 #include "common.h"
 
-s32 func_80082350();
+s32 str_icmp_eq();
 
-void *func_80082500(void *arg0, s32 arg1) {
+/* Depth-first search for the node whose name matches `name`, starting at `node`. The node's child count is at +0x10 and its children are read from the array at +0x14, last child first. Returns the matching node, or NULL. */
+void *tree_find_node(void *node, s32 name) {
     u32 off;
-    s32 n;
-    s32 *p;
-    void *r;
+    s32 count;
+#ifdef PORT
+    uintptr_t *child;
+#else
+    s32 *child;
+#endif
+    void *found;
 
-    if (func_80082350(arg1, arg0) != 0) {
-        return arg0;
+    if (str_icmp_eq(name, node) != 0) {
+        return node;
     }
-    n = *(s32 *)((char *)arg0 + 0x10);
-    if (n > 0) {
-        off = n << 2;
-        p = (s32 *)(off + (u32)arg0);
+    count = *(s32 *)((char *)node + 0x10);
+    if (count > 0) {
+        off = count << 2;
+#ifdef PORT
+        child = (uintptr_t *)((u8 *)node + off);
+#else
+        child = (s32 *)(off + (u32)node);
+#endif
         do {
-            r = func_80082500((void *)p[5], arg1);
-            if (r != NULL) {
-                return r;
+            found = tree_find_node((void *)child[5], name);
+            if (found != NULL) {
+                return found;
             }
-            n--;
-            p--;
-        } while (n > 0);
+            count--;
+            child--;
+        } while (count > 0);
     }
     return NULL;
 }

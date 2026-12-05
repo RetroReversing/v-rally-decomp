@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef void (*SpriteHook)(void *);
 typedef struct Pos {
     u8 pad00[8];
@@ -32,62 +32,61 @@ typedef struct Game {
     u16 state;
 } Game;
 extern Game *gRecords;
-extern Obj *g_camera;
-extern void marker_update_color(void *);
-extern void func_8003E0D4(void *);
-extern void func_8003E134(void *);
+extern Obj *gCamera;
+extern void markerUpdateColor(void *);
+extern void widgetRefreshFields(void *);
+extern void widgetRefreshSelection(void *);
 extern s32 getTexturePack(s32, s32);
-void *sprite_create(void *, s16, s16, s32, SpriteHook, s32);
+void *spriteCreate(void *, s16, s16, s32, SpriteHook, s32);
 
 /* Adds the record-screen widgets next to the camera object. Mode 1 adds four numbered rows.
  * Mode 2 adds a highlighted row and a plain row, shifted left unless the opts flag says otherwise. */
-void func_8003E1BC(void *parent, s32 msg_base)
+void recordMenuAddRows(void *parent, s32 msgBase)
 {
-    Obj *cam;
-    Pos *pos;
-    Widget *w;
+    Obj *camera;
+    Pos *camPos;
+    Widget *widget;
     u32 row;
-    s32 x;
-    s32 y;
-    s32 col_x;
+    s32 camX;
+    s32 camY;
+    s32 colX;
 
-    cam = g_camera;
-    pos = cam->pos;
-    x = pos->x8;
-    y = pos->xA + 6;
-    col_x = x + 0x14;
+    camera = gCamera;
+    camPos = camera->pos;
+    camX = camPos->x8;
+    camY = camPos->xA + 6;
+    colX = camX + 0x14;
     switch (gRecords->mode) {
     case 1:
         if (gRecords->state != 0) {
             for (row = 0; row < 4; row++) {
-                w = ((Widget *)sprite_create(parent, col_x, y + row * 0xB, (u16)(5), marker_update_color, 1));
-                w->text = getTexturePack(msg_base + 0x4C, 0);
-                w->kind = row + 1;
-                w->obj = g_camera;
+                widget = ((Widget *)spriteCreate(parent, colX, camY + row * 0xB, (u16)(5), markerUpdateColor, 1));
+                widget->text = getTexturePack(msgBase + 0x4C, 0);
+                widget->kind = row + 1;
+                widget->obj = gCamera;
             }
         }
         break;
     case 2:
         if (gRecords->state != 0) {
             if (!(gRecords->opts & 1)) {
-                if (cam->type == 3) {
-                    col_x = x + 6;
+                if (camera->type == 3) {
+                    colX = camX + 6;
                 }
             } else {
-                col_x = x;
+                colX = camX;
             }
-            w = ((Widget *)sprite_create(parent, col_x, y + 0xA, (u16)(5), func_8003E0D4, 1));
-            w->text = getTexturePack(msg_base + 0x4C, 0);
-            w->obj = g_camera;
-            w->r = 0xFE;
-            w->g = 0xD5;
-            w->b = 0x1E;
-            w->a = 0xFF;
-            w = ((Widget *)sprite_create(parent, col_x, y, (u16)(5), func_8003E134, 1));
-            w->text = getTexturePack(msg_base + 0x4C, 0);
-            w->obj = g_camera;
+            widget = ((Widget *)spriteCreate(parent, colX, camY + 0xA, (u16)(5), widgetRefreshFields, 1));
+            widget->text = getTexturePack(msgBase + 0x4C, 0);
+            widget->obj = gCamera;
+            widget->r = 0xFE;
+            widget->g = 0xD5;
+            widget->b = 0x1E;
+            widget->a = 0xFF;
+            widget = ((Widget *)spriteCreate(parent, colX, camY, (u16)(5), widgetRefreshSelection, 1));
+            widget->text = getTexturePack(msgBase + 0x4C, 0);
+            widget->obj = gCamera;
         }
         break;
     }
 }
-

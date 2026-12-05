@@ -1,36 +1,39 @@
 #include "common.h"
 
-s32 func_800316C4(void *);
-s32 func_800317D4(void *);
-extern s32 D_8009EB80;
-extern char D_8009F32C[];
+s32 interpRouteLevelRamp(void *);
+s32 track_resample_path(void *);
+extern s32 gSnapIndex;
+extern char gRouteIdTable[];
 
-void func_8003310C(void *arg0)
+/* For each object in the circular list starting at arg0 (linked via +0x5C), looks up
+ * the object's id (+0x8C) among the 12 rows of the current table at gRouteIdTable. A match
+ * runs interpRouteLevelRamp on the object; no match runs track_resample_path. */
+/* Walks the circular car list and matches each car's id against the 12 rows of gRouteIdTable for the current snap index; a match runs interpRouteLevelRamp, no match runs track_resample_path. */ void updateCarRouteList(void *listHead)
 {
-    void *obj;
-    void *start;
-    s16 i;
-    s32 off;
+    void *car;
+    void *firstCar;
+    s16 rowIdx;
+    s32 rowOffset;
 
-    obj = arg0;
-    start = arg0;
+    car = listHead;
+    firstCar = listHead;
     do
     {
-        i = 0;
+        rowIdx = 0;
         do
         {
-            off = (((s32)(i << 16)) >> 13) + (D_8009EB80 << 5);
-            if (*(u16 *)(D_8009F32C + off) == *(u16 *)((char *)obj + 0x8C))
+            rowOffset = (((s32)(rowIdx << 16)) >> 13) + (gSnapIndex << 5);
+            if (*(u16 *)(gRouteIdTable + rowOffset) == *(u16 *)((char *)car + 0x8C))
             {
-                func_800316C4(obj);
+                interpRouteLevelRamp(car);
                 break;
             }
-            i++;
-        } while (i < 12);
-        if (i == 12)
+            rowIdx++;
+        } while (rowIdx < 12);
+        if (rowIdx == 12)
         {
-            func_800317D4(obj);
+            track_resample_path(car);
         }
-        obj = *(void **)((char *)obj + 0x5C);
-    } while (obj != start && obj != NULL);
+        car = *(void **)((char *)car + 0x5C);
+    } while (car != firstCar && car != NULL);
 }

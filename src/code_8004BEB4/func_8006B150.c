@@ -1,27 +1,33 @@
 #include "common.h"
 
-s32 func_800592F4();
-s32 func_8006204C();
-extern char *D_800A1468;
-extern char D_800C02AE[];
+s32 slotSetSelected();
+s32 select_stream_char();
+extern char *gSelectState;
+extern char stream_state[];
 
-s32 func_8006B150(s32 arg0)
+/* Counts down the countdown timer of the selected slot (by 10 per call, while it is at -19 or above)
+ * and refreshes the slot's display via slotSetSelected with the timer scaled to tenths of the reference. */
+s32 selectTickSlotTimer(s32 slotIndex)
 {
-    char *p;
-    char *s0;
-    s16 temp_v0;
-    s16 temp_a0;
-    char *temp_a2;
+    char *stream;
+    char *block;
+    s16 timer;
+    s16 newTimer;
+    char *slot;
 
-    p = *(char **)(D_800C02AE + 0x32F2);
-    s0 = p + ((*(u8 *)(p + *(s8 *)(D_800A1468 + 0x228) + 0x32) * 40) + 0x44);
-    temp_a2 = (char *)(((func_8006204C(*(u8 *)(p + 0x1F), *(u8 *)(p + 0x21), *(u8 *)(p + 0x23)) & 0xFF) * 2) + (u32)s0);
-    temp_v0 = *(s16 *)(temp_a2 + 0x1C);
-    if (temp_v0 >= -0x13)
+    stream = *(char **)(stream_state + 0x32F2);
+    block = stream + ((*(u8 *)(stream + *(s8 *)(gSelectState + 0x228) + 0x32) * 40) + 0x44);
+#ifdef PORT
+    slot = block + ((select_stream_char(*(u8 *)(stream + 0x1F), *(u8 *)(stream + 0x21), *(u8 *)(stream + 0x23)) & 0xFF) * 2);
+#else
+    slot = (char *)(((select_stream_char(*(u8 *)(stream + 0x1F), *(u8 *)(stream + 0x21), *(u8 *)(stream + 0x23)) & 0xFF) * 2) + (u32)block);
+#endif
+    timer = *(s16 *)(slot + 0x1C);
+    if (timer >= -0x13)
     {
-        temp_a0 = temp_v0 - 0xA;
-        *(s16 *)(temp_a2 + 0x1C) = temp_a0;
-        func_800592F4(arg0, -(temp_a0 / 10) + 2, temp_a2);
+        newTimer = timer - 0xA;
+        *(s16 *)(slot + 0x1C) = newTimer;
+        slotSetSelected(slotIndex, -(newTimer / 10) + 2, slot);
     }
     return 1;
 }

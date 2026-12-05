@@ -1,23 +1,25 @@
 #include "common.h"
 
-s32 func_800192D0();
-void func_800195AC(void *arg0)
+s32 RebaseObjectPointers();
+
+/* Runs RebaseObjectPointers (entry_rebase_pointers) over each entry of the list.
+ * The list header holds the first entry pointer at +0 and a u16 count at +4;
+ * entries are 0x24 bytes each. */
+void entry_list_release(void *list)
 {
-  char pad[8];
-  s32 var_s0;
-  s32 new_var;
-  s32 var_s1;
-  new_var = (s32) (*((u16 *) (((char *) arg0) + 4)));
-  var_s1 = *((s32 *) (((char *) arg0) + 0));
-  var_s0 = 0;
-  if (new_var > 0)
-  {
-    do
-    {
-      func_800192D0(var_s1);
-      var_s0 += 1;
-      var_s1 += 0x24;
+    char pad[8];
+    s32 i;
+    s32 count;
+    s32 entry;
+
+    count = (s32)(*((u16 *)((char *)list + 4)));
+    entry = *((s32 *)((char *)list + 0));
+    i = 0;
+    if (count > 0) {
+        do {
+            RebaseObjectPointers(entry);
+            i += 1;
+            entry += 0x24;
+        } while (i < (s32)(*((u16 *)((char *)list + 4))));
     }
-    while (var_s0 < ((s32) (*((u16 *) (((char *) arg0) + 4)))));
-  }
 }

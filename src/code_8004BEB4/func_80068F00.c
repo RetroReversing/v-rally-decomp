@@ -1,32 +1,34 @@
 #include "common.h"
 
-extern u8 *D_800A1468;
+extern u8 *gSelectState;
 extern u8 D_800A1683;
-extern u8 D_800C02AE[];
-s32 func_800671A0(s32, s32);
-s32 func_8006F0E0(u8, void *, s32);
-s32 func_8006F75C(void);
+extern u8 stream_state[];
+s32 selectResetFromStream(s32, s32);
+s32 recordGlyphPack(u8, void *, s32);
+s32 saveRaceToPak(void);
 
-s32 func_80068F00(void) {
-    s32 var_a2;
-    s32 idx;
+/* Packs the 8 bytes ending at D_800A1683 into one 32-bit value, stores it in the stream slot
+ * of the current select index (slot size 0x28 bytes, at +0x68), then refreshes the select state. */
+s32 stream_slot_store_packed(void) {
+    s32 packed;
+    s32 slot_index;
     u8 i;
-    u8 temp_v0;
-    u8 *base;
+    u8 byte;
+    u8 *slot_base;
 
-    var_a2 = 0;
+    packed = 0;
     i = 0;
     do {
-        temp_v0 = *(&D_800A1683 - i);
-        var_a2 = var_a2 << 4;
+        byte = *(&D_800A1683 - i);
+        packed = packed << 4;
         i++;
-        var_a2 |= temp_v0;
+        packed |= byte;
     } while (i < 8);
-    idx = (s8)D_800A1468[0x22A];
-    base = *(u8 **)(D_800C02AE + 0x32F2);
-    *(s32 *)(base + ((idx * 5) << 3) + 0x68) = var_a2;
-    func_8006F0E0((s8)D_800A1468[0x22A], D_800A1468, var_a2);
-    func_8006F75C();
-    func_800671A0(0, 0);
+    slot_index = (s8)gSelectState[0x22A];
+    slot_base = *(u8 **)(stream_state + 0x32F2);
+    *(s32 *)(slot_base + ((slot_index * 5) << 3) + 0x68) = packed;
+    recordGlyphPack((s8)gSelectState[0x22A], gSelectState, packed);
+    saveRaceToPak();
+    selectResetFromStream(0, 0);
     return 0;
 }

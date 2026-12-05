@@ -1,15 +1,17 @@
 #include "common.h"
 
-s32 func_8008BD90();
-s32 func_8008BDB0();
-extern char D_800C02AE[];
-void osSetEventMesg(s32 arg0, s32 arg1, s32 arg2)
+s32 osDisableInt();
+void osRestoreInt(s32);
+extern char stream_state[];
+
+/* Stores the two message words for event arg0 (8-byte entries at stream_state+0x75FA), with interrupts disabled. */
+void osSetEventMesg(s32 event, s32 msg0, s32 msg1)
 {
-  s32 temp_a0;
-  void *temp_s0;
-  temp_a0 = func_8008BD90();
-  temp_s0 = (arg0 * 8) + (D_800C02AE + 0x75FA);
-  *((s32 *) (((char *) temp_s0) + 0)) = arg1;
-  *((s32 *) (((char *) temp_s0) + 4)) = arg2;
-  func_8008BDB0(temp_a0);
+  s32 saved;
+  void *entry;
+  saved = osDisableInt();
+  entry = (event * 8) + (stream_state + 0x75FA);
+  *((s32 *) (((char *) entry) + 0)) = msg0;
+  *((s32 *) (((char *) entry) + 4)) = msg1;
+  osRestoreInt(saved);
 }

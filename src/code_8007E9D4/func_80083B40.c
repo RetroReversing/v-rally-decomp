@@ -1,20 +1,38 @@
 #include "common.h"
 
-extern u8 D_800AE850, D_800C02AE;
-extern s32 func_800839C4(s32 *);
-extern s32 func_800821A4(void *, s32, s32);
-s32 func_80083B40(void) {
- s32 msg, ret; u32 *p; u32 v, max=0;
- { u32 *q=(u32 *)(&D_800C02AE+0x310A); p=q-5; *q=0; }
- *(u32 *)(&D_800C02AE+0x3112)=0;
- *(u32 *)(&D_800C02AE+0x310E)=0;
- do {
- *p=0;
- ret=func_800839C4(&msg);
- if(ret) return ret;
- v=*p;
- if(max<v) max=v;
- } while(msg==0);
- func_800821A4(&D_800AE850+0x8AE8,*(s32 *)(&D_800C02AE+0x310A),0);
- return 0;
+extern u8 gOrderState, stream_state;
+extern s32 inflateBlock(s32 *);
+extern s32 appendOutputBytes(void *, s32, s32);
+
+/* Inflates the deflate stream one block at a time until the last block, tracking the largest
+ * block's output size. Returns the first error from inflateBlock; otherwise hands the total
+ * output length to appendOutputBytes and returns 0. */
+s32 inflateAllBlocks(void)
+{
+    s32 isLastBlock;
+    s32 ret;
+    u32 *blockOutLen;
+    u32 blockOut;
+    u32 maxBlockOut = 0;
+
+    {
+        u32 *totalOut = (u32 *)(&stream_state + 0x310A);
+        blockOutLen = totalOut - 5;
+        *totalOut = 0;
+    }
+    *(u32 *)(&stream_state + 0x3112) = 0;
+    *(u32 *)(&stream_state + 0x310E) = 0;
+    do {
+        *blockOutLen = 0;
+        ret = inflateBlock(&isLastBlock);
+        if (ret) {
+            return ret;
+        }
+        blockOut = *blockOutLen;
+        if (maxBlockOut < blockOut) {
+            maxBlockOut = blockOut;
+        }
+    } while (isLastBlock == 0);
+    appendOutputBytes(&gOrderState + 0x8AE8, *(s32 *)(&stream_state + 0x310A), 0);
+    return 0;
 }

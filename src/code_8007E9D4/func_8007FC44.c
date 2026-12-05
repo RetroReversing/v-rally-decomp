@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   u8 pad0[0xE];
@@ -17,9 +17,9 @@ extern s32 D_800A19B4;
 extern u8 gOrderState[];
 extern Handler D_800C8038[];
 extern void msg_list_send_all(void *, s32);
-extern s32 func_8007F73C(s32, s32);
+extern s32 orderWaitMessage(s32, s32);
 extern void order_mq_send(s32, s32, s32);
-extern void func_8008DD00(void *);
+extern void osSpTaskLoad(void *);
 extern void sp_clear_signal(void);
 extern s32 osRecvMesg(void *, void **, s32);
 extern s32 osSendMesg(void *, void *, s32);
@@ -34,7 +34,7 @@ static inline s16 *inline_fn(void *arg0, int arg1)
 /* Graphics task thread. Waits on the message queue at obj+0x14 for a task,
  * runs the previous task's yield/restart logic, dispatches the handler for
  * obj->kind, starts the RSP task and replies on the state's queue. */
-void func_8007FC44(Arg *self)
+void GfxTaskThread(Arg *self)
 {
   Arg *obj = self;
   State *state = (State *) (gOrderState + 0x1D10);
@@ -55,13 +55,13 @@ void func_8007FC44(Arg *self)
     {
       if ((*((s16 *) (((u8 *) msg) + 0x4A))) < (*inline_fn(old, 0x4A)))
       {
-        result = func_8007F73C(0x22, 2);
+        result = orderWaitMessage(0x22, 2);
         D_800A19B4 = mode2;
       }
       else
       {
         sp_clear_signal();
-        result = func_8007F73C(0x22, 2);
+        result = orderWaitMessage(0x22, 2);
         if (osSpTaskYielded(old))
         {
           D_800A19B4 = mode1;
@@ -76,8 +76,8 @@ void func_8007FC44(Arg *self)
     ((s32 (*)(void))table[obj->kind])();
     state->task = msg;
     *((void **) (((u8 *) msg) + 0x40)) = gOrderState + 0x6728;
-    func_8008DD00(msg); osSpTaskStartGo(msg);
-    result = func_8007F73C(0x22, 2);
+    osSpTaskLoad(msg); osSpTaskStartGo(msg);
+    result = orderWaitMessage(0x22, 2);
     ((void (*)(void *))table[0x90 / 4])(msg);
     state->task = 0;
     if (state->enabled)
@@ -87,7 +87,7 @@ void func_8007FC44(Arg *self)
     action = D_800A19B4;
     if (action == mode1)
     {
-      func_8008DD00(old);
+      osSpTaskLoad(old);
       osSpTaskStartGo(old);
     }
     else
@@ -99,4 +99,3 @@ void func_8007FC44(Arg *self)
   }
 
 }
-

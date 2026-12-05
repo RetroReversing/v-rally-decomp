@@ -1,10 +1,13 @@
-#include "decompdecomp_sync_22b16d56d88b95a7fc91.h"
-#line 1 "func.c"
+#ifndef DECOMP_MIPS_READ_COUNT
+#define DECOMP_MIPS_READ_COUNT
+#define __builtin_mips_read_count() ({ unsigned int __decomp_count; __asm__ volatile("mfc0 %0,$9" : "=r"(__decomp_count) : : "memory"); __decomp_count; })
+#endif
+#include "common.h"
+
 /* Returns the CPU Count register, which ticks at half the CPU clock. */
 #ifdef PORT
 /* No CP0 Count register on a PC: the port reports a fixed 0 (a stub). */
-unsigned int func_800937B0(void) { return 0; }
+unsigned int osGetCount(void) { return 0; }
 #else
-unsigned int func_800937B0(void) { return __builtin_mips_read_count(); }
+unsigned int osGetCount(void) { return __builtin_mips_read_count(); }
 #endif
-

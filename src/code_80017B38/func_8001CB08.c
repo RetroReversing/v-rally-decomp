@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80020694(s32, s32);                    /* extern */
-M2C_UNK func_80022E24(s32, M2C_UNK);                /* extern */
-extern s32 D_800B0C20;
+M2C_UNK objBuildDrawBlock(s32, s32);                    /* extern */
+M2C_UNK objSetFlagSlot(s32, M2C_UNK);                /* extern */
+extern s32 gMainObj;
 
-void func_8001CB08(s32 arg0) {
-    func_80022E24(D_800B0C20, 7);
-    func_80020694(arg0, D_800B0C20);
+/* Flags slot 7 on the main object, then builds its draw block from src_obj. */ void main_obj_setup(s32 src_obj) {
+    objSetFlagSlot(gMainObj, 7);
+    objBuildDrawBlock(src_obj, gMainObj);
 }

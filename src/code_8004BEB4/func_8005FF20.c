@@ -1,34 +1,22 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern char stream_state[];
+s32 slotSetSelected(s32, s32);
 
-M2C_UNK func_800592F4(M2C_UNK, M2C_UNK);            /* extern */
-extern M2C_UNK D_800C02AE;
+/* Toggles bit 0x100 in the flags (+0x2C) of the object at stream_state+0x32F2, then
+ * reports the new state (1 when the bit was set) to slot 0x1A. */
+/* Toggles bit 0x100 in the flags (+0x2C) of the object at stream_state+0x32F2, then reports the new state (1 when the bit was set) to slot 0x1A. */ s32 toggleSelectedObjFlag(void) {
+    s32 isSet;
+    u16 objFlags;
 
-s32 func_8005FF20(void) {
-    M2C_UNK var_a1;
-    u16 temp_v1;
-
-    temp_v1 = M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), u16 *, 0x2C);
-    var_a1 = 0;
-    if (temp_v1 & 0x100) {
-        M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), u16 *, 0x2C) = (u16) (temp_v1 & 0xFEFF);
+    objFlags = *(u16 *)(*(char **)(stream_state + 0x32F2) + 0x2C);
+    isSet = 0;
+    if (objFlags & 0x100) {
+        *(u16 *)(*(char **)(stream_state + 0x32F2) + 0x2C) = (u16)(objFlags & 0xFEFF);
     } else {
-        M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), u16 *, 0x2C) = (u16) (temp_v1 | 0x100);
-        var_a1 = 1;
+        *(u16 *)(*(char **)(stream_state + 0x32F2) + 0x2C) = (u16)(objFlags | 0x100);
+        isSet = 1;
     }
-    func_800592F4(0x1A, var_a1);
+    slotSetSelected(0x1A, isSet);
     return 0;
 }

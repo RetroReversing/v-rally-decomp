@@ -1,14 +1,15 @@
 #include "common.h"
 
-extern s32 D_800AE850[];
+extern s32 gOrderState[];
 
-s32 func_80005FA4(s32 arg0) {
-    s32 var_v0;
+/* Returns nonzero when the order-state word at gOrderState[4] differs from toggle (a zero toggle tests the word alone). */
+/* Returns nonzero when the order-state word at gOrderState[4] differs from mask (a zero mask tests the word alone). */ s32 orderStateDiffers(s32 mask) {
+    s32 delta;
 
-    if (arg0 != 0) {
-        var_v0 = *(vs32 *)((s32)&D_800AE850[4]) ^ arg0;
+    if (mask != 0) {
+        delta = *(vs32 *)&gOrderState[4] ^ mask;
     } else {
-        var_v0 = *(vs32 *)((s32)&D_800AE850[4]);
+        delta = *(vs32 *)&gOrderState[4];
     }
-    return var_v0 != 0;
+    return delta != 0;
 }

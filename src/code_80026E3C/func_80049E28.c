@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern s32 gRaceFlags;
 extern s32 gPadFlags;
 extern s32 gRaceState;
@@ -8,13 +8,13 @@ extern char *gRaceCtx;
 extern void race_reset();
 extern void init_cars_from_records();
 extern void clearRaceData();
-extern s32 func_80049DB0();
+extern s32 streamChainCheckFails();
 typedef struct { char pad0[0x1e]; u16 state; char pad20[0x16]; u16 f36; } RaceObj;
 
 /* Per-frame race start check: clears the race flags and the slot's pending
  * flag, then, while the race is still in the start phase, runs race_reset once
  * the start data is ready. Returns 0 when the race was reset, 1 otherwise. */
-s32 func_80049E28(void)
+s32 updateRaceStart(void)
 {
   RaceObj *p;
   int a;
@@ -27,7 +27,7 @@ s32 func_80049E28(void)
   {
     u16 b = p->state;
     gRaceState = 2;
-    if (b == 0 && (u8)func_80049DB0() == 1)
+    if (b == 0 && (u8)streamChainCheckFails() == 1)
     {
       race_reset();
       clearRaceData();
@@ -47,4 +47,3 @@ s32 func_80049E28(void)
   *(u8 *)(stream_state + 0x7E72) = 0;
   return 1;
 }
-

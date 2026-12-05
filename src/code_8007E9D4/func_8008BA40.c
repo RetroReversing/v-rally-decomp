@@ -1,27 +1,14 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+/* Returns the queue word (+0x14) of the given stream slot, or of __osRunningThread when slot is NULL. */
+extern void *__osRunningThread;
 
-extern void *D_800A2520;
-
-s32 func_8008BA40(void *arg0) {
+s32 stream_slot_queue_or_default(void *slot) {
     void *var_a0;
 
-    var_a0 = arg0;
+    var_a0 = slot;
     if (var_a0 == NULL) {
-        var_a0 = D_800A2520;
+        var_a0 = __osRunningThread;
     }
-    return M2C_FIELD(var_a0, s32 *, 0x14);
+    return *(s32 *)((s8 *)var_a0 + 0x14);
 }

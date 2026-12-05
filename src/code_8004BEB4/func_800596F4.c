@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u8 pad0[4]; u8 r, g, b; } Col;
 typedef struct { u8 start, count; } Rng;
 typedef struct { u8 p0[0xD0]; Rng rng[1]; u8 p1[0x14-0+0]; } GX;
@@ -8,8 +8,8 @@ extern u8 *gSelectState;
 extern struct { u8 p[4]; s16 w; } *gSceneSlot0;
 extern u8 gGameState[];
 void *view_get_ctx_id(void *);
-void font_set_color(void *, s32, s32, s32, u8);
-s32 font_text_width(void *, void *, u8, f32, u8);
+void fontSetColor(void *, s32, s32, s32, u8);
+s32 fontTextWidth(void *, void *, u8, f32, u8);
 u16 font_draw_string(void *, void *, s16, s16, void *, u8, f32, f32, u16, u8);
 /* Palette range of a draw entry: the entry's idx selects a 2-byte range record at +0xD0 in the palette block. */
 #define RNG(g, a) ((Rng *)((g) + (s16)(((Arg *)(a))->idx * 2) + 0xD0))
@@ -20,12 +20,12 @@ u16 font_draw_string(void *, void *, s16, s16, void *, u8, f32, f32, u16, u8);
  * from the sprite's measured width (screen 0x280 wide, else 0x140). If the palette
  * fade flag at +0x24D is set, the range's colours are faded toward the entry's
  * colour before and after the draw. */
-void func_800596F4(void *entry, s16 x, s16 y, void *tex) {
+void draw_palette_sprite(void *entry, s16 x, s16 y, void *tex) {
     u8 i;
     u8 r = 0, g = 0, b = 0;
     if (x == 0x7FFF) {
         Rng *range = RNG(gSelectState, entry);
-        s16 w = font_text_width((void *)(gSelectState + (range->start * 4 + 0xE4)), (void *)(tex), (u8)(range->count), (f32)(((Arg *)entry)->w10), (u8)(0));
+        s16 w = fontTextWidth((void *)(gSelectState + (range->start * 4 + 0xE4)), (void *)(tex), (u8)(range->count), (f32)(((Arg *)entry)->w10), (u8)(0));
         if (gSceneSlot0->w == 0x280) { u32 u = gSceneSlot0->w - w; x = (s16)((u + (u >> 31)) >> 1); }
         else { u32 u = 0x140 - w; x = (s16)((u + (u >> 31)) >> 1); }
     }
@@ -36,7 +36,7 @@ void func_800596F4(void *entry, s16 x, s16 y, void *tex) {
         i = range->start;
         r = c->r; g = c->g; b = c->b;
         while (i < RNG(gSelectState, entry)->start + RNG(gSelectState, entry)->count) {
-            font_set_color((void *)(COL(gSelectState, i)), (s32)(r >> 3), (s32)(g >> 3), (s32)(b >> 3), (u8)(((Arg *)entry)->r));
+            fontSetColor((void *)(COL(gSelectState, i)), (s32)(r >> 3), (s32)(g >> 3), (s32)(b >> 3), (u8)(((Arg *)entry)->r));
             i++;
         }
     }
@@ -44,9 +44,8 @@ void func_800596F4(void *entry, s16 x, s16 y, void *tex) {
     if (gSelectState[0x24D] != 0) {
         i = RNG(gSelectState, entry)->start;
         while (i < RNG(gSelectState, entry)->start + RNG(gSelectState, entry)->count) {
-            font_set_color((void *)(COL(gSelectState, i)), (s32)(r), (s32)(g), (s32)(b), (u8)(((Arg *)entry)->r));
+            fontSetColor((void *)(COL(gSelectState, i)), (s32)(r), (s32)(g), (s32)(b), (u8)(((Arg *)entry)->r));
             i++;
         }
     }
 }
-

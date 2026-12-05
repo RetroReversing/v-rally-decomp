@@ -1,8 +1,8 @@
 #include "common.h"
 
 s32 osSendMesg();
-extern char D_800AE850[];
+extern char gOrderState[];
 
-void func_8007F7DC(s32 arg0, s32 arg1, s32 arg2) {
-    osSendMesg(((arg0 + arg1) * 0x5C) + (D_800AE850 + 0x5924), arg2, 1);
+/* Sends msg to the order-state entry at index + base_index (0x5C-byte records past gOrderState + 0x5924), blocking. */ void order_mq_send(s32 index, s32 base_index, s32 msg) {
+    osSendMesg(((index + base_index) * 0x5C) + (gOrderState + 0x5924), msg, 1);
 }

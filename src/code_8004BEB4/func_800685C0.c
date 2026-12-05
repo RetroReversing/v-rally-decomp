@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* identical to func_8005F430 (matched), with its names changed by decompdecomp */
+/* Select handler for group 0x0F: clears selection group 0 and the gSelectState+0x24D flag. */ /* identical to clearSelectionState (matched), with its names changed by decompdecomp */
 
-extern char *D_800A1468; void func_8005803C(int a, int b);
-int func_800685C0(void) { func_8005803C(0, 0); *(char *)(D_800A1468 + 0x24D) = 0; return 0; }
+extern char *gSelectState; void select_group_set_value(int a, int b);
+int select_clear_group0(void) { select_group_set_value(0, 0); *(char *)(gSelectState + 0x24D) = 0; return 0; }

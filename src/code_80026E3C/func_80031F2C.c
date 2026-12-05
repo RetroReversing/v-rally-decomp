@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct TabA {
     u16 id;
     u8 v[6];
@@ -32,12 +32,12 @@ typedef struct Car {
 extern s32 gSnapIndex;
 extern u8 D_8009EC44[][5];
 extern TabB D_8009EC6C[][12];
-extern TabA D_8009F32C[][4];
+extern TabA gRouteIdTable[][4];
 
 /* Fills the engine sound parameters of a car from the per-class tables, looked
  * up by the car's model id. Special models and the alternate (0x100 flag)
  * variants use their own rows. Returns 0 if the model has no sound entry. */
-s32 func_80031F2C(Car *car)
+s32 car_set_sfx_params(Car *car)
 {
     s32 p;
     s32 end;
@@ -50,17 +50,17 @@ s32 func_80031F2C(Car *car)
         }
     }
     for (i = 0; i < 4; i++) {
-        if (D_8009F32C[gSnapIndex][i].id == car->model) {
+        if (gRouteIdTable[gSnapIndex][i].id == car->model) {
             if (car->flags & 0x100) {
                 goto alt;
             }
             car->sfx->bE = 0;
             car->sfx->bF = 0;
-            car->sfx->b14 = D_8009F32C[gSnapIndex][i].v[0];
+            car->sfx->b14 = gRouteIdTable[gSnapIndex][i].v[0];
             car->sfx->b16 = 0;
             car->sfx->b15 = 0;
-            car->sfx->b17 = D_8009F32C[gSnapIndex][i].v[1];
-            car->sfx->b1B = D_8009F32C[gSnapIndex][i].v[2];
+            car->sfx->b17 = gRouteIdTable[gSnapIndex][i].v[1];
+            car->sfx->b1B = gRouteIdTable[gSnapIndex][i].v[2];
             return 1;
         }
     }
@@ -97,11 +97,11 @@ special:
 alt:
     car->sfx->bE = 0;
     car->sfx->bF = 0;
-    car->sfx->b14 = D_8009F32C[gSnapIndex][i].v[3];
+    car->sfx->b14 = gRouteIdTable[gSnapIndex][i].v[3];
     car->sfx->b16 = 0;
     car->sfx->b15 = 0;
-    car->sfx->b17 = D_8009F32C[gSnapIndex][i].v[4];
-    car->sfx->b1B = D_8009F32C[gSnapIndex][i].v[5];
+    car->sfx->b17 = gRouteIdTable[gSnapIndex][i].v[4];
+    car->sfx->b1B = gRouteIdTable[gSnapIndex][i].v[5];
     return 1;
 normal:
     car->sfx->bE = D_8009EC6C[gSnapIndex][i].v[0];
@@ -115,4 +115,3 @@ normal:
 done:
     return 1;
 }
-

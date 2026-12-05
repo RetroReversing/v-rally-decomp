@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u16 flagB : 1;
     u16 flagC : 1;
@@ -50,7 +50,7 @@ extern s32 D_800B6768;
 extern s32 D_800B676C;
 
 /* Fills gLinkPacket from the link flags, the selected records and the per-slot tables. */
-void func_8006E8A0(void)
+void buildLinkPacket(void)
 {
     LinkPacket *pkt;
     u8 slotCount;
@@ -117,4 +117,3 @@ void func_8006E8A0(void)
         pkt->countB[0] = t;
     }
 }
-

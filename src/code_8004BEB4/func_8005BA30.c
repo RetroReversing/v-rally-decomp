@@ -1,18 +1,36 @@
 #include "common.h"
 
-extern s32 D_8009B5A4; extern u8 *D_800C7F84;
-s32 func_80005718(s32,s32); s32 func_80005ACC(void); s32 func_8000E8B8(s32); s32 func_8000E8FC(s32,s32,s32); s32 func_8007F4E4(s32,s32,s32); s32 func_8007F634(s32); s32 func_8007F6E0(s32);
-void func_8005BA30(void) {
- s32 result, copy, v; u8 counter;
- counter=0;
- result=func_8007F4E4(6,2,1);
- copy=func_8007F4E4(9,2,8);
- do {
-  func_8000E8B8(*(s32 *)(D_800C7F84+0x178));
-  func_8000E8FC(*(s32 *)(D_800C7F84+0x178),D_8009B5A4,0);
-  func_80005718(D_8009B5A4,*(s32 *)(D_800C7F84+0x178));
-  func_8007F6E0(copy); func_80005ACC(); func_8007F6E0(result);
-  v=++counter;
- } while (v!=2);
- func_8007F634(result); func_8007F634(copy);
+extern s32 gSceneSlot0;
+extern u8 *gCamera;
+s32 objStepAndSwapBuffers(s32,s32);
+s32 sceneStreamInitAndSwap(void);
+s32 view_gfx_setup(s32);
+s32 drawObjectFillAndZRects(s32,s32,s32);
+s32 taskOpen(s32,s32,s32);
+s32 orderEntryRelease(s32);
+s32 taskRecvMsg(s32);
+
+/* Runs the two draw passes for the frame. Each pass sets up the view from the
+ * camera, runs the draw step, and waits for both task messages; the two message
+ * ids are released after the second pass. */
+void renderTwoPasses(void) {
+    s32 msgA;
+    s32 msgB;
+    s32 v;
+    u8 counter;
+
+    counter = 0;
+    msgA = taskOpen(6, 2, 1);
+    msgB = taskOpen(9, 2, 8);
+    do {
+        view_gfx_setup(*(s32 *)(gCamera + 0x178));
+        drawObjectFillAndZRects(*(s32 *)(gCamera + 0x178), gSceneSlot0, 0);
+        objStepAndSwapBuffers(gSceneSlot0, *(s32 *)(gCamera + 0x178));
+        taskRecvMsg(msgB);
+        sceneStreamInitAndSwap();
+        taskRecvMsg(msgA);
+        v = ++counter;
+    } while (v != 2);
+    orderEntryRelease(msgA);
+    orderEntryRelease(msgB);
 }

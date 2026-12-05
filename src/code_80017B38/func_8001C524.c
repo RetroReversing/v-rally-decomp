@@ -1,50 +1,51 @@
 #include "common.h"
 
-extern void *D_8009C230;
-extern s32 D_800B5C40;
-extern char D_800AE850[];
-extern char D_800C02AE[];
-s32 func_8001C444();
-s32 func_80022ED8();
-s32 func_800230C0();
-s32 func_800231A8();
-s32 func_800232C4();
-s32 func_8002D8A0();
+extern void *gMirrorListHead;
+extern s32 gCarList;
+extern char gOrderState[];
+extern char stream_state[];
+s32 routeSetCarPosition();
+s32 obj_run_stages();
+s32 objSetEulerTransform();
+s32 StreamListClaimAny();
+s32 claimLowestFreeSlot();
+s32 mat3_mul_vec3_q12();
 
-void func_8001C524(void *arg0) {
-    s32 a[3];
-    s32 b[3];
+/* Copies the car's two 3-word position/velocity blocks, refreshes the physics state, then runs the car's update step. */
+void carSyncPhysicsAndUpdate(void *car) {
+    s32 posVec[3];
+    s32 velVec[3];
     u32 i;
-    void *s0;
-    void *ptr;
-    s32 r;
+    void *mirror;
+    void *ctrlState;
+    s32 claimed;
 
-    s0 = D_8009C230;
+    mirror = gMirrorListHead;
     i = 0;
     do {
-        a[i] = *(s32 *)((char *)arg0 + 0x90 + i * 0x4C);
+        posVec[i] = *(s32 *)((char *)car + 0x90 + i * 0x4C);
         i++;
     } while (i < 3U);
     i = 0;
     do {
-        b[i] = *(s32 *)((char *)arg0 + 0x174 + i * 0x4C);
+        velVec[i] = *(s32 *)((char *)car + 0x174 + i * 0x4C);
         i++;
     } while (i < 3U);
-    if (*(s32 *)((char *)arg0 + 0x258) == 0) {
-        func_8002D8A0((char *)s0 + 0x10, a, a);
-        b[0] = *(s16 *)((char *)s0 + 0x14);
-        r = func_8001C444(a, s0);
-        b[1] = r;
-        b[2] = *(s16 *)((char *)s0 + 0x20);
+    if (*(s32 *)((char *)car + 0x258) == 0) {
+        mat3_mul_vec3_q12((char *)mirror + 0x10, posVec, posVec);
+        velVec[0] = *(s16 *)((char *)mirror + 0x14);
+        claimed = routeSetCarPosition(posVec, mirror);
+        velVec[1] = claimed;
+        velVec[2] = *(s16 *)((char *)mirror + 0x20);
     }
-    ptr = *(void **)(D_800C02AE + 0x32F2);
-    if ((((*(u16 *)((char *)ptr + 0x1E) != 0) & (*(u16 *)((char *)ptr + 0x1E) < 5)) || *(u16 *)((char *)ptr + 0x1E) == 5) && *(u16 *)((char *)ptr + 0x22) != 0 || *(u16 *)(*(char **)(D_800C02AE + 0x32F2) + 0x1E) == 8) {
-        r = func_800232C4(D_800B5C40, ptr);
+    ctrlState = *(void **)(stream_state + 0x32F2);
+    if ((((*(u16 *)((char *)ctrlState + 0x1E) != 0) & (*(u16 *)((char *)ctrlState + 0x1E) < 5)) || *(u16 *)((char *)ctrlState + 0x1E) == 5) && *(u16 *)((char *)ctrlState + 0x22) != 0 || *(u16 *)(*(char **)(stream_state + 0x32F2) + 0x1E) == 8) {
+        claimed = claimLowestFreeSlot(gCarList, ctrlState);
     } else {
-        r = func_800231A8(D_800B5C40, ptr);
+        claimed = StreamListClaimAny(gCarList, ctrlState);
     }
-    if (r != 0) {
-        func_800230C0(r, a, b);
-        func_80022ED8(r);
+    if (claimed != 0) {
+        objSetEulerTransform(claimed, posVec, velVec);
+        obj_run_stages(claimed);
     }
 }

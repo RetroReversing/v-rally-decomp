@@ -1,18 +1,18 @@
 #include "common.h"
 
-extern void *D_8009B5A4;
-u16 *func_80005C48();
+extern void *gSceneSlot0;
+u16 *obj_get_owner();
 
-void func_8006AB6C(u16 *arg0) {
-    s32 i;
-    s32 j;
-    u16 *src;
+/* Copies a block of pixels from src into the scene's frame buffer, taking every
+ * second pixel. src skips 640 pixels after each row of the block. */
+void scene_copy_pixels_strided(u16 *src) {
+    s32 row;
+    s32 col;
     u16 *dst;
 
-    src = arg0;
-    dst = func_80005C48(D_8009B5A4);
-    for (i = 0; i < ((s16 *) D_8009B5A4)[3]; i++) {
-        for (j = 0; j < ((s16 *) D_8009B5A4)[2]; j++) {
+    dst = obj_get_owner(gSceneSlot0);
+    for (row = 0; row < ((s16 *) gSceneSlot0)[3]; row++) {
+        for (col = 0; col < ((s16 *) gSceneSlot0)[2]; col++) {
             *dst++ = *src;
             src += 2;
         }

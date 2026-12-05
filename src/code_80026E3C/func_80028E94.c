@@ -1,19 +1,22 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {u16 x,z;} Pair10;
 typedef struct { u16 x,y,z; } GridVertex;
 typedef struct { char pad[0x54]; GridVertex *vertices; char pad58[0x18]; u16 *cells; char pad74[0x14]; u16 rows,cols; } Grid;
 typedef struct { char pad[0x60]; u32 *indices; char pad64[0x28]; Grid **grids; } GridState;
 typedef struct { u16 x,y,z; } Point;
-void func_8002D75C(s32,s32,s32,int *);
-int func_80028E94(GridState *,Point *,int);
-s32 func_80028E94(GridState *state, Point *pos, s32 cell) {
-    u32 flags_a[2],flags_b[2];
- Pair10 pa,pb,probe;
- struct {s32 x,y,z; char pad[4];} delta;
- s32 side; s32 cell_idx; u16 *cells;
-  s32 sp54; s32 last_index; s32 last_col;
-    s16 sum2,sum3;
+void crossSumPacked(s32,s32,s32,int *);
+
+/* Walks the four edges of grid cell `cell` around the probe point. When the probe
+ * lies across an edge it steps to the neighbouring cell; the walk is recorded in
+ * state->indices. Returns a status code (0 when the probe stays in this cell). */
+s32 walkGridCellEdges(GridState *state, Point *pos, s32 cell) {
+    u32 boundaryFlags[2],emptyFlags[2];
+    Pair10 endA,endB,probe;
+    struct {s32 x,y,z; char pad[4];} edgeDelta;
+    s32 side; s32 cellIdx; u16 *cells;
+    s32 sp54; s32 lastIndex; s32 quadCols;
+    s16 edgeLenA,edgeLenB;
     s32 step2,step3;
     Grid *grid;
     GridVertex *temp_a0_6;
@@ -27,9 +30,8 @@ s32 func_80028E94(GridState *state, Point *pos, s32 cell) {
     s16 temp_v1_10;
     short temp_v1_4;
 
-
     s32 temp_a0_2;
-    
+
     s32 temp_a0_5;
     s32 temp_a3;
     s32 temp_v0_5;
@@ -51,8 +53,7 @@ s32 func_80028E94(GridState *state, Point *pos, s32 cell) {
     u16 temp_a0;
     u16 temp_a0_4;
     u16 temp_a1;
-    
-    
+
     u16 temp_a2_2;
     u16 temp_a2_3;
     u32 temp_v1_12;
@@ -69,8 +70,7 @@ s32 func_80028E94(GridState *state, Point *pos, s32 cell) {
     u32 var_s5;
     u32 var_s7;
 
-     
-    cell_idx=cell;
+    cellIdx=cell;
     grid = state->grids[cell];
 #ifdef PORT
     temp_v1=state->indices+cell;
@@ -82,37 +82,36 @@ s32 func_80028E94(GridState *state, Point *pos, s32 cell) {
     var_s5 = temp_v1[12];
     cells = grid->cells;
 
-
     probe.x = pos->x;
     var_s2=0;
 
-    last_col=cell-1;
+    quadCols=cell-1;
     probe.z = pos->z;
-    flags_a[0] = 0;
+    boundaryFlags[0] = 0;
     var_t2 = (cell * var_s4) + var_s5;
     var_fp=var_t2+1;
     var_t3=var_t2+cell;var_s6=var_t3+1;
-    flags_b[0]=0;
-    var_t4 = (var_s4 * last_col) + var_s5;
+    emptyFlags[0]=0;
+    var_t4 = (var_s4 * quadCols) + var_s5;
 for(var_s7=0;var_s2!=4;){
-    switch (var_s7) {                               /* irregular */
+    switch (var_s7) {
     case 0:
-        pa.x = grid->vertices[var_fp].x;
-        pa.z = grid->vertices[var_fp].z;
-        pb.x = grid->vertices[var_s6].x;
-        pb.z = grid->vertices[var_s6].z;
-        func_8002D75C((*(s32*)&pa), (*(s32*)&pb), (*(s32*)&probe), &side);
+        endA.x = grid->vertices[var_fp].x;
+        endA.z = grid->vertices[var_fp].z;
+        endB.x = grid->vertices[var_s6].x;
+        endB.z = grid->vertices[var_s6].z;
+        crossSumPacked((*(s32*)&endA), (*(s32*)&endB), (*(s32*)&probe), &side);
         if(side>=0)goto positive_0;
         if (var_s5 < (u32) (grid->cols - 2)) {
             var_v0_2 = cells[(var_t4)+1];
             if (var_v0_2 == 0) {
-                ((u8*)flags_b)[1] = 1;
+                ((u8*)emptyFlags)[1] = 1;
                 goto block_13;
             }
             goto block_14;
         }
         var_v0_2 = 0;
-        ((u8*)flags_a)[1] = 1;
+        ((u8*)boundaryFlags)[1] = 1;
 block_13:
         if (var_v0_2 != 0) {
 block_14:
@@ -122,40 +121,40 @@ block_14:
             var_s6 += 1;
             var_t4 += 1;
             var_s5 += 1;
-            var_s2=0;flags_a[0]=0;flags_b[0]=0;goto block_146;
+            var_s2=0;boundaryFlags[0]=0;emptyFlags[0]=0;goto block_146;
         }
         if (var_s2 == 3) {
-            *(u32*)((char*)state->indices+(cell_idx*4)) = var_s4;
-            *(u32*)((char*)state->indices+(cell_idx*4)+48) = var_s5;
+            *(u32*)((char*)state->indices+(cellIdx*4)) = var_s4;
+            *(u32*)((char*)state->indices+(cellIdx*4)+48) = var_s5;
             return (-(var_s5 < (u32) (grid->cols - 2)) & ~3) | 4;
         }
 
-if(((u8*)flags_b)[1] && (((u8*)flags_b)[2] || ((u8*)flags_b)[3])) {
-*(u32*)((char*)state->indices+(cell_idx*4))=var_s4;*(u32*)((char*)state->indices+(cell_idx*4)+48)=var_s5;
-if(((u8*)flags_b)[2])return -5;
-if(((u8*)flags_b)[3])return -8;
+if(((u8*)emptyFlags)[1] && (((u8*)emptyFlags)[2] || ((u8*)emptyFlags)[3])) {
+*(u32*)((char*)state->indices+(cellIdx*4))=var_s4;*(u32*)((char*)state->indices+(cellIdx*4)+48)=var_s5;
+if(((u8*)emptyFlags)[2])return -5;
+if(((u8*)emptyFlags)[3])return -8;
 }
-if(((u8*)flags_a)[1] && (((u8*)flags_a)[2] || ((u8*)flags_a)[3] || ((u8*)flags_b)[2] || ((u8*)flags_b)[3])) {
-*(u32*)((char*)state->indices+(cell_idx*4))=var_s4;*(u32*)((char*)state->indices+(cell_idx*4)+48)=var_s5;
-if(((u8*)flags_b)[2])return 5;
-if(((u8*)flags_a)[2])return 5;
-if(((u8*)flags_b)[3])return 8;
-if(((u8*)flags_a)[3])return 8;
+if(((u8*)boundaryFlags)[1] && (((u8*)boundaryFlags)[2] || ((u8*)boundaryFlags)[3] || ((u8*)emptyFlags)[2] || ((u8*)emptyFlags)[3])) {
+*(u32*)((char*)state->indices+(cellIdx*4))=var_s4;*(u32*)((char*)state->indices+(cellIdx*4)+48)=var_s5;
+if(((u8*)emptyFlags)[2])return 5;
+if(((u8*)boundaryFlags)[2])return 5;
+if(((u8*)emptyFlags)[3])return 8;
+if(((u8*)boundaryFlags)[3])return 8;
 }
 var_s7=2;var_s2=0;goto block_146;
 
 positive_0: var_s2+=1;var_s7=2;goto block_146;
     case 2:
         temp_a0 = grid->vertices[var_s6].x;
-        pa.x = temp_a0;
+        endA.x = temp_a0;
         temp_a2_2 = grid->vertices[var_s6].z;
-        pa.z = temp_a2_2;
+        endA.z = temp_a2_2;
         temp_v1_2 = grid->vertices[var_t3].x;
-        pb.x = temp_v1_2;
+        endB.x = temp_v1_2;
         temp_a0_2 = temp_a0 - temp_v1_2;
         temp_a1 = grid->vertices[var_t3].z;
         var_t0 = temp_a0_2;
-        pb.z = temp_a1;
+        endB.z = temp_a1;
         if ((s16)temp_a0_2 < 0) {
             var_t0 = -temp_a0_2;
         }
@@ -164,39 +163,39 @@ positive_0: var_s2+=1;var_s7=2;goto block_146;
         if ((s16)temp_v1_3 < 0) {
             var_a2 = -temp_v1_3;
         }
-        sum2=var_t0+var_a2;
+        edgeLenA=var_t0+var_a2;
         temp_v0 = grid->vertices;
         temp_v1_4 = temp_v0[var_t3].y - temp_v0[var_s6].y;
         var_a2 = temp_v1_4;
         if ((s16)temp_v1_4 < 0) {
             var_a2 = -temp_v1_4;
         }
-        if (((*(s32*)&pa) == (*(s32*)&pb)) || (((s16)sum2 * 8) < (s16)var_a2)) {
+        if (((*(s32*)&endA) == (*(s32*)&endB)) || (((s16)edgeLenA * 8) < (s16)var_a2)) {
             if(var_s4<(u32)(grid->rows-2))var_v0_3=var_s6+grid->cols;else var_v0_3=var_s6;
             temp_v1_5 = grid->vertices;
             temp_a3 = (s16) temp_v1_5[var_v0_3].x - (s16) temp_v1_5[var_fp].x;
-            delta.x = temp_a3;
+            edgeDelta.x = temp_a3;
             temp_v1_6 = grid->vertices;
-            delta.y = (s16) temp_v1_6[var_v0_3].y - (s16) temp_v1_6[var_fp].y;
+            edgeDelta.y = (s16) temp_v1_6[var_v0_3].y - (s16) temp_v1_6[var_fp].y;
             temp_v0_2 = grid->vertices;
-            delta.z = (s16) temp_v0_2[var_v0_3].z - (s16) temp_v0_2[var_fp].z;
-            pb.z = pa.z + temp_a3;
+            edgeDelta.z = (s16) temp_v0_2[var_v0_3].z - (s16) temp_v0_2[var_fp].z;
+            endB.z = endA.z + temp_a3;
 
-            pb.x = pa.x - delta.z;
+            endB.x = endA.x - edgeDelta.z;
         }
-        func_8002D75C((*(s32*)&pa), (*(s32*)&pb), (*(s32*)&probe), &side);
+        crossSumPacked((*(s32*)&endA), (*(s32*)&endB), (*(s32*)&probe), &side);
         if(side>=0)goto positive_2;
 
         if (var_s4 < (u32) (grid->rows - 2)) {
             var_v0_4 = cells[(var_t4 + grid->cols)-1];
             if (var_v0_4 == 0) {
-                ((u8*)flags_b)[2] = 1;
+                ((u8*)emptyFlags)[2] = 1;
                 goto block_54;
             }
             goto block_55;
         }
         var_v0_4=0;
-        ((u8*)flags_a)[2] = 1;
+        ((u8*)boundaryFlags)[2] = 1;
 block_54:
         if (var_v0_4 != 0) {
 block_55:
@@ -204,8 +203,8 @@ block_55:
             step2=var_t4-1;
             var_s4 += 1;
             var_s2 = 0;
-            flags_a[0] = 0;
-            flags_b[0] = 0;
+            boundaryFlags[0] = 0;
+            emptyFlags[0] = 0;
             var_t2 += temp_v1_7;
             var_fp += temp_v1_7;
             var_t3 += temp_v1_7;
@@ -215,45 +214,45 @@ block_55:
         }
         var_s7=1;
         if (var_s2 == 3) {
-            *(u32*)((char*)state->indices+(cell_idx*4)) = var_s4;
-            *(u32*)((char*)state->indices+(cell_idx*4)+48) = var_s5;
+            *(u32*)((char*)state->indices+(cellIdx*4)) = var_s4;
+            *(u32*)((char*)state->indices+(cellIdx*4)+48) = var_s5;
             return (-(var_s4 < (u32) (grid->rows - 2)) & ~1) | 2;
         }
         var_s2 = 0;
 
-if(((u8*)flags_b)[2] && (((u8*)flags_b)[0] || ((u8*)flags_b)[1])) {
-*(u32*)((char*)state->indices+(cell_idx*4))=var_s4;*(u32*)((char*)state->indices+(cell_idx*4)+48)=var_s5;
-if(((u8*)flags_b)[0])return -6;
-if(((u8*)flags_b)[1])return -5;
+if(((u8*)emptyFlags)[2] && (((u8*)emptyFlags)[0] || ((u8*)emptyFlags)[1])) {
+*(u32*)((char*)state->indices+(cellIdx*4))=var_s4;*(u32*)((char*)state->indices+(cellIdx*4)+48)=var_s5;
+if(((u8*)emptyFlags)[0])return -6;
+if(((u8*)emptyFlags)[1])return -5;
 }
-if(((u8*)flags_a)[2] && (((u8*)flags_a)[0] || ((u8*)flags_a)[1] || ((u8*)flags_b)[0] || ((u8*)flags_b)[1])) {
-*(u32*)((char*)state->indices+(cell_idx*4))=var_s4;*(u32*)((char*)state->indices+(cell_idx*4)+48)=var_s5;
-if(((u8*)flags_b)[0])return 6;
-if(((u8*)flags_a)[0])return 6;
-if(((u8*)flags_b)[1])return 5;
-if(((u8*)flags_a)[1])return 5;
+if(((u8*)boundaryFlags)[2] && (((u8*)boundaryFlags)[0] || ((u8*)boundaryFlags)[1] || ((u8*)emptyFlags)[0] || ((u8*)emptyFlags)[1])) {
+*(u32*)((char*)state->indices+(cellIdx*4))=var_s4;*(u32*)((char*)state->indices+(cellIdx*4)+48)=var_s5;
+if(((u8*)emptyFlags)[0])return 6;
+if(((u8*)boundaryFlags)[0])return 6;
+if(((u8*)emptyFlags)[1])return 5;
+if(((u8*)boundaryFlags)[1])return 5;
 }
 goto block_146;
 
 positive_2: var_s2+=1;var_s7=1;goto block_146;
     case 1:
-        pa.x = grid->vertices[var_t3].x;
-        pa.z = grid->vertices[var_t3].z;
-        pb.x = grid->vertices[var_t2].x;
-        pb.z = grid->vertices[var_t2].z;
-        func_8002D75C((*(s32*)&pa), (*(s32*)&pb), (*(s32*)&probe), &side);
+        endA.x = grid->vertices[var_t3].x;
+        endA.z = grid->vertices[var_t3].z;
+        endB.x = grid->vertices[var_t2].x;
+        endB.z = grid->vertices[var_t2].z;
+        crossSumPacked((*(s32*)&endA), (*(s32*)&endB), (*(s32*)&probe), &side);
         if(side>=0)goto positive_1;
         if (var_s5 != 0) {
             var_v0_5 = cells[(var_t4)-1];
             if (var_v0_5 == 0) {
-                if(cells){((u8*)flags_b)[0] = var_s7;
-                goto block_81;}else{((u8*)flags_b)[0] = var_s7;
+                if(cells){((u8*)emptyFlags)[0] = var_s7;
+                goto block_81;}else{((u8*)emptyFlags)[0] = var_s7;
                 goto block_81;}
             }
             goto block_82;
         }
         var_v0_5 = 0;
-        ((u8*)flags_a)[0] = var_s7;
+        ((u8*)boundaryFlags)[0] = var_s7;
 block_81:
         if (var_v0_5 != 0) {
 block_82:
@@ -265,49 +264,48 @@ block_82:
             var_s5 -= 1;
 block_83:
             var_s2 = 0;
-            flags_a[0] = 0;
-            flags_b[0] = 0;
+            boundaryFlags[0] = 0;
+            emptyFlags[0] = 0;
             goto block_146;
         }
         if (var_s2 == 3) {
-            *(u32*)((char*)state->indices+(cell_idx*4)) = var_s4;
+            *(u32*)((char*)state->indices+(cellIdx*4)) = var_s4;
             var_v0 = 3;
-            *(u32*)((char*)state->indices+(cell_idx*4)+48) = var_s5;
+            *(u32*)((char*)state->indices+(cellIdx*4)+48) = var_s5;
             if (var_s5 != 0) {
                 return -3;
             }
-            /* Duplicate return node #150. Try simplifying control flow for better match */
             return var_v0;
         }
         var_s7=3;
         var_s2 = 0;
 
-if(((u8*)flags_b)[0] && (((u8*)flags_b)[2] || ((u8*)flags_b)[3])) {
-*(u32*)((char*)state->indices+(cell_idx*4))=var_s4;*(u32*)((char*)state->indices+(cell_idx*4)+48)=var_s5;
-if(((u8*)flags_b)[2])return -6;
-if(((u8*)flags_b)[3])return -7;
+if(((u8*)emptyFlags)[0] && (((u8*)emptyFlags)[2] || ((u8*)emptyFlags)[3])) {
+*(u32*)((char*)state->indices+(cellIdx*4))=var_s4;*(u32*)((char*)state->indices+(cellIdx*4)+48)=var_s5;
+if(((u8*)emptyFlags)[2])return -6;
+if(((u8*)emptyFlags)[3])return -7;
 }
-if(((u8*)flags_a)[0] && (((u8*)flags_a)[2] || ((u8*)flags_a)[3] || ((u8*)flags_b)[2] || ((u8*)flags_b)[3])) {
-*(u32*)((char*)state->indices+(cell_idx*4))=var_s4;*(u32*)((char*)state->indices+(cell_idx*4)+48)=var_s5;
-if(((u8*)flags_b)[2])return 6;
-if(((u8*)flags_a)[2])return 6;
-if(((u8*)flags_b)[3])return 7;
-if(((u8*)flags_a)[3])return 7;
+if(((u8*)boundaryFlags)[0] && (((u8*)boundaryFlags)[2] || ((u8*)boundaryFlags)[3] || ((u8*)emptyFlags)[2] || ((u8*)emptyFlags)[3])) {
+*(u32*)((char*)state->indices+(cellIdx*4))=var_s4;*(u32*)((char*)state->indices+(cellIdx*4)+48)=var_s5;
+if(((u8*)emptyFlags)[2])return 6;
+if(((u8*)boundaryFlags)[2])return 6;
+if(((u8*)emptyFlags)[3])return 7;
+if(((u8*)boundaryFlags)[3])return 7;
 }
 goto block_146;
 
 positive_1: var_s2+=1;var_s7=3;goto block_146;
     case 3:
         temp_a0_4 = grid->vertices[var_t2].x;
-        pa.x = temp_a0_4;
+        endA.x = temp_a0_4;
         temp_a2_3 = grid->vertices[var_t2].z;
-        pa.z = temp_a2_3;
+        endA.z = temp_a2_3;
         temp_v1_3 = grid->vertices[var_fp].x;
-        pb.x = temp_v1_3;
+        endB.x = temp_v1_3;
         temp_a0_5 = temp_a0_4 - temp_v1_3;
         temp_a1 = grid->vertices[var_fp].z;
         var_t0 = temp_a0_5;
-        pb.z = temp_a1;
+        endB.z = temp_a1;
         if ((s16)temp_a0_5 < 0) {
             var_t0 = -temp_a0_5;
         }
@@ -316,39 +314,39 @@ positive_1: var_s2+=1;var_s7=3;goto block_146;
         if ((s16)temp_v1_9 < 0) {
             var_a2 = -temp_v1_9;
         }
-        sum3=var_t0+var_a2;
+        edgeLenB=var_t0+var_a2;
         temp_v0_3 = grid->vertices;
         temp_v1_10 = temp_v0_3[var_t2].y - temp_v0_3[var_fp].y;
         var_a2 = temp_v1_10;
         if ((s16)temp_v1_10 < 0) {
             var_a2 = -temp_v1_10;
         }
-        if(((*(s32*)&pa)==(*(s32*)&pb)) || (((s16)sum3 * 8) < (s16)var_a2)) {
+        if(((*(s32*)&endA)==(*(s32*)&endB)) || (((s16)edgeLenB * 8) < (s16)var_a2)) {
             if(var_s4!=0)var_a3=var_fp-grid->cols;else var_a3=var_t2;
             temp_a0_6 = grid->vertices;
-            delta.x = (s16) temp_a0_6[var_s6].x - (s16) temp_a0_6[var_a3].x;
+            edgeDelta.x = (s16) temp_a0_6[var_s6].x - (s16) temp_a0_6[var_a3].x;
             temp_v1_11 = grid->vertices;
-            delta.y = (s16) temp_v1_11[var_s6].y - (s16) temp_v1_11[var_a3].y;
+            edgeDelta.y = (s16) temp_v1_11[var_s6].y - (s16) temp_v1_11[var_a3].y;
             temp_v0_4 = grid->vertices;
-            delta.z = (s16) temp_v0_4[var_s6].z - (s16) temp_v0_4[var_a3].z;
-            temp_v0_5 = (*(s32*)&pb);
-            pa = pb;
-            pb.x = pa.x - delta.z;
-            pb.z = pa.z + delta.x;
-            func_8002D75C((*(s32*)&pb), (*(s32*)&pa), (*(s32*)&probe), &side); } else {
-                func_8002D75C((*(s32*)&pa), (*(s32*)&pb), (*(s32*)&probe), &side);
+            edgeDelta.z = (s16) temp_v0_4[var_s6].z - (s16) temp_v0_4[var_a3].z;
+            temp_v0_5 = (*(s32*)&endB);
+            endA = endB;
+            endB.x = endA.x - edgeDelta.z;
+            endB.z = endA.z + edgeDelta.x;
+            crossSumPacked((*(s32*)&endB), (*(s32*)&endA), (*(s32*)&probe), &side); } else {
+                crossSumPacked((*(s32*)&endA), (*(s32*)&endB), (*(s32*)&probe), &side);
         }
         if(side>=0)goto positive_3;
         var_v0_6 = 0;
         if (var_s4 != 0) {
             var_v0_6 = cells[(var_t4 - grid->cols)+1];
             if (var_v0_6 == 0) {
-                ((u8*)flags_b)[3] = 1;
+                ((u8*)emptyFlags)[3] = 1;
                 goto block_126;
             }
             goto block_127;
         }
-        ((u8*)flags_a)[3] = 1;
+        ((u8*)boundaryFlags)[3] = 1;
 block_126:
         if (var_v0_6 != 0) {
 block_127:
@@ -356,8 +354,8 @@ block_127:
             step3=var_t4+1;
             var_s4 -= 1;
             var_s2 = 0;
-            flags_a[0] = 0;
-            flags_b[0] = 0;
+            boundaryFlags[0] = 0;
+            emptyFlags[0] = 0;
             var_t2 -= temp_v1_12;
             var_fp -= temp_v1_12;
             var_t3 -= temp_v1_12;
@@ -367,31 +365,30 @@ block_127:
         }
         var_s7=0;
         if (var_s2 == 3) {
-            *(u32*)((char*)state->indices+(cell_idx*4)) = var_s4;
+            *(u32*)((char*)state->indices+(cellIdx*4)) = var_s4;
 #ifdef PORT
-            var_v1 = state->indices+cell_idx;
+            var_v1 = state->indices+cellIdx;
 #else
-            var_v1 = (u32*)((cell_idx*4)+(u32)state->indices);
+            var_v1 = (u32*)((cellIdx*4)+(u32)state->indices);
 #endif
             var_v0 = -(var_s4 != 0) | 1;
             var_v1[12]=var_s5;return var_v0;
         }
         var_s2 = 0;
 
-if(((u8*)flags_b)[3] && (((u8*)flags_b)[0] || ((u8*)flags_b)[1])) {
-*(u32*)((char*)state->indices+(cell_idx*4))=var_s4;*(u32*)((char*)state->indices+(cell_idx*4)+48)=var_s5;
-if(((u8*)flags_b)[0])return -7;
-if(((u8*)flags_b)[1])return -8;
+if(((u8*)emptyFlags)[3] && (((u8*)emptyFlags)[0] || ((u8*)emptyFlags)[1])) {
+*(u32*)((char*)state->indices+(cellIdx*4))=var_s4;*(u32*)((char*)state->indices+(cellIdx*4)+48)=var_s5;
+if(((u8*)emptyFlags)[0])return -7;
+if(((u8*)emptyFlags)[1])return -8;
 }
-if(((u8*)flags_a)[3] && (((u8*)flags_a)[0] || ((u8*)flags_a)[1] || ((u8*)flags_b)[0] || ((u8*)flags_b)[1])) {
-*(u32*)((char*)state->indices+(cell_idx*4))=var_s4;*(u32*)((char*)state->indices+(cell_idx*4)+48)=var_s5;
-if(((u8*)flags_b)[0])return 7;
-if(((u8*)flags_a)[0])return 7;
-if(((u8*)flags_b)[1])return 8;
-if(((u8*)flags_a)[1])return 8;
+if(((u8*)boundaryFlags)[3] && (((u8*)boundaryFlags)[0] || ((u8*)boundaryFlags)[1] || ((u8*)emptyFlags)[0] || ((u8*)emptyFlags)[1])) {
+*(u32*)((char*)state->indices+(cellIdx*4))=var_s4;*(u32*)((char*)state->indices+(cellIdx*4)+48)=var_s5;
+if(((u8*)emptyFlags)[0])return 7;
+if(((u8*)boundaryFlags)[0])return 7;
+if(((u8*)emptyFlags)[1])return 8;
+if(((u8*)boundaryFlags)[1])return 8;
 }
 goto block_146;
-
 
 positive_3: var_s2+=1;var_s7=0;goto block_146;
 default:break;
@@ -399,6 +396,5 @@ default:break;
 block_146:
 block_147:
 }
-last_index=cell_idx;state->indices[last_index]=var_s4;state->indices[last_index+12]=var_s5;return 0;
+lastIndex=cellIdx;state->indices[lastIndex]=var_s4;state->indices[lastIndex+12]=var_s5;return 0;
 }
-

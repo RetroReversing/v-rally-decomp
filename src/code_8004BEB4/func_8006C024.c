@@ -1,8 +1,8 @@
-#include "decompdecomp_sync_8bfa16339ea09aaa83f0.h"
-#line 1 "func.c"
-extern u8 *gSlotTableB;
-u8 func_8006B9E0(u8,u8);
-void record_put_glyphs(s32,s32,s32,s32);
+#include "common.h"
+
+extern u8 *gRoomTable;
+u8 addIndexStepOffset(u8,u8);
+void recordPutGlyphs(s32,s32,s32,s32);
 extern s32 gRecordTimeScale;
 extern f64 D_800A5878;
 extern f64 D_800A5880;
@@ -13,7 +13,7 @@ extern char D_800C7125[];
 
 /* Same packed-record decode as build_record_entry, for the alternate record
  * path: category selects the record block, row picks the slot. */
-void func_8006C024(s32 category, s32 row)
+void build_record_entry_alt(s32 category, s32 row)
 {
   s16 packet_index0;
 
@@ -52,8 +52,8 @@ void func_8006C024(s32 category, s32 row)
   var_a0 = category & 0xFF;
   var_s0 = row & 0xFF;
   temp_fs0 = D_800A5878;
-  temp_s6 = gSlotTableB + (var_a0 * 0x2C4);
-  temp_s5 = func_8006B9E0(var_a0, var_s0) & 0xFF;
+  temp_s6 = gRoomTable + (var_a0 * 0x2C4);
+  temp_s5 = addIndexStepOffset(var_a0, var_s0) & 0xFF;
 temp_fs1 = (f64)temp_s5 * D_800A5880;
   temp_s0 = var_s0;
   var_s3 = 0;
@@ -90,7 +90,7 @@ temp_fs1 = (f64)temp_s5 * D_800A5880;
         temp_t0 >>= 2;
         var_s1 = (void *) (gRecordGlyphs + ((temp_a0 & 0xF3) * 0xE));
         temp_s2 = (temp_t1 * 4) + temp_t0;
-        record_put_glyphs(temp_s0_2, 0, category & 0xFF, temp_s0);
+        recordPutGlyphs(temp_s0_2, 0, category & 0xFF, temp_s0);
         var_a2 = (void *) (((s8 *) temp_s6) + ((temp_s0_2 * 0x10) + (temp_s0 << 6)));
         ((s8 *) var_a2)[0x32] = (s8) (((((u16) (*((u16 *) var_s1))) >> 0xA) & 0x1F) + 0x41);
         ((s8 *) var_a2)[0x33] = (s8) (((((u16) (*((u16 *) var_s1))) >> 5) & 0x1F) + 0x41);
@@ -122,7 +122,7 @@ temp_fs1 = (f64)temp_s5 * D_800A5880;
       {
         var_s1 = (void *) (gRecordGlyphs + ((temp_a0 >> 2) * 0xE));
         temp_s2_2 = temp_t1_2 | ((temp_t0 & 3) << 8);
-        record_put_glyphs(temp_s0_2, 0, category & 0xFF, temp_s0);
+        recordPutGlyphs(temp_s0_2, 0, category & 0xFF, temp_s0);
         var_a2 = (void *) (((s8 *) temp_s6) + ((temp_s0_2 * 0x10) + (temp_s0 << 6)));
         ((s8 *) var_a2)[0x32] = (s8) (((((u16) (*((u16 *) var_s1))) >> 0xA) & 0x1F) + 0x41);
         ((s8 *) var_a2)[0x33] = (s8) (((((u16) (*((u16 *) var_s1))) >> 5) & 0x1F) + 0x41);
@@ -143,4 +143,3 @@ temp_fs1 = (f64)temp_s5 * D_800A5880;
   }
   if (((u32) ((temp_s2 = temp_s2_2 = var_s3) & 0xFF)) < 3U) goto decode_next;
 }
-

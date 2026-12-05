@@ -1,12 +1,12 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { s32 x, y, z; } Vec3S32;
 typedef struct { s16 x, y, z; } Vec3S16;
 typedef struct { Vec3S32 v; s32 pad[2]; } Rec;
 typedef struct { u8 pad[0x10]; Rec c[12]; Rec a[12]; Rec b[12]; } RecSet;
 void *find_region_containing(s32, Vec3S32 *);
-void func_80028E94(void *, Vec3S16 *, u32);
-void func_8002C044(void *);
+void walkGridCellEdges(void *, Vec3S16 *, u32);
+void updateObjectTrackRecords(void *);
 void mat3_mul_vec3_q12(s32, Rec *, Rec *);
 extern s32 gMirrorListHead;
 
@@ -19,7 +19,7 @@ static inline void vec_add(Vec3S32 *a, Vec3S32 *b, Vec3S32 *d)
 
 /* Per-frame update of the object's 12 record slots: transforms each slot, looks up the
    cell containing its position, and stores the cell pointer and offset from its origin. */
-void func_8002BD40(u8 *obj)
+/* Per-frame update of the object's 12 record slots: transforms each slot, finds the region containing it, stores the cell and offset, then runs the grid-edge and track-record passes. */ void updateObjectRecordSlots(u8 *obj)
 {
   Vec3S32 pos;
   Vec3S16 offset;
@@ -38,8 +38,7 @@ void func_8002BD40(u8 *obj)
     offset.x = pos.x - *(s32 *)(cell + 0x24);
     offset.y = pos.y - *(s32 *)(cell + 0x28);
     offset.z = pos.z - *(s32 *)(cell + 0x2C);
-    func_80028E94(obj, &offset, i);
+    walkGridCellEdges(obj, &offset, i);
   }
-  func_8002C044(obj);
+  updateObjectTrackRecords(obj);
 }
-

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 stream_state[];
 typedef struct
 {
@@ -28,9 +28,10 @@ void stream_refresh_car_flags(void);
 #define WD (*(Word *)(stream_state + 0x6E76))
 #define OBJ (*(u8 **)(stream_state + 0x32F2))
 
-/* Copies the current object and scale-float state into the packed State record and the Word
- * register, then calls stream_refresh_car_flags to apply it. Float values are scaled by 8 and truncated. */
-void func_8006ECB4(void)
+/* Packs the current car object and scale-float state into the State record at
+ * stream_state+0x6E5E and the Word register at 0x6E76, then calls
+ * stream_refresh_car_flags to apply it. Float values are scaled by 8 and truncated. */
+void carStatePackRecord(void)
 {
   f32 scale = 8.0f;
   State *state = (State *)(stream_state + 0x6E5E);
@@ -52,4 +53,3 @@ void func_8006ECB4(void)
   state->f.b8 = *(u32 *)(stream_state + 0x32AA);
   stream_refresh_car_flags();
 }
-

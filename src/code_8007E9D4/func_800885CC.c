@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
 s32 f0;
 u8 pad4[8];
@@ -50,7 +50,7 @@ extern s32 D_800C34D4;
 /* Resets one voice block to its default state: zeroes the whole block (0x134
    bytes) and then sets the default levels, rates and timing, keeping the
    block's fC1 byte across the reset. */
-void func_800885CC(u8 *voice)
+void voice_reset(u8 *voice)
 {
   Obj *p;
   u8 save;
@@ -94,4 +94,3 @@ void func_800885CC(u8 *voice)
  p->f74 = D_800C34D4;
  p->fC1 = save;
 }
-

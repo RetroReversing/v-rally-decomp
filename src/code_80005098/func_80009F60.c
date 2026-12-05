@@ -14,13 +14,13 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80009E38(s32);                         /* extern */
-extern M2C_UNK D_800A73E0;
-extern M2C_UNK D_800AE850;
-extern M2C_UNK D_800C02AE;
+M2C_UNK heapFreeStub(s32);                         /* extern */
+extern M2C_UNK gGameState;
+extern M2C_UNK gOrderState;
+extern M2C_UNK stream_state;
 
-void func_80009F60(void) {
-    func_80009E38(M2C_FIELD(&D_800A73E0, s32 *, 0x6BA8));
-    func_80009E38(M2C_FIELD(&D_800A73E0, s32 *, 0x6BAC));
-    M2C_FIELD(&D_800C02AE, s32 *, 0x7DA6) = (s32) M2C_FIELD(&D_800AE850, s32 *, 0x11F4);
+/* Part of the order-state reset: frees two blocks held in the game state and copies the order's stream field into the stream state. */ void order_state_reset_frees(void) {
+    heapFreeStub(M2C_FIELD(&gGameState, s32 *, 0x6BA8));
+    heapFreeStub(M2C_FIELD(&gGameState, s32 *, 0x6BAC));
+    M2C_FIELD(&stream_state, s32 *, 0x7DA6) = (s32) M2C_FIELD(&gOrderState, s32 *, 0x11F4);
 }

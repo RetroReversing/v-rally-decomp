@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_8bfa16339ea09aaa83f0.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define H(p) (*(u16*)(p))
 typedef struct 
 {
@@ -56,7 +56,7 @@ static __inline__ int bitSet(u32 word,u32 mask){do{do{do{do{do{return (word&mask
  * record_slot_init), the per-group flags in gDecodeBlk.flag, and two words
  * in D_800B6768. For each of the 4 entries it counts 2-bit codes from the
  * packet bits into gDecodeBlk.cnt. */
-void func_8006E394(void)
+void decodePacketSlots(void)
 {
   u8 slotUsed[4];
   u16 bits;
@@ -210,4 +210,3 @@ b1=(scratch==0);decoded=(b1<<1)|b0;}while(0);}while(0);
     D_800B6768[1] = (((u8 *) pkt)[6] + (((u8 *) pkt)[7] << 8)) + (((u8 *) pkt)[8] << 16);
   }
 }
-

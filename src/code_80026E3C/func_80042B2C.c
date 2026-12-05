@@ -1,23 +1,24 @@
 #include "common.h"
 
-s32 func_80022184();
-s32 func_800221D4();
-s32 func_80080440();
-extern char D_800AE850[];
-extern s32 func_80042ACC;
+extern char gOrderState[];
+extern s32 orderFlushPendingList;
+s32 flag_test_bit0(void *);
+s32 flag_set_then_call(void *, s32 *);
+s32 pool_alloc_cleared_node(void);
 
-s32 func_80042B2C(void)
+/* Returns 0 if the flag at gOrderState+0x73E8 is already set. Otherwise it stores pool_alloc_cleared_node()'s result at +0x2354, registers orderFlushPendingList on that flag, and returns 1. */
+/* Returns 0 if the flush flag at gOrderState+0x73E8 is already set. Otherwise it stores pool_alloc_cleared_node()'s result at +0x2354, registers orderFlushPendingList on that flag, and returns 1. */ s32 orderPoolInitOnce(void)
 {
-    void *temp_s0;
-    s32 ret;
+    void *flushFlag;
+    s32 initialized;
 
-    temp_s0 = D_800AE850 + 0x73E8;
-    if (func_80022184(temp_s0)) {
-        ret = 0;
+    flushFlag = gOrderState + 0x73E8;
+    if (flag_test_bit0(flushFlag)) {
+        initialized = 0;
     } else {
-        *((s32 *) (D_800AE850 + 0x2354)) = func_80080440();
-        func_800221D4(temp_s0, &func_80042ACC);
-        ret = 1;
+        *((s32 *) (gOrderState + 0x2354)) = pool_alloc_cleared_node();
+        flag_set_then_call(flushFlag, &orderFlushPendingList);
+        initialized = 1;
     }
-    return ret;
+    return initialized;
 }

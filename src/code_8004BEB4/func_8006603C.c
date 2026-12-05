@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_8bfa16339ea09aaa83f0.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct SceneState
 {
   u8 pad0[0xE];
@@ -28,23 +28,23 @@ typedef struct S41
 extern WorldObj *gSelectState;
 extern SceneState *gRecords;
 extern void *gLeague;
-extern u8 *gSlotTableB[];
+extern u8 *gRoomTable[];
 extern u8 gStreamPhase;
-extern u8 D_8009E260;
+extern u8 gScriptCmdFlagMask;
 extern u8 D_800A14D6;
 extern u8 D_800A14D7;
 extern u8 D_800A14D8;
-void func_80066384(void);
+void drawSelectEntryList(void);
 s32 stage_stub_return_true(void);
-void func_80061F34(void *sc, void *base);
+void loadRoomTexturePacks(void *sc, void *base);
 void setRecordSlotValue(void *p, s32 a, s32 b);
 void league_set_hook_entry(void *p, s32 a, s32 b, s32 (*fn)(void));
 void stream_state_update(void);
-void record_set_byte9(void *p, s32 a, char b);
-void *select_get_entry(u32);
+void recordSetByte9(void *p, s32 a, char b);
+void *selectGetEntry(u32);
 void select_propagate_values(s32, u32, u32);
 void hud_setup_stage_results(void);
-void func_80057B40(s32, u16, u8, u8);
+void selectAddTextList(s32, u16, u8, u8);
 inline static u16 inline_fn(SceneState *arg0)
 {
   return arg0->unk22;
@@ -58,7 +58,7 @@ inline static u16 inline_fn23(SceneState *arg0)
 /* Sets up the stage results screen: clears the world object's flags, points the
  * track row at the current track's data, installs the update callback and HUD,
  * then applies the league's first-race position overrides before showing the screen. */
-void func_8006603C(void)
+void init_stage_screen(void)
 {
   int is_first;
   SceneState *scene;
@@ -74,23 +74,23 @@ void func_8006603C(void)
   gSelectState->unk228 = 0;
   gSelectState->unk23C = gRecords->unk1E;
   scene = gRecords;
-  track_base = gSlotTableB[inline_fn23(scene)];
+  track_base = gRoomTable[inline_fn23(scene)];
 #ifdef PORT
   track_row = track_base + scene->unk20 * 0x2C4;
 #else
   track_row = (u8 *)(scene->unk20 * 0x2C4 + (u32)track_base);
 #endif
   scene->unk2E = *((track_row + ((inline_fn(scene) << 1) << 5)) + 0x37);
-  func_80061F34(scene, track_base);
-  gSelectState->unk28C = func_80066384;
+  loadRoomTexturePacks(scene, track_base);
+  gSelectState->unk28C = drawSelectEntryList;
   setRecordSlotValue(gLeague, 3, 0x14);
   league_set_hook_entry(gLeague, 3, 0x10000, stage_stub_return_true);
   stream_state_update();
   if ((*gRecords).unkE < 2)
   {
     S41 *p;
-    record_set_byte9(gLeague, 0x10, 0);
-    p = select_get_entry(2);
+    recordSetByte9(gLeague, 0x10, 0);
+    p = selectGetEntry(2);
     p->unk41 = 0;
     select_propagate_values(2, 1, 4);
   }
@@ -107,7 +107,7 @@ void func_8006603C(void)
         saved_num = scene->unkE;
         saved_1E = scene->unk1E;
         saved_22 = scene->unk22;
-        D_8009E260 = 4;
+        gScriptCmdFlagMask = 4;
         one = 1;
         saved_1E_u8 = (u8) saved_1E;
         scene->unkE = one;
@@ -136,8 +136,8 @@ finished_selection:;
         D_800A14D6 = gRecords->unk1E;
         D_800A14D7 = gRecords->unk20;
         D_800A14D8 = inline_fn(gRecords);
-        func_800416EC();
-        D_8009E260 = 1;
+        menuUpdateFrame();
+        gScriptCmdFlagMask = 1;
         ;
         gRecords->unk1E = saved_1E_u8;
         gRecords->unk20 = 0;
@@ -146,6 +146,5 @@ finished_selection:;
       }
     }
   }
-  func_80057B40(0x12, 2, 0, 0);
+  selectAddTextList(0x12, 2, 0, 0);
 }
-

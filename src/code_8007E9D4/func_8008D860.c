@@ -3,14 +3,15 @@
 s32 osCreateMesgQueue();
 s32 osSendMesg();
 extern s32 D_800A1CF0;
-extern char D_800A73E0[];
-extern char D_800C02AE[];
+extern char gGameState[];
+extern char stream_state[];
 
-void func_8008D860(void) {
-    void *temp_s0;
+/* Sets the ready flag, creates the one-slot message queue at stream_state+0x10312 (buffer at gGameState+0x45B0), and posts an empty message to it. */
+/* Sets the ready flag, creates the one-slot stream message queue (buffer in gGameState), and posts an empty message to it. */ void initStreamMesgQueue(void) {
+    void *mesgQueue;
 
-    temp_s0 = D_800C02AE + 0x10312;
+    mesgQueue = stream_state + 0x10312;
     D_800A1CF0 = 1;
-    osCreateMesgQueue(temp_s0, D_800A73E0 + 0x45B0, 1);
-    osSendMesg(temp_s0, 0, 0);
+    osCreateMesgQueue(mesgQueue, gGameState + 0x45B0, 1);
+    osSendMesg(mesgQueue, 0, 0);
 }

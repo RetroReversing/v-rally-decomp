@@ -1,32 +1,35 @@
 #include "common.h"
 
-extern void *D_800A1468;
-extern u8 D_800AE850[];
+extern void *gSelectState;
+extern u8 gOrderState[];
 extern u8 D_800A13C0[];
-void func_8007F050(s32);
-void func_80098290(void *, s32);
-void func_8002B618(void *, void *);
+void heapQueryFreeSize(s32);
+void strCpy(void *, s32);
+void text_load_and_parse(void *, void *);
 
-void func_80059540(s32 arg0)
+/* Resets the select state: clears the flags, loads the entry for the current table
+   index into a local record, runs the state's callback if one is set, and marks the
+   state as stage 3. */
+void select_reset_state(s32 src)
 {
-    s32 sp10[6];
-    u8 temp_v1;
-    char *obj;
-    void (*temp_v0)();
+    s32 record[6];
+    u8 tableIdx;
+    char *state;
+    void (*callback)();
 
-    func_8007F050(1);
-    func_8007F050(2);
-    func_80098290(sp10, arg0);
-    obj = D_800A1468;
-    obj[0x235] = 0;
-    temp_v1 = D_800AE850[0x120C];
-    *((s32 *)(obj + 0x1F0)) = 0;
-    func_8002B618(D_800A13C0 + temp_v1 * 0x24, sp10);
-    temp_v0 = *((void (**)())((char *)D_800A1468 + 0x288));
-    if (temp_v0 != NULL)
+    heapQueryFreeSize(1);
+    heapQueryFreeSize(2);
+    strCpy(record, src);
+    state = gSelectState;
+    state[0x235] = 0;
+    tableIdx = gOrderState[0x120C];
+    *((s32 *)(state + 0x1F0)) = 0;
+    text_load_and_parse(D_800A13C0 + tableIdx * 0x24, record);
+    callback = *((void (**)())((char *)gSelectState + 0x288));
+    if (callback != NULL)
     {
-        temp_v0();
+        callback();
     }
-    *((char *)D_800A1468 + 0x249) = 3;
-    *((s32 *)((char *)D_800A1468 + 0x1E4)) = 0;
+    *((char *)gSelectState + 0x249) = 3;
+    *((s32 *)((char *)gSelectState + 0x1E4)) = 0;
 }

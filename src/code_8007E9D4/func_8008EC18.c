@@ -1,3 +1,4 @@
 #include "common.h"
 
-extern char *D_800A2500; void func_8008EC18(int *arg0) { char *p = D_800A2500; *arg0 = *(int *)(p + 0x2C); *(int *)(p + 0x2C) = (int)arg0; }
+extern void *D_800A2500;
+/* Return a consumed envelope param to the synth free list. */ void alParamFree(void **param) { void **freeHead = (void **)((char *)D_800A2500 + 0x2c); *param = *freeHead; *freeHead = param; }

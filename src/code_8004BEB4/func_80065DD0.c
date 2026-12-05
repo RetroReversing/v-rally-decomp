@@ -1,23 +1,26 @@
 #include "common.h"
 
-extern u8 D_800C02AE[];
-extern u8 D_800A1468[];
-extern u8 *D_800D0634[];
-s32 func_8005946C(s32, u16);
+extern u8 stream_state[];
+extern u8 gSelectState[];
+extern u8 *gRoomTable[];
+s32 selectSetActiveSub(s32, u16);
 
-s32 func_80065DD0(s32 arg0) {
-    u8 *var_v1;
-    u16 var_a1;
-    s32 var_v0;
+/* Steps the select cursor (+0x22 of the select block at stream_state+0x32F2)
+   to the next item, wrapping to 0 after the last one of the current table,
+   then marks that item active. Returns 1. */
+s32 select_step_next(s32 slot) {
+    u8 *cursor;
+    u16 index;
+    s32 count;
 
-    var_v1 = *(u8 **) (D_800C02AE + 0x32F2);
-    var_a1 = *(u16 *) (var_v1 + 0x22);
-    var_v0 = *(u16 *) (D_800D0634[*(u8 *) (*(u8 **) D_800A1468 + 0x23C)] + 0x14) - 1;
-    if (var_a1 >= var_v0) {
-        *(u16 *) (var_v1 + 0x22) = 0;
+    cursor = *(u8 **) (stream_state + 0x32F2);
+    index = *(u16 *) (cursor + 0x22);
+    count = *(u16 *) (gRoomTable[*(u8 *) (*(u8 **) gSelectState + 0x23C)] + 0x14) - 1;
+    if (index >= count) {
+        *(u16 *) (cursor + 0x22) = 0;
     } else {
-        *(u16 *) (var_v1 + 0x22) = var_a1 + 1;
+        *(u16 *) (cursor + 0x22) = index + 1;
     }
-    func_8005946C(arg0, *(u16 *) (*(u8 **) (D_800C02AE + 0x32F2) + 0x22));
+    selectSetActiveSub(slot, *(u16 *) (*(u8 **) (stream_state + 0x32F2) + 0x22));
     return 1;
 }

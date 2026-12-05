@@ -13,29 +13,30 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
+s32 strCmp();
 
+/* Walks a table of 0x14-byte entries (name at +0, a non-zero word at +0xC marks an entry
+ * that has a successor) starting at `first`, and returns the first entry whose name equals
+ * `name`, or NULL if none does. */
+void *find_entry_by_name(void *first, s32 name) {
+    void *entry;
 
-s32 func_80098180();
-
-void *func_8002255C(void *arg0, s32 arg1) {
-    void *var_s0;
-
-    var_s0 = arg0;
-    if (*(s32 *)((char *)var_s0 + 0xC) == 0) {
-        goto block_7;
+    entry = first;
+    if (*(s32 *)((char *)entry + 0xC) == 0) {
+        goto not_found;
     }
-loop_2:
-    if (func_80098180(arg1, var_s0) == 0) {
-        goto block_4;
+next:
+    if (strCmp(name, entry) == 0) {
+        goto found;
     }
-    var_s0 += 0x14;
-    goto block_6;
-block_4:
-    return var_s0;
-block_6:
-    if (*(s32 *)((char *)var_s0 + 0xC) != 0) {
-        goto loop_2;
+    entry += 0x14;
+    goto check_more;
+found:
+    return entry;
+check_more:
+    if (*(s32 *)((char *)entry + 0xC) != 0) {
+        goto next;
     }
-block_7:
+not_found:
     return NULL;
 }

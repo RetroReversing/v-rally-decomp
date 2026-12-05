@@ -1,28 +1,32 @@
 #include "common.h"
 
-extern s32 D_800A1B70;
-void func_80084E48(s32 arg0, s32 arg1, s8 arg2, s8 arg3, s32 arg4)
+extern u8 *gControllerInputContext;
+
+/* Stores per-controller values for one entry of the controller input context (0x14-byte entries).
+   kind 0x20000 writes the high half of packed at +0x5C, valB at +0x5D and valA at +0x5F; kind 0x10000
+   writes the high half of packed at +0x61, valA at +0x62 and +0x64. */
+void controllerSetEntryValues(s32 index, s32 kind, s8 valA, s8 valB, s32 packed)
 {
-  unsigned short off;
-  s32 h = ((u16 *) (&arg4))[1];
-  if (arg1 == 0x20000)
+  unsigned short entryOff;
+  s32 packedHi = ((u16 *) (&packed))[1];
+  if (kind == 0x20000)
   {
-    s32 base = D_800A1B70;
+    u8 *base = gControllerInputContext;
     if (1)
     {
-      off = (arg0 & 0xFF) * 0x14;
-      *((s8 *) ((base + off) + 0x5F)) = arg2;
-      *((s8 *) ((D_800A1B70 + off) + 0x5C)) = h;
+      entryOff = (index & 0xFF) * 0x14;
+      *((s8 *) ((base + entryOff) + 0x5F)) = valA;
+      *((s8 *) ((gControllerInputContext + entryOff) + 0x5C)) = packedHi;
     }
-    *((s8 *) ((D_800A1B70 + off) + 0x5D)) = arg3;
+    *((s8 *) ((gControllerInputContext + entryOff) + 0x5D)) = valB;
   }
   else
-    if (arg1 == 0x10000)
+    if (kind == 0x10000)
   {
-    s32 base = D_800A1B70;
-    off = (arg0 & 0xFF) * 0x14;
-    *((s8 *) ((base + off) + 0x64)) = arg2;
-    *((s8 *) ((D_800A1B70 + off) + 0x61)) = h;
-    *((s8 *) ((D_800A1B70 + off) + 0x62)) = arg2;
+    u8 *base = gControllerInputContext;
+    entryOff = (index & 0xFF) * 0x14;
+    *((s8 *) ((base + entryOff) + 0x64)) = valA;
+    *((s8 *) ((gControllerInputContext + entryOff) + 0x61)) = packedHi;
+    *((s8 *) ((gControllerInputContext + entryOff) + 0x62)) = valA;
   }
 }

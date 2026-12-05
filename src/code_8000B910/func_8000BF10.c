@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s16 func_8000BF10(s32 arg0) {
-    return (s16) ((arg0 << 8) | ((u32) (arg0 << 0x10) >> 0x18));
+/* Byte-swaps the low 16 bits of value (big-endian to little-endian halfword). */ s16 bswap16(s32 value) {
+    return (s16) ((value << 8) | ((u32) (value << 0x10) >> 0x18));
 }

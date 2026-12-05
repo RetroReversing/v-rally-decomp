@@ -1,48 +1,32 @@
 #include "common.h"
 
-void *func_8003FFB4();
-s32 func_8008E118();
-s32 func_80098370();
-extern char D_800A47BC[];
-extern char D_800AE850[];
-extern char D_800C02AE[];
-extern s32 func_8004CEB4;
-static inline char *inline_fn(char *arg0, int arg1)
-{
-  return arg0 + arg1;
-}
+void *dispatch_name_handler();
+s32 str_len();
+s32 str_ncat();
+extern char sNameSuffix[];
+extern char gOrderState[];
+extern char stream_state[];
+extern s32 viewDrawShadedBarCmd;
 
-void func_8001D2C8(s32 *arg0)
+/* Appends the object's name at +0x4C to sNameSuffix, links the object's handler node (from the
+ * stream state's handler table) into the order state, and sets flag 0xC0 in the node's +0x80
+ * word, with its +0x88 field pointing at viewDrawShadedBarCmd. */
+void objSetupNamedNode(s32 *obj)
 {
-  s32 *var_a1;
-  s32 *var_s1;
-  s32 *var_v1;
-  s32 temp_v0;
-  s32 var_a0;
-  s32 var_a2;
-  s32 var_s0;
-  void *temp_v0_2;
-  void *var_v0;
-  var_s1 = arg0;
-  var_s0 = inline_fn(var_s1, 0x4C);
-  var_a0 = var_s0;
-  temp_v0 = func_8008E118(var_a0);
-  var_a0 = var_s0;
-  var_a1 = &D_800A47BC;
-  var_a1 = &D_800A47BC;
-  var_a2 = temp_v0;
-  func_80098370(var_a0, &D_800A47BC, var_a2);
-  var_v0 = inline_fn(D_800C02AE, 0x5A82);
-  var_v0 = *((void **) inline_fn(D_800C02AE, 0x5A82));
-  var_a0 = *((s32 *) inline_fn((char *) var_v0, 0x10));
-  var_a1 = var_s1;
-  temp_v0_2 = func_8003FFB4(var_a0, var_a1);
-  var_a0 = *((s32 *) (((char *) temp_v0_2) + 0x80));
-  var_a1 = &func_8004CEB4;
-  var_v1 = var_a1;
-  var_v1 = &func_8004CEB4;
-  *((void **) (D_800AE850 + 0x8A28)) = temp_v0_2;
-  *((s32 **) (((char *) temp_v0_2) + 0x88)) = var_a1;
-  var_a0 |= 0xC0;
-  *((s32 *) (((char *) temp_v0_2) + 0x80)) = var_a0;
+    char *name;
+    s32 len;
+    void *table;
+    void *node;
+    s32 flags;
+
+    name = (char *)obj + 0x4C;
+    len = str_len(name);
+    str_ncat(name, sNameSuffix, len);
+    table = *(void **)(stream_state + 0x5A82);
+    node = dispatch_name_handler(*(char **)((char *)table + 0x10), obj);
+    flags = *(s32 *)((char *)node + 0x80);
+    *(void **)(gOrderState + 0x8A28) = node;
+    *(s32 **)((char *)node + 0x88) = &viewDrawShadedBarCmd;
+    flags |= 0xC0;
+    *(s32 *)((char *)node + 0x80) = flags;
 }

@@ -1,4 +1,37 @@
 #include "common.h"
 
-extern char *D_800B0BCC; extern char D_800A5000[]; int func_80098400(char *a, char *b, int c); void func_800520D4(int a, int b);
-void func_80052108(int arg0) { char pad[8]; int k = 0; int i = 0; int off; if (arg0 > 0) { off = 0; do { if (func_80098400(D_800B0BCC + off, D_800A5000, 5) == 0) { int t = k & 0xFFFF; k++; func_800520D4(i & 0xFFFF, t); } i++; off += 0x14; } while (i < arg0); } }
+s32 order_table_swap(s32, s32);
+s32 strncmp(s32, s32 *, s32);
+extern char order_tag[];
+extern s32 gOrderState;
+
+/* Moves the entries whose name starts with order_tag (5 bytes) to the front of the order
+ * table, keeping their order. Walks count entries of 0x14 bytes; the entry array pointer
+ * lives at gOrderState+0x237C. */
+/* Moves order-table entries whose name starts with order_tag to the front of the table, keeping their relative order. */ void orderMoveTaggedEntriesFront(s32 entryCount)
+{
+  s32 index;
+  s32 matchCount;
+  s32 entryOffset;
+  s32 destIndex;
+
+  matchCount = 0;
+  index = 0;
+  destIndex = 0;
+  if (entryCount > destIndex)
+  {
+    entryOffset = 0;
+    do
+    {
+      if (strncmp((*((s32 *) (((char *) (&gOrderState)) + 0x237C))) + entryOffset, (s32 *)order_tag, 5) == 0)
+      {
+        destIndex = matchCount & 0xFFFF;
+        matchCount += 1;
+        order_table_swap(index & 0xFFFF, destIndex);
+      }
+      index += 1;
+      entryOffset += 0x14;
+    }
+    while (index < entryCount);
+  }
+}

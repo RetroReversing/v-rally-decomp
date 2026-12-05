@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* Copies 4 words (one 16-byte record). Copies backwards when the ranges overlap
    with dst above src, so the copy is safe either way. */
 static inline void copy_record16(u32 *dst, u32 *src, u32 *src_end)
@@ -25,7 +25,7 @@ static inline void copy_record16(u32 *dst, u32 *src, u32 *src_end)
 
 /* Bubble-sorts the four 16-byte records at times+0x00..0x3F by their first word,
    ascending. Byte 0xB is copied to byte 0x3B first. */
-void func_800535F4(void *times)
+void sort_split_times(void *times)
 {
   u8 *base = times;
   u32 *cur, *prev;
@@ -56,4 +56,3 @@ void func_800535F4(void *times)
     } while ((i & 255) != 0);
   } while ((swapped & 255) != 0);
 }
-

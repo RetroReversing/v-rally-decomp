@@ -1,30 +1,32 @@
 #include "common.h"
 
-void func_8001FB4C(void *);
-void func_8002D830(void *);
-void func_8002D9D8(void *);
-void func_8002DA20(void *, void *);
-void func_8002DD20(void *, void *);
-void func_8002E654(void *, void *, void *);
+void mat3_set_identity(void *);
+void mat3_set_current(void *);
+void order_state_store_translation(void *);
+void setYRotationMatrix(void *, void *);
+void scaleMatrixByVec(void *, void *);
+void object_transform_tail(void *, void *, void *);
 
-void func_80010E08(void *arg0, s16 arg1, s16 arg2, s32 *arg3, s16 arg4) {
-    s32 sp10[8];
-    s16 sp30[3];
-    u32 sp38;
+/* Sets up an object's transform: a Y rotation for `yaw`, scaled by (scaleXZ, 0x1000, scaleXZ),
+ * made current, then the position (posX, 0, posZ) is passed on with the scale to object_transform_tail. */
+void setObjectTransform(void *yaw, s16 posX, s16 posZ, s32 *scale, s16 scaleXZ) {
+    s32 mtx[8];
+    s16 pos[3];
+    u32 out;
 
-    func_8001FB4C(sp10);
-    func_8002DD20(arg0, sp10);
-    sp10[5] = 0;
-    sp10[6] = 0;
-    sp10[7] = 0;
-    func_8002D9D8(sp10);
-    arg3[1] = 0x1000;
-    arg3[0] = arg4;
-    arg3[2] = arg4;
-    func_8002DA20(sp10, arg3);
-    func_8002D830(sp10);
-    sp30[0] = arg1;
-    sp30[1] = 0;
-    sp30[2] = arg2;
-    func_8002E654(sp30, arg3, &sp38);
+    mat3_set_identity(mtx);
+    setYRotationMatrix(yaw, mtx);
+    mtx[5] = 0;
+    mtx[6] = 0;
+    mtx[7] = 0;
+    order_state_store_translation(mtx);
+    scale[1] = 0x1000;
+    scale[0] = scaleXZ;
+    scale[2] = scaleXZ;
+    scaleMatrixByVec(mtx, scale);
+    mat3_set_current(mtx);
+    pos[0] = posX;
+    pos[1] = 0;
+    pos[2] = posZ;
+    object_transform_tail(pos, scale, &out);
 }

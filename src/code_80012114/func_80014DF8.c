@@ -1,75 +1,112 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-extern s32 D_8009B5A4;
-extern void *func_80005C48(s32);
+extern s32 gSceneSlot0;
+extern void *obj_get_owner(s32);
 
-void func_80014DF8(s32 x, s32 y, s32 r, s32 color) {
-    s32 pad[2]; s32 *base;
-    s32 d;
-    u32 a;
-    u32 rr;
-    s32 t3;
+#define SCREEN_W 0x140
+#define SCREEN_H 0xF0
+#define SCREEN_STRIDE 0x280
+
+/* Draws a circle outline of radius radius around (cx, cy) into the 320x240 16-bit
+ * framebuffer, using the midpoint algorithm with 8-way symmetry. Pixels off
+ * screen are skipped; the fast path is used when the circle is fully on screen. */
+#ifdef PORT
+void drawCircleOutline(s32 cx, s32 cy, s32 radius, s32 color) {
+    s16 *fb = (s16 *)obj_get_owner(gSceneSlot0);
+    s32 err;
+    u32 dx;
+    u32 rsq;
+#define PORT_PLOT(X, Y) do { if (((u32)(X) < 0x140U) & ((u32)(Y) < 0xF0U)) fb[(Y) * 0x140 + (X)] = color; } while (0)
+    rsq = radius * radius;
+    err = rsq - radius;
+    dx = 0;
+    do {
+        PORT_PLOT(cx + dx, cy - radius);
+        PORT_PLOT(cx - dx, cy - radius);
+        PORT_PLOT(cx + dx, cy + radius);
+        PORT_PLOT(cx - dx, cy + radius);
+        PORT_PLOT(cx + radius, cy - dx);
+        PORT_PLOT(cx - radius, cy - dx);
+        PORT_PLOT(cx + radius, cy + dx);
+        PORT_PLOT(cx - radius, cy + dx);
+        dx++;
+        rsq += 1 - dx * 2;
+        if (err >= rsq) {
+            radius--;
+            err -= radius * 2;
+        }
+    } while (radius >= dx);
+#undef PORT_PLOT
+}
+#else
+void drawCircleOutline(s32 cx, s32 cy, s32 radius, s32 color) {
+    s32 pad[2]; s32 *fb;
+    s32 err;
+    u32 dx;
+    u32 rsq;
+    s32 clipped;
     s32 px;
     s32 py;
 
-    base = (s32 *)func_80005C48(D_8009B5A4);
-    rr = r * r;
-    d = rr - r;
-    a = 0;
-    t3 = ((u32)(x + r) >= 0x140U || (u32)(y + r) >= 0xF0U);
+    fb = (s32 *)obj_get_owner(gSceneSlot0);
+    rsq = radius * radius;
+    err = rsq - radius;
+    dx = 0;
+    clipped = ((u32)(cx + radius) >= 0x140U || (u32)(cy + radius) >= 0xF0U);
     do {
-        if (t3) {
-            px = x + a;
-            py = y - r;
+        if (clipped) {
+            px = cx + dx;
+            py = cy - radius;
             if (((u32)px < 0x140U) & ((u32)py < 0xF0U)) {
-                *(s16 *)(py * 0x280 + (px * 2 + (s32)base)) = color;
+                *(s16 *)(py * 0x280 + (px * 2 + (s32)fb)) = color;
             }
-            px = x - a;
+            px = cx - dx;
             if (((u32)px < 0x140U) & ((u32)py < 0xF0U)) {
-                *(s16 *)(py * 0x280 + (px * 2 + (s32)base)) = color;
+                *(s16 *)(py * 0x280 + (px * 2 + (s32)fb)) = color;
             }
-            px = x + a;
-            py = y + r;
+            px = cx + dx;
+            py = cy + radius;
             if (((u32)px < 0x140U) & ((u32)py < 0xF0U)) {
-                *(s16 *)(py * 0x280 + (px * 2 + (s32)base)) = color;
+                *(s16 *)(py * 0x280 + (px * 2 + (s32)fb)) = color;
             }
-            px = x - a;
+            px = cx - dx;
             if (((u32)px < 0x140U) & ((u32)py < 0xF0U)) {
-                *(s16 *)(py * 0x280 + (px * 2 + (s32)base)) = color;
+                *(s16 *)(py * 0x280 + (px * 2 + (s32)fb)) = color;
             }
-            px = x + r;
-            py = y - a;
+            px = cx + radius;
+            py = cy - dx;
             if (((u32)px < 0x140U) & ((u32)py < 0xF0U)) {
-                *(s16 *)(py * 0x280 + (px * 2 + (s32)base)) = color;
+                *(s16 *)(py * 0x280 + (px * 2 + (s32)fb)) = color;
             }
-            px = x - r;
+            px = cx - radius;
             if (((u32)px < 0x140U) & ((u32)py < 0xF0U)) {
-                *(s16 *)(py * 0x280 + (px * 2 + (s32)base)) = color;
+                *(s16 *)(py * 0x280 + (px * 2 + (s32)fb)) = color;
             }
-            px = x + r;
-            py = y + a;
+            px = cx + radius;
+            py = cy + dx;
             if (((u32)px < 0x140U) & ((u32)py < 0xF0U)) {
-                *(s16 *)(py * 0x280 + (px * 2 + (s32)base)) = color;
+                *(s16 *)(py * 0x280 + (px * 2 + (s32)fb)) = color;
             }
-            px = x - r;
+            px = cx - radius;
             if (((u32)px < 0x140U) & ((u32)py < 0xF0U)) {
-                *(s16 *)(py * 0x280 + (px * 2 + (s32)base)) = color;
+                *(s16 *)(py * 0x280 + (px * 2 + (s32)fb)) = color;
             }
         } else {
-            *(s16 *)(((x+a)*2+(s32)base) + (y-r)*0x280) = color;
-            *(s16 *)((y - r) * 0x280 + ((x - a) * 2 + (s32)base)) = color;
-            *(s16 *)((y + r) * 0x280 + ((x + a) * 2 + (s32)base)) = color;
-            *(s16 *)((y + r) * 0x280 + ((x - a) * 2 + (s32)base)) = color;
-            *(s16 *)(((x+r)*2+(s32)base) + (y-a)*0x280) = color;
-            *(s16 *)((y - a) * 0x280 + ((x - r) * 2 + (s32)base)) = color;
-            *(s16 *)((y + a) * 0x280 + ((x + r) * 2 + (s32)base)) = color;
-            *(s16 *)((y + a) * 0x280 + ((x - r) * 2 + (s32)base)) = color;
+            *(s16 *)(((cx+dx)*2+(s32)fb) + (cy-radius)*0x280) = color;
+            *(s16 *)((cy - radius) * 0x280 + ((cx - dx) * 2 + (s32)fb)) = color;
+            *(s16 *)((cy + radius) * 0x280 + ((cx + dx) * 2 + (s32)fb)) = color;
+            *(s16 *)((cy + radius) * 0x280 + ((cx - dx) * 2 + (s32)fb)) = color;
+            *(s16 *)(((cx+radius)*2+(s32)fb) + (cy-dx)*0x280) = color;
+            *(s16 *)((cy - dx) * 0x280 + ((cx - radius) * 2 + (s32)fb)) = color;
+            *(s16 *)((cy + dx) * 0x280 + ((cx + radius) * 2 + (s32)fb)) = color;
+            *(s16 *)((cy + dx) * 0x280 + ((cx - radius) * 2 + (s32)fb)) = color;
         }
-        a++;
-        rr += 1 - a * 2;
-        if (d >= rr) {
-            r--;
-            d -= r * 2;
+        dx++;
+        rsq += 1 - dx * 2;
+        if (err >= rsq) {
+            radius--;
+            err -= radius * 2;
         }
-    } while (r >= a);
+    } while (radius >= dx);
 }
+#endif

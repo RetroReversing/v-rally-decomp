@@ -1,11 +1,11 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 u32 *gfx_get_dl(void *);
 void gfx_set_dl(void *, u32 *);
 extern char D_8009C030[];
-extern char D_8009C068[];
-extern char D_8009C0A8[];
-extern char D_8009C0E8[];
+extern char gRdpModeDlA[];
+extern char gRdpModeDlB[];
+extern char gRdpModeDlC[];
 
 #ifdef PORT
 #define GFX_DL_CALL(pkt, addr) { uintptr_t *_g = (uintptr_t *)(pkt); _g[0] = 0xDE000000; _g[1] = (uintptr_t)(addr); }
@@ -15,7 +15,7 @@ extern char D_8009C0E8[];
 
 /* Adds a display-list call to the list for view r: first the common list
  * D_8009C030, then the list for the mode (0-3, modes 2 and 3 share one). */
-void func_80016910(void *r, s32 mode)
+void gfx_call_mode_dl(void *r, s32 mode)
 {
 #ifdef PORT
   struct { uintptr_t w0, w1; } *gfx;
@@ -27,18 +27,17 @@ void func_80016910(void *r, s32 mode)
   GFX_DL_CALL(gfx++, D_8009C030);
   switch (mode) {
   case 0:
-    GFX_DL_CALL(gfx++, D_8009C068);
+    GFX_DL_CALL(gfx++, gRdpModeDlA);
     break;
   case 1:
-    GFX_DL_CALL(gfx++, D_8009C0A8);
+    GFX_DL_CALL(gfx++, gRdpModeDlB);
     break;
   case 2:
-    GFX_DL_CALL(gfx++, D_8009C0E8);
+    GFX_DL_CALL(gfx++, gRdpModeDlC);
     break;
   case 3:
-    GFX_DL_CALL(gfx++, D_8009C0E8);
+    GFX_DL_CALL(gfx++, gRdpModeDlC);
     break;
   }
   gfx_set_dl(r, gfx);
 }
-

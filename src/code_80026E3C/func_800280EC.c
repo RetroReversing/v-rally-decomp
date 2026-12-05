@@ -1,16 +1,24 @@
 #include "common.h"
 
-s32 func_80027CDC();
-s32 func_80027CFC();
-s32 func_800502D4();
-extern s32 D_800A1238;
-void func_800280EC(void **arg0, s32 arg1)
+s32 seqNextEntry(void *);
+void updateFlagRecord(s32);
+void seqRecordStoreU32(s32, s32);
+extern char *gSlotTable;
+
+/* If the slot selected by obj's sub-record has bit 0x10 set in its flag word, stores the next
+ * sequence entry into rec and then updates rec's flag record. */
+void seqStepIfFlagged(void **obj, s32 rec)
 {
-  char *new_var;
-  new_var = ((char *) (D_800A1238 + ((*((u8 *) (((char *) (*((void **) (((char *) (*arg0)) + 0x48)))) + 3))) * 0x44))) + 8;
-  if ((*((u16 *) new_var)) & 0x10)
-  {
-    func_80027CDC(func_800502D4(D_800A1238), arg1);
-    func_80027CFC(arg1);
-  }
+    u8 *subRec;
+    u8 slotIndex;
+    u16 *slotFlags;
+
+    subRec = *(u8 **)((char *)(*obj) + 0x48);
+    slotIndex = subRec[3];
+    slotFlags = (u16 *)(gSlotTable + (0x44 * slotIndex) + 8);
+    if (*slotFlags & 0x10)
+    {
+        seqRecordStoreU32(seqNextEntry(gSlotTable), rec);
+        updateFlagRecord(rec);
+    }
 }

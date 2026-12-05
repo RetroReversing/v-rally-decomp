@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -18,7 +18,7 @@ extern float D_800C35D8;
 /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 
 s32 order_stream_init();
-s32 func_8000D9CC();
+s32 videoInstallBlankHandler();
 s32 order_recv_msg();
 s32 cacheHeapFreeSizes();
 s32 race_session_run();
@@ -26,30 +26,30 @@ s32 timing_ring_push();
 s32 stream_state_init();
 s32 streamOpenPath();
 s32 stream_alloc_buffer();
-s32 func_800388CC();
+s32 initAudioIfNeeded();
 s32 setSoundEntryTable();
-s32 func_80040770();
-s32 func_800415EC();
+s32 resetOrderAndStreamState();
+s32 gameLoadIniTables();
 s32 clearRaceData();
 s32 stream_clear_table();
 s32 initOrderState();
 s32 workSlotsInitAll();
-s32 func_8005A790();
-s32 func_80066B88();
-s32 func_8006B7D4();
+s32 runResultsScreen();
+s32 reconcileRecordOrder();
+s32 initSaveData();
 s32 poolAlloc();
 s32 heapQueryFreeSize();
 s32 stream_start_check();
-s32 dma_thread_start();
-s32 func_80081514();
+s32 dmaThreadStart();
+s32 resetAndBuildEntryTable();
 s32 contInitAll();
 s32 pad_port_disconnected();
 s32 start_track_voices();
 s32 voicesSetIdleParams();
-s32 func_80086A94();
+s32 voicesMarkActive();
 s32 MusSetMasterVolume(s32, s32);                /* extern */
 s32 voicesSetIdleValue();
-s32 func_80089980();
+s32 gameResetCounters();
 s32 memset();
 extern char D_15DB10[];
 extern s32 *gPrevStreamHandler;
@@ -68,7 +68,7 @@ extern s32 clear_game_paused_flag;
 extern s32 stream_call_prev_handler;
 
 extern s32 D_800B0BD0;
-extern u8 D_800B65A0;
+extern u8 gPadCount;
 extern s32 gRaceState;
 extern void * gRecords;
 extern s32 D_800C7828;
@@ -82,7 +82,7 @@ extern u8 D_800D03D0[];
 /* Boot-time setup and main loop: clears the work area, installs the two
  * callbacks, initialises the subsystems, then loops forever servicing the
  * menu, music volume and the screen-state handlers once per frame. */
-void func_8000E428(void) {
+void game_main(void) {
     s32 *prevHandler;
     s32 ch;
     s32 i;
@@ -97,18 +97,18 @@ void func_8000E428(void) {
     *(s32 * *)(stream_state + 0x7DDE) = &stream_call_prev_handler;
     gPrevStreamHandler = prevHandler;
     stream_alloc_buffer();
-    dma_thread_start();
-    func_800388CC();
-    func_80081514(&D_15DB10, (u8 *)&D_BB9470 - (u8 *)&D_15DB10, 1);
+    dmaThreadStart();
+    initAudioIfNeeded();
+    resetAndBuildEntryTable(&D_15DB10, (u8 *)&D_BB9470 - (u8 *)&D_15DB10, 1);
     stream_clear_table();
-    func_80040770();
-    func_800415EC();
+    resetOrderAndStreamState();
+    gameLoadIniTables();
     stream_state_init();
     order_stream_init();
     gSceneHeapBlock = poolAlloc(3, 0x54C70);
-    func_8000D9CC();
+    videoInstallBlankHandler();
     contInitAll();
-    func_8006B7D4();
+    initSaveData();
     setSoundEntryTable(D_800C355B);
     clearRaceData();
     timing_ring_push();
@@ -122,12 +122,12 @@ void func_8000E428(void) {
     initOrderState();
     gRaceState = 5;
     workSlotsInitAll();
-    func_80066B88();
-    D_800B65A0 = 0U;
+    reconcileRecordOrder();
+    gPadCount = 0U;
     do {
         ch = i & 0xFF;
-        if ((ch == D_800B65A0) && (pad_port_disconnected(ch) != 0)) {
-            D_800B65A0 = (u8) (D_800B65A0 + 1);
+        if ((ch == gPadCount) && (pad_port_disconnected(ch) != 0)) {
+            gPadCount = (u8) (gPadCount + 1);
         }
         i += 1;
     } while ((u32) (i & 0xFF) < 2U);
@@ -137,10 +137,10 @@ void func_8000E428(void) {
     voicesSetIdleValue((s32) (gSpeedAccum * 80.0f));
     screen = 7;
 loop_6:
-    func_80086A94();
-    func_80089980();
+    voicesMarkActive();
+    gameResetCounters();
     do { MusSetMasterVolume(3, (s32) (32767.0f * D_800C35D8)); } while (0);
-    func_8005A790();
+    runResultsScreen();
     if (M2C_FIELD(gRecords, u16 *, 0x1E) == screen) {
         gRaceFlags &= ~0x80;
     } else {
@@ -162,4 +162,3 @@ loop_6:
     cacheHeapFreeSizes();
     goto loop_6;
 }
-

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 static inline f32 quarter(f32 x) { return x*0.25f; }
 static inline s32 id_field(s32 x){return x;}
 static inline s32 lower_check(s32 a,s32 b) { return a < b; }
@@ -44,7 +44,7 @@ s32 int_sqrt(s32);
 s32 vec3_blend_q12(void *, s32 *, s32, s32, s32 *);
 s32 vec3_cross(s32 *, s32 *, s32 *);
 s32 vec3_square(void *, void *);
-s32 func_8002D740(void *, void *, void *);
+s32 vec3Cross(void *, void *, void *);
 s32 mat3_mul_vec3_q12(void *, void *, void *);
 s32 mat3_copy_transposed(void *, void *);
 extern void **gCurrentObjectList;
@@ -53,7 +53,7 @@ extern s32 gPhysFrameCount;
 extern char stream_state[];
 extern s32 gPhysDt;
 /* Per-frame update of all active objects: refreshes transforms, integrates velocity and position with gPhysDt, clamps small speeds, rebuilds orientation matrices, and copies the results into the render matrices. */
-void func_80026ED4(void **objectList)
+void update_objects_physics(void **objectList)
 {
   s32 slot18[4];
   s32 slot28[4];
@@ -218,7 +218,7 @@ void func_80026ED4(void **objectList)
       temp_v1_8 = *((char **) (((char *) obj) + 0x58));
       *((s32 *) (((char *) temp_v1_8) + 0x14)) = (s32) (((s32) (*((s32 *) (((char *) temp_v1_8) + 0xF0)))) >> 4);
       temp_a1_3 = *((char **) (((char *) obj) + 0x58));
-      func_8002D740(temp_a1_3 + 0x48, temp_a1_3 + 0x5C, &sp98);
+      vec3Cross(temp_a1_3 + 0x48, temp_a1_3 + 0x5C, &sp98);
       sp88 = (*((s32 *) (((char *) (*((char **) (((char *) obj) + 0x58)))) + 0x70))) - sp98;
       sp8C = (*((s32 *) (((char *) (*((char **) (((char *) obj) + 0x58)))) + 0x74))) - sp9C;
       sp90 = (*((s32 *) (((char *) (*((char **) (((char *) obj) + 0x58)))) + 0x78))) - spA0;

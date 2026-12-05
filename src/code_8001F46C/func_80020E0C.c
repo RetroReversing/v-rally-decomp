@@ -1,62 +1,88 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
 extern u8 D_800ADFE1;
-extern u32 D_8009D530;
-extern s32 D_8009D538, D_8009D540;
+extern u32 LEADERBOARD_FILL_DEFAULT;
+extern s32 gPadFlags, gRecordTimeScale;
 extern u8 D_800A1210;
-extern char D_800A73E0[], D_800C02AE[];
-void func_80020DB0(void *);
-void func_80038AE4(s32);
-void func_80020E0C(void **arg0) {
- s32 temp_a1, temp_v0, temp_v1_5; u16 temp_v0_2;
- char *new_var; void *temp_a0,*temp_a0_2,*temp_a2,*temp_v0_3,*temp_v1,*temp_v1_2,*temp_v1_3,*temp_v1_4,*new_var3,*var_s0,*var_v0;
- var_s0=*arg0;
- if(var_s0!=NULL) do {
-  if(*(s32 *)((char *)*(void **)((char *)var_s0+0x6C)+0x34)!=0) {
-   if(*(u16 *)((char *)*(void **)(D_800C02AE+0x32F2)+0x1E)==0 &&
-      *(s32 *)*(void **)((char *)var_s0+0x48)>=4 && D_800A1210 && D_800ADFE1) func_80020DB0(var_s0);
-   temp_v1=*(void **)((char *)var_s0+0x6C);
-   *(s32 *)((char *)temp_v1+0x34)-=1;
-   if(*(s32 *)((char *)*(void **)((char *)var_s0+0x6C)+0x34)<=0) *(s32 *)((char *)var_s0+0x14)&=~0x10;
-  }
-  if(!(*(s32 *)((char *)var_s0+0x14)&0x190)) {
-   func_80020DB0(var_s0);
-   temp_a0=*(void **)((char *)var_s0+0x6C);
-   if(D_8009D530<*(u32 *)((char *)temp_a0+4)) *(u32 *)((char *)temp_a0+4)=D_8009D530;
-   temp_v1_2=*(void **)((char *)var_s0+0x6C); ++*(s32 *)((char *)temp_v1_2+0x20);
-   temp_a0_2=*(void **)((char *)var_s0+0x6C);
-   if(*(s32 *)((char *)temp_a0_2+0x20)==D_8009D540) {
-    *(s32 *)((char *)temp_a0_2+0x20)=0;
-    temp_v1_3=*(void **)((char *)var_s0+0x6C); temp_v0=*(s32 *)((char *)temp_v1_3+0x10);
-    new_var=(char *)var_s0;
-    if(temp_v0!=0) *(s32 *)((char *)temp_v1_3+0x10)=temp_v0-1;
-    else {
-     temp_a2=*(void **)((char *)var_s0+0x48); temp_a1=*(s32 *)temp_a2;
-     if(temp_a1<5 && !(D_8009D538&0x800)) {
-      temp_v0_2=*(u16 *)((char *)*(void **)(D_800C02AE+0x32F2)+0x1E);
-      if(temp_v0_2!=0 && temp_v0_2!=5 && !(*(u16 *)((char *)*(void **)(D_800C02AE+0x32F2)+0x2C)&8)) {
-       if(*(u16 *)((char *)*(void **)(D_800C02AE+0x32F2)+0xE)==2) {
-        if(temp_a1!=0) goto pick_node_self;
-        var_v0=*(void **)((char *)var_s0+4);
-        goto pick_node_done;
-pick_node_self:
-        var_v0=*(void **)((char *)var_s0+0);
-pick_node_done:
-        if((*(s32 *)((char *)var_v0+0x14)&0x300)!=0x100) *(s32 *)((char *)*(void **)((char *)var_s0+0x48)+0x20)=9;
-       } else *(s32 *)((char *)temp_a2+0x20)=9;
-      }
-     }
+extern char gGameState[], stream_state[];
+void timedNodeTickFrame(void *);
+void voice_queue_add_slot(s32);
+
+/* Walks the node list from listHead: ticks each node's timer record, counts down
+ * timed events, and queues voice slots when a countdown expires. */
+void updateTimedNodeList(void **listHead)
+{
+  s32 timeLeft, ctrlKind, ticks;
+  u16 stateFlags;
+  char *nodeBase;
+  void *timerRec, *timerNow, *ctrl, *timerRec2, *timerRec3, *nodeCtrl, *timerRec4, *timerRec5;
+  void *node, *target;
+
+  node = *listHead;
+  if (node != NULL)
+  do {
+    if (*(s32 *)((char *)*(void **)((char *)node + 0x6C) + 0x34) != 0) {
+      if (*(u16 *)((char *)*(void **)(stream_state + 0x32F2) + 0x1E) == 0 &&
+          *(s32 *)*(void **)((char *)node + 0x48) >= 4 && D_800A1210 && D_800ADFE1)
+        timedNodeTickFrame(node);
+      timerRec = *(void **)((char *)node + 0x6C);
+      *(s32 *)((char *)timerRec + 0x34) -= 1;
+      if (*(s32 *)((char *)*(void **)((char *)node + 0x6C) + 0x34) <= 0)
+        *(s32 *)((char *)node + 0x14) &= ~0x10;
     }
-   }
-  }
-  temp_v1_4=*(void **)((char *)var_s0+0x48);
-  if(*(s32 *)temp_v1_4<4) {
-   if(*(s32 *)((char *)var_s0+0x14)&0x20) {
-    if(*(s32 *)((char *)temp_v1_4+0x20)==0 && *(s32 *)((char *)*(void **)((char *)var_s0+0x6C)+0x1C)==0x78) func_80038AE4(0x11);
-    temp_v0_3=*(void **)((char *)var_s0+0x6C); temp_v1_5=*(s32 *)((char *)temp_v0_3+0x1C)-1; *(s32 *)((char *)temp_v0_3+0x1C)=temp_v1_5;
-    if(temp_v1_5==-1) *(s32 *)((char *)*(void **)((char *)var_s0+0x6C)+0x1C)=0xB8;
-   } else *(s32 *)((char *)*(void **)((char *)var_s0+0x6C)+0x1C)=0xB8;
-  }
-  var_s0=*(void **)((char *)var_s0+4);
- } while(var_s0!=NULL);
+    if (!(*(s32 *)((char *)node + 0x14) & 0x190)) {
+      timedNodeTickFrame(node);
+      timerRec2 = *(void **)((char *)node + 0x6C);
+      if (LEADERBOARD_FILL_DEFAULT < *(u32 *)((char *)timerRec2 + 4))
+        *(u32 *)((char *)timerRec2 + 4) = LEADERBOARD_FILL_DEFAULT;
+      timerRec3 = *(void **)((char *)node + 0x6C);
+      ++*(s32 *)((char *)timerRec3 + 0x20);
+      timerNow = *(void **)((char *)node + 0x6C);
+      if (*(s32 *)((char *)timerNow + 0x20) == gRecordTimeScale) {
+        *(s32 *)((char *)timerNow + 0x20) = 0;
+        timerRec4 = *(void **)((char *)node + 0x6C);
+        timeLeft = *(s32 *)((char *)timerRec4 + 0x10);
+        nodeBase = (char *)node;
+        if (timeLeft != 0) {
+          *(s32 *)((char *)timerRec4 + 0x10) = timeLeft - 1;
+        } else {
+          ctrl = *(void **)((char *)node + 0x48);
+          ctrlKind = *(s32 *)ctrl;
+          if (ctrlKind < 5 && !(gPadFlags & 0x800)) {
+            stateFlags = *(u16 *)((char *)*(void **)(stream_state + 0x32F2) + 0x1E);
+            if (stateFlags != 0 && stateFlags != 5 &&
+                !(*(u16 *)((char *)*(void **)(stream_state + 0x32F2) + 0x2C) & 8)) {
+              if (*(u16 *)((char *)*(void **)(stream_state + 0x32F2) + 0xE) == 2) {
+                if (ctrlKind != 0)
+                  goto pick_node_self;
+                target = *(void **)((char *)node + 4);
+                goto pick_node_done;
+pick_node_self:
+                target = *(void **)((char *)node + 0);
+pick_node_done:
+                if ((*(s32 *)((char *)target + 0x14) & 0x300) != 0x100)
+                  *(s32 *)((char *)*(void **)((char *)node + 0x48) + 0x20) = 9;
+              } else
+                *(s32 *)((char *)ctrl + 0x20) = 9;
+            }
+          }
+        }
+      }
+    }
+    nodeCtrl = *(void **)((char *)node + 0x48);
+    if (*(s32 *)nodeCtrl < 4) {
+      if (*(s32 *)((char *)node + 0x14) & 0x20) {
+        if (*(s32 *)((char *)nodeCtrl + 0x20) == 0 &&
+            *(s32 *)((char *)*(void **)((char *)node + 0x6C) + 0x1C) == 0x78)
+          voice_queue_add_slot(0x11);
+        timerRec5 = *(void **)((char *)node + 0x6C);
+        ticks = *(s32 *)((char *)timerRec5 + 0x1C) - 1;
+        *(s32 *)((char *)timerRec5 + 0x1C) = ticks;
+        if (ticks == -1)
+          *(s32 *)((char *)*(void **)((char *)node + 0x6C) + 0x1C) = 0xB8;
+      } else
+        *(s32 *)((char *)*(void **)((char *)node + 0x6C) + 0x1C) = 0xB8;
+    }
+    node = *(void **)((char *)node + 4);
+  } while (node != NULL);
 }

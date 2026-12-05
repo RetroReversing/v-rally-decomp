@@ -1,16 +1,18 @@
 #include "common.h"
 
-s32 func_80022184();
-s32 func_80022200();
-s32 func_80080478();
-extern char D_800AE850[];
+s32 flag_test_bit0();
+s32 flag_clear_bit0();
+s32 heapReleaseBlock();
+extern char gOrderState[];
 
-void func_800222D0(void) {
-    void *temp_s0;
+/* If the flag at gOrderState+0x7390 has bit 0 set, releases the heap block stored at
+ * gOrderState+0x2370 and calls flag_clear_bit0 on the flag. */
+void order_release_flagged_block(void) {
+    void *flag_ptr;
 
-    temp_s0 = D_800AE850 + 0x7390;
-    if (func_80022184(temp_s0) != 0) {
-        func_80080478(*(s32 *)(D_800AE850 + 0x2370));
-        func_80022200(temp_s0);
+    flag_ptr = gOrderState + 0x7390;
+    if (flag_test_bit0(flag_ptr) != 0) {
+        heapReleaseBlock(*(s32 *) (gOrderState + 0x2370));
+        flag_clear_bit0(flag_ptr);
     }
 }

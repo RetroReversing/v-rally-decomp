@@ -1,28 +1,28 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern s8 gStreamPhase;
 extern u8 gOrderState[];
 extern u8 stream_state[];
 extern u8 *gLeague;
 extern void *gRecords;
-extern void func_80057B40();void *select_get_entry(u32);
-extern void func_8005937C(s32, u16);void text_obj_set_enabled(u32);void text_obj_set_disabled(u32);
-extern void func_8005BB5C();
-extern void select_clear_slots();
+extern void selectAddTextList();void *selectGetEntry(u32);
+extern void selectSetupEntry(s32, u16);void text_obj_set_enabled(u32);void text_obj_set_disabled(u32);
+extern void loadMenuSlotTextures();
+extern void clearSelectSlots();
 typedef struct 
 {
   u32 w[177];
 } CarRecord;
-extern void func_80061740(CarRecord);
-extern void func_80062304(void);
-extern void record_set_byte9(void *, u16, s32);
-extern void func_8008A104(void *, u16, s32, s32);
+extern void loadStreamEntryTable(CarRecord);
+extern void copyCurrentRecordFields(void);
+extern void recordSetByte9(void *, u16, s32);
+extern void setRecordStatus(void *, u16, s32, s32);
 
 /* Finishes the race results screen. Each car gets its row label (the player's
    row uses the highlight set) and a colour from the standings. The leader index
    is picked from the cars that are not finished, then the result message is
    shown and that car's record is handed to the results panel. */
-void func_80070C34(void)
+void finish_race_results(void)
 {
   int __repair_literal;
   CarRecord record;
@@ -36,9 +36,9 @@ void func_80070C34(void)
   char *new_var;
   s32 car_stride;
   s32 result;
-  select_clear_slots();
+  clearSelectSlots();
   s3 = -1;
-  func_8005BB5C();
+  loadMenuSlotTextures();
   car = 0;
   __repair_literal = 0;
   kind = __repair_literal;
@@ -54,29 +54,29 @@ void func_80070C34(void)
     {
       if ((*((s16 *) (gLeague + 2))) == kind)
       {
-        func_8005937C(lbl_hi, *(u16 *)((u8 *)&(*((CarRecord **) (stream_state + 0x1039a)))[car] + 0x14));
+        selectSetupEntry(lbl_hi, *(u16 *)((u8 *)&(*((CarRecord **) (stream_state + 0x1039a)))[car] + 0x14));
       }
       else
       {
-        func_8005937C(lbl_lo, *(u16 *)((u8 *)&(*((CarRecord **) (stream_state + 0x1039a)))[car] + 0x14));
+        selectSetupEntry(lbl_lo, *(u16 *)((u8 *)&(*((CarRecord **) (stream_state + 0x1039a)))[car] + 0x14));
       }
       if ((*((s16 *) (gLeague + 2))) == 2)
       {
-        func_8008A104(gLeague, lbl_lo, 1, 1);
+        setRecordStatus(gLeague, lbl_lo, 1, 1);
       }
       if ((((*((u16 *) (gRecords + 0x20))) >= 8) & (car < 8)) || ((car >= 8) && ((*((u16 *) (gRecords + 0x20))) < 8)))
       {
-        func_8008A104(gLeague, ((*((s16 *) (gLeague + 2))) == kind) ? (lbl_hi) : (lbl_lo), 0, 0);
-        ((u8 *) select_get_entry(car))[0x41] = 0;
+        setRecordStatus(gLeague, ((*((s16 *) (gLeague + 2))) == kind) ? (lbl_hi) : (lbl_lo), 0, 0);
+        ((u8 *) selectGetEntry(car))[0x41] = 0;
       }
       else
         if ((*((s16 *) (gLeague + 2))) == kind)
       {
         if (*((u16 *) ((gOrderState + 0x7dc0) + car_off)))
         {
-          record_set_byte9(gLeague, lbl_hi, 0);
+          recordSetByte9(gLeague, lbl_hi, 0);
           {
-            u8 *q = select_get_entry(car);
+            u8 *q = selectGetEntry(car);
             q[0xf] = color;
             q[0x10] = color;
             q[0x11] = color;
@@ -109,7 +109,7 @@ void func_80070C34(void)
     ((*((u8 **) (gLeague + 0x10))) + ((*((s16 *) (p + 2))) * 0x14))[0xe] = ((*((u8 **) (gLeague + 0x10))) + ((*((s16 *) (p + 2))) * 0x14))[0xd] + s3;
     if ((*((s16 *) (gLeague + 2))) == 2)
     {
-      func_80062304();
+      copyCurrentRecordFields();
       if (!s3)
       {
         text_obj_set_disabled(0x1c);
@@ -136,11 +136,10 @@ void func_80070C34(void)
   text_obj_set_enabled(result);
   *((s32 *) (gOrderState + 0x1cf8)) = s3;
   record = *((CarRecord *) (((char *) (*((u8 **) (stream_state + 0x1039a)))) + (s3 * 0x2c4)));
-  func_80061740(record);
+  loadStreamEntryTable(record);
   if ((*((s16 *) (gLeague + 2))) == 3)
   {
     gStreamPhase = 0;
-    func_80057B40(0x22, 3, 0, 0);
+    selectAddTextList(0x22, 3, 0, 0);
   }
 }
-

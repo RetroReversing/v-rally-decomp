@@ -1,45 +1,48 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
 typedef s32 M2C_UNK;
-extern volatile f32 D_8009CEC0[];
-#define D_8009CEC0 (*D_8009CEC0)
-extern volatile f32 D_8009CEC4;
-extern volatile f32 D_8009CEC8;
-extern s32 D_8009D4EC;
-extern s32 D_800AE850;
-void func_800154A8(void *, s32, s32);
+extern volatile f32 gVtxScale[];
+#define gVtxScale (*gVtxScale)
+extern volatile f32 uv_scale;
+extern volatile f32 gTrackWidthScale;
+extern s32 gRebaseWordBase;
+extern s32 gOrderState;
+void rebaseWords(void *, s32, s32);
 
-void func_8001A19C(void *arg0) {
-    s32 a1;
-    s32 a2;
-    s32 *p24;
-    s16 *p18;
-    s16 *p1c;
-    s16 *p1a;
-    s16 *p1e;
-    s16 *p20;
-    s16 *p22;
+/* Per-frame update for an animated object: advances its timer at 0x24 by the
+   global step, scales its position fields (0x18, 0x1A, 0x1C, 0x1E, 0x20, 0x22)
+   by the vertex/UV scale factors, then runs the sub-object update at 0x28. */
+void animObjUpdate(void *obj) {
+    s32 rebaseStride;
+    s32 rebaseBase;
+    s32 *timer;
+    s16 *fld18;
+    s16 *fld1c;
+    s16 *fld1a;
+    s16 *fld1e;
+    s16 *fld20;
+    s16 *fld22;
     s16 t22;
     f32 scale8;
     f32 val22;
-    p24 = (s32 *)((s8 *)arg0 + 0x24);
-    *p24 += *(s32 *)((s8 *)&D_800AE850 + 0x6E9C);
-    p18 = (s16 *)((s8 *)arg0 + 0x18);
-    p1c = (s16 *)((s8 *)arg0 + 0x1C);
-    p1a = (s16 *)((s8 *)arg0 + 0x1A);
-    p1e = (s16 *)((s8 *)arg0 + 0x1E);
-    p20 = (s16 *)((s8 *)arg0 + 0x20);
-    p22 = (s16 *)((s8 *)arg0 + 0x22);
-    *p18 = (s16)(s32)((f32)*p18 * D_8009CEC0);
-    *p1c = (s16)(s32)((f32)*p1c * D_8009CEC0);
-    *p1a = (s16)(s32)((f32)*p1a * D_8009CEC4);
-    *p1e = (s16)(s32)((f32)*p1e * D_8009CEC4);
-    *p20 = (s16)(s32)((f32)*p20 * D_8009CEC8);
-    t22 = *p22;
-    scale8 = D_8009CEC8;
+    timer = (s32 *)((s8 *)obj + 0x24);
+    *timer += *(s32 *)((s8 *)&gOrderState + 0x6E9C);
+    fld18 = (s16 *)((s8 *)obj + 0x18);
+    fld1c = (s16 *)((s8 *)obj + 0x1C);
+    fld1a = (s16 *)((s8 *)obj + 0x1A);
+    fld1e = (s16 *)((s8 *)obj + 0x1E);
+    fld20 = (s16 *)((s8 *)obj + 0x20);
+    fld22 = (s16 *)((s8 *)obj + 0x22);
+    *fld18 = (s16)(s32)((f32)*fld18 * gVtxScale);
+    *fld1c = (s16)(s32)((f32)*fld1c * gVtxScale);
+    *fld1a = (s16)(s32)((f32)*fld1a * uv_scale);
+    *fld1e = (s16)(s32)((f32)*fld1e * uv_scale);
+    *fld20 = (s16)(s32)((f32)*fld20 * gTrackWidthScale);
+    t22 = *fld22;
+    scale8 = gTrackWidthScale;
     val22 = (f32)t22 * scale8;
-    a2 = D_8009D4EC;
-    a1 = 2;
-    *p22 = (s16)(s32)val22;
-    func_800154A8((s8 *)arg0 + 0x28, a1, a2);
+    rebaseBase = gRebaseWordBase;
+    rebaseStride = 2;
+    *fld22 = (s16)(s32)val22;
+    rebaseWords((s8 *)obj + 0x28, rebaseStride, rebaseBase);
 }

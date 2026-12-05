@@ -1,11 +1,11 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern s32 D_800D065C;
 extern u8 stream_state[];
-extern s32 D_800B6164;
+extern s32 gDriveLastLimit;
 extern s32 gSnapIndex;
-extern u8 D_8009EB90[];
-extern volatile unsigned long func_8001FEDC(void);
+extern u8 gSnapSpeedTable[];
+extern volatile unsigned long getObjectSpeed(void);
 typedef struct 
 {
   u8 pad[0x60];
@@ -33,21 +33,17 @@ typedef struct
   u8 lo;
   u8 hi;
 } C;
-static inline static static int inline_fn(C *arg0)
-{
-  return ~arg0->flags;
-}
 
 /* Drive/brake controller for one frame. Reads the speed and motion mode,
  * computes the target speed from the track table (or the reverse-gear
  * target when the mode is 3), and writes the throttle (c->lo) or brake
  * (c->hi) with a rate limit. Stores the boost counter back to the motion
  * block. */
-void func_80033F20(A *a, B *b, C *c)
+void updateDriveController(A *ctx, B *track, C *ctrl)
 {
-  s32 speed = func_8001FEDC();
+  s32 speed = getObjectSpeed();
   s32 cfgMode;
-  unsigned int req;
+  unsigned int reqSpeed;
   s32 target;
   s32 maxVal;
   int threshold;
@@ -57,9 +53,9 @@ void func_80033F20(A *a, B *b, C *c)
   s32 rev;
   s32 delta;
   s32 minVal;
-  void *st = a->state;
-  void *motion = a->motion;
-  void *cfg = a->cfg;
+  void *st = ctx->state;
+  void *motion = ctx->motion;
+  void *cfg = ctx->cfg;
   maxVal = *((s32 *) (((u8 *) st) + 0x578));
   rate = *((s32 *) (((u8 *) st) + 0x57C));
   boost = *((s32 *) (((u8 *) motion) + 0x170));
@@ -79,22 +75,22 @@ void func_80033F20(A *a, B *b, C *c)
     {
       goto special;
     }
-    target = b->value;
-    if (b->limit < 30)
+    target = track->value;
+    if (track->limit < 30)
     {
       target = 12000;
     }
     {
-      u8 *p = *((u8 **) (((u8 *) b->root) + 0x78));
-      u8 n = p[27];
-      if ((n && (b->index < n)) && (((s32) (*((u16 *) (p + 24)))) < target))
+      u8 *trackTbl = *((u8 **) (((u8 *) track->root) + 0x78));
+      u8 trackCount = trackTbl[27];
+      if ((trackCount && (track->index < trackCount)) && (((s32) (*((u16 *) (trackTbl + 24)))) < target))
       {
-        target = *((u16 *) (p + 24));
+        target = *((u16 *) (trackTbl + 24));
       }
     }
-    minVal = *((s32 *) (D_8009EB90 + (gSnapIndex * 24)));
-    req = target;
-    if (req < minVal)
+    minVal = *((s32 *) (gSnapSpeedTable + (gSnapIndex * 24)));
+    reqSpeed = target;
+    if (reqSpeed < minVal)
     {
       target = minVal;
     }
@@ -103,7 +99,7 @@ void func_80033F20(A *a, B *b, C *c)
       target = maxVal;
     }
     *(s32 *)((stream_state + 0x10000) + 0x3AE) = target;
-    D_800B6164 = b->limit;
+    gDriveLastLimit = track->limit;
     delta = target - __builtin_abs(speed);
     if (speed < threshold)
     {
@@ -120,14 +116,14 @@ void func_80033F20(A *a, B *b, C *c)
     }
     if (delta > 0)
     {
-      c->lo = delta;
-      c->hi = 0;
-      c->flags &= 239;
+      ctrl->lo = delta;
+      ctrl->hi = 0;
+      ctrl->flags &= 239;
     }
     else
     {
-      c->lo = 0;
-      c->hi = -delta;
+      ctrl->lo = 0;
+      ctrl->hi = -delta;
     }
     goto done;
     special:
@@ -145,24 +141,23 @@ void func_80033F20(A *a, B *b, C *c)
     }
     if (delta >= 0)
     {
-      c->lo = 0;
-      c->hi = 255;
-      c->flags |= 16;
+      ctrl->lo = 0;
+      ctrl->hi = 255;
+      ctrl->flags |= 16;
     }
     else
     {
-      c->lo = -delta;
-      c->hi = 0;
+      ctrl->lo = -delta;
+      ctrl->hi = 0;
     }
   }
   else
   {
-    c->lo = 0;
+    ctrl->lo = 0;
   }
   done:
-  c->status = c->status | ~c->flags | 16;
+  ctrl->status = ctrl->status | ~ctrl->flags | 16;
 
-  c->result = c->flags & c->status;
-  *((s32 *) (((u8 *) a->motion) + 0x170)) = boost;
+  ctrl->result = ctrl->flags & ctrl->status;
+  *((s32 *) (((u8 *) ctx->motion) + 0x170)) = boost;
 }
-

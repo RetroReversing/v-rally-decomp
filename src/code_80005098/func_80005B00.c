@@ -1,52 +1,54 @@
 #include "common.h"
 
-s32 func_8000E20C();
-s32 func_8007EE9C();
-extern s32 D_8009B5A0;
-extern s32 *D_8009B5A4;
-extern s32 *D_8009B5A8;
-extern s32 *D_8009B5AC;
+s32 scene_setup_frame_buffers();
+s32 heapFreeBlock();
+extern s32 gSceneId;
+extern s32 *gSceneSlot0;
+extern s32 *gSceneSlot1;
+extern s32 *gSceneSlot2;
 
-s32 func_80005B00(s32 arg0, s32 arg1) {
-    s32 var_s1;
-    s32 var_v1;
-    s32 *temp_v0;
-    s32 *temp_s0;
+/* Switches to scene sceneId. When a scene is already loaded, frees the buffers in the three scene slots
+ * first (unless the scene is unchanged). Returns 1 if the scene was switched, 0 if not. */
+s32 scene_switch(s32 arg0, s32 arg1) {
+    s32 sceneId;
+    s32 result;
+    s32 *slot;
+    s32 *slot0;
 
-    var_s1 = arg1;
-    var_v1 = 0;
+    sceneId = arg1;
+    result = 0;
     if (arg0 != 0) {
-        temp_v0 = D_8009B5A4;
-        if (temp_v0 == NULL) {
+        slot = gSceneSlot0;
+        if (slot == NULL) {
             goto done;
         }
-        temp_s0 = temp_v0;
-        if (var_s1 == temp_s0[6]) {
+        slot0 = slot;
+        if (sceneId == slot0[6]) {
             goto done;
         }
-        if (temp_s0[3] != 0) {
-            func_8007EE9C(temp_s0[3]);
+        if (slot0[3] != 0) {
+            heapFreeBlock(slot0[3]);
         }
-        temp_s0[3] = 0;
-        if (D_8009B5A4 != D_8009B5A8) {
-            temp_s0 = D_8009B5A8;
-            if (temp_s0[3] != 0) {
-                func_8007EE9C(temp_s0[3]);
+        slot0[3] = 0;
+        if (gSceneSlot0 != gSceneSlot1) {
+            slot0 = gSceneSlot1;
+            if (slot0[3] != 0) {
+                heapFreeBlock(slot0[3]);
             }
-            temp_s0[3] = 0;
+            slot0[3] = 0;
         }
-        temp_v0 = D_8009B5AC;
-        if (temp_v0 != NULL) {
-            temp_s0 = temp_v0;
-            if (temp_s0[3] != 0) {
-                func_8007EE9C(temp_s0[3]);
+        slot = gSceneSlot2;
+        if (slot != NULL) {
+            slot0 = slot;
+            if (slot0[3] != 0) {
+                heapFreeBlock(slot0[3]);
             }
-            temp_s0[3] = 0;
+            slot0[3] = 0;
         }
     }
-    func_8000E20C(var_s1);
-    D_8009B5A0 = var_s1;
-    var_v1 = 1;
+    scene_setup_frame_buffers(sceneId);
+    gSceneId = sceneId;
+    result = 1;
 done:
-    return var_v1;
+    return result;
 }

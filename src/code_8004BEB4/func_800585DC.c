@@ -1,6 +1,5 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,12 +13,14 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_800584D4();                            /* extern */
-extern void *D_800A1468;
+M2C_UNK select_flush_pending();
+extern void *gSelectState;
 
-void func_800585DC(void *arg0) {
-    M2C_FIELD(D_800A1468, s8 *, 0x233) = (s8) M2C_FIELD(arg0, s32 *, 0x90);
-    if (M2C_FIELD(D_800A1468, s8 *, 0x233) < 0) {
-        func_800584D4();
+/* Copies the s32 at obj+0x90 into the select state's flag byte at +0x233. If that flag
+ * is negative, flushes the pending select entries. */
+void selectUpdateFlagFromObj(void *obj) {
+    M2C_FIELD(gSelectState, s8 *, 0x233) = (s8) M2C_FIELD(obj, s32 *, 0x90);
+    if (M2C_FIELD(gSelectState, s8 *, 0x233) < 0) {
+        select_flush_pending();
     }
 }

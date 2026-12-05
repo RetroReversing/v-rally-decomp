@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   u8 *data;
@@ -12,61 +12,61 @@ typedef struct
 } MaskEnt;
 extern s16 gSlotArgOffsets[][17];
 extern MaskEnt gSlotMasks[][17];
-extern u8 g_dark_mode;
-extern u16 D_800C792C;
-void func_80019440(void *, void *, void *, s32, void *);
+extern u8 gDarkMode;
+extern u16 gTrackFlags;
+void objEmitModelVerts(void *, void *, void *, s32, void *);
 
 /* Draws each enabled slot of obj: a slot is skipped when its entry in the
  * mode table is negative, when the caller's mask doesn't select it, or when
- * the hide bits in D_800C792C turn it off (slots 3-6 and 9-11; labels follow jtbl_800A41F8). Each slot's arguments
+ * the hide bits in gTrackFlags turn it off (slots 3-6 and 9-11; labels follow jtbl_800A41F8). Each slot's arguments
  * are offset by its entry in gSlotArgOffsets. */
-void func_800197A4(Obj197 *obj, s32 *arg1, void *arg2, s32 arg3, u32 mask, s32 *arg5)
+/* Draws each enabled slot of slotObj; slots are skipped by mode table, caller mask, or hide bits in gTrackFlags. */ void drawEnabledSlots(Obj197 *slotObj, s32 *slotPos, void *drawCtx, s32 drawParam, u32 mask, s32 *slotMaskPos)
 {
   s32 i;
-  s16 v;
-  int stride;
-  for (i = 0; i < obj->count; i++)
+  s16 argOffset;
+  int slotStride;
+  for (i = 0; i < slotObj->count; i++)
   {
-    if (gSlotArgOffsets[g_dark_mode][i] < 0)
+    if (gSlotArgOffsets[gDarkMode][i] < 0)
     {
       continue;
     }
-    if (!(mask & gSlotMasks[g_dark_mode][i].a))
+    if (!(mask & gSlotMasks[gDarkMode][i].a))
     {
       continue;
     }
     switch (i)
     {
       case 3: case 5:
-        if (D_800C792C & 0x8000)
+        if (gTrackFlags & 0x8000)
       {
         continue;
       }
         break;
 
       case 4: case 6:
-        if (D_800C792C & 0x4000)
+        if (gTrackFlags & 0x4000)
       {
         continue;
       }
         break;
 
       case 10:
-        if (D_800C792C & 0x800)
+        if (gTrackFlags & 0x800)
       {
         continue;
       }
         break;
 
       case 11:
-        if (D_800C792C & 0x2000)
+        if (gTrackFlags & 0x2000)
       {
         continue;
       }
         break;
 
       case 9:
-        if (D_800C792C & 0x1000)
+        if (gTrackFlags & 0x1000)
       {
         continue;
       }
@@ -79,10 +79,9 @@ void func_800197A4(Obj197 *obj, s32 *arg1, void *arg2, s32 arg3, u32 mask, s32 *
 
     }
 
-    stride = i * 0x24;
-    v = gSlotArgOffsets[g_dark_mode][i];
-    func_80019440(obj->data + stride, arg1 + v, arg2, arg3, arg5 + v);
+    slotStride = i * 0x24;
+    argOffset = gSlotArgOffsets[gDarkMode][i];
+    objEmitModelVerts(slotObj->data + slotStride, slotPos + argOffset, drawCtx, drawParam, slotMaskPos + argOffset);
   }
 
 }
-

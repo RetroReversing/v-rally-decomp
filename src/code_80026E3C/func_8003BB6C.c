@@ -1,27 +1,34 @@
 #include "common.h"
 
-s32 func_8003A594();
-extern char D_800C02AE[];
+s32 setVoiceChannelGains();
+extern char stream_state[];
 
-void func_8003BB6C(void *arg0)
+/* Updates a voice's flag word (+0x80) from the current cue: a cue with 0x300
+   in its flags sets bit 4 (stop), a cue with 0x200 clears it, and any other
+   cue passes its state to setVoiceChannelGains. */
+void voice_update_from_cue(void *voice)
 {
-    s32 temp_a1;
-    s32 var_v0;
-    void *temp_v1;
+    s32 cue_flags;
+    s32 flags;
+    void *cue;
 
-    temp_v1 = *(void **)(*(void **)(D_800C02AE + 0x7CD6) + 0x24);
-    if (temp_v1 == NULL) {
+    cue = *(void **)(*(void **)(stream_state + 0x7CD6) + 0x24);
+    if (cue == NULL) {
         return;
     }
-    temp_a1 = *(s32 *)((u8 *)temp_v1 + 0x14);
-    if (temp_a1 & 0x300) {
-        var_v0 = *(s32 *)((u8 *)arg0 + 0x80) | 4;
-    } else if (temp_a1 & 0x200) {
-        temp_v1 = (void *) -5;
-        var_v0 = *(s32 *)((u8 *)arg0 + 0x80) & (s32) temp_v1;
+    cue_flags = *(s32 *)((u8 *)cue + 0x14);
+    if (cue_flags & 0x300) {
+        flags = *(s32 *)((u8 *)voice + 0x80) | 4;
+    } else if (cue_flags & 0x200) {
+#ifdef PORT
+        flags = *(s32 *)((u8 *)voice + 0x80) & -5;
+#else
+        cue = (void *) -5;
+        flags = *(s32 *)((u8 *)voice + 0x80) & (s32) cue;
+#endif
     } else {
-        func_8003A594(arg0, *(s16 *)(*(u8 **)((u8 *)temp_v1 + 0x6C) + 0x12), 0);
+        setVoiceChannelGains(voice, *(s16 *)(*(u8 **)((u8 *)cue + 0x6C) + 0x12), 0);
         return;
     }
-    *(s32 *)((u8 *)arg0 + 0x80) = var_v0;
+    *(s32 *)((u8 *)voice + 0x80) = flags;
 }

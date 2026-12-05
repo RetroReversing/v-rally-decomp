@@ -1,15 +1,15 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Game { u8 pad0[0xE]; u16 e; u8 pad10[0xE]; u16 mode; u8 pad20[0xC]; u16 flags; } Game;
 extern s32 *D_800C8048;
 extern Game *gRecords;
-extern void *g_camera;
-extern void *g_ent_list;
+extern void *gCamera;
+extern void *gEntList;
 extern char D_800C7950[];
-extern unsigned char D_800C8324;
+extern unsigned char gPendingSelectAction;
 extern int D_800AFA6C;
 extern unsigned short D_800C3630;
-extern unsigned char D_800C792F;
+extern unsigned char gIntroTimerStep;
 extern int gPhysDt;
 extern int D_800B65EC;
 extern int D_800B65F0;
@@ -21,7 +21,7 @@ extern int D_800C8374;
 extern int D_800AFA50;
 extern unsigned char D_800C8120;
 extern int D_800C35C0;
-extern int D_800B5B4C;
+extern int gMenuObjectPool;
 extern signed char D_800C5E54;
 extern float gSpeedAccum;
 extern float D_800C35D8;
@@ -29,65 +29,65 @@ extern int gSoundState;
 extern int D_800B0AE0;
 extern short D_800B5B50;
 s32 view_set_rect();
-s32 func_80005718();
-s32 func_80005ACC();
+s32 objStepAndSwapBuffers();
+s32 sceneStreamInitAndSwap();
 s32 scene_switch();
 s32 order_recv_msg();
 s32 video_mode_setup();
 s32 view_gfx_setup();
-s32 func_8000E8FC();
-s32 func_80010128();
-s32 func_80010468();
+s32 drawObjectFillAndZRects();
+s32 gameShutdownSubsystems();
+s32 updateCameraDistances();
 s32 hud_build_dl();
-s32 func_80013E60();
-s32 func_80013EA0();
-s32 func_80013F3C();
-s32 func_800144C8();
-s32 func_80015780();
+s32 getCurrentEntryAdjustedTime();
+s32 timingSampleRecord();
+s32 timingRecordSample();
+s32 raceFrameHook();
+s32 startRaceStateSession();
 s32 stream_alloc_slots();
-s32 func_8001FC14();
-s32 func_8001FF80();
+s32 tickFrameCounters();
+s32 initAllCars();
 void *list_find_node(void **, u8 *);
-s32 func_800234AC();
-s32 order_list_clear_flags();
-s32 func_80023604();
+s32 carListSetFlag10();
+s32 orderListClearFlags();
+s32 orderListWalkToTail();
 s32 stream_release_head_entry();
 s32 race_update_cars_gated();
 s32 getTexturePack();
-s32 func_800354F4();
+s32 updateRaceViewCameras();
 s32 race_tick_voices_and_spawns();
 s32 streamUpdateVoiceVolume();
-s32 func_800405D8();
-void func_80040CF4(u8);
+s32 cameraSetupFromRecord();
+void buildMenuWidgets(u8);
 s32 race_draw_views();
 s32 streamOrderInit();
 s32 order_setup_objects();
-s32 func_800422C8();
-void *find_object_by_id();
+s32 bindActiveCarsToObjects();
+void *findObjectById();
 s32 streamProcessList();
-s32 func_80048ADC();
-s32 func_80049294();
+s32 activateCameraAndClearZ();
+s32 racePauseInputUpdate();
 s32 init_race_ui();
-s32 func_80050B38();
-s32 func_80050F08();
+s32 updateRecordScreen();
+s32 recordsLoadRandomSlot();
 s32 race_check_finish();
 s32 updateRaceState();
 s32 records_mode_update();
-s32 func_80069424();
-s32 func_8006AC04();
-s32 func_8007301C();
-s32 func_80077054();
+s32 recordsBuildBitWords();
+s32 gameScreenStart();
+s32 raceRunPendingSelectAction();
+s32 restoreRecordBlockFromState();
 s32 hud_draw_air_stats();
 s32 rect_hud_setup();
 s32 poolAlloc();
 s32 heapFreeBlock();
 s32 heapQueryFreeSize();
 s32 taskOpen();
-s32 func_8007F634();
+s32 orderEntryRelease();
 s32 taskRecvMsg();
 s32 pool_alloc_cleared_node();
-s32 func_80080514();
-s32 resolve_path();
+s32 nodeListForEach();
+s32 resolvePath();
 s32 order_state_reset();
 s32 input_get_buttons();
 s32 start_track_voices();
@@ -110,7 +110,7 @@ extern s32 gPadFlags;
 extern s32 gRecordTimeScale;
 extern s32 gRaceFlags;
 extern void *gRaceCtx;
-extern s32 overlay_frames;
+extern s32 gOverlayFrames;
 extern char D_800A3F9C[];
 extern char D_800A3FAC[];
 extern char D_800A3FB8[];
@@ -118,10 +118,10 @@ extern char D_800A3FC0[];
 extern char gOrderState[];
 extern char stream_state[];
 extern s32 timerServiceTick;
-extern s32 func_80042A7C;
+extern s32 setObjDirectValue;
 typedef struct PNode { u8 pad0[4]; struct PNode *next; u8 pad8[0x40]; s32 *p48; } PNode;
 /* Runs one race session: sets up the scene, tasks and HUD, loops per frame until the race ends, then tears everything down. */
-void func_8000F660(void)
+void race_session_run(void)
 {
   s32 *prev_timer_cb;
   s32 init_flag;
@@ -145,11 +145,11 @@ void func_8000F660(void)
   void *hud_entry_a;
   void *hud_entry_b;
   void *focus_obj;
-  D_800C8324 = 0U;
+  gPendingSelectAction = 0U;
   D_800AFA6C = 0;
   D_800C3630 = 0U;
   frame_counter = 0;
-  if (D_800C792F == 2)
+  if (gIntroTimerStep == 2)
   {
     gRecordTimeScale = 0x19;
     gPhysDt = 0x10;
@@ -163,7 +163,7 @@ void func_8000F660(void)
   video_mode_setup(gSceneSlot2, 1);
   gSceneSlot0 = gSceneSlot2;
   gSceneSlot1 = gSceneSlot2;
-  func_8006AC04();
+  gameScreenStart();
   task_main = taskOpen(6, 2, 1);
   task_render = taskOpen(9, 2, 0x10);
   task_timer = taskOpen(4, 0, 1);
@@ -182,33 +182,33 @@ void func_8000F660(void)
   D_800B6AFC = 0;
   if (start_mode == 7)
   {
-    func_80050F08();
+    recordsLoadRandomSlot();
     gRecords->e = 1U;
-    func_80015780(0, 0, 9, 0xB4, 1, 0);
+    startRaceStateSession(0, 0, 9, 0xB4, 1, 0);
     stream_alloc_slots(D_800C8374);
     streamOrderInit();
-    func_80040CF4(0);
+    buildMenuWidgets(0);
     init_flag = 1;
     gRecords->mode = 7U;
   }
   else
   {
-    func_80015780(0, 0, 9, 0xB4, 1, 0);
+    startRaceStateSession(0, 0, 9, 0xB4, 1, 0);
     stream_alloc_slots(D_800C8374);
     streamOrderInit();
-    func_80040CF4(0);
+    buildMenuWidgets(0);
     init_flag = 0;
   }
-  func_800416EC(init_flag);
-  func_80023604();
-  func_8001FF80();
+  menuUpdateFrame(init_flag);
+  orderListWalkToTail();
+  initAllCars();
   car_index = *((u8 *) (((char *) gRecords) + 0xF));
-  func_80069424();
-  func_800234AC();
+  recordsBuildBitWords();
+  carListSetFlag10();
   streamUpdateVoiceVolume();
   if (((u32) (gRecords->mode - 7)) < 2U)
   {
-    order_list_clear_flags();
+    orderListClearFlags();
     cur_node = **((PNode ***) (gOrderState + 0x73F0));
     gPadFlags = *cur_node->p48;
     *cur_node->p48 = 0;
@@ -221,7 +221,7 @@ void func_8000F660(void)
       gRecords->e = 1U;
     }
   }
-  func_800422C8();
+  bindActiveCarsToObjects();
   if (((u32) (gRecords->mode - 7)) < 2U)
   {
     pad_node = **((PNode ***) (gOrderState + 0x73F0));
@@ -235,7 +235,7 @@ void func_8000F660(void)
       }
       if (gRecords->mode == mode_snapshot)
       {
-        resolve_path(&D_800A3F9C);
+        resolvePath(&D_800A3F9C);
         D_800AFA50 = getTexturePack(&D_800A3FAC, 0);
       }
     }
@@ -252,31 +252,31 @@ void func_8000F660(void)
   gSceneHeapBlock = 2;
   scene_switch(0, 0x220E);
   order_setup_objects();
-  func_80050B38();
+  updateRecordScreen();
   gFreeHeap1 = heapQueryFreeSize(1);
   gFreeHeap2 = heapQueryFreeSize(2);
   if (gRecords->mode == 7)
   {
     gPadFlags |= 0xA01;
-    func_80080514(D_800B5B4C, &func_80042A7C, 3);
+    nodeListForEach(gMenuObjectPool, &setObjDirectValue, 3);
     rect_hud_setup();
   }
   prev_timer_cb = D_800C8048;
-  overlay_frames = 0;
+  gOverlayFrames = 0;
   D_800C8048 = &timerServiceTick;
   gTimerStarted = 0;
   gTimerCallback = prev_timer_cb;
   osViBlack(1);
   D_800C5E54 = 4;
   order_recv_msg();
-  g_camera = cam_obj = find_object_by_id(0);
-  func_8000E8FC(((struct { u8 pad[0x178]; s32 x; } *) cam_obj)->x, gSceneSlot1, gSceneSlot2);
-  func_80005718(gSceneSlot0, *((s32 *) (((char *) g_camera) + 0x178)));
+  gCamera = cam_obj = findObjectById(0);
+  drawObjectFillAndZRects(((struct { u8 pad[0x178]; s32 x; } *) cam_obj)->x, gSceneSlot1, gSceneSlot2);
+  objStepAndSwapBuffers(gSceneSlot0, *((s32 *) (((char *) gCamera) + 0x178)));
   taskRecvMsg(task_render);
-  func_80005ACC();
+  sceneStreamInitAndSwap();
   taskRecvMsg(task_main);
-  func_8000E8FC(*((s32 *) (((char *) g_camera) + 0x178)), gSceneSlot1, gSceneSlot2);
-  func_80005718(gSceneSlot0, *((s32 *) (((char *) g_camera) + 0x178)));
+  drawObjectFillAndZRects(*((s32 *) (((char *) gCamera) + 0x178)), gSceneSlot1, gSceneSlot2);
+  objStepAndSwapBuffers(gSceneSlot0, *((s32 *) (((char *) gCamera) + 0x178)));
   taskRecvMsg(task_render);
   if (D_800C8120 != 0)
   {
@@ -324,54 +324,54 @@ void func_8000F660(void)
         start_track_voices(D_800C7950);
         func_80086DE8((s32) ((*((f32 *) (((char *) track_ptr) + 8))) * 112.0f));
       }
-      func_80005ACC();
+      sceneStreamInitAndSwap();
       taskRecvMsg(task_main);
       osGetTime();
-      func_80013F3C();
+      timingRecordSample();
       streamProcessList();
       osSetThreadPri(D_800B0AE0, 6);
-      func_8001FC14();
+      tickFrameCounters();
       if ((*((u8 *) (((char *) gRaceCtx) + 0x384))) == 0)
       {
-        g_camera = find_object_by_id(1);
+        gCamera = findObjectById(1);
         stream_release_head_entry();
         if ((*((u8 *) (((char *) gRaceCtx) + 0x384))) == 0)
         {
-          func_80010468();
+          updateCameraDistances();
         }
       }
-      func_80048ADC();
-      func_80013EA0();
+      activateCameraAndClearZ();
+      timingSampleRecord();
       race_draw_views();
-      func_80013F3C();
-      func_800405D8();
+      timingRecordSample();
+      cameraSetupFromRecord();
       if ((*((u8 *) (((char *) gRaceCtx) + 0x384))) == 0)
       {
         race_update_cars_gated();
-        if (((u32) ((*((u16 *) (((char *) g_ent_list) + 4))) - 3)) < 2U)
+        if (((u32) ((*((u16 *) (((char *) gEntList) + 4))) - 3)) < 2U)
         {
-          func_800354F4();
+          updateRaceViewCameras();
         }
       }
       race_tick_voices_and_spawns();
-      func_80013EA0();
-      g_camera = view_obj = find_object_by_id(car_index + 4);
+      timingSampleRecord();
+      gCamera = view_obj = findObjectById(car_index + 4);
       view_gfx_setup(((struct { u8 pad[0x178]; s32 x; } *) view_obj)->x);
-      view_set_rect(*((s32 *) (((char *) g_camera) + 0x178)), gSceneSlot0);
-      hud_entry_a = list_find_node((void **)(g_camera + 0x28), (u8 *)(&D_800A3FB8));
+      view_set_rect(*((s32 *) (((char *) gCamera) + 0x178)), gSceneSlot0);
+      hud_entry_a = list_find_node((void **)(gCamera + 0x28), (u8 *)(&D_800A3FB8));
       if (hud_entry_a != NULL)
       {
         (*((s32 (**)(s32)) (((char *) hud_entry_a) + 0x14)))(*((s32 *) (((char *) hud_entry_a) + 0x10)));
       }
-      hud_entry_b = list_find_node((void **)(g_camera + 0x28), (u8 *)(&D_800A3FC0));
+      hud_entry_b = list_find_node((void **)(gCamera + 0x28), (u8 *)(&D_800A3FC0));
       if (hud_entry_b != NULL)
       {
         (*((s32 (**)(s32)) (((char *) hud_entry_b) + 0x14)))(*((s32 *) (((char *) hud_entry_b) + 0x10)));
       }
       hud_draw_air_stats();
-      func_80049294();
+      racePauseInputUpdate();
       race_check_finish();
-      func_80013F3C();
+      timingRecordSample();
       if (D_800C35C0 != 0)
       {
         do
@@ -384,33 +384,33 @@ void func_8000F660(void)
       }
       if (gRecords->flags & 4)
       {
-        func_800144C8(input_get_buttons(0));
+        raceFrameHook(input_get_buttons(0));
       }
-      if ((*((u16 *) (((char *) g_ent_list) + 4))) == 0)
+      if ((*((u16 *) (((char *) gEntList) + 4))) == 0)
       {
-        func_800354F4();
+        updateRaceViewCameras();
       }
-      func_80077054();
-      if (D_800C8324 != 0)
+      restoreRecordBlockFromState();
+      if (gPendingSelectAction != 0)
       {
-        func_8007301C();
+        raceRunPendingSelectAction();
       }
-      func_80013EA0();
-      focus_obj = find_object_by_id(car_index + 4);
-      g_camera = focus_obj;
+      timingSampleRecord();
+      focus_obj = findObjectById(car_index + 4);
+      gCamera = focus_obj;
       if (gRecords->flags & 2)
       {
         hud_build_dl(((struct { u8 pad[0x178]; s32 x; } *) focus_obj)->x);
       }
       osGetTime();
       gTimerStarted = 1;
-      if (D_800C792F != 3)
+      if (gIntroTimerStep != 3)
       {
-        if (func_80013E60() < 0x78)
+        if (getCurrentEntryAdjustedTime() < 0x78)
         {
           taskRecvMsg(task_timer);
         }
-        if ((func_80013E60() >= 0xC9) && (((u32) (gRecords->mode - 7)) >= 2U))
+        if ((getCurrentEntryAdjustedTime() >= 0xC9) && (((u32) (gRecords->mode - 7)) >= 2U))
         {
           timer_tick = D_800C3630 + 1;
           D_800C3630 = timer_tick;
@@ -422,7 +422,7 @@ void func_8000F660(void)
         }
       }
       else
-        if (func_80013E60() < 0xC8)
+        if (getCurrentEntryAdjustedTime() < 0xC8)
       {
         taskRecvMsg(task_timer);
       }
@@ -430,10 +430,9 @@ void func_8000F660(void)
     while (D_800C8120 != 0);
   }
   updateRaceState();
-  func_8007F634(task_render);
-  func_8007F634(task_main);
-  func_8007F634(task_timer);
+  orderEntryRelease(task_render);
+  orderEntryRelease(task_main);
+  orderEntryRelease(task_timer);
   D_800C8048 = (s32 *) gTimerCallback;
-  func_80010128();
+  gameShutdownSubsystems();
 }
-

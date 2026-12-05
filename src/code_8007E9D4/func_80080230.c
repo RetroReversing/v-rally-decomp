@@ -1,17 +1,19 @@
 #include "common.h"
 
-s32 func_8007EAA0();
-s32 func_80080148();
-s32 func_80097E30();
-s32 func_80080230(s32 arg0, s32 arg1, s32 arg2)
+s32 poolAlloc();
+s32 sorted_list_insert();
+s32 memset();
+
+/* Allocates one pool node of `size` bytes, zeroes it, and inserts it into the sorted list `list` under `key` (low 16 bits). Returns the node. */
+s32 sortedListAllocNode(s32 list, s32 size, s32 key)
 {
   unsigned short new_var;
   int new_var2;
   s32 temp_v0;
   new_var2 = 0xFFFF;
-  new_var = arg2 & new_var2;
-  temp_v0 = func_8007EAA0(1);
-  func_80097E30(temp_v0, 0, arg1);
-  func_80080148(temp_v0, arg0, new_var);
+  new_var = key & new_var2;
+  temp_v0 = poolAlloc(1);
+  memset(temp_v0, 0, size);
+  sorted_list_insert(temp_v0, list, new_var);
   return temp_v0;
 }

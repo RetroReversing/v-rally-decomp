@@ -1,6 +1,5 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,21 +13,22 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005C198();                            /* extern */
-M2C_UNK func_8005E28C(M2C_UNK, M2C_UNK);            /* extern */
-M2C_UNK func_8005E470(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8007EE9C(s32);                         /* extern */
-extern s32 D_800A14D0;
-extern s8 D_800A16D4;
+M2C_UNK select_arm_if_clear();
+M2C_UNK select_request_reset(M2C_UNK, M2C_UNK);
+M2C_UNK select_reset_all(s32, M2C_UNK);
+M2C_UNK heapFreeBlock(s32);
+extern s32 gSelectBuffer;
+extern s8 gStreamPhase;
 
-s32 func_80072018(s32 arg0, M2C_UNK arg1) {
-    func_8005C198();
-    if (D_800A14D0 != 0) {
-        func_8007EE9C(D_800A14D0);
-        D_800A14D0 = 0;
+/* Stream-side counterpart of select_screen_setup: marks the screen shown, frees the text buffer if one is held, runs select_reset_all with the arguments, sets the stream phase to 1 and resets select_request_reset. */
+/* Stream-side counterpart of select_screen_setup: shows the select screen again, frees the text buffer if one is held, resets the select text, sets the stream phase to 1, and requests a select reset. */ s32 streamResetSelectScreen(s32 textSlot, M2C_UNK textValue) {
+    select_arm_if_clear();
+    if (gSelectBuffer != 0) {
+        heapFreeBlock(gSelectBuffer);
+        gSelectBuffer = 0;
     }
-    func_8005E470(arg0, arg1);
-    D_800A16D4 = 1;
-    func_8005E28C(0, 0);
+    select_reset_all(textSlot, textValue);
+    gStreamPhase = 1;
+    select_request_reset(0, 0);
     return 0;
 }

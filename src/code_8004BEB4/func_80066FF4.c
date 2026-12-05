@@ -14,14 +14,14 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005A388();                            /* extern */
-extern void *D_800A1468;
-extern M2C_UNK func_80067034;
-extern M2C_UNK func_800670E4;
+M2C_UNK select_copy_entry_label();                            /* extern */
+extern void *gSelectState;
+extern M2C_UNK select_push_record_flags;
+extern M2C_UNK select_redraw_results;
 
-s32 func_80066FF4(void) {
-    func_8005A388();
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80067034;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_800670E4;
+/* Copies the entry label, then installs select_push_record_flags and a second callback as this state's handlers. */ s32 select_flags_state_enter(void) {
+    select_copy_entry_label();
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x288) = &select_push_record_flags;
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x28C) = &select_redraw_results;
     return 0;
 }

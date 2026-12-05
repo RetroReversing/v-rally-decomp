@@ -1,27 +1,16 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+void slotSetSelected(s32, s32);
+extern u8 stream_state[];
 
-M2C_UNK func_800592F4(M2C_UNK, s32);                /* extern */
-extern M2C_UNK D_800C02AE;
+/* Toggles option flag at offset 0x38 in the stream state sub-struct, and updates slot 0x1D selection. */
+/* Toggles the flag at +0x38 in the stream sub-struct and passes the new value to slotSetSelected for slot 0x1D. */ s32 toggleSlot1DSelected(void) {
+    u16 *streamSub;
+    u16 newFlag;
 
-s32 func_80060178(void) {
-    u16 temp_a1;
-
-    temp_a1 = 1 - M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), u16 *, 0x38);
-    M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), u16 *, 0x38) = temp_a1;
-    func_800592F4(0x1D, temp_a1 & 0xFFFF);
+    streamSub = *(u16 **)&stream_state[0x32F2];
+    newFlag = 1 - streamSub[0x38 / sizeof(u16)];
+    streamSub[0x38 / sizeof(u16)] = newFlag;
+    slotSetSelected(0x1D, newFlag);
     return 0;
 }

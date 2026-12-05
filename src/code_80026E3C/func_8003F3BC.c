@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef void (*SpriteHook)(void *);
 static inline s32 carflag(u8 *g, u32 i) { u8 *c = g + (g + i)[0x31] * 40; return c[0x48] & 8; }
 #define CARFLAG(i) carflag(gRecords, i)
@@ -59,17 +59,17 @@ typedef struct
   Node *node;
 } Spr;
 extern u8 *gRecords;
-extern Node *g_camera;
+extern Node *gCamera;
 Pack3 *getTexturePack(s32 id, s32 extra);
-void *sprite_create(void *, s16, s16, s32, SpriteHook, s32);
-Node *find_object_by_id(s32 arg0);
-void func_8003F05C(void *);
-void func_8003EFF8(void *);
+void *spriteCreate(void *, s16, s16, s32, SpriteHook, s32);
+Node *findObjectById(s32 arg0);
+void raceHudElemUpdate(void *);
+void updateSpriteDrawFlags(void *);
 
 /* Draws the position sprite for each of the first few cars (sprite pack base_id+0x4C),
  * plus a flag sprite beside it for cars with CARFLAG set. Skipped in the late race state
  * when fewer than 3 cars are left. */
-void func_8003F3BC(void *list, s32 base_id)
+void draw_race_position_sprites(void *list, s32 base_id)
 {
   u32 car_count;
   s32 dy;
@@ -98,8 +98,8 @@ void func_8003F3BC(void *list, s32 base_id)
     for (n = car_count; i <= n; i++)
     {
       few = n < 3;
-      g_camera = find_object_by_id(((i - 1) * 2) | 1);
-      rect = &g_camera->rh->r;
+      gCamera = findObjectById(((i - 1) * 2) | 1);
+      rect = &gCamera->rh->r;
       x = rect->x;
       y = rect->y;
       switch (n)
@@ -130,16 +130,16 @@ void func_8003F3BC(void *list, s32 base_id)
 
       if (CARFLAG(i))
       {
-        flag_spr = ((Spr *)sprite_create((void *)(list), x, y + 10, (s16)(8), func_8003F05C, 1));
+        flag_spr = ((Spr *)spriteCreate((void *)(list), x, y + 10, (s16)(8), raceHudElemUpdate, 1));
         flag_spr->pack = getTexturePack(base_id + 0x4C, 0);
         flag_spr->mode = 2;
-        flag_spr->node = g_camera;
+        flag_spr->node = gCamera;
         flag_spr->alpha = 0xB4;
       }
-      pos_spr = ((Spr *)sprite_create((void *)(list), x, rect->y + dy, (s16)(8), func_8003EFF8, 1));
+      pos_spr = ((Spr *)spriteCreate((void *)(list), x, rect->y + dy, (s16)(8), updateSpriteDrawFlags, 1));
       pos_spr->pack = getTexturePack(base_id + 0x4C, 0);
       pos_spr->frame = 5;
-      pos_spr->node = g_camera;
+      pos_spr->node = gCamera;
       tex = pos_spr->pack->tex[pos_spr->frame];
       half_w = tex->width >> 1;
       half_h = tex->height >> 1;
@@ -185,4 +185,3 @@ void func_8003F3BC(void *list, s32 base_id)
 
   }
 }
-

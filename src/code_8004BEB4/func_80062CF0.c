@@ -1,29 +1,34 @@
 #include "common.h"
 
-extern char D_800C02AE[];
-s32 func_800592F4(s32 a, s32 b, void *c);
+extern char stream_state[];
+s32 slotSetSelected(s32 a, s32 b, void *c);
 
-s32 func_80062CF0(void)
+typedef struct VRStreamSlot { u8 pad00[14]; u16 mode; u8 pad10[8]; u16 pending; u16 selected; } VRStreamSlot;
+
+/* Updates the current stream slot's selection flags, then re-marks the slot list
+ * with the selected entry. A slot in mode 2 toggles its pending flag into selected;
+ * otherwise the slot is reset to selected. */
+s32 slot_update_selection(void)
 {
-    u32 var_a1;
-    void *p;
+    u32 sel_arg;
+    VRStreamSlot *slot;
 
-    p = *(void **)(D_800C02AE + 0x32F2);
-    if (*(u16 *)((char *)p + 0xE) == 2) {
-        if (*(u16 *)((char *)p + 0x18) != 0) {
-            *(u16 *)((char *)p + 0x18) = 0;
-            *(u16 *)((char *)p + 0x1A) = 1;
+    slot = *(VRStreamSlot **)(stream_state + 0x32F2);
+    if (slot->mode == 2) {
+        if (slot->pending != 0) {
+            slot->pending = 0;
+            slot->selected = 1;
         } else {
-            *(u16 *)((char *)p + 0x1A) = 0;
+            slot->selected = 0;
         }
-        var_a1 = *(u16 *)((char *)*(void **)(D_800C02AE + 0x32F2) + 0x1A);
-        var_a1 = (var_a1 < 1) * 2;
-        func_800592F4(3, var_a1, p);
+        sel_arg = *(u16 *)((char *)*(VRStreamSlot **)(stream_state + 0x32F2) + 0x1A);
+        sel_arg = (sel_arg < 1) * 2;
+        slotSetSelected(3, sel_arg, slot);
     } else {
-        var_a1 = 0;
-        *(u16 *)((char *)p + 0x18) = 0;
-        *(u16 *)((char *)p + 0x1A) = 1;
-        func_800592F4(3, var_a1, p);
+        sel_arg = 0;
+        slot->pending = 0;
+        slot->selected = 1;
+        slotSetSelected(3, sel_arg, slot);
     }
     return 0;
 }

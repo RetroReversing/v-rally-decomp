@@ -23,6 +23,7 @@ options:
   extensions_path: tools/splat_ext
   rodata_string_guesser_level: 2
   data_string_guesser_level: 2
+  create_bss_pads: false
 segments:
 - name: header
   type: header
@@ -75,6 +76,8 @@ segments:
   - - 50448
     - c
     - code_8000B910
+- type: bin
+  start: 58772
 - name: code_8000D9A0
   type: code
   start: 58784
@@ -99,8 +102,14 @@ segments:
   - - 100152
     - c
     - code_80017B38
-- type: bin
+- name: code_8001E640
+  type: code
   start: 127552
+  vram: 2147608128
+  subsegments:
+  - - 127552
+    - c
+    - code_8001E640
 - name: code_8001F46C
   type: code
   start: 131180
@@ -109,8 +118,14 @@ segments:
   - - 131180
     - c
     - code_8001F46C
-- type: bin
+- name: code_80024D60
+  type: code
   start: 153952
+  vram: 2147634528
+  subsegments:
+  - - 153952
+    - c
+    - code_80024D60
 - name: code_80026E3C
   type: code
   start: 162364

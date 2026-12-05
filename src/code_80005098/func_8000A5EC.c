@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 void updateRotatedTransform(void *, s32, s32);
 void osWritebackDCache(void *, s32);
 typedef struct 
@@ -53,12 +53,12 @@ typedef struct
 /* Fills an Obj's draw state from a texture descriptor. The tile layout depends on img->type:
  * 16 and 256 are the two palette-indexed formats, anything else is treated as 16bpp.
  * Mode bit 0 skips the per-tile setup. Flags bit 0x20 applies a transform at (x, y). */
-void func_8000A5EC(Obj *obj, Img *img, u8 mode, s32 flags, u16 x, u16 y, u16 idx)
+void setupTextureObj(Obj *obj, Img *img, u8 mode, s32 xformFlags, u16 x, u16 y, u16 tabIdx)
 {
-  u32 v;
-  s32 m;
+  u32 tilesPerRow;
+  s32 modeBits;
   obj->img = img;
-  m = mode;
+  modeBits = mode;
   if (img->type == 16)
   {
     u32 w = img->w;
@@ -71,7 +71,7 @@ void func_8000A5EC(Obj *obj, Img *img, u8 mode, s32 flags, u16 x, u16 y, u16 idx
       goto fin;
     }
     obj->f30 = 0;
-    v = img->w >> 4;
+    tilesPerRow = img->w >> 4;
   }
   else
     if (img->type == 256)
@@ -86,7 +86,7 @@ void func_8000A5EC(Obj *obj, Img *img, u8 mode, s32 flags, u16 x, u16 y, u16 idx
       goto fin;
     }
     obj->f30 = 0;
-    v = img->w >> 3;
+    tilesPerRow = img->w >> 3;
   }
   else
   {
@@ -103,54 +103,53 @@ void func_8000A5EC(Obj *obj, Img *img, u8 mode, s32 flags, u16 x, u16 y, u16 idx
       goto fin;
     }
     obj->f30 = 0;
-    v = img->w >> 1;
+    tilesPerRow = img->w >> 1;
   }
-  obj->f32 = (v * 4) - 1;
+  obj->f32 = (tilesPerRow * 4) - 1;
   obj->f34 = (img->size * 4) - 1;
   fin:
   {
-    u16 t1;
-    u16 t2;
-    u32 t3;
-    u32 t4;
-    u32 t5;
-    u32 t6;
-    u32 t7;
+    u16 texW;
+    u16 texSize;
+    u32 ptrVal0;
+    u32 ptrVal1;
+    u32 tabVal0;
+    u32 typeVal;
+    u32 tabVal1;
     obj->f42 = 0x400;
-    t1 = img->w;
+    texW = img->w;
     obj->f46 = 0;
     obj->f4A = 0x400;
-    obj->f44 = t1 << 5;
-    t2 = img->size;
+    obj->f44 = texW << 5;
+    texSize = img->size;
     obj->f4E = 0;
     obj->f56 = 0;
     obj->f57 = 0;
-    obj->f4C = t2 << 5;
+    obj->f4C = texSize << 5;
     obj->f28 = (mode & 1) ? (0x1033) : (0xFC1034);
-    t3 = *img->ptr;
+    ptrVal0 = *img->ptr;
     obj->f36 = 0;
-    obj->f2C = t3;
-    t4 = *img->ptr;
+    obj->f2C = ptrVal0;
+    ptrVal1 = *img->ptr;
     obj->f3C = -1;
-    obj->f38=t4;
-    do {t3=0x30;obj->f10=t3;}while(0);
-    t5 = img->tab[idx];
+    obj->f38=ptrVal1;
+    do {ptrVal0=0x30;obj->f10=ptrVal0;}while(0);
+    tabVal0 = img->tab[tabIdx];
     obj->f18 = 0x100;
-    obj->f14 = t5;
-    m = -1;
-    t6 = img->type;
+    obj->f14 = tabVal0;
+    modeBits = -1;
+    typeVal = img->type;
     obj->f1C = 0;
     obj->f1E = 0;
-    obj->f1A = t6 - 1;
-    t7 = img->tab[idx];
-    obj->f24 = m;
-    obj->f20 = t7;
+    obj->f1A = typeVal - 1;
+    tabVal1 = img->tab[tabIdx];
+    obj->f24 = modeBits;
+    obj->f20 = tabVal1;
   }
 
-  if (flags & 0x20)
+  if (xformFlags & 0x20)
   {
     updateRotatedTransform(obj, (s16) x, (s16) y);
   }
   osWritebackDCache(obj, 0x60);
 }
-

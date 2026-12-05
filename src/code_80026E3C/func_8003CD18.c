@@ -1,39 +1,39 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef void (*SpriteHook)(void *);
 typedef struct { u8 pad[0x7A]; s16 x7A; u8 pad2[0x28]; s32 xA4; void *xA8; } Btn3CD18;
 typedef struct { u8 pad[8]; s16 x; s16 y; s16 w; s16 h; } Rect3CD18;
 typedef struct { u8 pad[0xC]; s32 type; u8 pad2[0x168]; Rect3CD18 *rect; } Obj3CD18;
 typedef struct { u8 pad[0xE]; u16 mode; u8 pad2[2]; u16 flags; u8 pad3[0xA]; u16 x1E; } Mgr3CD18;
 s32 getTexturePack(void *, s32);
-void *sprite_create(void *, s16, s16, s32, SpriteHook, s32);
-Obj3CD18 *find_object_by_id(s32);
+void *spriteCreate(void *, s16, s16, s32, SpriteHook, s32);
+Obj3CD18 *findObjectById(s32);
 void obj_sync_counter(void *);
 void obj_copy_child_count(void *);
 void objUpdateNeighborFlagByCount(void *);
 extern char gGameState[];
 extern Mgr3CD18 *gRecords;
-extern Obj3CD18 *g_camera;
+extern Obj3CD18 *gCamera;
 #define gCurCount (*(u8 *)(gGameState + 0x6C00))
 #define D_800ADFE1 (*(u8 *)(gGameState + 0x6C01))
 
 #define BTN_A(X, Y, CB) \
-    btn = ((Btn3CD18 *)sprite_create((void *)(parent), X, Y, 2, (SpriteHook)(CB), 0)); \
+    btn = ((Btn3CD18 *)spriteCreate((void *)(parent), X, Y, 2, (SpriteHook)(CB), 0)); \
     name = (u8 *)slotInfo + 0x4C; \
     btn->xA4 = getTexturePack(name, 0); \
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
 #define BTN_B(X, Y, CB) \
-    btn = ((Btn3CD18 *)sprite_create((void *)(parent), X, Y, 2, (SpriteHook)(CB), 0)); \
+    btn = ((Btn3CD18 *)spriteCreate((void *)(parent), X, Y, 2, (SpriteHook)(CB), 0)); \
     btn->xA4 = getTexturePack(name, 0); \
     btn->x7A = 15; \
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
 #define BTN_C(X, Y, CB) \
-    btn = ((Btn3CD18 *)sprite_create((void *)(parent), X, Y, 2, (SpriteHook)(CB), 0));
+    btn = ((Btn3CD18 *)spriteCreate((void *)(parent), X, Y, 2, (SpriteHook)(CB), 0));
 
 /* Lays out the button row for the selected slot: picks a layout from the
  * record mode and the slot's object, places three sprite buttons along the
  * object's rect, and sets each button's texture and countdown value. */
-void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
+void layout_slot_buttons(void *parent, void *slotInfo, u16 slotIndex)
 {
 
     Btn3CD18 *btn;
@@ -58,9 +58,9 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
     if (*countPtr < 2) {
         return;
     }
-    slotObj = find_object_by_id(((slotIndex - 1) * 2) | 1);
+    slotObj = findObjectById(((slotIndex - 1) * 2) | 1);
     rect = slotObj->rect;
-    g_camera = slotObj;
+    gCamera = slotObj;
     left = rect->x;
     top = rect->y;
     bottom = rect->h;
@@ -78,7 +78,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
             BTN_B(rightX - 0x31, btnY, objUpdateNeighborFlagByCount)
             BTN_C(rightX - 0x2A, btnY, objUpdateNeighborFlagByCount)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
         } else {
@@ -89,7 +89,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
             BTN_B(rightX - 0x31, btnY, 0)
             BTN_C(rightX - 0x2A, btnY, 0)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
         }
@@ -104,7 +104,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
                 BTN_B(innerX + 7, btnY, objUpdateNeighborFlagByCount)
                 BTN_C(innerX + 14, btnY, objUpdateNeighborFlagByCount)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
             } else if (slotObj->type == 3) {
@@ -116,7 +116,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
                     BTN_B(rightX - 0x32 + 7, btnY, objUpdateNeighborFlagByCount)
                     BTN_C(rightX - 0x32 + 14, btnY, objUpdateNeighborFlagByCount)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
                 } else {
@@ -127,7 +127,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
                     BTN_B(rightX - 0x32 + 7, btnY, 0)
                     BTN_C(rightX - 0x32 + 14, btnY, 0)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
                 }
@@ -138,7 +138,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
                 BTN_B(left + 0x1B, btnY, objUpdateNeighborFlagByCount)
                 BTN_C(left + 0x22, btnY, objUpdateNeighborFlagByCount)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
             } else {
@@ -148,7 +148,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
                 BTN_B(left + 0x1B, btnY, 0)
                 BTN_C(left + 0x22, btnY, 0)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
             }
@@ -164,7 +164,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
                 BTN_B(rightX - 0x14 + 7, btnY, objUpdateNeighborFlagByCount)
                 BTN_C(rightX - 0x14 + 14, btnY, objUpdateNeighborFlagByCount)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
             } else {
@@ -174,7 +174,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
                 BTN_B(rightX - 0x14 + 7, btnY, 0)
                 BTN_C(rightX - 0x14 + 14, btnY, 0)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
             }
@@ -189,7 +189,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
                 BTN_B(innerX + 7, btnY, objUpdateNeighborFlagByCount)
                 BTN_C(innerX + 14, btnY, objUpdateNeighborFlagByCount)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
             } else {
@@ -199,7 +199,7 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
                 BTN_B(innerX + 7, btnY, 0)
                 BTN_C(innerX + 14, btnY, 0)
     btn->xA4 = getTexturePack(name, 0);
-    btn->xA8 = g_camera;
+    btn->xA8 = gCamera;
     btn->x7A = *countPtr - 1;
 }
             }
@@ -210,4 +210,3 @@ void func_8003CD18(void *parent, void *slotInfo, u16 slotIndex)
     }
 
 }
-

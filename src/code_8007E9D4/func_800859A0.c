@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u16 type; u8 status; u8 errnum; } ContStatus;
 typedef struct { u16 button; s8 x; s8 y; u8 errnum; } ContPad;
 typedef struct {
@@ -18,13 +18,13 @@ typedef struct {
 extern s8 gContPort0Found;
 extern u8 D_800B4288[];
 extern ContCtx *gControllerInputContext;
-void func_80086138(s32, u8);
-void func_800862A0(s32);
+void contInitPakForPort(s32, u8);
+void resetStickCalibration(s32);
 s32 osContInit(void *, u8 *, ContStatus *);
 
 /* Initialises the controllers with osContInit and registers each connected pad
    (up to want pads). Returns the number of pads registered. */
-s32 func_800859A0(s32 want)
+s32 contInitControllers(s32 want)
 {
     u8 connected_mask;
     s32 port;
@@ -43,8 +43,8 @@ s32 func_800859A0(s32 want)
             gControllerInputContext->a[port] = 0;
             gControllerInputContext->b[port] = 0xFFFF;
             gControllerInputContext->c[port] = 0;
-            func_80086138(port, connected_mask);
-            func_800862A0(port);
+            contInitPakForPort(port, connected_mask);
+            resetStickCalibration(port);
             {
                 ContCtx *ctx = gControllerInputContext;
                 ctx->flags |= 1;
@@ -58,4 +58,3 @@ s32 func_800859A0(s32 want)
     }
     return gControllerInputContext->count;
 }
-

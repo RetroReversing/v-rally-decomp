@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
@@ -15,11 +15,10 @@ typedef s32 M2C_UNK32;
 #endif
 void *textObjGet(u32);                     /* extern */
 
-/* Looks up the first entry of the current select list and discards it. */ void func_8005E820(void) {
+/* Looks up the first entry of the current select list and discards it. */ void select_touch_first_entry(void) {
 #ifdef PORT
     (void)textObjGet(0);
 #else
     (M2C_UNK)textObjGet(0);
 #endif
 }
-

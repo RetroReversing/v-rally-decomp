@@ -1,4 +1,20 @@
 #include "common.h"
 
-struct N { struct N *next; struct N **prev; };
-void alLink(struct N *arg0, struct N **arg1) { arg0->next = *arg1; arg0->prev = arg1; if (*arg1) (*arg1)->prev = (struct N **)arg0; *arg1 = arg0; }
+typedef struct AlLink
+{
+  struct AlLink *next;
+  struct AlLink **prev;
+} AlLink;
+
+/* Pushes 'node' onto the front of the doubly linked list whose head pointer is *head. */
+void al_link_push(AlLink *node, AlLink **head)
+{
+  node->next = *head;
+  node->prev = head;
+  if (*head)
+  {
+    (*head)->prev = (AlLink **) node;
+  }
+
+  *head = node;
+}

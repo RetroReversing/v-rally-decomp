@@ -1,3 +1,3 @@
 #include "common.h"
 
-void func_80089A7C(int a, ...) { }
+/* No-op variadic stub: release builds point debug print calls here, and the arguments are ignored. */ void debugPrintStub(int firstArg, ...) { }

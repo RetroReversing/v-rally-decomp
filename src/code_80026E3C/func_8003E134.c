@@ -1,48 +1,47 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern char gOrderState[];
 
 /* Sets the object's 16-bit field at +0xE from its owner's config (offset +6 or +0x10
  * depending on the entry's kind), then finds the list node whose id matches and
  * stores that id at +0x7A. */
-void func_8003E134(void *object) {
-    char *obj = object;
-    char *owner;
-    char *sub;
-    char *node;
-    char *cfg;
-    u32 kind;
-    s32 delta;
-    s32 val;
-    s32 id;
+/* Sets the widget's 16-bit position at +0xE from its owner's config (offset +6 or +0x10 by entry kind), then finds the list node whose id matches the kind and stores that id at +0x7A. */ void widgetRefreshSelection(void *object) {
+    char *widget = object;
+    char *ownerObj;
+    char *subItem;
+    char *itemNode;
+    char *cfgRec;
+    u32 kindVal;
+    s32 dir;
+    s32 posOffset;
+    s32 nodeId;
 
-    owner = *((char **) (obj + 0xA8));
-    sub = *((char **) (owner + 0x24));
-    if (sub != 0) {
-        node = *((char **) (sub + 0x6C));
-        kind = *((u32 *) (node + 8));
-        if (kind >= 2) {
-            cfg = *((char **) (owner + 0x178));
-            delta = -1;
-            val = (*((u16 *) (cfg + 0xA))) + 6;
+    ownerObj = *((char **) (widget + 0xA8));
+    subItem = *((char **) (ownerObj + 0x24));
+    if (subItem != 0) {
+        itemNode = *((char **) (subItem + 0x6C));
+        kindVal = *((u32 *) (itemNode + 8));
+        if (kindVal >= 2) {
+            cfgRec = *((char **) (ownerObj + 0x178));
+            dir = -1;
+            posOffset = (*((u16 *) (cfgRec + 0xA))) + 6;
         } else {
-            cfg = *((char **) (owner + 0x178));
-            delta = 1;
-            val = (*((u16 *) (cfg + 0xA))) + 0x10;
+            cfgRec = *((char **) (ownerObj + 0x178));
+            dir = 1;
+            posOffset = (*((u16 *) (cfgRec + 0xA))) + 0x10;
         }
-        *((s16 *) (obj + 0xE)) = (s16) val;
-        node = *((char **) (gOrderState + 0x73F0));
-        sub = *((char **) node);
-        if (sub != 0) {
+        *((s16 *) (widget + 0xE)) = (s16) posOffset;
+        itemNode = *((char **) (gOrderState + 0x73F0));
+        subItem = *((char **) itemNode);
+        if (subItem != 0) {
             do {
-                id = *((s32 *) ((*((char **) (sub + 0x6C))) + 8));
-                if (id == (s32) (kind + ((u32) delta))) {
-                    *((s16 *) (obj + 0x7A)) = (s16) id;
+                nodeId = *((s32 *) ((*((char **) (subItem + 0x6C))) + 8));
+                if (nodeId == (s32) (kindVal + ((u32) dir))) {
+                    *((s16 *) (widget + 0x7A)) = (s16) nodeId;
                     return;
                 }
-                sub = *((char **) (sub + 4));
-            } while (sub != 0);
+                subItem = *((char **) (subItem + 4));
+            } while (subItem != 0);
         }
     }
 }
-

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Obj Obj;
 
 struct Obj { void *next;
@@ -33,67 +33,67 @@ extern Manager *gLeague;
  extern u8 *gRecords;
  extern State *gSelectState;
 
-void func_80057D5C(s32,s32,s32,s32);void *select_get_entry(u32);void *textObjGet(u32);
- void record_set_byte9(Manager *,s32,s32);
+void selectAddLine(s32,s32,s32,s32);void *selectGetEntry(u32);void *textObjGet(u32);
+ void recordSetByte9(Manager *,s32,s32);
 
-/* Refreshes the league menu from the four record slots in gRecords. Slots whose
+/* Sets up the league result menu from the four record slots in gRecords. Slots whose
    byte at +0x44 (stride 0x28) is 0x5B or more count as qualified. Sets up the menu
    for the qualified or unqualified case, updates the saved cursor in gSelectState, and
    returns the chosen menu value (12 or 13). */
-s32 func_80068130(void) {
- s8 qualified=0, first_open=-1, idx=0;
+s32 setupLeagueResultMenu(void) {
+ s8 qualifiedCount=0, firstOpen=-1, slotIdx=0;
  union { s32 ret;
  Obj *obj;
- } res;
- Obj *item;
- u8 *rec=gRecords+0x44;
+ } result;
+ Obj *menuItem;
+ u8 *recBase=gRecords+0x44;
 
- do { if (rec[(s8)idx*0x28]>=0x5b) qualified++;
- else if(first_open<0) first_open=idx;
- idx++;
- } while(idx<4);
+ do { if (recBase[(s8)slotIdx*0x28]>=0x5b) qualifiedCount++;
+ else if(firstOpen<0) firstOpen=slotIdx;
+ slotIdx++;
+ } while(slotIdx<4);
 
- res.obj=select_get_entry(1);
+ result.obj=selectGetEntry(1);
 
- if(!qualified){record_set_byte9(gLeague,13,0);
-res.obj->f=0x50;
-res.obj->g=0x50;
-res.obj->h=0x50;
+ if(!qualifiedCount){recordSetByte9(gLeague,13,0);
+result.obj->f=0x50;
+result.obj->g=0x50;
+result.obj->h=0x50;
  gLeague->items[gLeague->count].value=12;
- item=textObjGet(7);
-item->enabled=1;
-item=item->next;
-res.ret=12;
-item->enabled=1;
+ menuItem=textObjGet(7);
+menuItem->enabled=1;
+menuItem=menuItem->next;
+result.ret=12;
+menuItem->enabled=1;
 }
- else {item=textObjGet(7);
-item->enabled=0;
-item=item->next;
-item->enabled=0;
-record_set_byte9(gLeague,13,1);
-res.obj->f=0xc8;
-res.obj->g=0xc8;
-res.obj->h=0xc8;
-record_set_byte9(gLeague,12,1);
-if(qualified==4){record_set_byte9(gLeague,12,0);
-res.obj=select_get_entry(0);
-res.obj->f=0x50;
-res.obj->g=0x50;
-res.obj->h=0x50;
-res.ret=13;
+ else {menuItem=textObjGet(7);
+menuItem->enabled=0;
+menuItem=menuItem->next;
+menuItem->enabled=0;
+recordSetByte9(gLeague,13,1);
+result.obj->f=0xc8;
+result.obj->g=0xc8;
+result.obj->h=0xc8;
+recordSetByte9(gLeague,12,1);
+if(qualifiedCount==4){recordSetByte9(gLeague,12,0);
+result.obj=selectGetEntry(0);
+result.obj->f=0x50;
+result.obj->g=0x50;
+result.obj->h=0x50;
+result.ret=13;
  gLeague->items[gLeague->count].value=13;
-}else {res.ret=12;
+}else {result.ret=12;
  gLeague->items[gLeague->count].value=12;
 }
 }
- if(!gSelectState->flag){func_80057D5C(15,16,2,5);
+ if(!gSelectState->flag){selectAddLine(15,16,2,5);
 gSelectState->flag=1;
- } idx=gSelectState->cur;
-if((u8)idx<4&&rec[(s8)idx*0x28]<0x5b)gSelectState->prev=idx;
-else {gSelectState->cur=first_open;
-gSelectState->prev=first_open;
+ }
+ slotIdx=gSelectState->cur;
+if((u8)slotIdx<4&&recBase[(s8)slotIdx*0x28]<0x5b)gSelectState->prev=slotIdx;
+else {gSelectState->cur=firstOpen;
+gSelectState->prev=firstOpen;
 };
-return res.ret;
+return result.ret;
 
 }
-

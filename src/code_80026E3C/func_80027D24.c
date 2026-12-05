@@ -1,19 +1,21 @@
 #include "common.h"
 
-extern char D_800AE850[];
-extern char D_800C02AE[];
+extern char gOrderState[];
+extern char stream_state[];
 
-s32 func_80027D24(u32 arg0, u32 arg1) {
-    u8 var_a0;
-    u8 temp_v1;
+/* Moves the state byte `cur` 30/128 of the way toward `target`, then caps it
+ * at the limit stored in gOrderState. Results below 2 snap to 0. */
+s32 stepStateTowardTarget(u32 cur, u32 target) {
+    u8 newState;
+    u8 maxState;
 
-    var_a0 = arg0 + (((arg1 - arg0) * 0x1E) >> 7);
-    if (var_a0 < 2) {
+    newState = cur + (((target - cur) * 0x1E) >> 7);
+    if (newState < 2) {
         return 0;
     }
-    temp_v1 = D_800AE850[0x18B4 + *(u16 *) (*(char **) (D_800C02AE + 0x32F2) + 0x16)];
-    if (temp_v1 < var_a0) {
-        var_a0 = temp_v1;
+    maxState = gOrderState[0x18B4 + *(u16 *) (*(char **) (stream_state + 0x32F2) + 0x16)];
+    if (maxState < newState) {
+        newState = maxState;
     }
-    return var_a0;
+    return newState;
 }

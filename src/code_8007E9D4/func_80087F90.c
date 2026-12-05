@@ -14,7 +14,7 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_80087F90(void *arg0, s32 arg1) {
-    M2C_FIELD(arg0, s8 *, 0xCA) = 0;
-    return arg1;
+/* Callback helper: clears the byte flag at obj+0xCA and returns value unchanged. */ /* Clears the byte flag at offset 0xCA of obj and returns value unchanged. */ s32 objClearDoneFlagPassthrough(void *obj, s32 result) {
+    M2C_FIELD(obj, s8 *, 0xCA) = 0;
+    return result;
 }

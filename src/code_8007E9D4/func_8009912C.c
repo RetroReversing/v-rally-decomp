@@ -1,14 +1,14 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
-extern char gGameState[], gOrderState[], digits_lower[], digits_upper[], char_class_tbl[], exp_char, null_str[];
+#include "common.h"
+
+extern char gGameState[], gOrderState[], digits_lower[], digits_upper[], char_class_tbl[], gExpChar, null_str[];
 int str_len(char *);
 void *memcpy(void *,void *,int);
 int print_flush_buffer(int);
 char *format_uint_reverse(u32,int);
-char *func_800988C8(u64,int);
-char *func_80098E88(double,int,int *,int *);
+char *formatU64Digits(u64,int);
+char *formatDigitsToBuffer(double,int,int *,int *);
 char *ecvt_digits(double,int,int *,int *);
-char *func_80098F34(double,int,char *);
+char *formatFloatG(double,int,char *);
 void strCpy(char *,char *);
 extern int fmt_buf_left; extern char *fmt_buf_pos, *gDigitChars; extern char fmt_alt_form;
 #define CNT fmt_buf_left
@@ -21,7 +21,7 @@ extern int fmt_buf_left; extern char *fmt_buf_pos, *gDigitChars; extern char fmt
 #else
 #define ARG(t,n) (*(t *)((args=(char *)(((u32)args+(n)-1)&-(n))+(n))-(n)))
 #endif
-/* printf core: parses flags, width, precision and length, then conversions (%d %i %u %x %X %o %c %s %f %e %g %n %p), writing each character through PUT into the output buffer; returns the character count. */ int func_8009912C(int ctx, const char *fmt, char *args) {
+/* printf core: parses flags, width, precision and length, then conversions (%d %i %u %x %X %o %c %s %f %e %g %n %p), writing each character through PUT into the output buffer; returns the character count. */ int format_vargs(int ctx, const char *fmt, char *args) {
  char c; int out_len;
  char *out_str;
  int prec, flags, frac_prec, width, prefix, count=0;
@@ -63,7 +63,7 @@ char *digits, *out;
   case 'c': out_str=gOrderState+0x86A0; *out_str=ARG(int,4); out_len=1; goto emit;
   case 's': out_str=ARG(char *,4); if (!out_str) out_str=null_str; out_len=str_len(out_str); if(prec!=0 && prec<out_len) out_len=prec; goto emit;
   case 'f':
-   fval=ARG(double,8); digits=func_80098E88(fval,frac_prec,&dec_pos,&is_neg); if(is_neg) flags|=0x100;
+   fval=ARG(double,8); digits=formatDigitsToBuffer(fval,frac_prec,&dec_pos,&is_neg); if(is_neg) flags|=0x100;
    out_str=gOrderState+0x86A1; out=out_str;
    if (dec_pos==0x7fffffff) strCpy(out_str,digits);
    else if(dec_pos<=0) {
@@ -89,11 +89,11 @@ char *digits, *out;
    fval=ARG(double,8);
  exponential:
    { char *s=ecvt_digits(fval,frac_prec,&exp_pos,&exp_neg); out_str=gOrderState+0x86A1; if(exp_neg) flags|=0x100;
-     if(exp_pos==0x7fffffff) strCpy(out_str,s); else { exp_char=c; func_80098A1C((u8 *)s,frac_prec,exp_pos-1,(s8 *)out_str); exp_char='e'; }
+     if(exp_pos==0x7fffffff) strCpy(out_str,s); else { gExpChar=c; formatFloatExp((u8 *)s,frac_prec,exp_pos-1,(s8 *)out_str); gExpChar='e'; }
    } out_len=str_len(out_str); prec=0; is_float=1; goto pad;
   case 'g': case 'G':
    gval=ARG(double,8); if(gval<0.0) { flags|=0x100; gval=-gval; }
-   exp_char=c-2; out_str=func_80098F34(gval,frac_prec,gOrderState+0x86A1); exp_char='e';
+   gExpChar=c-2; out_str=formatFloatG(gval,frac_prec,gOrderState+0x86A1); gExpChar='e';
    out_len=str_len(out_str); prec=0; is_float=1; goto pad;
   case 'n': *ARG(int *,4)=count; continue;
   case 'p': flags=0; prec=8; DIG=digits_upper; radix=16; goto integer;
@@ -104,7 +104,7 @@ char *digits, *out;
   }
  integer:
   if(prec) flags&=~4;
-  if(flags&0x20) { val64=ARG(u64,8); if(is_signed) if((s64)val64<0) { val64=-val64; flags|=0x100; } out_str=func_800988C8(val64,radix); }
+  if(flags&0x20) { val64=ARG(u64,8); if(is_signed) if((s64)val64<0) { val64=-val64; flags|=0x100; } out_str=formatU64Digits(val64,radix); }
   else { val32=ARG(u32,4); if(flags&0x40) { if(is_signed) val32=(s16)val32; else val32=(u16)val32; }
    if(is_signed) if((s32)val32<0) { val32=-val32; flags|=0x100; } out_str=format_uint_reverse(val32,radix);
   }

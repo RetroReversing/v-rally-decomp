@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u32 w0; u32 w1; } Gfx;
 typedef struct { u32 dirty : 1; u32 pad : 5; u32 tt : 2; u32 rest : 24; } RSFlags;
 typedef struct
@@ -72,7 +72,7 @@ u32 osVirtualToPhysical(void *);
   gDPLoadSync(pkt); \
   gDPLoadTLUTCmd(pkt, 7, count); \
   gDPPipeSync(pkt); }
-/* Points the render state's display list at the texture's image and palette, emitting texture-load commands only when they changed since the last call. */ s32 func_80009164(RenderState *state, Texture *tex, u8 pal_index)
+/* Points the render state's display list at the texture's image and palette, emitting texture-load commands only when they changed since the last call. */ s32 gfx_set_texture(RenderState *state, Texture *tex, u8 pal_index)
 {
   RenderState *arg0 = state;
   u32 f;
@@ -125,4 +125,3 @@ u32 osVirtualToPhysical(void *);
   }
   return 0;
 }
-

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 void mat3x3MulQ12();
 s32 cos_q12();
 s32 sin_q12();
@@ -7,7 +7,7 @@ s32 sin_q12();
 /* Builds a 3x3 rotation matrix (Q12 fixed point) from three s16 Euler angles in angles[0..2].
  * The matrix is rot_y(angles[1]) * rot_x(angles[0]) * rot_z(angles[2]); it is written to out.
  * cos_q12 returns the cosine and sin_q12 the sine of an s16 angle, both in Q12. */
-s16 *func_8002DE00(s16 *angles, s16 *out)
+s16 *mat3_from_euler_angles(s16 *angles, s16 *out)
 {
   s16 rot_y[16];
   s16 rot_x[16];
@@ -64,4 +64,3 @@ s16 *func_8002DE00(s16 *angles, s16 *out)
   mat3x3MulQ12(rot_yx, rot_z, dst);
   return dst;
 }
-

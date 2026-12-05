@@ -1,39 +1,50 @@
 #include "common.h"
 
-u32 func_80080EA0(u8 *arg0)
+/* Largest free block size in a heap. If the block at ptr-9 is flagged, walks the free list
+ * starting at the header and returns the biggest free payload; otherwise returns the room
+ * left in the block itself, after its 0x34-byte overhead. */
+u32 heapMaxFreeSize(u8 *ptr)
 {
-  int new_var;
+  int end;
   u32 max;
-  u32 temp;
-  u8 *p;
+  u32 size;
+  u8 *cur;
   u8 *node;
-  node = arg0;
-  arg0 = arg0 - 0x14;
+  node = ptr;
+  ptr = ptr - 0x14;
   if (node[-9] != 0)
   {
-    p = arg0 + 0x14;
+    cur = ptr + 0x14;
     max = 0;
-    if (p != NULL)
+    if (cur != NULL)
     {
       do
       {
-        if (p[0xA] == 0)
+        if (cur[0xA] == 0)
         {
-          new_var = (*((u32 *) p)) - 0x14;
-          temp = new_var - ((u32) p);
-          if (max < temp)
+#ifdef PORT
+          size = *(u8 **) cur - 0x14 - cur;
+#else
+          end = (*((u32 *) cur)) - 0x14;
+          size = end - ((u32) cur);
+#endif
+          if (max < size)
           {
-            max = temp;
+            max = size;
           }
         }
-        p = *((u8 **) p);
+        cur = *((u8 **) cur);
       }
-      while (p != NULL);
+      while (cur != NULL);
     }
   }
   else
   {
-    max = ((*((u32 *) (node - 0x14))) - ((u32) arg0)) - 0x34;
+#ifdef PORT
+    max = (*(u8 **) (node - 0x14) - ptr) - 0x34;
+#else
+    max = ((*((u32 *) (node - 0x14))) - ((u32) ptr)) - 0x34;
+#endif
   }
   return max;
 }

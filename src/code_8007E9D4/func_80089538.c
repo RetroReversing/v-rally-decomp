@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_80089538(void *arg0) {
-    M2C_FIELD(arg0, s8 *, 0xD1) = 0;
-    M2C_FIELD(arg0, s32 *, 0x8C) = (s32) M2C_FIELD(arg0, s32 *, 0x3C);
-    M2C_FIELD(arg0, s8 *, 0xD2) = (s8) (M2C_FIELD(arg0, u8 *, 0xB5) & 0x40);
+/* Resets the per-object state: clears the flag at +0xD1, copies +0x3C into +0x8C, and keeps bit 6 of +0xB5 in +0xD2. */ void obj_reset_flags(void *obj) {
+    M2C_FIELD(obj, s8 *, 0xD1) = 0;
+    M2C_FIELD(obj, s32 *, 0x8C) = (s32) M2C_FIELD(obj, s32 *, 0x3C);
+    M2C_FIELD(obj, s8 *, 0xD2) = (s8) (M2C_FIELD(obj, u8 *, 0xB5) & 0x40);
 }

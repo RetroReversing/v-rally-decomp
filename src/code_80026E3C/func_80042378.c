@@ -1,47 +1,57 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-extern char D_800AE850[];
-extern char D_800C02AE[];
-s32 func_8004240C();
-s32 func_80042378(s32 arg0, s32 arg1, s32 arg2, s32 arg3)
+extern char gOrderState[];
+extern char stream_state[];
+s32 findObjectById();
+
+/* Links the two objects for slot (slot - 1) * 2 and (slot - 1) * 2 + 2 to the list node
+ * that matches list_index. The node is searched for only when the stream state reports
+ * entries (entry_count != 0). */
+s32 stream_link_slot_entries(s32 slot, s32 list_index, s32 unused, s32 first_index)
 {
-  char pad[8];
-  s32 *var_s1;
-  s32 *var_v1;
-  s32 temp_s0;
-  s32 temp_v0;
-  s32 flag;
-  s32 temp_a0;
-  s32 temp_a3;
-  s32 cont;
-  u8 temp_v0_2;
-  var_s1 = NULL;
-  temp_v0_2 = ((u8 *) *(void **) (D_800C02AE + 0x32F2))[0xF];
-  var_v1 = *(s32 **) (*(void **) (D_800AE850 + 0x73F0));
-  flag = temp_v0_2 != 0;
-  if (temp_v0_2)
-  {
-    temp_a3 = 1;
-    arg1 &= 0xFF;
-    do
-    {
-      if (temp_a3 == arg1)
-      {
-        var_s1 = var_v1;
-      }
-      var_v1 = *(s32 **) ((char *) var_v1 + 4);
-      cont = (u32) var_s1 < 1;
-      cont = flag & (u8)cont;
+    char pad[8];
+    s32 *found;
+    s32 *node;
+    s32 key_a;
+    s32 obj_a;
+    s32 has_entries;
+    s32 key_b;
+    s32 index;
+    s32 keep_going;
+    u8 entry_count;
+
+    found = NULL;
+    entry_count = ((u8 *) *(void **) (stream_state + 0x32F2))[0xF];
+    node = *(s32 **) (*(void **) (gOrderState + 0x73F0));
+    has_entries = entry_count != 0;
+    if (entry_count) {
+        index = 1;
+        list_index &= 0xFF;
+        do {
+            if (index == list_index) {
+                found = node;
+            }
+            node = *(s32 **) ((char *) node + 4);
+#ifdef PORT
+            keep_going = (uintptr_t) found < 1;
+#else
+            keep_going = (u32) found < 1;
+#endif
+            keep_going = has_entries & (u8) keep_going;
+        } while (keep_going);
+        first_index = index;
     }
-    while (cont);
-    arg3 = temp_a3;
-  }
-  temp_s0 = (arg0 - 1) * 2;
-  temp_v0 = func_8004240C(temp_s0 | 1, arg1, flag, arg3);
-  temp_a0 = temp_s0 + 2;
-  temp_s0 = temp_v0;
-  temp_v0 = func_8004240C(temp_a0);
-  *(s32 **) ((char *) temp_s0 + 0x24) = var_s1;
-  *(s32 **) ((char *) temp_v0 + 0x24) = var_s1;
-  return 1;
+    key_a = (slot - 1) * 2;
+    obj_a = findObjectById(key_a | 1, list_index, has_entries, first_index);
+    key_b = key_a + 2;
+    key_a = obj_a;
+    obj_a = findObjectById(key_b);
+#ifdef PORT
+    *(s32 **) ((char *) (uintptr_t) key_a + 0x24) = found;
+    *(s32 **) ((char *) (uintptr_t) obj_a + 0x24) = found;
+#else
+    *(s32 **) ((char *) key_a + 0x24) = found;
+    *(s32 **) ((char *) obj_a + 0x24) = found;
+#endif
+    return 1;
 }

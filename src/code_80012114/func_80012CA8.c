@@ -1,11 +1,11 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { s32 x, y, z; } Vec3i;
-extern int D_800AFA6C;
+extern int gFrameCounter;
 extern unsigned char D_800C7FA0;
 extern unsigned short D_800C8202;
 extern unsigned char D_800C8200;
-extern unsigned char D_800C81FC;
+extern unsigned char gLeaderFlag;
 extern unsigned short D_800C8240;
 void *find_named_node();
 s32 streamSetCurrent();
@@ -25,7 +25,7 @@ extern void *gRecords;
  * index has changed, updates the camera position from the car's track node,
  * refreshes the node cache (D_8009BAA0/D_8009BAF0 ring), and copies the
  * target into the camera block. */
-void func_80012CA8(char *car)
+void camera_follow_car(char *car)
 {
   Vec3i vec;
   s32 pad[1];
@@ -37,7 +37,7 @@ void func_80012CA8(char *car)
   char *temp_a1_2;
   char *var_s2;
   char *var_s3;
-  if (D_800AFA6C != (((u16 *) D_800A1814)[*((u16 *) (((char *) gRecords) + 0x22))] - 1))
+  if (gFrameCounter != (((u16 *) D_800A1814)[*((u16 *) (((char *) gRecords) + 0x22))] - 1))
   {
     *((s32 *) (CAM + 0x130)) = 0;
     *((f32 *) (CAM + 0x134)) = 100.0f;
@@ -82,7 +82,7 @@ void func_80012CA8(char *car)
           while (0);
         }
       }
-      if (D_800C81FC == 0)
+      if (gLeaderFlag == 0)
       {
         D_800C8202 = (u16) (D_800C8202 - 1);
       }
@@ -117,4 +117,3 @@ void func_80012CA8(char *car)
     streamSetCurrent(CAM);
   }
 }
-

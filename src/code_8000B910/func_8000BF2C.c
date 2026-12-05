@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* A rectangle entry: position, size and 10 bytes of unused data. */
 typedef struct {
     s16 x;
@@ -41,7 +41,7 @@ extern u8 *memcpy(u8 *, u8 *, s32);
 /* Builds a RectSet from a rectangle list: copies the entries, converts each entry's x and y
  * with bswap16, and fills the quad corners of every entry whose x is not -128
  * (the 'no rectangle' marker). Scales start at 1.0. */
-RectSet *func_8000BF2C(RectList *src)
+RectSet *rectSetCreate(RectList *src)
 {
     RectSet *set;
     RectItem *item;
@@ -83,4 +83,3 @@ RectSet *func_8000BF2C(RectList *src)
     }
     return set;
 }
-

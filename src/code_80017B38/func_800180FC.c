@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern s32 g_pos_bias;
 typedef struct 
 {
@@ -51,22 +51,22 @@ typedef struct
   char pad[0x10];
   u16 cur;
 } Info;
-void func_80017FA4(Seg *);
-void func_80028740(Seg *);
-void func_800307C8(Seg *);
-void func_80030A0C(Seg *);
+void trackClearCellBits(Seg *);
+void setupTrackGridRing(Seg *);
+void buildMeshVertices(Seg *);
+void buildRoadStats(Seg *);
 void car_update_list(Seg *);
 s32 poolAlloc(s32, s32);
 void memset(s32, s32, s32);
-void add_pos_bias_words(void *, s32);
+void addPosBiasWords(void *, s32);
 extern Seg *volatile gMirrorListHead;
 extern void (*D_8009C234[])(void *);
-extern f32 vtx_scale[];
+extern f32 gVtxScale[];
 extern u8 gGameState[];
 extern char gOrderState[];
 extern s32 D_800C3510;
 extern Info *g_rec_val;
-/* Fixes up the track's segment table after load: resolves segment links to pointers, applies the position bias to vertex and command pointers, scales the vertex data, and picks the start segment. */ Track *func_800180FC(Track *track)
+/* Fixes up the track's segment table after load: resolves segment links to pointers, applies the position bias to vertex and command pointers, scales the vertex data, and picks the start segment. */ Track *track_segments_setup(Track *track)
 {
   char *c;
   Seg *segs;
@@ -81,7 +81,7 @@ extern Info *g_rec_val;
   {
     return track;
   }
-  add_pos_bias_words(track, 1);
+  addPosBiasWords(track, 1);
   segs = track->segs;
   gGameState[0x6C01] = 1;
   t = track;
@@ -223,7 +223,7 @@ segs[i].s64 = segs + ((s32) segs[i].s64);
   }
   for (i = 0; i < t->n; i++)
   {
-    func_80017FA4(&segs[i]);
+    trackClearCellBits(&segs[i]);
   }
 
   for (i = 0; i < t->n; i++)
@@ -232,7 +232,7 @@ segs[i].s64 = segs + ((s32) segs[i].s64);
     if (q->cmds)
     {
       c = q->cmds += g_pos_bias;
-      add_pos_bias_words(c, q->count50);
+      addPosBiasWords(c, q->count50);
       c = q->cmds;
       if (c)
       {
@@ -262,36 +262,35 @@ segs[i].s64 = segs + ((s32) segs[i].s64);
     q->x1 += 400;
     q->y1 += 400;
     q->x3 += 400;
-    q->x0 = q->x0 * vtx_scale[0];
-    q->y0 = q->y0 * vtx_scale[1];
-    q->x2 = q->x2 * vtx_scale[2];
-    q->x1 = q->x1 * vtx_scale[0];
-    q->y1 = q->y1 * vtx_scale[1];
-    q->x3 = q->x3 * vtx_scale[2];
-    q->b24 = q->b24 * vtx_scale[0];
-    q->b28 = q->b28 * vtx_scale[1];
-    q->b2C = q->b2C * vtx_scale[2];
+    q->x0 = q->x0 * gVtxScale[0];
+    q->y0 = q->y0 * gVtxScale[1];
+    q->x2 = q->x2 * gVtxScale[2];
+    q->x1 = q->x1 * gVtxScale[0];
+    q->y1 = q->y1 * gVtxScale[1];
+    q->x3 = q->x3 * gVtxScale[2];
+    q->b24 = q->b24 * gVtxScale[0];
+    q->b28 = q->b28 * gVtxScale[1];
+    q->b2C = q->b2C * gVtxScale[2];
     n = q->h * q->w;
     {
       s16 *v = q->verts;
       for (j = 0; j < n; j++)
       {
-        v[(j * 3) + 0] = v[(j * 3) + 0] * vtx_scale[0];
-        v[(j * 3) + 1] = v[(j * 3) + 1] * vtx_scale[1];
-        v[(j * 3) + 2] = v[(j * 3) + 2] * vtx_scale[2];
+        v[(j * 3) + 0] = v[(j * 3) + 0] * gVtxScale[0];
+        v[(j * 3) + 1] = v[(j * 3) + 1] * gVtxScale[1];
+        v[(j * 3) + 2] = v[(j * 3) + 2] * gVtxScale[2];
       }
 
     }
   }
 
-  func_80028740(gMirrorListHead);
+  setupTrackGridRing(gMirrorListHead);
   for (i = 0; i < t->n; i++)
   {
-    func_800307C8(&segs[i]);
+    buildMeshVertices(&segs[i]);
   }
 
-  func_80030A0C(gMirrorListHead);
+  buildRoadStats(gMirrorListHead);
   car_update_list(gMirrorListHead);
   return track;
 }
-

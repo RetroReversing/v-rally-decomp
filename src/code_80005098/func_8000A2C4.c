@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #ifdef PORT
 typedef struct { uintptr_t w0; uintptr_t w1; } Gfx;
 #else
@@ -24,7 +24,7 @@ extern s32 D_8009B5D0;
 /* Builds the RDP display list for one viewport: sets the framebuffer, the
  * scissor and the tile state, then submits it with gfx_set_dl. When expand
  * is set the scissor is widened by 8 and the frame position is not reset. */
-void func_8000A2C4(Viewport *vp, s32 posX, s32 posY, u8 expand)
+void viewport_build_dl(Viewport *vp, s32 posX, s32 posY, u8 expand)
 {
   Frame *q;
   s32 dlIndex;
@@ -74,4 +74,3 @@ void func_8000A2C4(Viewport *vp, s32 posX, s32 posY, u8 expand)
   GFX_PUT(dl++, 0xE3000A01, 0);
   gfx_set_dl(dlIndex, dl);
 }
-

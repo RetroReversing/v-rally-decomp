@@ -1,12 +1,14 @@
 #include "common.h"
 
-extern int D_800ADF98;
-extern int D_800ADF90[];
+extern int gOrderSlot;
+extern int sOrderRecordOffset[];
 
-int func_80009E54(void) {
-    int i = D_800ADF98;
-    int *p = &D_800ADF90[i];
-    int old = *p;
-    *p = old + 0x60;
-    return old;
+/* Returns the current offset for the active order slot and advances it by 0x60 (one record). */
+/* Returns the current record offset for the active order slot and advances it by one 0x60-byte record. */ int allocOrderRecordOffset(void)
+{
+    int slotIndex = gOrderSlot;
+    int *offsetPtr = &sOrderRecordOffset[slotIndex];
+    int offset = *offsetPtr;
+    *offsetPtr = offset + 0x60;
+    return offset;
 }

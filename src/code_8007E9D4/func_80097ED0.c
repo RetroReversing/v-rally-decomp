@@ -1,4 +1,6 @@
 #include "common.h"
 
-void func_80097E30(int a, int b, int c);
-void func_80097ED0(int arg0, int arg1, int arg2) { func_80097E30(arg0, arg2, arg1); }
+void memset(void *dst, s32 value, s32 size);
+
+/* Fill size bytes at dst with the low byte of value. */
+void bufFill(void *dst, s32 size, s32 value) { memset(dst, value, size); }

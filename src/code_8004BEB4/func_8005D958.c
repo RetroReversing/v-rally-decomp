@@ -1,6 +1,5 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,9 +13,10 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern M2C_UNK D_800AE850;
+extern M2C_UNK gOrderState;
 
-s32 func_8005D958(void) {
-    M2C_FIELD(&D_800AE850, s8 *, 0x11F9) = 1;
+/* Sets the flag byte at offset 0x11F9 of gOrderState to 1 and returns 0. */
+s32 orderSetFlag11F9(void) {
+    M2C_FIELD(&gOrderState, s8 *, 0x11F9) = 1;
     return 0;
 }

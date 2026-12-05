@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct SpriteRec
 {
   u8 pad00[4];
@@ -23,42 +23,42 @@ typedef struct SpriteCtx
   void *dl;
 } SpriteCtx;
 
-s32 dl_reserve_vertices();
+s32 dlReserveVertices();
 s32 gfx_set_quad_pos();
 
-/* Emits one textured sprite quad: sizes it from the object's scale, loads its
- * texture tile into the display list, writes the four corner vertices, then
- * adds the two triangle words. Returns the tile index. */
-s32 func_800199DC(void *ctx_arg, void *obj_arg, void *rec_arg)
+/* Emits one textured sprite quad: half-sizes it from the scale's width/depth and
+ * the sprite's scale, reserves four vertices, writes the corners with
+ * gfx_set_quad_pos, then appends the two triangle words to the display list.
+ * Returns the vertex tile index. */
+s32 drawSpriteQuad(void *ctx_arg, void *scale_arg, void *sprite_arg)
 {
   SpriteCtx *ctx = ctx_arg;
-  SpriteScale *obj = obj_arg;
-  SpriteRec *rec = rec_arg;
-  SpriteRec *rec_copy;
-  f32 size[3];
+  SpriteScale *scale = scale_arg;
+  SpriteRec *sprite = sprite_arg;
+  SpriteRec *sprite_copy;
+  f32 halfSize[3];
   s32 tile;
-  s16 z_lo;
+  s16 zMin;
   void *dl;
   s32 slot;
-  s32 slot_hi;
-  s32 tile_flags;
+  s32 slotShifted;
+  s32 vertexCount;
 
-  size[0] = ((obj->width) * ((f32) (rec->scale))) * 0.5f;
-  tile_flags = 4;
-  size[2] = ((obj->depth) * ((f32) (rec->scale))) * 0.5f;
-  size[1] = (f32) (rec->height);
-  tile = dl_reserve_vertices(ctx, tile_flags);
+  halfSize[0] = ((scale->width) * ((f32) (sprite->scale))) * 0.5f;
+  vertexCount = 4;
+  halfSize[2] = ((scale->depth) * ((f32) (sprite->scale))) * 0.5f;
+  halfSize[1] = (f32) (sprite->height);
+  tile = dlReserveVertices(ctx, vertexCount);
   tile = tile & 0xffff;
-  obj_arg = obj_arg;
-  rec_copy = rec;
-  z_lo = (s16) ((s32) (((f32) (rec->z)) - size[2]));
-  gfx_set_quad_pos(ctx, tile, (s16) ((s32) (((f32) (rec->x)) - size[0])), rec->y, (s32) z_lo, (s32) ((s16) ((s32) (((f32) (rec->x)) - size[0]))), (s32) ((s16) (((u16) (rec->y)) - (rec->height))), (s32) ((s16) ((s32) (((f32) (rec->z)) - size[2]))), (s32) ((s16) ((s32) (((f32) (rec->x)) + size[0]))), (s32) ((s16) (((u16) (rec->y)) - (rec->height))), (s32) ((s16) ((s32) (((f32) (rec->z)) + size[2]))), (s32) ((s16) ((s32) (((f32) (rec->x)) + size[0]))), rec->y, (s32) ((s16) ((s32) (((f32) (rec_copy->z)) + size[2]))));
+  scale_arg = scale_arg;
+  sprite_copy = sprite;
+  zMin = (s16) ((s32) (((f32) (sprite->z)) - halfSize[2]));
+  gfx_set_quad_pos(ctx, tile, (s16) ((s32) (((f32) (sprite->x)) - halfSize[0])), sprite->y, (s32) zMin, (s32) ((s16) ((s32) (((f32) (sprite->x)) - halfSize[0]))), (s32) ((s16) (((u16) (sprite->y)) - (sprite->height))), (s32) ((s16) ((s32) (((f32) (sprite->z)) - halfSize[2]))), (s32) ((s16) ((s32) (((f32) (sprite->x)) + halfSize[0]))), (s32) ((s16) (((u16) (sprite->y)) - (sprite->height))), (s32) ((s16) ((s32) (((f32) (sprite->z)) + halfSize[2]))), (s32) ((s16) ((s32) (((f32) (sprite->x)) + halfSize[0]))), sprite->y, (s32) ((s16) ((s32) (((f32) (sprite_copy->z)) + halfSize[2]))));
   dl = ctx->dl;
   slot = tile & 31;
-  slot_hi = slot << 17;
+  slotShifted = slot << 17;
   ctx->dl = dl + 8;
-  *((s32 *) dl) = ((slot_hi | ((slot + 1) << 9)) | ((u8)((slot + 2) * 2))) | 0x07000000;
-  *((s32 *) (((char *) dl) + 4)) = (slot_hi | (((u8)((slot + 2) * 2)) << 8)) | ((slot + 3) * 2);
+  *((s32 *) dl) = ((slotShifted | ((slot + 1) << 9)) | ((u8)((slot + 2) * 2))) | 0x07000000;
+  *((s32 *) (((char *) dl) + 4)) = (slotShifted | (((u8)((slot + 2) * 2)) << 8)) | ((slot + 3) * 2);
   return tile;
 }
-

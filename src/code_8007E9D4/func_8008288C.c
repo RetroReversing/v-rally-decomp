@@ -1,34 +1,45 @@
 #include "common.h"
 
-extern u8 D_800C02AE[];
-extern u8 D_800AE850[];
-void func_8008288C(s32 arg0) {
+extern u8 stream_state[];
+extern u8 gOrderState[];
+void stream_locate_header(void);
+void stream_select_entry(s32 index);
+void stream_load_entry(s32 index);
+s32 stream_store_entry_fields(void);
+void stream_build_path_tree(void);
+void *poolAlloc(s32, s32);
+
+/* Builds the stream entry table. Reads the entry count from stream_state, allocates
+ * count 8-byte entries from `pool`, and fills each one in turn. Then it loads each
+ * entry's header and adds it to the path tree. */
+void stream_build_entry_table(s32 pool) {
     s32 pad[2];
-    s32 temp_s0;
-    s32 var_s0;
-    s32 var_s2;
-    u16 var_s1;
-    func_800849BC();
-    var_s1 = *(u16 *)((s8 *)&D_800C02AE + 0x30DE);
-    temp_s0 = var_s1 & 0xFFFF;
-    *(s32 *)((s8 *)&D_800AE850 + 0x8AE0) = func_8007EAA0(arg0, temp_s0 * 8);
-    var_s2 = arg0 - arg0;
-    if (temp_s0 != 0) {
-        var_s1 -= 1;
+    s32 count;
+    s32 i;
+    s32 j;
+    u16 remaining;
+
+    stream_locate_header();
+    remaining = *(u16 *)((s8 *)&stream_state + 0x30DE);
+    count = remaining & 0xFFFF;
+    *(void **)((s8 *)&gOrderState + 0x8AE0) = poolAlloc(pool, count * 8);
+    i = pool - pool;
+    if (count != 0) {
+        remaining -= 1;
         do {
-            func_800849EC(var_s2);
-            var_s2 += 1;
-            func_80081C00();
-            if (!(var_s1 & 0xFFFF)) break;
-            var_s1 -= 1;
+            stream_select_entry(i);
+            i += 1;
+            stream_store_entry_fields();
+            if (!(remaining & 0xFFFF)) break;
+            remaining -= 1;
         } while (1);
     }
-    var_s0 = 0;
-    if (var_s2 > 0) {
+    j = 0;
+    if (i > 0) {
         do {
-            func_80084A3C(var_s0);
-            var_s0 += 1;
-            func_8008276C();
-        } while (var_s0 < var_s2);
+            stream_load_entry(j);
+            j += 1;
+            stream_build_path_tree();
+        } while (j < i);
     }
 }

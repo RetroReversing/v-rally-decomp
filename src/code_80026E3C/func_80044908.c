@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   u32 a;
@@ -74,7 +74,7 @@ typedef struct
 } CarList;
 typedef struct Cursor { s16 marker; u16 position; } Cursor;
 extern Cursor D_800ADFDC;
-extern s32 D_800ADFE8;
+extern s32 gLastCheckpoint;
 extern CarList *gCarList;
 extern u8 *gRecords;
 
@@ -84,15 +84,15 @@ extern u8 *gRecords;
  * many other cars are ahead on track position (lap, then track segment, then
  * the projection onto the segment direction), sets the gap to the car in
  * front, and on a checkpoint change stores the split time. */
-void func_80044908(Car *car)
+/* Updates one car's race standing: checkpoint/lap counting, track position among rivals, gap to the car ahead, and split times at checkpoint changes. */ /* Updates one car's race standing: checkpoint/lap counting, track position among rivals, gap to the car ahead, and split times at checkpoint changes. */ /* Updates one car's race standing: checkpoint/lap counting, track position among rivals, gap to the car ahead, and split times at checkpoint changes. */ void updateCarRaceStanding(Car *car)
 {
-  s32 va[4];
-  s32 vb[4];
-  s32 vc[4];
+  s32 vecA[4];
+  s32 vecB[4];
+  s32 vecC[4];
   LapInfo *lap;
-  u32 oldCp;
+  u32 prevCheckpoint;
   u32 cp;
-  s32 pos;
+  s32 rank;
   u32 sum;
   Track *trk;
   Split *e;
@@ -104,37 +104,37 @@ void func_80044908(Car *car)
   s32 *tp;
   lap = car->lap;
   sum = 0;
-  oldCp = lap->checkpoint;
-  pos = D_800ADFDC.position;
-  cp = oldCp;
+  prevCheckpoint = lap->checkpoint;
+  rank = D_800ADFDC.position;
+  cp = prevCheckpoint;
   if ((*((u16 *) (gRecords + 0x1E))) == 0)
   {
     if (((*car->p48) < 4) && (!(car->flags & 0x100)))
     {
       trk = car->ref->track;
       lap->checkpoint = trk->checkpoint;
-      if (oldCp != trk->checkpoint)
+      if (prevCheckpoint != trk->checkpoint)
       {
         e = trk->splits;
         if (!(car->flags & 0x20))
         {
-          pos = *car->p48;
+          rank = *car->p48;
           sum = car->race->total;
-          e[pos].a = sum;
-          e[pos].b = car->lap->laps;
-          car->race->gap = e[4].a - e[pos].a;
+          e[rank].a = sum;
+          e[rank].b = car->lap->laps;
+          car->race->gap = e[4].a - e[rank].a;
         }
       }
     }
     return;
   }
   trk = car->ref->track;
-  if ((cp == 0) && (trk->checkpoint == D_800ADFE8))
+  if ((cp == 0) && (trk->checkpoint == gLastCheckpoint))
   {
     lap->count--;
   }
   else
-    if ((cp == D_800ADFE8) && (trk->checkpoint == 0))
+    if ((cp == gLastCheckpoint) && (trk->checkpoint == 0))
   {
     car->lap->count++;
   }
@@ -161,7 +161,7 @@ void func_80044908(Car *car)
       {
         if (olaps < laps)
         {
-          pos--;
+          rank--;
         }
         else
           if (laps == olaps)
@@ -170,27 +170,27 @@ void func_80044908(Car *car)
           u32 oseg = other->progress->seg;
           if ((oseg < seg) && (trk == otrk))
           {
-            pos--;
+            rank--;
           }
           else
             if (seg == oseg)
           {
 #define seg_idx i
             u16 n;
-            va[0] = car->body->x - trk->x;
-            va[2] = car->body->z - trk->z;
-            vb[0] = other->body->x - trk->x;
-            vb[2] = other->body->z - trk->z;
+            vecA[0] = car->body->x - trk->x;
+            vecA[2] = car->body->z - trk->z;
+            vecB[0] = other->body->x - trk->x;
+            vecB[2] = other->body->z - trk->z;
             n = trk->n;
             seg = (seg * n) + (n >> 1);
             seg_idx = seg;
-            vc[0] = trk->verts[(seg_idx + n) * 3] - trk->verts[seg_idx * 3];
-            vc[2] = trk->verts[((seg_idx + n) * 3) + 2] - trk->verts[(seg_idx * 3) + 2];
-            va[0] = vb[0] - va[0];
-            va[2] = vb[2] - va[2];
-            if (((vc[0] * va[0]) + (vc[2] * va[2])) <= 0)
+            vecC[0] = trk->verts[(seg_idx + n) * 3] - trk->verts[seg_idx * 3];
+            vecC[2] = trk->verts[((seg_idx + n) * 3) + 2] - trk->verts[(seg_idx * 3) + 2];
+            vecA[0] = vecB[0] - vecA[0];
+            vecA[2] = vecB[2] - vecA[2];
+            if (((vecC[0] * vecA[0]) + (vecC[2] * vecA[2])) <= 0)
             {
-              pos--;
+              rank--;
             }
           }
         }
@@ -198,8 +198,8 @@ void func_80044908(Car *car)
     }
   }
 
-  car->race->position = pos;
-  if (pos == 1)
+  car->race->position = rank;
+  if (rank == 1)
   {
     car->race->gap = 0;
   }
@@ -232,10 +232,10 @@ void func_80044908(Car *car)
       }
     }
   }
-  if (oldCp != trk->checkpoint)
+  if (prevCheckpoint != trk->checkpoint)
   {
     e = trk->splits;
-    pos--;
+    rank--;
     if (!(car->flags & 0x20))
     {
       tp = car->race->times;
@@ -245,11 +245,11 @@ void func_80044908(Car *car)
       }
 
       sum += car->race->total;
-      e[pos].a = sum;
-      e[pos].b = car->lap->laps;
-      if (pos != 0)
+      e[rank].a = sum;
+      e[rank].b = car->lap->laps;
+      if (rank != 0)
       {
-        if ((e[0].b == e[pos].b) && (e[0].a != 0))
+        if ((e[0].b == e[rank].b) && (e[0].a != 0))
         {
           if (e[0].a < sum)
           {
@@ -257,12 +257,11 @@ void func_80044908(Car *car)
           }
         }
         else
-          if (e[pos - 1].b > e[pos].b)
+          if (e[rank - 1].b > e[rank].b)
         {
-          car->race->gap = (e[pos - 1].b - e[pos].b) + 3600000;
+          car->race->gap = (e[rank - 1].b - e[rank].b) + 3600000;
         }
       }
     }
   }
 }
-

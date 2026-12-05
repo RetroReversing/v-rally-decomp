@@ -1,21 +1,24 @@
 #include "common.h"
 
-extern f64 D_800A6D18;
+extern f64 gPosDeltaScale;
 
-void *func_80087CF4(void *arg0, u8 *arg1)
+/* Reads one signed byte from `cursor`, scales it by gPosDeltaScale, and updates the
+ * object's position at +0x2C from the change since the last delta (kept at +0x88).
+ * Returns the cursor advanced past the byte. */
+/* Reads one signed byte from the stream at cursor, scales it by gPosDeltaScale, and moves obj's position (+0x2C) by the change since the last delta (kept at +0x88). Returns the cursor advanced past the byte. */ void *posStreamReadDelta(void *obj, u8 *cursor)
 {
-    s32 var_v1;
-    f32 temp_fv0;
-    f32 temp_fv1;
+    s32 delta8;
+    f32 newDelta;
+    f32 newPos;
 
-    var_v1 = *arg1;
-    arg1++;
-    if (var_v1 & 0x80) {
-        var_v1 |= ~0xFF;
+    delta8 = *cursor;
+    cursor++;
+    if (delta8 & 0x80) {
+        delta8 |= ~0xFF;
     }
-    temp_fv0 = (f32)((f64)(f32)var_v1 * D_800A6D18);
-    temp_fv1 = (*(f32 *)((char *)arg0 + 0x2C) - *(f32 *)((char *)arg0 + 0x88)) + temp_fv0;
-    *(f32 *)((char *)arg0 + 0x88) = temp_fv0;
-    *(f32 *)((char *)arg0 + 0x2C) = temp_fv1;
-    return arg1;
+    newDelta = (f32)((f64)(f32)delta8 * gPosDeltaScale);
+    newPos = (*(f32 *)((char *)obj + 0x2C) - *(f32 *)((char *)obj + 0x88)) + newDelta;
+    *(f32 *)((char *)obj + 0x88) = newDelta;
+    *(f32 *)((char *)obj + 0x2C) = newPos;
+    return cursor;
 }

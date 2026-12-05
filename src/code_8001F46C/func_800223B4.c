@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* Entry in a named list: next link, name pointer at +0xC, id at +0x10, two values after it. */
 typedef struct NamedEntry { struct NamedEntry *next; u8 pad04[8]; u8 *name; s32 id; s32 value; s32 value2; } NamedEntry;
 
@@ -10,7 +10,7 @@ s32 pool_alloc_cleared_node(void);
 /* Returns the id of the entry called name. Unless force_new is set, an existing entry with
  * that name is reused. Otherwise a new entry is allocated from the pool, given a fresh id, and
  * linked to name. */
-s32 func_800223B4(void **pool, s32 arg1, s32 arg2, u8 *name, s32 force_new) {
+s32 named_entry_find_or_add(void **pool, s32 arg1, s32 arg2, u8 *name, s32 force_new) {
     NamedEntry *entry;
     void *found;
 
@@ -27,4 +27,3 @@ s32 func_800223B4(void **pool, s32 arg1, s32 arg2, u8 *name, s32 force_new) {
     entry->name = name;
     return entry->id;
 }
-

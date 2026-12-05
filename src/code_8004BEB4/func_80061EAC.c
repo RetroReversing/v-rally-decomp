@@ -1,28 +1,42 @@
 #include "common.h"
 
-extern unsigned short D_800D0630;
-s32 func_80035438();
-extern s32 D_800A1468;
-extern char D_800C02AE[];
-void func_80061EAC(void)
+extern unsigned short gTexPackCount;
+s32 streamReleaseEntry();
+extern s32 gSelectState;
+
+/* Releases the stream block held by each texture pack slot and clears the slot. */
+void tex_packs_release(void)
 {
-  s32 temp_a0;
-  s32 temp_s1;
-  s32 var_s0;
-  var_s0 = 0;
-  if (D_800D0630 != 0)
+  s32 slot_off;
+  s32 block;
+  s32 i;
+
+  i = 0;
+  if (gTexPackCount != 0)
   {
     do
     {
-      temp_s1 = (var_s0 & 0xFF) * 4;
-      temp_a0 = *((s32 *) (((char *) (temp_s1 + D_800A1468)) + 0x194));
-      if ((*((s32 *) (((char *) (((var_s0 & 0xFF) * 4) + D_800A1468)) + 0x194))) != 0)
+      slot_off = (i & 0xFF) * 4;
+#ifdef PORT
+      block = *((s32 *) (((char *) ((uintptr_t) gSelectState + slot_off)) + 0x194));
+#else
+      block = *((s32 *) (((char *) (slot_off + gSelectState)) + 0x194));
+#endif
+#ifdef PORT
+      if ((*((s32 *) (((char *) ((uintptr_t) gSelectState + ((i & 0xFF) * 4))) + 0x194))) != 0)
+#else
+      if ((*((s32 *) (((char *) (((i & 0xFF) * 4) + gSelectState)) + 0x194))) != 0)
+#endif
       {
-        func_80035438(temp_a0);
+        streamReleaseEntry(block);
       }
-      *((s32 *) (((char *) (((var_s0 & 0xFF) * 4) + D_800A1468)) + 0x194)) = 0;
-      var_s0 += 1;
+#ifdef PORT
+      *((s32 *) (((char *) ((uintptr_t) gSelectState + ((i & 0xFF) * 4))) + 0x194)) = 0;
+#else
+      *((s32 *) (((char *) (((i & 0xFF) * 4) + gSelectState)) + 0x194)) = 0;
+#endif
+      i += 1;
     }
-    while (((u32) (var_s0 & 0xFF)) < ((u16) D_800D0630));
+    while (((u32) (i & 0xFF)) < ((u16) gTexPackCount));
   }
 }

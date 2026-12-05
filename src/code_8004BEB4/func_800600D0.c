@@ -1,46 +1,49 @@
 #include "common.h"
 
-s32 func_800592F4();
-s32 func_8006FA8C();
-extern char D_800C02AE[];
+s32 stream_refresh_car_flags();
+s32 slotSetSelected();
+extern char stream_state[];
 
-s32 func_800600D0(void) {
-    s32 s0;
-    s32 v1;
-    s32 t0;
-    s32 a2;
-    s32 a3;
-    u8 a0;
-    u8 *a1;
+/* Scans the car-select mask byte (sel[0x2F], bits 0..3) for the first clear bit.
+   The bit just below it is cleared; if all four are set, bit 3 is cleared.
+   Then refreshes the car flags and marks slot 0x1C as selected. */
+s32 stream_update_car_mask(void) {
+    s32 i;
+    s32 idx;
+    s32 one;
+    s32 last;
+    s32 clear_mask;
+    u8 mask;
+    u8 *sel;
 
-    s0 = 0;
-    t0 = 1;
-    a2 = 3;
-    a3 = -9;
+    i = 0;
+    one = 1;
+    last = 3;
+    clear_mask = -9;
 loop_1:
-    a1 = *(u8 **)(D_800C02AE + 0x32F2);
-    a0 = a1[0x2F];
-    v1 = s0 & 0xFF;
-    if (((a0 >> v1) & 1) != 0) {
+    sel = *(u8 **)(stream_state + 0x32F2);
+    mask = sel[0x2F];
+    idx = i & 0xFF;
+    if (((mask >> idx) & 1) != 0) {
         goto block_4;
     }
-    if (v1 == 0) {
+    if (idx == 0) {
         goto block_9;
     }
-    s0 -= 1;
-    a1[0x2F] = a0 & ~(t0 << s0);
+    i -= 1;
+    sel[0x2F] = mask & ~(one << i);
     goto block_9;
 block_4:
-    if (v1 == a2) {
-        a1[0x2F] = a0 & a3;
+    if (idx == last) {
+        sel[0x2F] = mask & clear_mask;
         goto block_9;
     }
-    s0 += 1;
-    if ((u32) (s0 & 0xFF) < 4U) {
+    i += 1;
+    if ((u32) (i & 0xFF) < 4U) {
         goto loop_1;
     }
 block_9:
-    func_8006FA8C(a0, a1, a2, a3);
-    func_800592F4(0x1C, s0 & 0xFF);
+    stream_refresh_car_flags(mask, sel, last, clear_mask);
+    slotSetSelected(0x1C, i & 0xFF);
     return 0;
 }

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u8 pad0[0x14];
     u16 count;
@@ -12,13 +12,13 @@ typedef struct {
 } St;
 extern u8 D_800C352C[];
 extern St *gRecords;
-extern Obj *gSlotTableB;
-void select_set_active_sub(s32, u16);
+extern Obj *gRoomTable;
+void selectSetActiveSub(s32, u16);
 
 /* Moves the current record's option to the next bit (wrapping) whose flag is set in
  * D_800C352C for its id, giving up after one full pass. If one is found, stores it as
- * cur and calls select_set_active_sub with it. Returns 0. */
-s32 func_80063D9C(s32 owner)
+ * cur and calls selectSetActiveSub with it. Returns 0. */
+s32 record_cycle_next_option(s32 owner)
 {
     St *rec;
     s8 chosen = -1;
@@ -27,7 +27,7 @@ s32 func_80063D9C(s32 owner)
     s32 bitMask;
     u16 optId;
     s32 offset;
-    Obj *slotTable = gSlotTableB;
+    Obj *slotTable = gRoomTable;
 
     bitIdx = ((u8 *)gRecords)[0x23];
     attempts = 0;
@@ -51,13 +51,12 @@ s32 func_80063D9C(s32 owner)
                 break;
             }
             attempts++;
-            slotTable = gSlotTableB;
+            slotTable = gRoomTable;
         } while (attempts < slotTable[optId].count - 1);
     }
     if (chosen != -1) {
         gRecords->cur = chosen;
-        select_set_active_sub(owner, chosen);
+        selectSetActiveSub(owner, chosen);
     }
     return 0;
 }
-

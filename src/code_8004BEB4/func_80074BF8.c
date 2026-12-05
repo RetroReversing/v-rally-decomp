@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u32 D_800C7F9C[];
 extern char gResultsTable[];
 extern s32 gSelectStepHandle;
@@ -9,15 +9,15 @@ void *gfx_get_dl();
 void gfx_set_dl();
 void gfx_round_vtx_pos();
 volatile unsigned long long gfx_set_quad_pos();
-int func_80006B4C();
+int dlDrawFlatQuad();
 void gfx_set_quad_colors_shared_alpha();
-void font_set_color(void *, s32, s32, s32, u8);
+void fontSetColor(void *, s32, s32, s32, u8);
 void font_draw_text();
-s32 font_text_width(void *, void *, u8, f32, u8);
-void func_80052E94();
-char *pool_get_item();
-void func_80073108();
-void func_80073320();
+s32 fontTextWidth(void *, void *, u8, f32, u8);
+void formatRaceTime();
+char *poolGetItem();
+void drawEntryQuad();
+void drawPanelBackground();
 void draw_panel_quad();
 int format_to_buffer(void *, void *, ...);
 extern char D_800A1798[];
@@ -47,7 +47,7 @@ static inline static static int inline_fn2(s16 arg0, u8 arg1)
   return arg0 + arg1;
 }
 
-/* Draws the results panel: title bar, the seven result rows with times and names, and the footer reward strings. */ void func_80074BF8(void *panel_ctx, void *gfx)
+/* Draws the results panel: title bar, the seven result rows with times and names, and the footer reward strings. */ void render_results_panel(void *panel_ctx, void *gfx)
 {
   s32 * score_ptr;
   s32 pool_w; s32 left_w; s32 spare_w;
@@ -94,14 +94,14 @@ static inline static static int inline_fn2(s16 arg0, u8 arg1)
   *((u32 *) dl) = 0xDE000000;
   *((void **) (((char *) dl) + 4)) = &D_800A1798;
   gfx_set_dl(gfx, dl + 8);
-  quad_vtx = func_80006B4C(gfx, 0) & 0xFFFF;
+  quad_vtx = dlDrawFlatQuad(gfx, 0) & 0xFFFF;
   gfx_set_quad_pos(gfx, quad_vtx, 0, 0, 0, 0x140, 0, 0, 0x140, 0xF0, 0, 0, 0xF0, 0);
   gfx_set_quad_colors_shared_alpha(gfx, quad_vtx, 0x1E, 0x32, 0x94, 0x1E, 0x32, 0x94, 0x1E, 0x32, 0x94, 0x1E, 0x32, 0x94, 0xAA);
   gfx_round_vtx_pos(gfx);
   format_to_buffer(&line_buf, &D_800A5DC8);
   font_slot = panel_ctx + 0x40;
   header_text = gResultsTable;
-  title_w = font_text_width((void *)(font_slot), (void *)(&line_buf), (u8)(1), (f32)(1.0f), (u8)(1));
+  title_w = fontTextWidth((void *)(font_slot), (void *)(&line_buf), (u8)(1), (f32)(1.0f), (u8)(1));
   row_y = 0x4B;
   value_text = value_buf;
   title_x = 0xA0 - (((u32) (title_w & 0xFFFF)) >> 1);
@@ -121,41 +121,41 @@ static inline static static int inline_fn2(s16 arg0, u8 arg1)
   value_text = (char *) (((u32) value_text) ^ ((u32) panel_ctx));
   value_text = (char *) (((u32) value_text) ^ ((u32) panel_ctx));
 #endif
-  label_w = font_text_width((void *)(font_slot), (void *)(header_text), (u8)(1), (f32)(1.0f), (u8)(1));
+  label_w = fontTextWidth((void *)(font_slot), (void *)(header_text), (u8)(1), (f32)(1.0f), (u8)(1));
   sep_w = 5;
-  pool_w = font_text_width((void *)(font_slot), (void *)(pool_get_item(gSelectStepHandle, 0xD0)), (u8)(1), (f32)(1.0f), (u8)(1));
+  pool_w = fontTextWidth((void *)(font_slot), (void *)(poolGetItem(gSelectStepHandle, 0xD0)), (u8)(1), (f32)(1.0f), (u8)(1));
   left_w = D_800A17EA + label_w;
   cur = (left_w + pool_w);
   draw_panel_quad(gfx, (title_x - 7) & 0xFFFF, 0x3A, (title_w + 0xD) & 0xFFFF, 0x11);
-  font_set_color((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+  fontSetColor((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
   half_w = ((u32) (cur & 0xFFFF)) >> 1;
   half_w16 = half_w & 0xFFFF;
   font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, 0xA0 - half_w16, 0x3C, header_text, 1);
-  func_80073108(gfx, (s16) (font_text_width((void *)(font_slot), (void *)(header_text), (u8)(1), (f32)(1.0f), (u8)(1)) - (half_w - 0xA0)), 0x3B, *((s32 *)score_ptr), (s32) (*((u8 *) (stream_state + 0x7CF4))));
-  font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, (font_text_width((void *)(font_slot), (void *)(header_text), (u8)(1), (f32)(1.0f), (u8)(1)) + (0xA0 - half_w16)) + D_800A17EA, 0x3C, pool_get_item(gSelectStepHandle, 0xD0), 1);
-  font_set_color((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+  drawEntryQuad(gfx, (s16) (fontTextWidth((void *)(font_slot), (void *)(header_text), (u8)(1), (f32)(1.0f), (u8)(1)) - (half_w - 0xA0)), 0x3B, *((s32 *)score_ptr), (s32) (*((u8 *) (stream_state + 0x7CF4))));
+  font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, (fontTextWidth((void *)(font_slot), (void *)(header_text), (u8)(1), (f32)(1.0f), (u8)(1)) + (0xA0 - half_w16)) + D_800A17EA, 0x3C, poolGetItem(gSelectStepHandle, 0xD0), 1);
+  fontSetColor((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
   do
   {
     row16 = row & 0xFFFF;
     row_fmt = &D_800A5DF0;
     if (row16 == 6)
     {
-      pool_w1 = font_text_width((void *)(panel_ctx + 0x40), (void *)(pool_get_item(gSelectStepHandle, 0xD1)), (u8)(1), (f32)(1.0f), (u8)(1));
+      pool_w1 = fontTextWidth((void *)(panel_ctx + 0x40), (void *)(poolGetItem(gSelectStepHandle, 0xD1)), (u8)(1), (f32)(1.0f), (u8)(1));
       pool_half = ((u32) (pool_w1 & 0xFFFF)) >> 1;
       draw_panel_quad(gfx, (0x97 - pool_half) & 0xFFFF, 0xBC, (pool_w1 + 0xF) & 0xFFFF, 0x11);
-      font_set_color((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+      fontSetColor((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
       row_y = 0xCD;
-      font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, 0xA0 - pool_half, 0xBE, pool_get_item(gSelectStepHandle, 0xD1), 1);
-      font_set_color((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+      font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, 0xA0 - pool_half, 0xBE, poolGetItem(gSelectStepHandle, 0xD1), 1);
+      fontSetColor((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
       spare_v0 = row16 * 2;
     }
     entry_off = row16 * 24;
     if (((*((u32 *) ((stream_state + 0x7CE6) + entry_off))) == (*((s32 *) (stream_state + 0x7D76)))) & (row16 != 6))
     {
-      font_set_color((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x10), (u8)(0xFF));
+      fontSetColor((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x10), (u8)(0xFF));
     }
-    func_80052E94(*((u32 *) ((stream_state + 0x7CE6) + entry_off)), &name_a);
-    func_80052E94(*((u32 *) ((stream_state + 0x7CEA) + entry_off)), &name_b);
+    formatRaceTime(*((u32 *) ((stream_state + 0x7CE6) + entry_off)), &name_a);
+    formatRaceTime(*((u32 *) ((stream_state + 0x7CEA) + entry_off)), &name_b);
     if ((*((u16 *) ((*((char **) (stream_state + 0x32F2))) + 0x50))) != 0)
     {
       time_raw = *((u32 *) ((stream_state + 0x7CEE) + entry_off));
@@ -234,27 +234,26 @@ static inline static static int inline_fn2(s16 arg0, u8 arg1)
 
     if ((*((u32 *) inline_fn(0x7CE6, row_idx))) != 0)
     {
-      font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, 0xA0 - (((u32) (font_text_width((void *)(panel_ctx + 0x40), (void *)(&line_buf), (u8)(1), (f32)(1.0f), (u8)(1)) & 0xFFFF)) >> 1), (s16) row_y, &line_buf, 1);
+      font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, 0xA0 - (((u32) (fontTextWidth((void *)(panel_ctx + 0x40), (void *)(&line_buf), (u8)(1), (f32)(1.0f), (u8)(1)) & 0xFFFF)) >> 1), (s16) row_y, &line_buf, 1);
     }
-    font_set_color((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+    fontSetColor((void *)(*((void **) (((char *) panel_ctx) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
     row += 1;
     row_y += 0xF;
   }
   while (((u32) (row & 0xFFFF)) < 7U);
   font_ref = panel_ctx + 0x40;
-  footer_w1 = font_text_width((void *)(font_ref), (void *)(pool_get_item(gSelectStepHandle, 0xD3)), (u8)(1), (f32)(1.0f), (u8)(1));
-  footer_w = (((panel_gap + footer_w1) + (panel_gap + sep_w)) + font_text_width((void *)(font_ref), (void *)(pool_get_item(gSelectStepHandle, 0xD7)), (u8)(1), (f32)(1.0f), (u8)(1))) + 0x10;
+  footer_w1 = fontTextWidth((void *)(font_ref), (void *)(poolGetItem(gSelectStepHandle, 0xD3)), (u8)(1), (f32)(1.0f), (u8)(1));
+  footer_w = (((panel_gap + footer_w1) + (panel_gap + sep_w)) + fontTextWidth((void *)(font_ref), (void *)(poolGetItem(gSelectStepHandle, 0xD7)), (u8)(1), (f32)(1.0f), (u8)(1))) + 0x10;
   {
     u16 cursor_x = 0x140 - footer_w;
     s32 *reward_ptr = &D_800D0664;
-    func_80073320(gfx, cursor_x & 0xFFFF, 0xDC, footer_w & 0xFFFF, 0x11);
-    func_80073108(gfx, (s16) cursor_x, 0xDC, *reward_ptr, 2);
+    drawPanelBackground(gfx, cursor_x & 0xFFFF, 0xDC, footer_w & 0xFFFF, 0x11);
+    drawEntryQuad(gfx, (s16) cursor_x, 0xDC, *reward_ptr, 2);
     cursor_x += panel_gap;
-    font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, (s16) cursor_x, 0xDE, pool_get_item(gSelectStepHandle, 0xD3), 1);
-    cursor_x += font_text_width((void *)(font_ref), (void *)(pool_get_item(gSelectStepHandle, 0xD3)), (u8)(1), (f32)(1.0f), (u8)(1));
-    func_80073108(gfx, (s16) cursor_x, 0xDC, *reward_ptr, 0);
+    font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, (s16) cursor_x, 0xDE, poolGetItem(gSelectStepHandle, 0xD3), 1);
+    cursor_x += fontTextWidth((void *)(font_ref), (void *)(poolGetItem(gSelectStepHandle, 0xD3)), (u8)(1), (f32)(1.0f), (u8)(1));
+    drawEntryQuad(gfx, (s16) cursor_x, 0xDC, *reward_ptr, 0);
     cursor_x += panel_gap;
-    font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, (s16) cursor_x, 0xDE, pool_get_item(gSelectStepHandle, 0xD7), 1);
+    font_draw_text(*((s32 *) (((char *) panel_ctx) + 0x40)), gfx, (s16) cursor_x, 0xDE, poolGetItem(gSelectStepHandle, 0xD7), 1);
   }
 }
-

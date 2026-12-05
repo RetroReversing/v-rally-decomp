@@ -1,34 +1,37 @@
 #include "common.h"
 
-extern int D_800B0BCC;
-s32 func_800520D4();
-s32 func_80098400();
-extern char D_800A5010[];
-extern char D_800A5018[];
-extern char D_800AE850[];
-void func_800522B0(s32 arg0)
+extern int gTextLines;
+s32 order_table_swap();
+s32 strncmp();
+extern char gTagBrd[];
+extern char gTagCtr[];
+extern char gOrderState[];
+
+/* For each of the `count` text lines (0x14 bytes apart, from gTextLines) whose 4-byte tag is gTagBrd or
+ * gTagCtr, moves it to the front of the order table with order_table_swap. */
+void orderTaggedTextLinesFirst(s32 count)
 {
   char pad[8];
   s32 temp_a1;
-  s32 var_s0;
-  s32 var_s1;
-  s32 var_s2;
-  var_s2 = 0;
-  var_s0 = 0;
-  if (arg0 > 0)
+  s32 lineIdx;
+  s32 lineOff;
+  s32 taggedCount;
+  taggedCount = 0;
+  lineIdx = 0;
+  if (count > 0)
   {
-    var_s1 = 0;
+    lineOff = 0;
     do
     {
-      if ((func_80098400(D_800B0BCC + var_s1, &D_800A5010, 4) == 0) || (func_80098400(D_800B0BCC + var_s1, &D_800A5018, 4) == 0))
+      if ((strncmp(gTextLines + lineOff, &gTagBrd, 4) == 0) || (strncmp(gTextLines + lineOff, &gTagCtr, 4) == 0))
       {
-        temp_a1 = var_s2 & 0xFFFF;
-        var_s2 += 1;
- do { func_800520D4(var_s0 & 0xFFFF, temp_a1); } while (0);
+        temp_a1 = taggedCount & 0xFFFF;
+        taggedCount += 1;
+ do { order_table_swap(lineIdx & 0xFFFF, temp_a1); } while (0);
       }
-      var_s0 += 1;
-      var_s1 += 0x14;
+      lineIdx += 1;
+      lineOff += 0x14;
     }
-    while (var_s0 < arg0);
+    while (lineIdx < count);
   }
 }

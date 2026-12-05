@@ -1,26 +1,28 @@
 #include "common.h"
 
-extern char D_800C02AE[];
+extern char stream_state[];
 
-void func_8005A00C(s32 arg0)
+/* Walks the entry list at stream_state->0x5A7A->+0x10 and clears flag bit 0x2 (at +0xC)
+ * on the entry at index slot. Stops at the first match. */
+void select_clear_entry_flag2(s32 slot)
 {
-    s32 a1;
-    void *v0;
-    char *v1;
+    s32 index;
+    void *head;
+    char *entry;
 
-    v0 = *(void **)(D_800C02AE + 0x5A7A);
-    v0 = *(void **)((char *)v0 + 0x10);
-    v1 = *(char **)v0;
-    a1 = 0;
-    if (v1 != NULL) {
-        arg0 = arg0 & 0xFF;
+    head = *(void **)(stream_state + 0x5A7A);
+    head = *(void **)((char *)head + 0x10);
+    entry = *(char **)head;
+    index = 0;
+    if (entry != NULL) {
+        slot = slot & 0xFF;
         do {
-            if ((a1 & 0xFF) == arg0) {
-                *(s32 *)(v1 + 0xC) &= -3;
+            if ((index & 0xFF) == slot) {
+                *(s32 *)(entry + 0xC) &= -3;
                 return;
             }
-            v1 = *(char **)(v1 + 4);
-            a1++;
-        } while (v1 != NULL);
+            entry = *(char **)(entry + 4);
+            index++;
+        } while (entry != NULL);
     }
 }

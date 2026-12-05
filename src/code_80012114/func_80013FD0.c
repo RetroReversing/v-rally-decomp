@@ -1,41 +1,44 @@
 #include "common.h"
 
-extern s32 D_800B727C;
-extern void *D_800B681C;
-extern void *D_800C7304;
-extern char D_800B5C80[];
-extern s32 (*D_8009BB24)();
+extern s32 gTimingRingIndex;
+extern void *gTimingRingActive;
+extern void *gTimingSampleState;
+extern char gTimingRing[];
+extern s32 (*gTimingHook)();
 u64 osGetTime();
-u64 func_8009A2B0();
-static inline int inline_fn(s32 arg0)
+u64 __udivdi3();
+static inline int nextSlotIndex(s32 index)
 {
-  return (arg0 + 1) & 3;
+  return (index + 1) & 3;
 }
 
-void func_80013FD0(void)
+/* Advances a four-entry ring of 0x118-byte records. Calls the hook at gTimingHook,
+ * makes the current slot the active one, clears the next slot's two header words,
+ * and stores the elapsed time (osGetTime scaled to 1/3000 units) in the active record. */
+/* Advances the four-entry timing ring, runs the timing hook, and stores the scaled elapsed time in the active record. */ void timingRingPush(void)
 {
-  char *base;
-  s32 idx;
+  char *ring;
+  s32 slotIdx;
   void *slot;
-  void *next;
-  void *cur;
-  u64 ret;
-  D_8009BB24();
-  base = D_800B5C80;
-  idx = D_800B727C;
-  slot = base + (idx * 0x118);
-  idx = inline_fn(idx);
-  D_800B681C = slot;
-  next = base + (idx * 0x118);
-  D_800B727C = idx;
-  D_800C7304 = next;
-  ((s32 *) next)[1] = 0;
-  ((s32 *) next)[0] = 0;
+  void *nextSlot;
+  void *curSlot;
+  u64 time64;
+  gTimingHook();
+  ring = gTimingRing;
+  slotIdx = gTimingRingIndex;
+  slot = ring + (slotIdx * 0x118);
+  slotIdx = nextSlotIndex(slotIdx);
+  gTimingRingActive = slot;
+  nextSlot = ring + (slotIdx * 0x118);
+  gTimingRingIndex = slotIdx;
+  gTimingSampleState = nextSlot;
+  ((s32 *) nextSlot)[1] = 0;
+  ((s32 *) nextSlot)[0] = 0;
   do
   {
-    ret = osGetTime(base);
+    time64 = osGetTime(ring);
   }
   while (0);
-  cur = D_800C7304;
-  *((u64 *) (((char *) cur) + 8)) = func_8009A2B0(ret << 6, (u64) 0xBB8);
+  curSlot = gTimingSampleState;
+  *((u64 *) (((char *) curSlot) + 8)) = __udivdi3(time64 << 6, (u64) 0xBB8);
 }

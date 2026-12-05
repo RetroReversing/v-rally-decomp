@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     s32 status;
     void *queue;
@@ -41,7 +41,7 @@ static __inline__ u16 sumcalc(u8 *ptr, int len)
  * the start page. On a read, a checksum mismatch falls back to the mirror copy and
  * then fails with 3 if that is also bad. The last bank and channel are cached so
  * a repeat read of the same block is served from the buffer. */
-s32 func_800964EC(OSPfsX *pfs, u8 *inode, u8 flag, u8 bank)
+s32 __osPfsRWInode(OSPfsX *pfs, u8 *inode, u8 flag, u8 bank)
 {
     int i;
     s32 ret;
@@ -97,4 +97,3 @@ s32 func_800964EC(OSPfsX *pfs, u8 *inode, u8 flag, u8 bank)
     D_800A3B30 = pfs->channel;
     return 0;
 }
-

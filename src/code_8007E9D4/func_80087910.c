@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_80087910(void *arg0) {
-    M2C_FIELD(arg0, s32 *, 0x34) = 0;
-    M2C_FIELD(arg0, s32 *, 0x30) = 0;
-    M2C_FIELD(arg0, s32 *, 0x70) = 0;
-    M2C_FIELD(arg0, s16 *, 0x9E) = 0;
-    M2C_FIELD(arg0, s32 *, 0x40) = 0;
+/* Clears a voice's timer, envelope and pitch-step fields and returns 0 (the new active flag) */ s32 voice_clear(void *voice) {
+    M2C_FIELD(voice, s32 *, 0x34) = 0;
+    M2C_FIELD(voice, s32 *, 0x30) = 0;
+    M2C_FIELD(voice, s32 *, 0x70) = 0;
+    M2C_FIELD(voice, s16 *, 0x9E) = 0;
+    M2C_FIELD(voice, s32 *, 0x40) = 0;
     return 0;
 }

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef void (*SpriteHook)(void *);
 typedef struct Cfg3E {
     u8 pad0[8];
@@ -21,21 +21,21 @@ typedef struct Game3E {
     u16 state;
 } Game3E;
 
-extern View3E *g_camera;
+extern View3E *gCamera;
 extern Game3E *gRecords;
 void add_label_sprites(void *, s32, s32, SpriteHook, u8 *, u16, u8 *);
-void func_8003B7BC(void *);
+void refreshHudTimerDigit(void *);
 
 /* Adds four grey label rows above the HUD anchor while the record screen is in
  * its idle state (mode 1, state 0). Each row is brighter than the one before. */
-void func_8003E4A8(void *sprite_list, u8 *tex_table)
+void add_gray_label_rows(void *sprite_list, u8 *tex_table)
 {
     u8 col[4];
     u32 row;
     s32 x;
     s32 y;
     s32 h;
-    Cfg3E *cfg = g_camera->cfg;
+    Cfg3E *cfg = gCamera->cfg;
 
     x = cfg->x + 0x14;
     y = cfg->y + 6;
@@ -69,8 +69,7 @@ void func_8003E4A8(void *sprite_list, u8 *tex_table)
                 col[3] = 0xFF;
                 break;
             }
-            add_label_sprites(sprite_list, x, y + h - (6 - row) * 10 + 2, func_8003B7BC, tex_table, row, col);
+            add_label_sprites(sprite_list, x, y + h - (6 - row) * 10 + 2, refreshHudTimerDigit, tex_table, row, col);
         }
     }
 }
-

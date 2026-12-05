@@ -1,25 +1,34 @@
 #include "common.h"
 
-extern s8 D_8009BBBC; extern void *D_800A1468; extern u8 D_800A16D4,D_800A16D5; extern s32 D_800C8374; extern char D_800C02AE[]; s32 func_8001B8CC(s32);
-void func_8006A25C(void) {
-s32 one=1; s32 arg; s32 st; s32 *p; s32 *q;
-*(s8 *)((char *)D_800A1468+0x2BD)=one;
-st=D_800A16D4;
-switch(st) {
-case 0:
-arg=*(s32 *)(D_800C02AE+0x80C6);
-D_8009BBBC=one;
-func_8001B8CC(arg);
-D_800A16D5=0;
+extern s8 D_8009BBBC; extern void *gSelectState; extern u8 gStreamPhase, gStreamReady; extern s32 D_800C8374; extern char stream_state[]; s32 stream_alloc_slots(s32);
+/* Per-frame stream state machine: runs the step for gStreamPhase and,
+ * in phase 3, clears the first control entry of the current stream. */
+void stream_state_update(void) {
+    s32 one = 1;
+    s32 bank;
+    s32 phase;
+    s32 *stream;
+    s32 *entry;
 
-break;
-case 1: case 2: break;
-case 3:
-if(D_800A16D5) {
-q=*(s32 **)(D_800C02AE+0x325A); p=q;
-p=*(s32 **)((char *)q+0x10)+(*(s16 *)((char *)q+2)*5);
-p[4]=0;
-}
-break;
-}
+    *(s8 *)((char *)gSelectState + 0x2BD) = one;
+    phase = gStreamPhase;
+    switch (phase) {
+    case 0:
+        bank = *(s32 *)(stream_state + 0x80C6);
+        D_8009BBBC = one;
+        stream_alloc_slots(bank);
+        gStreamReady = 0;
+        break;
+    case 1:
+    case 2:
+        break;
+    case 3:
+        if (gStreamReady) {
+            stream = *(s32 **)(stream_state + 0x325A);
+            entry = stream;
+            entry = *(s32 **)((char *)stream + 0x10) + (*(s16 *)((char *)stream + 2) * 5);
+            entry[4] = 0;
+        }
+        break;
+    }
 }

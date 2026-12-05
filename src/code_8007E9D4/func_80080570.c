@@ -1,29 +1,32 @@
 #include "common.h"
 
-void func_80098560(void *a, s32 b, s32 c);
+void copyString(void *a, s32 b, s32 c);
 
-void *func_80080570(void **arg0, s32 arg1) {
-    char key[8];
-    char *p;
-    char *node;
-    s32 k0;
-    s32 k1;
+/* Finds the list node whose 8-byte name key matches arg1's name. The key is copied
+ * into a zeroed 8-byte buffer first. Returns the node, or NULL if none matches. */
+/* Finds the list node whose 8-byte name key matches nameStr. The key is copied into a zeroed 8-byte buffer first. Returns the node, or NULL if none matches. */ void *findNodeByNameKey(void **nodeHead, s32 nameStr)
+{
+    char nameKey[8];
+    char *cursor;
+    char *cur;
+    s32 keyLo;
+    s32 keyHi;
 
-    p = key;
+    cursor = nameKey;
     do {
-        *p = 0;
-        p++;
-    } while (p < key + 8);
-    func_80098560(key, arg1, 8);
-    k0 = *(s32 *)key;
-    k1 = *(s32 *)(key + 4);
-    if (arg0 != NULL) {
-        node = *arg0;
-        while (node != NULL) {
-            if (k0 == *(s32 *)(node + 0xC) && k1 == *(s32 *)(node + 0x10)) {
-                return node;
+        *cursor = 0;
+        cursor++;
+    } while (cursor < nameKey + 8);
+    copyString(nameKey, nameStr, 8);
+    keyLo = *(s32 *)nameKey;
+    keyHi = *(s32 *)(nameKey + 4);
+    if (nodeHead != NULL) {
+        cur = *nodeHead;
+        while (cur != NULL) {
+            if (keyLo == *(s32 *)(cur + 0xC) && keyHi == *(s32 *)(cur + 0x10)) {
+                return cur;
             }
-            node = *(char **)(node + 4);
+            cur = *(char **)(cur + 4);
         }
     }
     return NULL;

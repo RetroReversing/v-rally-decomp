@@ -1,82 +1,86 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
-extern s32 D_8009CE8C;
-extern s32 D_8009CE90;
-extern s32 D_8009CE94;
+#include "common.h"
+
+typedef struct VRChannelState {
+    u8 pad00[16];
+    s32 volume;      /* +0x10 */
+    s32 pitch;       /* +0x14 */
+    s32 pan;         /* +0x18 */
+    u8 pad1C[0x14];
+    s32 unk30;       /* +0x30 */
+    u8 pad34[0x36];
+    s16 rate;        /* +0x6A, 0x1000 = unity */
+} VRChannelState;
+
+extern s32 gSlotSampleA;
+extern s32 gSlotSampleB;
+extern s32 gSlotSampleC;
 extern s32 D_8009CE98;
 extern s32 D_8009CE9C;
 extern s32 D_8009CEA0;
 extern char stream_state[];
-/* Fills in the state block obj from entry 'index' of the 0x4C-byte table (or from fixed defaults when table is NULL), then sets the per-mode volume globals from obj's mode field at +0xE. */
-#ifdef PORT
-void func_80011058(void *obj, char *table, s32 index)
-#else
-void func_80011058(void *obj, s32 table, s32 index)
-#endif
+
+/* Fills the channel state from entry `index` of the 0x4C-byte table (or from fixed defaults when
+ * table is NULL), then sets the per-mode gain globals from the mode block's mode field at +0xE. */
+void voiceLoadChannelState(VRChannelState *state, s32 table, s32 index)
 {
-  s32 value;
-  s32 v;
-  s32 idx;
-  char *temp;
-  idx = index & 0xFFFF;
-  do
-  {
-    if (table != 0)
+    s32 value;
+    s32 mode;
+    s32 pan;
+    char *temp;
+
+    do
     {
-#ifdef PORT
-      temp = table + ((index & 0xFFFF) * 0x4C);
-#else
-      temp = (char *) (((index & 0xFFFF) * 0x4C) + table);
-#endif
-      *((s32 *) (((char *) obj) + 0x10)) = *((s32 *) (temp + 0x90));
-      *((s32 *) (((char *) obj) + 0x14)) = *((s32 *) (temp + 0xDC));
-      v = *((s32 *) (temp + 0x128));
-      *((s16 *) (((char *) obj) + 0x6A)) = 0x1000;
-      *((s32 *) (((char *) obj) + 0x30)) = 2;
-      *((s32 *) (((char *) obj) + 0x18)) = v;
+        if (table != 0)
+        {
+            temp = (char *) (((index & 0xFFFF) * 0x4C) + table);
+            state->volume = *((s32 *) (temp + 0x90));
+            state->pitch = *((s32 *) (temp + 0xDC));
+            pan = *((s32 *) (temp + 0x128));
+            state->rate = 0x1000;
+            state->unk30 = 2;
+            state->pan = pan;
+        }
+        else
+        {
+            state->volume = 0x80;
+            state->pitch = 0x14;
+            state->pan = 5;
+            state->rate = 0x1000;
+            state->unk30 = 2;
+        }
+        state = *((VRChannelState **)(stream_state + 0x32F2));
     }
-    else
+    while (0);
+    mode = *((u16 *)(((char *)state) + 0xE));
+    switch (mode)
     {
-      *((s32 *) (((char *) obj) + 0x10)) = 0x80;
-      *((s32 *) (((char *) obj) + 0x14)) = 0x14;
-      *((s32 *) (((char *) obj) + 0x18)) = 5;
-      *((s16 *) (((char *) obj) + 0x6A)) = 0x1000;
-      *((s32 *) (((char *) obj) + 0x30)) = 2;
-    }
-    obj = *((void **) (stream_state + 0x32F2));
-  }
-  while (0);
-  v = *((u16 *) (((char *) obj) + 0xE));
-  switch (v)
-  {
     case 1:
-      value = -0x87;
-      D_8009CE90 = value;
-      D_8009CE8C = 0;
-      value = 0x2B;
-      break;
-    case 2:
-      if ((*((u16 *) (((char *) obj) + 0x12))) & 1)
-      {
-        value = -0x56;
-        D_8009CE9C = value;
-        D_8009CE90 = value;
-        value = 0x34;
-      }
-      else
-      {
         value = -0x87;
-        D_8009CE9C = value;
-        D_8009CE90 = value;
+        gSlotSampleB = value;
+        gSlotSampleA = 0;
         value = 0x2B;
-      }
-      D_8009CE98 = 0;
-      D_8009CE8C = 0;
-      D_8009CEA0 = value;
-      break;
+        break;
+    case 2:
+        if ((*((u16 *)(((char *)state) + 0x12))) & 1)
+        {
+            value = -0x56;
+            D_8009CE9C = value;
+            gSlotSampleB = value;
+            value = 0x34;
+        }
+        else
+        {
+            value = -0x87;
+            D_8009CE9C = value;
+            gSlotSampleB = value;
+            value = 0x2B;
+        }
+        D_8009CE98 = 0;
+        gSlotSampleA = 0;
+        D_8009CEA0 = value;
+        break;
     default: return;
-  }
+    }
 
-  D_8009CE94 = value;
+    gSlotSampleC = value;
 }
-

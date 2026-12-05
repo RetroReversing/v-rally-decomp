@@ -1,6 +1,7 @@
 #include "common.h"
 
-void func_8000E2F8(void *arg0)
+/* Fills the 0x48-byte block at arg0 with its default parameter words: rates 0x200/0x333/0x666 and levels 0x800300/0x400/0x5F0239 (fixed point). */
+/* Fills the 0x48-byte block at params with its default parameter words: rates 0x200/0x333/0x666 and levels 0x800300/0x400/0x5F0239 (fixed point). */ void envSetDefaultParams(void *params)
 {
   s32 var_a0;
   s32 var_a1;
@@ -8,7 +9,7 @@ void func_8000E2F8(void *arg0)
   void *var_v0;
   if (var_v0)
   {
-    var_v0 = arg0;
+    var_v0 = params;
     var_a0 = 0x800000;
     var_a0 = 0x800300;
     var_a1 = 0x5F0000;
@@ -29,7 +30,7 @@ void func_8000E2F8(void *arg0)
   }
   else
   {
-    var_v0 = arg0;
+    var_v0 = params;
     var_a0 = 0x800000;
     var_a0 = 0x800300;
     var_a1 = 0x5F0000;

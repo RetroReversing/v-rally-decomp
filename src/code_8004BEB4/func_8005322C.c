@@ -1,78 +1,78 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define H(p,o) (*(u16 *)((u8 *)(p)+(o)))
 #define M gRecords
 extern u8 gOrderState[];
 extern u8 stream_state[];
-extern u8 *gSlotTableB[];
-void func_800529F0(void);
+extern u8 *gRoomTable[];
+void addChampionshipPoints(void);
 void update_record_entries(void);
-void func_800783A8(void);
+void buildRaceResultsTable(void);
 extern u8 *gRecords;
-/* Advances the record counter at +0x22 and, when it reaches the entry's stored
-   target, marks the entry done, runs the refresh steps and resets the state. */
-void func_8005322C(void)
+/* Advances the record's frame counter at +0x22 and, when it reaches the entry's stored
+   target at +0x14, marks the entry done, runs the refresh steps and resets the state. */
+void advanceRaceRecordCounter(void)
 {
-  u8 *state;
-  u8 *flag_tbl;
+  u8 *rec;
+  u8 *doneFlags;
   u8 *entry;
-  u8 **slot_ptr;
-  u16 slot;
-  u8 *state2;
-  u8 *tbl2;
-  u8 *entry_copy;
-  u16 index;
-  u16 counter;
-  s32 off;
-  state = M;
-  counter = H(state, 0x22);
-  flag_tbl = gOrderState + 0x7db0;
-  slot = H(state, 0x1e);
-  slot_ptr = &gSlotTableB[slot];
-  index = H(state, 0x20);
-  counter++;
-  off = index * 2;
-  H(state, 0x22) = counter;
-  entry = (*slot_ptr) + (index * 0x2c4);
-  if (counter == H(entry, 0x14))
+  u8 **slotPtr;
+  u16 slotIdx;
+  u8 *rec2;
+  u8 *orderTbl;
+  u8 *entryCopy;
+  u16 entryIdx;
+  u16 frameCounter;
+  s32 flagOff;
+  rec = M;
+  frameCounter = H(rec, 0x22);
+  doneFlags = gOrderState + 0x7db0;
+  slotIdx = H(rec, 0x1e);
+  slotPtr = &gRoomTable[slotIdx];
+  entryIdx = H(rec, 0x20);
+  frameCounter++;
+  flagOff = entryIdx * 2;
+  H(rec, 0x22) = frameCounter;
+  entry = (*slotPtr) + (entryIdx * 0x2c4);
+  if (frameCounter == H(entry, 0x14))
   {
-    *((s16 *) ((flag_tbl + off) + 0x10)) = 1;
-    entry_copy = entry;
+    *((s16 *) ((doneFlags + flagOff) + 0x10)) = 1;
+    entryCopy = entry;
     H(entry, 0x10) |= 2;
-    func_800529F0();
+    addChampionshipPoints();
     update_record_entries();
-    func_800783A8();
-    state = M;
-    state2 = state;
+    buildRaceResultsTable();
+    rec = M;
+    rec2 = rec;
     stream_state[0x7f4f] = 5;
-    stream_state[0x7f51] = H(state2, 0xe);
-    stream_state[0x7f50] = H(state2, 0x20);
-    index = H(state2, 0x20);
-    H(state2, 0x1e) = 8;
+    stream_state[0x7f51] = H(rec2, 0xe);
+    stream_state[0x7f50] = H(rec2, 0x20);
+    entryIdx = H(rec2, 0x20);
+    H(rec2, 0x1e) = 8;
     do
     {
-      if (index < 8)
+      if (entryIdx < 8)
       {
-        H(state2, 0x22) = index;
+        H(rec2, 0x22) = entryIdx;
       }
       else
       {
-        switch (index)
+        switch (entryIdx)
         {
           case 8:
-            H(state2, 0x22) = 0;
+            H(rec2, 0x22) = 0;
             break;
 
           case 9:
-            H(state2, 0x22) = 3;
+            H(rec2, 0x22) = 3;
             break;
 
           case 10:
-            H(state2, 0x22) = 5;
+            H(rec2, 0x22) = 5;
             break;
 
           case 11:
-            H(state2, 0x22) = 6;
+            H(rec2, 0x22) = 6;
             break;
 
         }
@@ -80,10 +80,9 @@ void func_8005322C(void)
       }
     }
     while (0);
-    tbl2 = gOrderState + 0x8030;
-    state2 = tbl2;
-    *(s32 *)state2 = 6;
+    orderTbl = gOrderState + 0x8030;
+    rec2 = orderTbl;
+    *(s32 *)rec2 = 6;
     H(M, 0x20) = 0;
   }
 }
-

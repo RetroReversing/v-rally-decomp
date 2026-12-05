@@ -1,37 +1,32 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
+#ifdef PORT
+#define VTX_PTR(obj, off) ((s8 *)(*(s8 **)((s8 *)(obj) + 0x70)) + (off))
+#else
+#define VTX_PTR(obj, off) ((s8 *)((off) + *(s32 *)((s8 *)(obj) + 0x70)))
 #endif
 
-void func_800072F4(void *arg0, s32 arg1, s8 arg2, s8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13, u8 arg14) {
-    s32 temp_a1;
+/* Writes the colour bytes of the four vertices of quad `index` (16-byte Vtx entries, array at obj+0x70).
+ * Vertex 0 gets two signed and one unsigned colour byte; vertices 1-3 get three unsigned bytes.
+ * All four vertices share the alpha byte `alpha`. */
+void gfx_set_quad_colors_shared_alpha(void *obj, s32 index, s8 v0a, s8 v0b, u8 v0c, u8 v1a, u8 v1b, u8 v1c, u8 v2a, u8 v2b, u8 v2c, u8 v3a, u8 v3b, u8 v3c, u8 alpha) {
+    s32 off;
 
-    temp_a1 = (arg1 & 0xFFFF) * 0x10;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), s8 *, 0xC) = arg2;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), s8 *, 0xD) = arg3;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0xE) = arg4;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0xF) = arg14;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x1C) = arg5;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x1D) = arg6;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x1E) = arg7;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x1F) = arg14;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x2C) = arg8;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x2D) = arg9;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x2E) = arg10;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x2F) = arg14;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x3C) = arg11;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x3D) = arg12;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x3E) = arg13;
-    M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0x3F) = arg14;
+    off = (index & 0xFFFF) * 0x10;
+    *(s8 *)(VTX_PTR(obj, off) + 0xC) = v0a;
+    *(s8 *)(VTX_PTR(obj, off) + 0xD) = v0b;
+    *(u8 *)(VTX_PTR(obj, off) + 0xE) = v0c;
+    *(u8 *)(VTX_PTR(obj, off) + 0xF) = alpha;
+    *(u8 *)(VTX_PTR(obj, off) + 0x1C) = v1a;
+    *(u8 *)(VTX_PTR(obj, off) + 0x1D) = v1b;
+    *(u8 *)(VTX_PTR(obj, off) + 0x1E) = v1c;
+    *(u8 *)(VTX_PTR(obj, off) + 0x1F) = alpha;
+    *(u8 *)(VTX_PTR(obj, off) + 0x2C) = v2a;
+    *(u8 *)(VTX_PTR(obj, off) + 0x2D) = v2b;
+    *(u8 *)(VTX_PTR(obj, off) + 0x2E) = v2c;
+    *(u8 *)(VTX_PTR(obj, off) + 0x2F) = alpha;
+    *(u8 *)(VTX_PTR(obj, off) + 0x3C) = v3a;
+    *(u8 *)(VTX_PTR(obj, off) + 0x3D) = v3b;
+    *(u8 *)(VTX_PTR(obj, off) + 0x3E) = v3c;
+    *(u8 *)(VTX_PTR(obj, off) + 0x3F) = alpha;
 }

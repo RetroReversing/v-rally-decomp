@@ -1,16 +1,22 @@
 #include "common.h"
 
-extern u8 D_800C02AE[];
+extern u8 stream_state[];
 
-void func_8006E208(void)
+/* Fills the record table at stream_state+0x6E76 with the "no record" sentinel
+ * (0xFF bytes / 0xFFFF halfwords), except for three zeroed bytes. */
+void reset_time_records(void)
 {
   u8 *base;
   u8 i;
 
-  base = D_800C02AE + 0x6E76;
+  base = stream_state + 0x6E76;
   i = 0;
   do {
+#ifdef PORT
+    *(u8 *)(base + i + 1) = 0xFF;
+#else
     *(u8 *)((s32)base + i + 1) = 0xFF;
+#endif
     i++;
   } while (i < 0xE1);
   i = 0;
@@ -20,7 +26,11 @@ void func_8006E208(void)
   } while (i < 0xC);
   i = 0;
   do {
+#ifdef PORT
+    *(u8 *)(base + i + 0xFA) = 0xFF;
+#else
     *(u8 *)((s32)base + i + 0xFA) = 0xFF;
+#endif
     i++;
   } while (i < 0x51);
   i = 0;
@@ -30,7 +40,11 @@ void func_8006E208(void)
   } while (i < 6);
   i = 0;
   do {
+#ifdef PORT
+    *(u8 *)(base + i + 0x14B) = 0;
+#else
     *(u8 *)((s32)base + i + 0x14B) = 0;
+#endif
     i++;
   } while (i < 3);
   i = 0;

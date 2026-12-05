@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern void *gStreamSeekPos;
 extern s32 D_800B7320;
 extern s32 D_800B731C;
@@ -18,7 +18,7 @@ typedef struct VRTransferArgs
 extern VRTransferArgs D_800B0BA8;
 void dmaCopyChunks(s32, s32, u32, VRTransferArgs);
 void *order_table_search(void *, s32);
-s32 func_80081C30(void);
+s32 streamTransferByMode(void);
 s32 allocate_stream_entry(s32);
 typedef struct VRLoadState
 {
@@ -62,44 +62,44 @@ static inline static VRLoadState *getState(void *q)
 /* Looks up the entry for index, copies its timing/position fields into the load
  * state, queues the transfer for the entry's data, then starts the load with
  * flags. Returns the state's x60 field. */
-s32 func_8008188C(s32 index, s32 flags)
+s32 streamLoadEntry(s32 index, s32 flags)
 {
-  VREntry *e;
-  VRLoadState *s;
-  s32 *new_var;
-  e = (VREntry *)order_table_search(*((void **) 0x800B7308), index);
-  s = getState(e);
+  VREntry *entry;
+  VRLoadState *state;
+  s32 *valPtr;
+  entry = (VREntry *)order_table_search(*((void **) 0x800B7308), index);
+  state = getState(entry);
   do
   {
-    dmaCopyChunks((*((s32 *) 0x800B7300)) + e->x1C, D_800C3338[0].x0, 0x2000, D_800B0BA8);
-    s = getState(e);
-    s->x38 = e->x10;
-    s->x34 = e->x14;
-    s->x32 = e->x1A;
-    s->x30 = e->x18;
+    dmaCopyChunks((*((s32 *) 0x800B7300)) + entry->x1C, D_800C3338[0].x0, 0x2000, D_800B0BA8);
+    state = getState(entry);
+    state->x38 = entry->x10;
+    state->x34 = entry->x14;
+    state->x32 = entry->x1A;
+    state->x30 = entry->x18;
   }
   while (0);
   do
   {
-    s->x4 = e->x28;
-    s->x8 = e->x24;
+    state->x4 = entry->x28;
+    state->x8 = entry->x24;
   }
   while (0);
-  new_var = &e->x20;
+  valPtr = &entry->x20;
   do
   {
-    *((s32 *) 0x800B731C) = e->x14;
-    (*((s32 **) 0x800B7334))[0] = *new_var;
+    *((s32 *) 0x800B731C) = entry->x14;
+    (*((s32 **) 0x800B7334))[0] = *valPtr;
   }
   while (0);
   do
   {
-    ((s32 *) gStreamSeekPos)[1] = e->x14;
-    *((s32 *) 0x800B7320) = e->x10;
+    ((s32 *) gStreamSeekPos)[1] = entry->x14;
+    *((s32 *) 0x800B7320) = entry->x10;
   }
   while (0);
-  s->x1C = e->x1C;
+  state->x1C = entry->x1C;
   allocate_stream_entry(flags);
-  func_80081C30();
-  return s->x60;
+  streamTransferByMode();
+  return state->x60;
 }

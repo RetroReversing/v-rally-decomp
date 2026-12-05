@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
+/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2 -g3, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,16 +14,16 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_8003FFB4(s32, s32);                        /* extern */
-s32 func_8008E118(s32);                             /* extern */
-M2C_UNK func_80098370(s32, M2C_UNK *, s32);         /* extern */
+s32 dispatch_name_handler(s32, s32);                /* extern */
+s32 str_len(s32);                                   /* extern */
+M2C_UNK str_ncat(s32, M2C_UNK *, s32);              /* extern */
 extern M2C_UNK D_800A47BC;
-extern M2C_UNK D_800AE850;
+extern M2C_UNK gOrderState;
 
-void func_8001D1F8(s32 arg0) {
+void record_set_name_suffix(s32 arg0) {
     s32 temp_s0;
 
     temp_s0 = arg0 + 0x4C;
-    func_80098370(temp_s0, &D_800A47BC, func_8008E118(temp_s0));
-    M2C_FIELD(&D_800AE850, s32 *, 0x8A28) = func_8003FFB4(M2C_FIELD(&D_800AE850, s32 *, 0x252C), arg0);
+    str_ncat(temp_s0, &D_800A47BC, str_len(temp_s0));
+    M2C_FIELD(&gOrderState, s32 *, 0x8A28) = dispatch_name_handler(M2C_FIELD(&gOrderState, s32 *, 0x252C), arg0);
 }

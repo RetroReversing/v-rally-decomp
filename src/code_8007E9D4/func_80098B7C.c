@@ -1,7 +1,7 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern char gDigitBuf[];
-s32 func_80098998(s8 *arg0, s32 arg1, s32 arg2);
+s32 roundDigitString(s8 *arg0, s32 arg1, s32 arg2);
 f64 modf(f64 arg0, f64 *arg2);
 extern f64 D_800A3DB8;
 extern f64 D_800A3E00;
@@ -21,7 +21,7 @@ typedef union {
 /* Converts value to ndigit significant decimal digits in gDigitBuf (no
  * decimal point), setting *decpt to the decimal exponent and *sign to 1 for a
  * negative value. Handles zero, NaN and infinity. Returns gDigitBuf. */
-char *func_80098B7C(f64 value, s32 ndigit, s32 *decpt, s32 *sign) {
+char *ecvt_digits(f64 value, s32 ndigit, s32 *decpt, s32 *sign) {
     DBits bits;
     volatile f64 x;
     f64 ip;
@@ -106,8 +106,7 @@ again:
     if (ndigit >= 20) {
         *decpt = exp10 + 1;
     } else {
-        *decpt = func_80098998(gDigitBuf, exp10, ndigit) + 1;
+        *decpt = roundDigitString(gDigitBuf, exp10, ndigit) + 1;
     }
     return gDigitBuf;
 }
-

@@ -1,24 +1,25 @@
 #include "common.h"
 
-s32 func_8003AC30(s32, u8 *);
-extern u8 D_8009FE24[];
+s32 formatRecordTime(s32, u8 *);
+extern u8 gTimeText[];
 
-void func_8003B198(u8 *arg0, s32 arg1) {
-    s32 temp_a0;
+/* Updates a timer object from a record time: when the time is set, formats it into gTimeText and stores the digit at the current position, otherwise flags the timer as stopped. */
+void timer_update_from_time(u8 *timer, s32 time) {
+    s32 digit;
 
-    if (arg1 != 0) {
-        if (*(u16 *)(arg0 + 0x78) == 0) {
-            func_8003AC30(arg1, D_8009FE24);
-            temp_a0 = D_8009FE24[*(u16 *)(arg0 + 0x78)] - 0x30;
-            *(s32 *)(arg0 + 0x80) &= ~4;
-            *(s8 *)(arg0 + 0x94) = 0;
-            *(s16 *)(arg0 + 0x7A) = temp_a0;
+    if (time != 0) {
+        if (*(u16 *)(timer + 0x78) == 0) {
+            formatRecordTime(time, gTimeText);
+            digit = gTimeText[*(u16 *)(timer + 0x78)] - 0x30;
+            *(s32 *)(timer + 0x80) &= ~4;
+            *(s8 *)(timer + 0x94) = 0;
+            *(s16 *)(timer + 0x7A) = digit;
         } else {
-            *(s32 *)(arg0 + 0x80) &= ~4;
-            *(s8 *)(arg0 + 0x94) = 0;
-            *(s16 *)(arg0 + 0x7A) = D_8009FE24[*(u16 *)(arg0 + 0x78)] - 0x30;
+            *(s32 *)(timer + 0x80) &= ~4;
+            *(s8 *)(timer + 0x94) = 0;
+            *(s16 *)(timer + 0x7A) = gTimeText[*(u16 *)(timer + 0x78)] - 0x30;
         }
     } else {
-        *(s32 *)(arg0 + 0x80) |= 4;
+        *(s32 *)(timer + 0x80) |= 4;
     }
 }

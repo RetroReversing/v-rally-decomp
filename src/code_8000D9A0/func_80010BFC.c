@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 stream_state[];
 extern f64 D_800A4008;
 void guMtxCatF(void *, void *, void *);
@@ -11,7 +11,7 @@ void vec3_transform_mtx3(void *, s32, s32, s32, void *, void *, void *);
  * scale from the render config (0.5 or 1.0, times 1.328 in one mode, times the
  * object's own scale), and returns 1 when the object's three test values are all
  * under the limit (visible). When out_mtx is set, the fixed-point matrix is written there. */
-s32 func_80010BFC(s32 out_mtx, u8 *obj, u8 *parent_mtx)
+s32 objBuildWorldMatrix(s32 out_mtx, u8 *obj, u8 *parent_mtx)
 {
   s32 fixed_mtx[0x10];
   u8 *cfg;
@@ -48,4 +48,3 @@ s32 func_80010BFC(s32 out_mtx, u8 *obj, u8 *parent_mtx)
   return 1; } } }
   return 0;
 }
-

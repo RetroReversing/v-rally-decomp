@@ -1,4 +1,4 @@
 #include "common.h"
 
-extern char *D_800C35A0; void func_8005A2F4(int a); void func_8005A474(int a, int b);
-int func_8005E328(void) { func_8005A2F4(1); func_8005A474(2, 1); *(short *)(D_800C35A0 + 0x22) = 0; return 0; }
+/* Resets the select state and the item at slot 2, then clears the flag at gRecords+0x22. */ extern char *gRecords; void selectStateReset(int a); void selectSetItem(int a, int b);
+int select_reset_with_flags(void) { selectStateReset(1); selectSetItem(2, 1); *(short *)(gRecords + 0x22) = 0; return 0; }

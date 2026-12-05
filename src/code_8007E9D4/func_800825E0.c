@@ -1,10 +1,11 @@
 #include "common.h"
 
-unsigned char func_800825E0(char arg0)
+/* Returns the lowercase form of an ASCII capital letter; any other character is returned unchanged. */
+unsigned char toLowerChar(char c)
 {
-  if (((unsigned char) (arg0 - 0x41)) < 0x1B)
+  if (((unsigned char) (c - 0x41)) < 0x1B)
   {
-    return arg0 + 0x20;
+    return c + 0x20;
   }
-  return arg0;
+  return c;
 }

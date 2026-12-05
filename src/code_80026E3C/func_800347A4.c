@@ -1,13 +1,13 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern char *gRecords,*gAiCar;extern int gAiProgress;
-int func_8001FEDC(void *);int angle_atan2_thunk(int,int);int func_80033DB8(void *,int,int,void *);void func_80033E34(void *,int,void *);
-void func_80034134(void *,void *);void func_800344F0(void *,void *);void func_80033F20(void *,void *,void *);void func_80033C30(void *,void *);
+int getObjectSpeed(void *);int angle_atan2_thunk(int,int);int aiLookupTrackSampleBySpeed(void *,int,int,void *);void routeLookaheadPosition(void *,int,void *);
+void collectNearbyCars(void *,void *);void fillCarPositionReport(void *,void *);void updateDriveController(void *,void *,void *);void updateFadeCounters(void *,void *);
 #define W(p,o) (((struct { char pad[o]; int v; } *)(p))->v)
 #define P(p,o) (((struct { char pad[o]; char *v; } *)(p))->v)
 #define H(p,o) (((struct { char pad[o]; s16 v; } *)(p))->v)
 #define U(p,o) (((struct { char pad[o]; u16 v; } *)(p))->v)
-/* Computes one frame of AI steering for obj: picks a target lane offset from the road plan and writes the steer and throttle bytes into out. */ void func_800347A4(void *obj,s8 *out) {
+/* Computes one frame of AI steering for obj: picks a target lane offset from the road plan and writes the steer and throttle bytes into out. */ void ai_drive_compute(void *obj,s8 *out) {
  struct { int data[56]; int plan[8]; } workspace;
 #define data workspace.data
 #define plan workspace.plan
@@ -17,7 +17,7 @@ void func_80034134(void *,void *);void func_800344F0(void *,void *);void func_80
  angle=angle_atan2_thunk(H(P(obj,0x5c),0x50),H(P(obj,0x5c),0x44));
  data[0]=W(P(obj,0x58),12);data[1]=W(P(obj,0x58),16);data[2]=W(P(obj,0x58),20);
  progress=W(P(obj,0x8c),0x2c);gAiCar=obj;gAiProgress=progress;raw=W(P(obj,0x60),0x2c);
- speed=func_8001FEDC(obj);state=W(P(obj,0x60),0x160);timer=W(P(obj,0x60),0x158);phase=W(P(obj,0x60),0x164);steer=W(P(obj,0x60),0x168);
+ speed=getObjectSpeed(obj);state=W(P(obj,0x60),0x160);timer=W(P(obj,0x60),0x158);phase=W(P(obj,0x60),0x164);steer=W(P(obj,0x60),0x168);
 target=W(P(obj,0x60),0x16c);forced=W(P(obj,0x6c),0x34);
  if(state!=3) {
   if((u32)(speed+199)<399 && !(W(obj,0x14)&16)) {
@@ -25,9 +25,9 @@ target=W(P(obj,0x60),0x16c);forced=W(P(obj,0x6c),0x34);
   } else timer=0;
  }
  state_done:
- progress=func_80033DB8(obj,progress,raw,&data[4]);
+ progress=aiLookupTrackSampleBySpeed(obj,progress,raw,&data[4]);
  limit=W(P(obj,0x60),0x17c)*10;if(forced)steer=limit-progress;
- func_80034134(&data[8],obj);func_800344F0(plan,obj);{int scan_nearest,scan_index;step=3;scan_nearest=65000;scan_index=0;
+ collectNearbyCars(&data[8],obj);fillCarPositionReport(plan,obj);{int scan_nearest,scan_index;step=3;scan_nearest=65000;scan_index=0;
  for(i=0;i<data[41];i++){other=data[29+data[42+i]];if(other<scan_nearest){scan_index=i;scan_nearest=other;}}
  progress+=(((unsigned)scan_nearest<<16)<<16);if(plan[6]>=2) {
   if(data[41]) {delta=data[33+data[42+scan_index]]*10;if(scan_nearest<3000){if(delta>=501)steer=delta-progress-390;else steer=delta-progress+390;step=2;}}
@@ -55,7 +55,7 @@ target=W(P(obj,0x60),0x16c);forced=W(P(obj,0x6c),0x34);
   other=progress+steer;if(other<200){if(other<progress){other=progress;steer=0;}}
   if(other>800){if(progress<other){other=progress;steer=0;}}target=other;
  }
- func_80033E34(obj,target,&data[4]);heading=angle_atan2_thunk(data[6]-data[2],data[4]-data[0]);
+ routeLookaheadPosition(obj,target,&data[4]);heading=angle_atan2_thunk(data[6]-data[2],data[4]-data[0]);
  if(heading< -1024 && angle>1024)heading+=4096;if((angle< -1024)&(heading>1024))angle+=4096;
  delta=angle-heading;
  if((u32)(delta+1024)>2048) {if(state==1)state=(limit>=501)?5:4;}
@@ -78,6 +78,5 @@ if(delta>=128)delta=127;else if(delta< -127)delta=-127;out[0]=delta;
  case 8:if(state){state=1;phase=0;break;}state=1;phase=0;break;
  }
  W(P(obj,0x60),0x160)=state;W(P(obj,0x60),0x158)=timer;W(P(obj,0x60),0x164)=phase;W(P(obj,0x60),0x168)=steer;W(P(obj,0x60),0x16c)=target;
- func_80033F20(obj,plan,out);if(forced)out[0]=0;func_80033C30(obj,out);
+ updateDriveController(obj,plan,out);if(forced)out[0]=0;updateFadeCounters(obj,out);
 }
-

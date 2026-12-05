@@ -1,3 +1,9 @@
 #include "common.h"
 
-void func_80014564(int arg0, int arg1, short arg2, short *arg3) { unsigned int i = arg0 + arg1 * 320; if (i <= 0x12BFF) { arg3[i] = arg2; } }
+/* Writes color to pixel (x, y) of the 320x240 screen buffer, if it is on screen. */
+void draw_screen_pixel(int x, int y, short color, short *screen) {
+    unsigned int offset = x + y * 320;
+    if (offset <= 0x12BFF) {
+        screen[offset] = color;
+    }
+}

@@ -1,115 +1,114 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-extern char D_800C02AE[];
-extern u8 *D_800C7F80;
-void *func_80016204(void *);
-void *func_8007EAA0(s32, s32);
-void func_80097E30(void *, s32, s32);
-s32 func_80005CB8(s32, s32, s32, s32, s32);
-void func_80005D98(s32);
-void func_80016354(void *, void *);
-void func_800560E0(void *, s32);
+extern char stream_state[];
+extern u8 *g_rec_val;
+void *objApplyFrameOffset(void *);
+void *poolAlloc(s32, s32);
+void memset(void *, s32, s32);
+s32 objCreate(s32, s32, s32, s32, s32);
+void poolObjSetupRegions(s32);
+void objBlendState(void *, void *);
+void gfxBuildRecordList(void *, s32);
 typedef struct 
 {
   u8 b[8];
-} B8;
+} Chunk8;
 typedef struct 
 {
   u8 b[12];
-} B12;
-typedef struct 
-{
-  u32 w[31];
-} B124;
+} Chunk12;
 typedef struct 
 {
   u32 w[4];
-} B16;
+} Chunk16;
 typedef struct 
 {
   u32 w[3];
-} Btail;
+} ChunkTail;
 typedef struct 
 {
   u32 w[5];
-} B20;
+} Chunk20;
 typedef struct 
 {
   u32 w[16];
-} B64;
-void *func_800163E4(void *arg0, u8 *arg1, u8 *arg2)
+} Chunk64;
+/* Adds a new entry to the table at tbl (count at 0x20, entries of 0x38 bytes): copies the
+ * template header, builds the per-part list of 0x94-byte nodes with a pool object for each
+ * part, and links the five parts together. Returns the new entry. */
+void *partTableAddEntry(void *owner, u8 *tbl, u8 *initData)
 {
-  char *new_var;
-  u8 *fp = func_80016204(arg0);
-  u8 *r;
-  u8 *p;
-  u8 *q;
-  s32 n;
+  char *activeSlot;
+  u8 *ownerObj = objApplyFrameOffset(owner);
+  u8 *entry;
+  u8 *part;
+  u8 *node;
+  s32 partCount;
   s32 i;
-  s32 handle;
-  s32 mode;
-  *((u16 *) (arg1 + 0x22)) = *((u16 *) (arg1 + 0x20));
-  new_var = D_800C02AE + 0x5dce;
-  r = arg1 + (((*((u16 *) (arg1 + 0x20))) * 0x38) + 0x3c);
-  *((B8 *) r) = *((B8 *) arg2);
+  s32 partObj;
+  s32 soundMode;
+  *((u16 *) (tbl + 0x22)) = *((u16 *) (tbl + 0x20));
+  activeSlot = stream_state + 0x5dce;
+  entry = tbl + (((*((u16 *) (tbl + 0x20))) * 0x38) + 0x3c);
+  *((Chunk8 *) entry) = *((Chunk8 *) initData);
   {
-    u8 *dst = func_8007EAA0(1, 0x7c);
-    u8 *src = D_800C7F80;
+    u8 *dst = poolAlloc(1, 0x7c);
+    u8 *src = g_rec_val;
     u8 *end = src + 0x70;
-    *((void **) (r + 8)) = dst;
+    *((void **) (entry + 8)) = dst;
     do
     {
-      *((B16 *) dst) = *((B16 *) src);
+      *((Chunk16 *) dst) = *((Chunk16 *) src);
       src += 16;
       dst += 16;
     }
     while (src != end);
-    *((Btail *) dst) = *((Btail *) src);
+    *((ChunkTail *) dst) = *((ChunkTail *) src);
   }
-  n = *((u16 *) ((*((u8 **) (r + 8))) + 0x28));
-  *((void **) ((*((u8 **) (r + 8))) + 0x24)) = func_8007EAA0(1, n * 20);
-  for (i = 0; i < n; i++)
+  partCount = *((u16 *) ((*((u8 **) (entry + 8))) + 0x28));
+  *((void **) ((*((u8 **) (entry + 8))) + 0x24)) = poolAlloc(1, partCount * 20);
+  for (i = 0; i < partCount; i++)
   {
-    ((B20 *) (*((void **) ((*((u8 **) (r + 8))) + 0x24))))[i] = ((B20 *) (*((void **) (D_800C7F80 + 0x24))))[i];
+    ((Chunk20 *) (*((void **) ((*((u8 **) (entry + 8))) + 0x24))))[i] = ((Chunk20 *) (*((void **) (g_rec_val + 0x24))))[i];
   }
 
-  *((u8 **) new_var) = r;
-  *((B12 *) (r + 0x20)) = *((B12 *) (D_800C7F80 + 4));
-  *((u16 *) (r + 0x2c)) = 1;
-  r[0x2f] = 0;
-  ++(*((u16 *) (arg1 + 0x20)));
-  *((void **) (r + 0x10)) = func_8007EAA0(1, (*((u16 *) (fp + 4))) * 4);
-  *((u32 *) (r + 0xc)) = *((u16 *) (fp + 4));
-  for (i = 0; ((u32) i) < (*((u32 *) (r + 0xc))); i++)
+  *((u8 **) activeSlot) = entry;
+  *((Chunk12 *) (entry + 0x20)) = *((Chunk12 *) (g_rec_val + 4));
+  *((u16 *) (entry + 0x2c)) = 1;
+  entry[0x2f] = 0;
+  ++(*((u16 *) (tbl + 0x20)));
+  *((void **) (entry + 0x10)) = poolAlloc(1, (*((u16 *) (ownerObj + 4))) * 4);
+  *((u32 *) (entry + 0xc)) = *((u16 *) (ownerObj + 4));
+  for (i = 0; ((u32) i) < (*((u32 *) (entry + 0xc))); i++)
   {
-    handle = 0;
-    p = (*((u8 **) fp)) + (i * 0x6c);
-    q = func_8007EAA0(1, 0x94);
-    func_80097E30(q, 0, 0x94);
-    *((u32 *) q) = 0;
-    *((B64 *) (q + 8)) = *((B64 *) (p + 0xc));
-    *((B64 *) (q + 0x48)) = *((B64 *) (p + 0xc));
-    (*((u8 ***) (r + 0x10)))[i] = q;
-    *((u8 **) ((*((u8 ***) (r + 0x10)))[i] + 0x8c)) = p;
-    mode = (u8) D_800C02AE[0x7678];
+    partObj = 0;
+    part = (*((u8 **) ownerObj)) + (i * 0x6c);
+    node = poolAlloc(1, 0x94);
+    memset(node, 0, 0x94);
+    *((u32 *) node) = 0;
+    *((Chunk64 *) (node + 8)) = *((Chunk64 *) (part + 0xc));
+    *((Chunk64 *) (node + 0x48)) = *((Chunk64 *) (part + 0xc));
+    (*((u8 ***) (entry + 0x10)))[i] = node;
+    *((u8 **) ((*((u8 ***) (entry + 0x10)))[i] + 0x8c)) = part;
+    soundMode = (u8) stream_state[0x7678];
     if (i == 0)
     {
-      switch (mode)
+      switch (soundMode)
       {
         case 0:
-          handle = func_80005CB8(1, 0x960, 0x230, 1, 6);
+          partObj = objCreate(1, 0x960, 0x230, 1, 6);
           break;
 
         case 1:
-          handle = func_80005CB8(1, 0x708, 0x140, 1, 6);
+          partObj = objCreate(1, 0x708, 0x140, 1, 6);
           break;
 
         case 2:
-          handle = func_80005CB8(1, 0x708, 0x140, 1, 6);
+          partObj = objCreate(1, 0x708, 0x140, 1, 6);
           break;
 
         case 3:
-          handle = func_80005CB8(1, 0x12c, 0x80, 1, 6);
+          partObj = objCreate(1, 0x12c, 0x80, 1, 6);
           break;
 
       }
@@ -117,41 +116,41 @@ void *func_800163E4(void *arg0, u8 *arg1, u8 *arg2)
     }
     else
     {
-      switch (mode)
+      switch (soundMode)
       {
         case 0:
-          handle = func_80005CB8(1, 0x80, 0x40, 1, 6);
+          partObj = objCreate(1, 0x80, 0x40, 1, 6);
           break;
 
         case 1:
-          handle = func_80005CB8(1, 0x80, 0x40, 1, 6);
+          partObj = objCreate(1, 0x80, 0x40, 1, 6);
           break;
 
         case 2:
-          handle = func_80005CB8(1, 0x80, 0x40, 1, 6);
+          partObj = objCreate(1, 0x80, 0x40, 1, 6);
           break;
 
         case 3:
-          handle = func_80005CB8(1, 0x80, 0x40, 1, 6);
+          partObj = objCreate(1, 0x80, 0x40, 1, 6);
           break;
 
       }
 
     }
-    *((s32 *) ((*((u8 ***) (r + 0x10)))[i] + 0x90)) = handle;
-    func_800560E0(p, handle);
-    func_80005D98(handle);
+    *((s32 *) ((*((u8 ***) (entry + 0x10)))[i] + 0x90)) = partObj;
+    gfxBuildRecordList(part, partObj);
+    poolObjSetupRegions(partObj);
   }
 
-  func_80016354((*((void ***) (r + 0x10)))[1], (*((void ***) (r + 0x10)))[0]);
-  func_80016354((*((void ***) (r + 0x10)))[2], (*((void ***) (r + 0x10)))[0]);
-  func_80016354((*((void ***) (r + 0x10)))[3], (*((void ***) (r + 0x10)))[0]);
-  func_80016354((*((void ***) (r + 0x10)))[4], (*((void ***) (r + 0x10)))[0]);
-  *((u32 *) ((*((u8 ***) (r + 0x10)))[0] + 4)) = 0;
-  *((u32 *) ((*((u8 ***) (r + 0x10)))[0] + 0x88)) = 0;
-  *((void **) ((*((u8 ***) (r + 0x10)))[1] + 4)) = (*((void ***) (r + 0x10)))[0];
-  *((void **) ((*((u8 ***) (r + 0x10)))[2] + 4)) = (*((void ***) (r + 0x10)))[0];
-  *((void **) ((*((u8 ***) (r + 0x10)))[3] + 4)) = (*((void ***) (r + 0x10)))[0];
-  *((void **) ((*((u8 ***) (r + 0x10)))[4] + 4)) = (*((void ***) (r + 0x10)))[0];
-  return r;
+  objBlendState((*((void ***) (entry + 0x10)))[1], (*((void ***) (entry + 0x10)))[0]);
+  objBlendState((*((void ***) (entry + 0x10)))[2], (*((void ***) (entry + 0x10)))[0]);
+  objBlendState((*((void ***) (entry + 0x10)))[3], (*((void ***) (entry + 0x10)))[0]);
+  objBlendState((*((void ***) (entry + 0x10)))[4], (*((void ***) (entry + 0x10)))[0]);
+  *((u32 *) ((*((u8 ***) (entry + 0x10)))[0] + 4)) = 0;
+  *((u32 *) ((*((u8 ***) (entry + 0x10)))[0] + 0x88)) = 0;
+  *((void **) ((*((u8 ***) (entry + 0x10)))[1] + 4)) = (*((void ***) (entry + 0x10)))[0];
+  *((void **) ((*((u8 ***) (entry + 0x10)))[2] + 4)) = (*((void ***) (entry + 0x10)))[0];
+  *((void **) ((*((u8 ***) (entry + 0x10)))[3] + 4)) = (*((void ***) (entry + 0x10)))[0];
+  *((void **) ((*((u8 ***) (entry + 0x10)))[4] + 4)) = (*((void ***) (entry + 0x10)))[0];
+  return entry;
 }

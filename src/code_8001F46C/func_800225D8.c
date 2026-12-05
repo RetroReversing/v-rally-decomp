@@ -1,21 +1,22 @@
 #include "common.h"
 
-s32 func_8007EF5C(s32);
-s32 func_8007EAA0(s32, s32);
-void func_8007EE9C(s32);
+s32 heapCallHandler(s32);
+s32 poolAlloc(s32, s32);
+void heapFreeBlock(s32);
 
-s32 func_800225D8(s32 arg0)
+/* Takes a count from heapCallHandler (arg0 is the pool id). While the count is nonzero it allocates a block of that size from the pool, recurses for the rest, frees the block and returns the total. */
+s32 heapDrainPool(s32 poolId)
 {
-    s32 r;
-    s32 r2;
+    s32 count;
+    s32 block;
 
-    r = func_8007EF5C(arg0);
-    if (r != 0) {
-        r2 = func_8007EAA0(arg0, r);
-        if (r2 != 0) {
-            r += func_800225D8(arg0);
-            func_8007EE9C(r2);
+    count = heapCallHandler(poolId);
+    if (count != 0) {
+        block = poolAlloc(poolId, count);
+        if (block != 0) {
+            count += heapDrainPool(poolId);
+            heapFreeBlock(block);
         }
     }
-    return r;
+    return count;
 }

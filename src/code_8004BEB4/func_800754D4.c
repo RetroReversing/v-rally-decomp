@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   u32 id;
@@ -14,16 +14,16 @@ void *gfx_get_dl(void *);
 void gfx_set_dl(void *, void *);
 void gfx_round_vtx_pos(void *);
 void gfx_set_quad_pos();
-int func_80006B4C();
+int dlDrawFlatQuad();
 void gfx_set_quad_colors_shared_alpha();
-void font_set_color(void *, s32, s32, s32, u8);
+void fontSetColor(void *, s32, s32, s32, u8);
 void font_draw_text();
-s32 font_text_width(void *, void *, u8, f32, u8);
+s32 fontTextWidth(void *, void *, u8, f32, u8);
 u16 font_draw_string(void *, void *, s16, s16, void *, u8, f32, f32, u16, u8);
-void func_80052E94();
-char *pool_get_item();
-void func_80073108();
-void func_80073320();
+void formatRaceTime();
+char *poolGetItem();
+void drawEntryQuad();
+void drawPanelBackground();
 void draw_panel_quad();
 int format_to_buffer(void *, void *, ...);
 extern char D_800A1798[];
@@ -49,7 +49,7 @@ inline static s32 menu_language()
 }
 
 /* Draws the standings panel with title and up to 7 rows onto the display list. */
-void func_800754D4(void *panel, void *dl)
+void draw_standings_panel(void *panel, void *dl)
 {
   char title_buf[0x78];
   char row_buf1[0x18];
@@ -114,7 +114,7 @@ void func_800754D4(void *panel, void *dl)
   *((u32 *) cmd) = 0xDE000000;
   *((void **) (((char *) cmd) + 4)) = &D_800A1798;
   gfx_set_dl(dl, cmd + 8);
-  quad_y = func_80006B4C(dl, 0);
+  quad_y = dlDrawFlatQuad(dl, 0);
   if ((*((u16 *) ((*((char **) (stream_state + 0x32F2))) + 0x12))) == 1)
   {
     gfx_set_quad_pos(dl, quad_y & 65535, 32, 0, 0, 288, 0, 0, 288, 240, 0, 32, 240, 0);
@@ -127,10 +127,10 @@ void func_800754D4(void *panel, void *dl)
   gfx_round_vtx_pos(dl);
   format_to_buffer(&title_buf, &D_800A5DC8);
   panel_font = panel + 0x40;
-  title_width = font_text_width((void *)(panel_font), (void *)(&title_buf), (u8)(1), (f32)(1.0f), (u8)(1));
+  title_width = fontTextWidth((void *)(panel_font), (void *)(&title_buf), (u8)(1), (f32)(1.0f), (u8)(1));
   x_start = 0xA0 - (((u32) (title_width & 0xFFFF)) >> 1);
-  lang_width = font_text_width((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1));
-  quad_y = (D_800A17EA + lang_width) + font_text_width((void *)(panel_font), (void *)(pool_get_item(*((s32 *) (stream_state + 0x807A)), 0xD0)), (u8)(1), (f32)(1.0f), (u8)(1));
+  lang_width = fontTextWidth((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1));
+  quad_y = (D_800A17EA + lang_width) + fontTextWidth((void *)(panel_font), (void *)(poolGetItem(*((s32 *) (stream_state + 0x807A)), 0xD0)), (u8)(1), (f32)(1.0f), (u8)(1));
   x_pos = 40;
   row_idx = 0;
   value_ptr = &row_buf3;
@@ -139,44 +139,44 @@ void func_800754D4(void *panel, void *dl)
   temp_s3_2 = (unsigned short) (title_width + 0xD);
   draw_panel_quad(dl, temp_s1_2, 0x17, temp_s3_2, 0x11);
   #ifdef PORT
-    font_set_color(*((void **) (((char *) panel) + 0x40)), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+    fontSetColor(*((void **) (((char *) panel) + 0x40)), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
 #else
-    font_set_color((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+    fontSetColor((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
 #endif
     x_start2 = 0xA0;
   temp_s0_4 = ((u32) (quad_y & 0xFFFF)) >> 1;
   width_mask = temp_s0_4 & 0xFFFF;
   font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, x_start2 - width_mask, 0x19, stream_state + 0x7CE2, 1);
-  func_80073108(dl, (s16) (font_text_width((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1)) - (temp_s0_4 - x_start2)), 0x18, *((s32 *) (stream_state + 0x103B2)), (s32) (*((u8 *) (stream_state + 0x7CF4))));
-  total_width = ((font_text_width((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1)) + x_start2) - width_mask) + D_800A17EA;
-  font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, total_width, 0x19, pool_get_item(menu_language(), 0xD0), 1);
+  drawEntryQuad(dl, (s16) (fontTextWidth((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1)) - (temp_s0_4 - x_start2)), 0x18, *((s32 *) (stream_state + 0x103B2)), (s32) (*((u8 *) (stream_state + 0x7CF4))));
+  total_width = ((fontTextWidth((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1)) + x_start2) - width_mask) + D_800A17EA;
+  font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, total_width, 0x19, poolGetItem(menu_language(), 0xD0), 1);
   #ifdef PORT
-    font_set_color(*((void **) (((char *) panel) + 0x40)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+    fontSetColor(*((void **) (((char *) panel) + 0x40)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
 #else
-    font_set_color((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+    fontSetColor((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
 #endif
     header_gap = 5;
   lang_label = (stream_state + 0x7CE2) + 0x60;
-  header_raw_width = font_text_width((void *)(panel_font), (void *)(lang_label), (u8)(1), (f32)(1.0f), (u8)(1));
-  quad_y = (D_800A17EA + header_raw_width) + font_text_width((void *)(panel_font), (void *)(pool_get_item(menu_language(), 0xD0)), (u8)(1), (f32)(1.0f), (u8)(1));
+  header_raw_width = fontTextWidth((void *)(panel_font), (void *)(lang_label), (u8)(1), (f32)(1.0f), (u8)(1));
+  quad_y = (D_800A17EA + header_raw_width) + fontTextWidth((void *)(panel_font), (void *)(poolGetItem(menu_language(), 0xD0)), (u8)(1), (f32)(1.0f), (u8)(1));
   draw_panel_quad(dl, temp_s1_2, 0x8F, temp_s3_2, 0x11);
   #ifdef PORT
-    font_set_color(*((void **) (((char *) panel) + 0x40)), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+    fontSetColor(*((void **) (((char *) panel) + 0x40)), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
 #else
-    font_set_color((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+    fontSetColor((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
 #endif
     temp_s0_8 = ((u32) (quad_y & 0xFFFF)) >> 1;
   temp_s1_3 = temp_s0_8 & 0xFFFF;
   font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, x_start2 - temp_s1_3, 0x91, lang_label, 1);
-  func_80073108(dl, (s16) (font_text_width((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1)) - (temp_s0_8 - x_start2)), 0x90, *((s32 *) (stream_state + 0x103B2)), (s32) (*((u8 *) (stream_state + 0x7D54))));
+  drawEntryQuad(dl, (s16) (fontTextWidth((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1)) - (temp_s0_8 - x_start2)), 0x90, *((s32 *) (stream_state + 0x103B2)), (s32) (*((u8 *) (stream_state + 0x7D54))));
   second_position = x_start2;
-  second_position = ((font_text_width((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1)) + second_position) - temp_s1_3) + D_800A17EA;
-  font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, second_position, 0x91, pool_get_item(*((s32 *) (stream_state + 0x807A)), 0xD0), 1);
+  second_position = ((fontTextWidth((void *)(panel_font), (void *)(stream_state + 0x7CE2), (u8)(1), (f32)(1.0f), (u8)(1)) + second_position) - temp_s1_3) + D_800A17EA;
+  font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, second_position, 0x91, poolGetItem(*((s32 *) (stream_state + 0x807A)), 0xD0), 1);
   font_item = panel_font;
   #ifdef PORT
-    font_set_color(*((void **) (((char *) panel) + 0x40)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+    fontSetColor(*((void **) (((char *) panel) + 0x40)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
 #else
-    font_set_color((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+    fontSetColor((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
 #endif
     /* FIXED_GAME_SUFFIX */
   do
@@ -184,33 +184,33 @@ void func_800754D4(void *panel, void *dl)
     temp_s1_4 = row_idx & 0xFFFF;
     if (temp_s1_4 == 6)
     {
-      temp_v0_3 = font_text_width((void *)(panel + 0x40), (void *)(pool_get_item(menu_language(), 0xD1)), (u8)(1), (f32)(1.0f), (u8)(1));
+      temp_v0_3 = fontTextWidth((void *)(panel + 0x40), (void *)(poolGetItem(menu_language(), 0xD1)), (u8)(1), (f32)(1.0f), (u8)(1));
       temp_s0_10 = ((u32) (temp_v0_3 & 0xFFFF)) >> 1;
       draw_panel_quad(dl, (0x97 - temp_s0_10) & 0xFFFF, 0x67, (temp_v0_3 + 0xF) & 0xFFFF, 0x11);
       #ifdef PORT
-        font_set_color(*((void **) (((char *) panel) + 0x40)), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+        fontSetColor(*((void **) (((char *) panel) + 0x40)), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
 #else
-        font_set_color((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+        fontSetColor((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
 #endif
         x_pos = 0x78;
-      font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, 0xA0 - temp_s0_10, 0x69, pool_get_item(menu_language(), 0xD1), 1);
+      font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, 0xA0 - temp_s0_10, 0x69, poolGetItem(menu_language(), 0xD1), 1);
 #ifdef PORT
-        font_set_color(*((void **) (((char *) panel) + 0x40)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+        fontSetColor(*((void **) (((char *) panel) + 0x40)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
 #else
-        font_set_color((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+        fontSetColor((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
 #endif
     }
     temp_s0_11 = temp_s1_4 * 24;
     if ((gStandingsRows[temp_s1_4].id == (*((s32 *) (stream_state + 0x7D76)))) & (temp_s1_4 != 6))
     {
       #ifdef PORT
-        font_set_color(*((void **) (((char *) panel) + 0x40)), (s32)(0xDC), (s32)(0xDC), (s32)(0x10), (u8)(0xFF));
+        fontSetColor(*((void **) (((char *) panel) + 0x40)), (s32)(0xDC), (s32)(0xDC), (s32)(0x10), (u8)(0xFF));
 #else
-        font_set_color((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x10), (u8)(0xFF));
+        fontSetColor((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xDC), (s32)(0xDC), (s32)(0x10), (u8)(0xFF));
 #endif
     }
-    func_80052E94(gStandingsRows[temp_s1_4].id, &row_buf1);
-    func_80052E94(gStandingsRows[temp_s1_4].second, &row_buf2);
+    formatRaceTime(gStandingsRows[temp_s1_4].id, &row_buf1);
+    formatRaceTime(gStandingsRows[temp_s1_4].second, &row_buf2);
     if ((*((u16 *) ((*((char **) (stream_state + 0x32F2))) + 0x50))) != 0)
     {
       temp_v1 = gStandingsRows[temp_s1_4].duration;
@@ -369,13 +369,13 @@ do { } while (0);
     formatted:
     if (gStandingsRows[row_idx & 0xFFFF].id != 0)
     {
-      font_draw_string((void *)(font_item), (void *)(dl), (s16)((s16) (0xA0 - (((u32) (font_text_width((void *)(font_item), (void *)(&title_buf), (u8)(1), (f32)(1.0f), (u8)(1)) & 0xFFFF)) >> 1))), (s16)((s16) x_pos), (void *)(&title_buf), (u8)(1), (f32)(1.0f), (f32)(1.0f), (u16)(0), (u8)(1));
+      font_draw_string((void *)(font_item), (void *)(dl), (s16)((s16) (0xA0 - (((u32) (fontTextWidth((void *)(font_item), (void *)(&title_buf), (u8)(1), (f32)(1.0f), (u8)(1)) & 0xFFFF)) >> 1))), (s16)((s16) x_pos), (void *)(&title_buf), (u8)(1), (f32)(1.0f), (f32)(1.0f), (u16)(0), (u8)(1));
     }
 
     #ifdef PORT
-      font_set_color(*((void **) (((char *) panel) + 0x40)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+      fontSetColor(*((void **) (((char *) panel) + 0x40)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
 #else
-      font_set_color((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+      fontSetColor((void *)(*((s32 *) (((char *) panel) + 0x40))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
 #endif
       x_pos += 0xF;
     if ((row_idx & 0xFFFF) == 2)
@@ -385,17 +385,16 @@ do { } while (0);
   }
   while (((u32) ((++row_idx) & 0xFFFF)) < 7U);
   font_obj = panel + 0x40;
-  temp_s0_12 = font_text_width((void *)(font_obj), (void *)(pool_get_item(*((s32 *) (stream_state + 0x807A)), 0xD3)), (u8)(1), (f32)(1.0f), (u8)(1));
+  temp_s0_12 = fontTextWidth((void *)(font_obj), (void *)(poolGetItem(*((s32 *) (stream_state + 0x807A)), 0xD3)), (u8)(1), (f32)(1.0f), (u8)(1));
   new_var3 = 1;
-  temp_s0_13 = ((panel_gap + temp_s0_12) + (panel_gap + header_gap)) + font_text_width((void *)(font_obj), (void *)(pool_get_item(menu_language(), 0xD7)), (u8)(new_var3), (f32)(1.0f), (u8)(new_var3));
+  temp_s0_13 = ((panel_gap + temp_s0_12) + (panel_gap + header_gap)) + fontTextWidth((void *)(font_obj), (void *)(poolGetItem(menu_language(), 0xD7)), (u8)(new_var3), (f32)(1.0f), (u8)(new_var3));
   x_start2 = 0x11D - temp_s0_13;
-  func_80073320(dl, x_start2 & 0xFFFF, 0xDC, temp_s0_13 & 0xFFFF, 0x11);
-  func_80073108(dl, (s16)x_start2, 0xDC, *((s32 *) (stream_state + 0x103B6)), 2);
+  drawPanelBackground(dl, x_start2 & 0xFFFF, 0xDC, temp_s0_13 & 0xFFFF, 0x11);
+  drawEntryQuad(dl, (s16)x_start2, 0xDC, *((s32 *) (stream_state + 0x103B6)), 2);
   temp_s1_7 = x_start2 + panel_gap;
-  font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, temp_s1_7, 0xDE, pool_get_item(*((s32 *) (stream_state + 0x807A)), 0xD3), new_var3);
-  temp_s1_8 = temp_s1_7 + font_text_width((void *)(font_obj), (void *)(pool_get_item(*((s32 *) (stream_state + 0x807A)), 0xD3)), (u8)(new_var3), (f32)(1.0f), (u8)(new_var3));
-  func_80073108(dl, temp_s1_8, 0xDC, *((s32 *) (stream_state + 0x103B6)), 0);
+  font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, temp_s1_7, 0xDE, poolGetItem(*((s32 *) (stream_state + 0x807A)), 0xD3), new_var3);
+  temp_s1_8 = temp_s1_7 + fontTextWidth((void *)(font_obj), (void *)(poolGetItem(*((s32 *) (stream_state + 0x807A)), 0xD3)), (u8)(new_var3), (f32)(1.0f), (u8)(new_var3));
+  drawEntryQuad(dl, temp_s1_8, 0xDC, *((s32 *) (stream_state + 0x103B6)), 0);
   temp_s1_9 = temp_s1_8 + panel_gap;
-  font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, temp_s1_9, 0xDE, pool_get_item(*((s32 *) (stream_state + 0x807A)), 0xD7), 1);
+  font_draw_text(*((s32 *) (((char *) panel) + 0x40)), dl, temp_s1_9, 0xDE, poolGetItem(*((s32 *) (stream_state + 0x807A)), 0xD7), 1);
 }
-

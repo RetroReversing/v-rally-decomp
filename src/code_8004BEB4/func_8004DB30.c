@@ -1,68 +1,77 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-typedef struct DB30Rec
+typedef struct PathRec
 {
-  void *ptr;
-  s16 pad4;
+  void *block;
+  s16 key;
   s16 pad6;
-} DB30Rec;
-typedef struct DB30Block
+} PathRec;
+typedef struct PathBlock
 {
   u8 pad0[0x18];
   u16 count;
-} DB30Block;
-typedef struct DB30Ent
+} PathBlock;
+typedef struct PathEntry
 {
   u16 type;
   u16 pad2;
-  u32 step;
+  u32 dataSize;
   s16 value;
-} DB30Ent;
-s32 func_8004D4D8(void *, void *);
-s32 func_8004DB30(void *arg0, s16 arg1)
+} PathEntry;
+s32 updatePathDirection(void *, void *);
+
+/* Finds the first block in track's record table that has key 0 and a type-1
+ * entry. Calls updatePathDirection on that block and numbers the entry with
+ * the next index from firstIndex. Returns 1 if an entry was numbered, else 0. */
+s32 assignEntryIndices(void *track, s16 firstIndex)
 {
-  u32 count;
-  int new_var;
-  DB30Rec *table;
-  s16 n;
-  unsigned short found;
+  u32 recCount;
+  int zero;
+  PathRec *table;
+  s16 nextIndex;
+  u16 found;
   u16 i;
-  u16 j;
-  DB30Rec *rec;
-  DB30Block *block;
-  DB30Ent *ent;
+  u16 e;
+  PathRec *rec;
+  PathBlock *block;
+  PathEntry *ent;
   s16 key;
-  count = *((u32 *) (((u8 *) arg0) + 0x50));
-  table = *((DB30Rec ***) (((u8 *) arg0) + 0x68));
-  n = arg1;
+
+  recCount = *((u32 *) (((u8 *) track) + 0x50));
+  table = *((PathRec ***) (((u8 *) track) + 0x68));
+  nextIndex = firstIndex;
   found = 0;
-  if (count != 0)
+  if (recCount != 0)
   {
     i = 0;
-    while ((((u32) i) < (*((u32 *) (((u8 *) arg0) + 0x50)))) && (found != 1))
+    while ((((u32) i) < (*((u32 *) (((u8 *) track) + 0x50)))) && (found != 1))
     {
-      rec = (DB30Rec *) ((((u32) i) * 8) + ((u32) table));
-      new_var = 0;
-      key = rec->pad4;
-      if (key == new_var)
+#ifdef PORT
+      rec = (PathRec *) (((u8 *) table) + (((u32) i) * 8));
+#else
+      rec = (PathRec *) ((((u32) i) * 8) + ((u32) table));
+#endif
+      zero = 0;
+      key = rec->key;
+      if (key == zero)
       {
-        block = (DB30Block *) rec->ptr;
-        j = new_var;
-        ent = (DB30Ent *) (((u8 *) block) + 0x1c);
+        block = (PathBlock *) rec->block;
+        e = zero;
+        ent = (PathEntry *) (((u8 *) block) + 0x1c);
         if ((((u32) key) < block->count) && (found != 1))
         {
           do
           {
             if (ent->type == 1)
             {
-              func_8004D4D8(arg0, block);
- do { ent->value = n; n++; } while (0);
+              updatePathDirection(track, block);
+              do { ent->value = nextIndex; nextIndex++; } while (0);
               found = 1;
             }
-            ent = (DB30Ent *) (((u8 *) ent) + (ent->step + 8));
-            j++;
+            ent = (PathEntry *) (((u8 *) ent) + (ent->dataSize + 8));
+            e++;
           }
-          while ((((u32) j) < block->count) && (found != 1));
+          while ((((u32) e) < block->count) && (found != 1));
         }
       }
       i++;

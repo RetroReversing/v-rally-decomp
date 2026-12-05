@@ -14,12 +14,12 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005A388();                            /* extern */
-extern void *D_800A1468;
-extern M2C_UNK func_8006556C;
+M2C_UNK select_copy_entry_label();                            /* extern */
+extern void *gSelectState;
+extern M2C_UNK league_season_setup;
 
-s32 func_80064ED0(void) {
-    func_8005A388();
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_8006556C;
+/* Copies the current entry label and installs league_season_setup as the select state's refresh callback at +0x288. */ s32 select_install_league_callback(void) {
+    select_copy_entry_label();
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x288) = &league_season_setup;
     return 0;
 }

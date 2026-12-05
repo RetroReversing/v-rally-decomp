@@ -1,6 +1,5 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,8 +13,9 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_80012624(void *arg0) {
-    M2C_FIELD(arg0, s32 *, 0x8C) = 0;
-    M2C_FIELD(arg0, s16 *, 0x84) = 0;
-    M2C_FIELD(arg0, s32 *, 0x88) = 0x33;
+/* Resets the object's state fields: clears the words at 0x8C and the halfword at 0x84, and sets the word at 0x88 to 0x33. */
+void objResetStateFields(void *obj) {
+    M2C_FIELD(obj, s32 *, 0x8C) = 0;
+    M2C_FIELD(obj, s16 *, 0x84) = 0;
+    M2C_FIELD(obj, s32 *, 0x88) = 0x33;
 }

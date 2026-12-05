@@ -1,14 +1,15 @@
 #include "common.h"
 
-s32 func_80022184();
-s32 func_80022200();
-extern char D_800AE850[];
+s32 flag_test_bit0();
+s32 flag_clear_bit0();
+extern char gOrderState[];
 
-void func_80040694(void) {
-    void *temp_s0;
+/* Runs when the order slot at gOrderState+0x7310 is scheduled: if its busy flag is set, clear it. */
+void orderSlotCallback(void) {
+    void *slot;
 
-    temp_s0 = D_800AE850 + 0x7310;
-    if (func_80022184(temp_s0) != 0) {
-        func_80022200(temp_s0);
+    slot = gOrderState + 0x7310;
+    if (flag_test_bit0(slot) != 0) {
+        flag_clear_bit0(slot);
     }
 }

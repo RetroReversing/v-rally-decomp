@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 s32 *poolAlloc(s32, s32);
 extern void *gSelectState;
@@ -8,7 +8,7 @@ extern f64 D_800A5238;
 /* Adds a HUD entry for one car: fills a 0x24-byte entry from the car's data (position,
  * colour and kind; the 'S' and 'R' kinds get a scale), then links it into the active list
  * in gSelectState (the sub-list at +0x1F0 when present, otherwise the main list). */
-void func_80058250(void *car) {
+void add_car_hud_entry(void *car) {
     void *next;
     void *entry;
     void *head;
@@ -111,4 +111,3 @@ finished:
     FIELD(gSelectState, void **, 4) = entry;
     FIELD(gSelectState, s32 *, 8) = (s32) (FIELD(gSelectState, s32 *, 8) + 1);
 }
-

@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* identical to func_80009E38 (matched), with its names changed by decompdecomp */
+/* identical to heapFreeStub (matched), with its names changed by decompdecomp */
 /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
@@ -15,8 +15,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8004D31C();                            /* extern */
+M2C_UNK stream_free_all_blocks();                            /* extern */
 
-void func_8005EE34(void) {
-    func_8004D31C();
+/* Frees all stream blocks; forwards to stream_free_all_blocks. */ void stream_free_all(void) {
+    stream_free_all_blocks();
 }

@@ -1,44 +1,48 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-extern u8 D_800AE850;
-extern u16 D_800D0628;
-extern u8 *D_800D0648;
-s32 func_80052C7C(void)
+extern u8 gOrderState;
+extern u16 gOrderEntryCount;
+extern u8 *gEventRecs;
+
+/* Walks the order entries (count in gOrderEntryCount, 0x2C4 bytes apart, starting at the entry
+ * base +0x10): clears flag bit 1 on each, sets it again when the matching gOrderState
+ * halfword is nonzero, and returns how many were set. */
+/* Walks gOrderEntryCount order entries (0x2C4 bytes apart, starting at the entry base +0x10): clears flag bit 1 on each, sets it again when the matching gOrderState halfword is nonzero, and returns how many were set. */ s32 orderRefreshEntryFlags(void)
 {
-  u16 *new_var;
+  u16 *countPtr;
   s32 pad;
-  u32 i;
-  s32 count;
-  u8 *pp;
-  u8 *base;
-  u8 *p;
-  u8 *flag;
-  u16 enabled;
+  u32 index;
+  s32 setCount;
+  u8 *recsPtr;
+  u8 *recsBase;
+  u8 *entry;
+  u8 *stateFlag;
+  u16 entryCount;
   (void) (&pad);
-  i = 0;
-  enabled = D_800D0628;
-  pp = (u8 *) (&D_800D0648);
-  base = *((u8 **) pp);
-  count = 0;
-  if (enabled)
+  index = 0;
+  entryCount = gOrderEntryCount;
+  recsPtr = (u8 *) (&gEventRecs);
+  recsBase = *((u8 **) recsPtr);
+  setCount = 0;
+  if (entryCount)
   {
-    new_var = (u16 *) (pp - 0x20);
-    flag = (&D_800AE850) + 0x7DB0;
-    p = base + 0x10;
+    countPtr = (u16 *) (recsPtr - 0x20);
+    stateFlag = (&gOrderState) + 0x7DB0;
+    entry = recsBase + 0x10;
     do
     {
-      u16 v = (*((u16 *) p)) & 0xFFFD;
-      *((u16 *) p) = v;
-      if (*((u16 *) (flag + 0x10)))
+      u16 flagWord = (*((u16 *) entry)) & 0xFFFD;
+      *((u16 *) entry) = flagWord;
+      if (*((u16 *) (stateFlag + 0x10)))
       {
-        *((u16 *) p) = v | 2;
-        count++;
+        *((u16 *) entry) = flagWord | 2;
+        setCount++;
       }
-      p += 0x2C4;
-      i++;
-      flag += 2;
+      entry += 0x2C4;
+      index++;
+      stateFlag += 2;
     }
-    while (i < (*new_var));
+    while (index < (*countPtr));
   }
-  return count;
+  return setCount;
 }

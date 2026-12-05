@@ -1,62 +1,62 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef void (*SpriteHook)(void *);
 s32 getTexturePack();
-void *sprite_create(void *, s16, s16, s32, SpriteHook, s32);
-void *find_object_by_id();
-void func_8003C698(void *);
-extern void *g_camera;
+void *spriteCreate(void *, s16, s16, s32, SpriteHook, s32);
+void *findObjectById();
+void spriteCopyModeFromState(void *);
+extern void *gCamera;
 extern char *gRecords;
 
 /* Spawns the sprite(s) for the record screen, positioned from the camera's view rect.
  * The mode in gRecords[0xE] picks the layout: 1 = one sprite, 2 = a new camera view
  * with a sprite offset by its bonus, anything else does nothing. */
-void func_8003C6D8(void *ctx, s32 slot, s32 arg2)
+void spawnRecordSprites(void *ctx, s32 slot, s32 arg2)
 {
   s32 spriteId;
-  char *rec;
-  s16 x;
-  s16 y;
-  s32 bonus;
-  s32 sprite;
-  s32 posY;
-  char *obj;
-  s32 *new_var2;
+  char *record;
+  s16 baseX;
+  s16 baseY;
+  s32 bonusX;
+  s32 spriteX;
+  s32 spriteY;
+  char *sprite;
+  s32 *camFlag;
   void *cam;
   void *camera;
-  s32 id;
+  s32 texPack;
   u16 flags;
-  rec = *((char **) (((char *) g_camera) + 0x178));
-  x = *((s16 *) (rec + 0x8));
-  y = *((s16 *) (rec + 0xA));
-  sprite = x + (*((s16 *) (rec + 0xC)));
-  posY = y + (*((s16 *) (rec + 0xE)));
+  record = *((char **) (((char *) gCamera) + 0x178));
+  baseX = *((s16 *) (record + 0x8));
+  baseY = *((s16 *) (record + 0xA));
+  spriteX = baseX + (*((s16 *) (record + 0xC)));
+  spriteY = baseY + (*((s16 *) (record + 0xE)));
   switch (*((u16 *) (gRecords + 0xE)))
   {
     case 1:
-      obj = (char *) sprite_create(ctx, (s16) (sprite - 0x26), (s16) (posY - 0x22), 3, func_8003C698, 0);
-      id = (spriteId = getTexturePack(slot + 0x4C, 0));
-      camera = g_camera;
-      *((s32 *) (obj + 0xA4)) = id;
+      sprite = (char *) spriteCreate(ctx, (s16) (spriteX - 0x26), (s16) (spriteY - 0x22), 3, spriteCopyModeFromState, 0);
+      texPack = (spriteId = getTexturePack(slot + 0x4C, 0));
+      camera = gCamera;
+      *((s32 *) (sprite + 0xA4)) = texPack;
       break;
 
     case 2:
-      cam = find_object_by_id(((arg2 - 1) * 2) | 1, x, y, arg2);
-      bonus = 0;
+      cam = findObjectById(((arg2 - 1) * 2) | 1, baseX, baseY, arg2);
+      bonusX = 0;
       flags = *((u16 *) (gRecords + 0x12));
-      g_camera = cam;
+      gCamera = cam;
       if (!(flags & 1))
     {
-      new_var2 = (s32 *) (((char *) cam) + 0xC);
-      sprite -= 0x10;
-      bonus = (-((*new_var2) == 1)) & 0x14;
+      camFlag = (s32 *) (((char *) cam) + 0xC);
+      spriteX -= 0x10;
+      bonusX = (-((*camFlag) == 1)) & 0x14;
     }
-      obj = (char *) sprite_create(ctx, (s16) ((sprite + 0xFFEEU) + bonus), (s16) (posY - 0x1A), 3, func_8003C698, 0);
-      id = getTexturePack(slot + 0x4C, 0);
-      camera = g_camera;
-      *((s32 *) (obj + 0xA4)) = id;
-      *((s16 *) (obj + 0x98)) = 0x600;
-      *((s16 *) (obj + 0x9A)) = 0x600;
+      sprite = (char *) spriteCreate(ctx, (s16) ((spriteX + 0xFFEEU) + bonusX), (s16) (spriteY - 0x1A), 3, spriteCopyModeFromState, 0);
+      texPack = getTexturePack(slot + 0x4C, 0);
+      camera = gCamera;
+      *((s32 *) (sprite + 0xA4)) = texPack;
+      *((s16 *) (sprite + 0x98)) = 0x600;
+      *((s16 *) (sprite + 0x9A)) = 0x600;
       break;
 
     default:
@@ -64,6 +64,5 @@ void func_8003C6D8(void *ctx, s32 slot, s32 arg2)
 
   }
 
-  *((void **) (obj + 0xA8)) = camera;
+  *((void **) (sprite + 0xA8)) = camera;
 }
-

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Obj
 {
   u8 pad[0x7c];
@@ -8,14 +8,14 @@ typedef struct Obj
 } Obj;
 extern u8 gOrderState[];
 extern u8 D_800B7280[];
-s32 func_80082438(u8 *);
+s32 stringEntryAppend(u8 *);
 Obj *nameNodeFindOrAdd(Obj *, u8 *, s32);
-void func_800826DC(Obj *);
+void sortNameListPass(Obj *);
 
 /* Walks the path list in gOrderState one name at a time, starting at the root
    object. A name ending in '/' opens (or creates) a sub-directory under the
    current one; the final name is added as a file entry in that directory. */
-void func_8008276C(void)
+void stream_build_path_tree(void)
 {
   u8 *name;
   u8 buf[0x80];
@@ -54,14 +54,14 @@ void func_8008276C(void)
     {
       obj->count++;
 #ifdef PORT
-      obj->items[obj->count] = (void *)(uintptr_t) func_80082438(buf);
+      obj->items[obj->count] = (void *)(uintptr_t) stringEntryAppend(buf);
 #else
-      obj->items[obj->count] = (void *) func_80082438(buf);
+      obj->items[obj->count] = (void *) stringEntryAppend(buf);
 #endif
       done = 1;
       if ((*obj).count >= 2)
       {
-        func_800826DC(obj);
+        sortNameListPass(obj);
       }
     }
   }

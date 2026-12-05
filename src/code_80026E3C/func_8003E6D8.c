@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   s16 pad0[4];
@@ -48,20 +48,20 @@ typedef struct
   Mgr *owner;
 } Spr;
 extern Game *gRecords;
-extern Mgr *g_camera;
+extern Mgr *gCamera;
 Pack3 *getTexturePack(s32, s32);
-void *sprite_create(void *, s16, s16, s32, SpriteHook, s32);
+void *spriteCreate(void *, s16, s16, s32, SpriteHook, s32);
 struct N;
-struct N *find_object_by_id(s32);
-extern void func_8003ED04(void *);
-extern void func_8003ED94(void *);
-extern void func_8003EE84(void *);
-extern void func_8003EF20(void *);
+struct N *findObjectById(s32);
+extern void nodeSetCodeFromSlotEntry(void *);
+extern void updateCarRecordPosition(void *);
+extern void syncObjTimingFromRecord(void *);
+extern void setCarSlotOffset(void *);
 
 /* Builds the position-HUD sprites for the race: mode 1 draws the slot rows,
  * mode 2 draws the three-part sprite set plus the coloured overlay for each
  * manager that a slot in the HUD selects. */
-void func_8003E6D8(void *pool, s32 tex_base)
+void hud_build_slot_sprites(void *pool, s32 tex_base)
 {
   SpriteHook hook;
   s32 mid_part;
@@ -88,7 +88,7 @@ void func_8003E6D8(void *pool, s32 tex_base)
   u16 state;
   u16 mode;
 
-  start_pos = g_camera->pos;
+  start_pos = gCamera->pos;
   base_x = start_pos->x;
   x = base_x + 0x14;
   y = start_pos->y + 6;
@@ -105,20 +105,20 @@ void func_8003E6D8(void *pool, s32 tex_base)
     {
       if (gRecords->slots[gRecords->sel[1]].flags & 1)
       {
-        s = sprite_create((void *)pool, x, y, 5, func_8003ED04, mode);
+        s = spriteCreate((void *)pool, x, y, 5, nodeSetCodeFromSlotEntry, mode);
         tex_first = (s32) ((u32)tex_base + 0x4CU);
         s->tex = getTexturePack(tex_first, 0);
         s->part = 0;
-        s->owner = g_camera;
-        s = sprite_create((void *)pool, base_x + 0x1C, y, 5, func_8003ED04, mode);
+        s->owner = gCamera;
+        s = spriteCreate((void *)pool, base_x + 0x1C, y, 5, nodeSetCodeFromSlotEntry, mode);
         tex_mid = (s32) ((u32)tex_base + 0x4CU);
         s->tex = getTexturePack(tex_mid, 0);
         s->part = 1;
-        s->owner = g_camera;
-        s = sprite_create((void *)pool, base_x + 0x24, y, 5, func_8003ED04, mode);
+        s->owner = gCamera;
+        s = spriteCreate((void *)pool, base_x + 0x24, y, 5, nodeSetCodeFromSlotEntry, mode);
         s->tex = getTexturePack(tex_mid, 0);
         s->part = 2;
-        s->owner = g_camera;
+        s->owner = gCamera;
       }
     }
     else
@@ -126,28 +126,28 @@ void func_8003E6D8(void *pool, s32 tex_base)
       rows_done = 0;
       if (gRecords->slots[gRecords->sel[1]].flags & 4)
       {
-        hook = func_8003ED94;
+        hook = updateCarRecordPosition;
         mid_part = 1;
         row_tex = (s32)((u32)tex_base + 0x4CU);
 mode1_rows:
         {
           yy = y + (rows_done * 11);
-          s = sprite_create((void *)pool, 0x1C, yy, 5, hook, mid_part);
+          s = spriteCreate((void *)pool, 0x1C, yy, 5, hook, mid_part);
           s->tex = getTexturePack(row_tex, 0);
           s->part = 0;
           row_no = rows_done + 1;
           s->n = row_no;
-          s->owner = g_camera;
-          s = sprite_create((void *)pool, 0x24, yy, 5, hook, mid_part);
+          s->owner = gCamera;
+          s = spriteCreate((void *)pool, 0x24, yy, 5, hook, mid_part);
           s->tex = getTexturePack(row_tex, 0);
           s->part = mid_part;
           s->n = row_no;
-          s->owner = g_camera;
-          s = sprite_create((void *)pool, 0x2C, yy, 5, hook, mid_part);
+          s->owner = gCamera;
+          s = spriteCreate((void *)pool, 0x2C, yy, 5, hook, mid_part);
           s->tex = getTexturePack(row_tex, 0);
           s->part = 2;
           s->n = row_no;
-          s->owner = g_camera;
+          s->owner = gCamera;
         }
         rows_done = row_no;
         if (rows_done < 4) goto mode1_rows;
@@ -163,9 +163,9 @@ mode1_rows:
       tex_base = 0;
       do
     {
-      m = (Mgr *)find_object_by_id(mgr_key);
+      m = (Mgr *)findObjectById(mgr_key);
       pos = m->pos;
-      g_camera = m;
+      gCamera = m;
       x = pos->x;
       y = pos->y + 6;
       if (!(gRecords->flags12 & 1))
@@ -180,41 +180,41 @@ mode1_rows:
       {
         left_x = (s16)(x + 8);
         yy = y + 10;
-        s = sprite_create((void *)pool, left_x, yy, 5, func_8003EF20, mid_part2);
+        s = spriteCreate((void *)pool, left_x, yy, 5, setCarSlotOffset, mid_part2);
         x_mid = x + 0x10;
         s->tex = getTexturePack(tex_id, 0);
         s->part = 0;
-        s->owner = g_camera;
-        s = sprite_create((void *)pool, x_mid, yy, 5, func_8003EF20, mid_part2);
+        s->owner = gCamera;
+        s = spriteCreate((void *)pool, x_mid, yy, 5, setCarSlotOffset, mid_part2);
         x_right = x + 0x18;
         s->tex = getTexturePack(tex_id, 0);
         s->part = mid_part2;
-        s->owner = g_camera;
-        s = sprite_create((void *)pool, x_right, yy, 5, func_8003EF20, mid_part2);
+        s->owner = gCamera;
+        s = spriteCreate((void *)pool, x_right, yy, 5, setCarSlotOffset, mid_part2);
         s->tex = getTexturePack(tex_id, 0);
         s->part = 2;
-        s->owner = g_camera;
-        s = sprite_create((void *)pool, left_x, yy, 5, func_8003EE84, mid_part2);
+        s->owner = gCamera;
+        s = spriteCreate((void *)pool, left_x, yy, 5, syncObjTimingFromRecord, mid_part2);
         s->tex = getTexturePack(tex_id, 0);
-        s->owner = g_camera;
+        s->owner = gCamera;
         s->part = 0;
         s->n = tex_base;
         s->r = 0xFE;
         s->g = 0xD5;
         s->b = 0x1E;
         s->a = 0xFF;
-        s = sprite_create((void *)pool, x_mid, yy, 5, func_8003EE84, mid_part2);
+        s = spriteCreate((void *)pool, x_mid, yy, 5, syncObjTimingFromRecord, mid_part2);
         s->tex = getTexturePack(tex_id, 0);
-        s->owner = g_camera;
+        s->owner = gCamera;
         s->part = mid_part2;
         s->n = tex_base;
         s->r = 0xFE;
         s->g = 0xD5;
         s->b = 0x1E;
         s->a = 0xFF;
-        s = sprite_create((void *)pool, x_right, yy, 5, func_8003EE84, mid_part2);
+        s = spriteCreate((void *)pool, x_right, yy, 5, syncObjTimingFromRecord, mid_part2);
         s->tex = getTexturePack(tex_id, 0);
-        s->owner = g_camera;
+        s->owner = gCamera;
         s->part = 2;
         s->n = tex_base;
         s->r = 0xFE;
@@ -232,4 +232,3 @@ mode1_rows:
   }
 
 }
-

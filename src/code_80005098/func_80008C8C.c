@@ -1,12 +1,13 @@
 #include "common.h"
 
-void func_80008C8C(s16 *arg0, s32 arg1)
+/* Sets field 3 of each 8-halfword (16-byte) record in the block to 3. */
+void vtx_pool_set_flags(s16 *recs, s32 count)
 {
     s32 pad;
     s32 i;
 
-    for (i = 0; i < arg1; i++) {
-        arg0[3] = 3;
-        arg0 += 8;
+    for (i = 0; i < count; i++) {
+        recs[3] = 3;
+        recs += 8;
     }
 }

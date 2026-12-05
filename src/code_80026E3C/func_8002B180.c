@@ -1,15 +1,15 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* Skips blank space (spaces, tabs, commas) and comment lines in a text buffer. A line
    starts a comment with '#' or '//'. Returns the first token position, or end. */
-char *func_8002B180(char *p, char *end)
+/* Skips blank space and comment lines in a text buffer; returns the first token position, or end. */ char *skipBlankAndComments(char *p, char *end)
 {
-    s32 c;
+    s32 ch;
 
-    while (({ s32 t=p<end; if (!t) return end; t; })) {
+    while (({ s32 inRange=p<end; if (!inRange) return end; inRange; })) {
         top:
-        c = *p;
-        if (c == '\r') {
+        ch = *p;
+        if (ch == '\r') {
             do {
                 while (*p++ != '\r') {
                     if (!(p < end)) break;
@@ -19,7 +19,7 @@ char *func_8002B180(char *p, char *end)
             } while (*p == '\r');
             continue;
         }
-        if (c == '#' || (c == '/' && p + 1 < end && p[1] == c)) {
+        if (ch == '#' || (ch == '/' && p + 1 < end && p[1] == ch)) {
             do {
                 while (*p++ != '\r') {
                     if (!(p < end)) break;
@@ -30,12 +30,12 @@ char *func_8002B180(char *p, char *end)
             continue;
         }
         {
-            s32 c2 = *p;
-            if (c2 == ' ' || c2 == '\t' || c2 == ',') {
-                c2 = *p;
-                while (c2 == ' ' || c2 == '\t' || c2 == ',') {
+            s32 blank = *p;
+            if (blank == ' ' || blank == '\t' || blank == ',') {
+                blank = *p;
+                while (blank == ' ' || blank == '\t' || blank == ',') {
                     if (!(p < end)) break;
-                    c2 = *++p;
+                    blank = *++p;
                 }
             } else {
                 return p;
@@ -44,4 +44,3 @@ char *func_8002B180(char *p, char *end)
     }
     return end;
 }
-

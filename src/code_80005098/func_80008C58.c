@@ -1,11 +1,18 @@
 #include "common.h"
 
-void func_80008C58(void *arg0, s32 arg1, s32 arg2, s32 arg3)
-{
-  unsigned int new_var;
-  s32 temp_a1;
-  new_var = 0xFFFF;
-  temp_a1 = (arg1 & new_var) * 0x10;
-  *((s16 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 8)) = (s16) ((arg2 & new_var) << 6);
-  *((s16 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0xA)) = (s16) ((arg3 & new_var) << 6);
+/* Sets the screen position of entry 'index' in the 16-byte entry table at obj+0x70.
+ * x and y are stored as their low 16 bits shifted left by 6 at entry offsets +8 and +0xA. */
+void setEntryPosition(void *obj, s32 index, s32 x, s32 y) {
+    unsigned int mask;
+    s32 offset;
+
+    mask = 0xFFFF;
+    offset = (index & mask) * 0x10;
+#ifdef PORT
+    *((s16 *)(((char *)(offset + (*((char **)(((char *)obj) + 0x70))))) + 8)) = (s16)((x & mask) << 6);
+    *((s16 *)(((char *)(offset + (*((char **)(((char *)obj) + 0x70))))) + 0xA)) = (s16)((y & mask) << 6);
+#else
+    *((s16 *)(((char *)(offset + (*((s32 *)(((char *)obj) + 0x70))))) + 8)) = (s16)((x & mask) << 6);
+    *((s16 *)(((char *)(offset + (*((s32 *)(((char *)obj) + 0x70))))) + 0xA)) = (s16)((y & mask) << 6);
+#endif
 }

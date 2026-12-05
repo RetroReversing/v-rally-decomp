@@ -1,32 +1,33 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
+typedef struct StreamSlotParams { u8 pad00[6]; u16 flags; u8 pad08[4]; s8 volume; s8 pan; u8 rate; u8 reserved; } StreamSlotParams;
+
+/* If the slot at `index` in the table at owner+0x70 is marked pending (flags bit 0),
+ * clears the flag and stores the four parameter bytes into it. */
+void streamSlotSetParams(void *owner, s32 index, s8 volume, s8 pan, u8 rate, u8 reserved) {
+    s32 offset;
+    StreamSlotParams *slot;
+    u16 flags;
+
+    offset = (index & 0xFFFF) * 0x10;
+#ifdef PORT
+    slot = (StreamSlotParams *)((u8 *)*(void **)((u8 *)owner + 0x70) + offset);
+#else
+    slot = (StreamSlotParams *)(offset + *(s32 *)((u8 *)owner + 0x70));
 #endif
-
-void func_80008D0C(void *arg0, s32 arg1, s8 arg2, s8 arg3, u8 arg4, u8 arg5) {
-    s32 temp_a1;
-    u16 temp_v1;
-    void *temp_t0;
-
-    temp_a1 = (arg1 & 0xFFFF) * 0x10;
-    temp_t0 = temp_a1 + M2C_FIELD(arg0, s32 *, 0x70);
-    temp_v1 = M2C_FIELD(temp_t0, u16 *, 6);
-    if (temp_v1 & 1) {
-        M2C_FIELD(temp_t0, u16 *, 6) = (u16) (temp_v1 & 0xFFFE);
-        M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), s8 *, 0xC) = arg2;
-        M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), s8 *, 0xD) = arg3;
-        M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0xE) = arg4;
-        M2C_FIELD((temp_a1 + M2C_FIELD(arg0, s32 *, 0x70)), u8 *, 0xF) = arg5;
+    flags = slot->flags;
+    if (flags & 1) {
+        slot->flags = (u16)(flags & 0xFFFE);
+#ifdef PORT
+        ((StreamSlotParams *)((u8 *)*(void **)((u8 *)owner + 0x70) + offset))->volume = volume;
+        ((StreamSlotParams *)((u8 *)*(void **)((u8 *)owner + 0x70) + offset))->pan = pan;
+        ((StreamSlotParams *)((u8 *)*(void **)((u8 *)owner + 0x70) + offset))->rate = rate;
+        ((StreamSlotParams *)((u8 *)*(void **)((u8 *)owner + 0x70) + offset))->reserved = reserved;
+#else
+        ((StreamSlotParams *)(offset + *(s32 *)((u8 *)owner + 0x70)))->volume = volume;
+        ((StreamSlotParams *)(offset + *(s32 *)((u8 *)owner + 0x70)))->pan = pan;
+        ((StreamSlotParams *)(offset + *(s32 *)((u8 *)owner + 0x70)))->rate = rate;
+        ((StreamSlotParams *)(offset + *(s32 *)((u8 *)owner + 0x70)))->reserved = reserved;
+#endif
     }
 }

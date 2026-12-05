@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u16 type; u16 anim; u16 val; u16 time; } AnimEntry;
 typedef struct Anim { u8 pad0[0xC]; void (*fn)(struct Anim *); u8 pad10[0x10]; s32 x20; u8 pad24[0xC]; s32 x30; u8 pad34[0x54]; u32 x88; } Anim;
 typedef struct { u8 pad0[0x6C]; void *link; u8 pad70[0x14]; u16 idx; u16 timer; u32 value; } AnimObj;
@@ -8,16 +8,16 @@ typedef struct { u8 pad0[0x28]; Trk *trk; } Sub8C;
 typedef struct { u8 pad0[0x34]; u32 state; } Sub9C;
 typedef struct { u8 pad0[0x8C]; Sub8C *p8C; u8 pad90[0xC]; Sub9C *p9C; } Car;
 typedef struct { u8 pad0[0x24]; Car *car; u8 pad28[0xEC]; f32 x114; u8 pad118[0x18]; s32 x130; f32 x134; s32 x138; } Cam;
-extern Cam *g_camera;
+extern Cam *gCamera;
 extern AnimEntry gAnimSeq[];
-extern s32 D_800ADFE8;
+extern s32 gLastCheckpoint;
 Anim *list_nth_node(void *, s32);
 void setStreamPaused(Anim *, s32);
 
 /* Per-frame update of the car's animation sequence object. Picks the animation
  * for the car's race state, advances the sequence index on a timer or on the
  * track check, then runs the chosen animation's update callback. */
-void func_800122A4(AnimObj *seq)
+void anim_seq_update(AnimObj *seq)
 {
   Cam *cam;
   Car *car;
@@ -26,7 +26,7 @@ void func_800122A4(AnimObj *seq)
   s32 ok;
   s32 g;
 
-  cam = g_camera;
+  cam = gCamera;
   car = cam->car;
   a = NULL;
   cam->x130 = 0;
@@ -49,9 +49,9 @@ void func_800122A4(AnimObj *seq)
         if (gAnimSeq[seq->idx].type == 2) {
           a->x88 = 0x33;
         } else {
-          car = g_camera->car;
+          car = gCamera->car;
           t = car->p8C->trk;
-          g = D_800ADFE8;
+          g = gLastCheckpoint;
           ok = 0;
           if (t->id == g) {
             ok = 1;
@@ -104,4 +104,3 @@ void func_800122A4(AnimObj *seq)
   }
   a->fn(a);
 }
-

@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern void *D_800A1468;
-extern M2C_UNK D_800AE850;
-extern M2C_UNK D_800C02AE;
+extern void *gSelectState;
+extern M2C_UNK gOrderState;
+extern M2C_UNK stream_state;
 
-void func_800591C0(void) {
-    M2C_FIELD(&D_800C02AE, u8 *, 0x5D56) = (u8) M2C_FIELD(&D_800AE850, u8 *, 0x120C);
-    M2C_FIELD(D_800A1468, s8 *, 0x29B) = 1;
+/* Copies the order mode byte into the stream state and sets the select-state flag at +0x29B. */ void selectStateSyncFromOrder(void) {
+    M2C_FIELD(&stream_state, u8 *, 0x5D56) = (u8) M2C_FIELD(&gOrderState, u8 *, 0x120C);
+    M2C_FIELD(gSelectState, s8 *, 0x29B) = 1;
 }

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define D_800B7300 (*(s32 *)0x800B7300)
 #define PKT D_800B0BA8
 extern u32 D_800C3338;
@@ -26,7 +26,7 @@ static inline int inline_fn(s32 *arg0, int arg1, s32 *arg2)
 /* Scans the save buffer backwards for the 0x50 record marker in 0x2000-byte blocks,
    starting from the saved write position, and stores the search result (and the
    header fields it reads) into the globals at stream_state. Returns 0. */
-s32 func_80084350(s32 size)
+s32 stream_scan_marker(s32 size)
 {
   u8 hdr[0x16];
   s32 *pos_ptr = (s32 *) ((&stream_state) + 0x30A2);
@@ -133,4 +133,3 @@ s32 func_80084350(s32 size)
   *((s32 *) ((&stream_state) + 0x30e2)) = readU32LE((hdr + 12));
   return 0;
 }
-

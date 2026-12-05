@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define U2F(x) (dv = (x), (x) < 0 ? dv += u2fBias : 0, (f32)dv)
 typedef struct 
 {
@@ -49,12 +49,12 @@ typedef struct Car
   s32 *kind;
 } Car;
 s32 getCounterValue(Car *);
-Cam *find_object_by_id(s32);
+Cam *findObjectById(s32);
 void voicesSetParamsByKey(Snd *, s32);
-void voice_alloc_request(Snd *);
+void voiceAllocRequest(Snd *);
 s32 voiceKeyIsFree(Snd *);
 void voiceSetVolumeByKey(Snd *, s32);
-void func_80086E8C(Snd *, f32);
+void setVoiceFloatForObj(Snd *, f32);
 extern s32 gRaceFlags;
 extern const f64 D_800A4AC8;
 extern const f64 D_800A4AD0;
@@ -66,12 +66,12 @@ extern f32 gSfxVolumeScale;
 extern f32 gSpeedAccum;
 extern u8 gEngineVoice;
 extern Snd *gSoundState;
-extern Cam *g_camera;
+extern Cam *gCamera;
 extern u8 D_800B6818;
 
 /* Per-frame audio update for the car list: sets the engine, gear shift, tyre squeal and
  * surface voices of each car from its rpm, speed, load and wheel slip. */
-void func_80037E28(void)
+/* Per-frame audio update for the car list: sets engine, gear shift, tyre squeal and surface voices from rpm, speed, load and wheel slip. */ void updateCarEngineAudio(void)
 {
   Car *car;
   Audio *audio;
@@ -132,7 +132,7 @@ void func_80037E28(void)
         if (((kind == 1) && (!(gRaceFlags & 4))) && voiceKeyIsFree(&voices[4]))
       {
         gRaceFlags |= 4;
-        voice_alloc_request(&voices[4]);
+        voiceAllocRequest(&voices[4]);
         voiceSetVolumeByKey(&voices[4], gSfxVolumeScale * 150.0f);
       }
         break;
@@ -175,8 +175,8 @@ void func_80037E28(void)
             counter = hundred;
           }
           gEngineVolume = gSpeedAccum * ((1.0f - (counter * 0.004f)) * 112.0f);
-          g_camera = find_object_by_id(1);
-          if (g_camera->flags & 0x880000)
+          gCamera = findObjectById(1);
+          if (gCamera->flags & 0x880000)
           {
             gEngineVolume *= 0.6666667f;
           }
@@ -201,11 +201,11 @@ void func_80037E28(void)
       {
         if (voiceKeyIsFree(&voices[0]))
         {
-          voice_alloc_request(&voices[0]);
+          voiceAllocRequest(&voices[0]);
         }
         if (voiceKeyIsFree(&voices[1]))
         {
-          voice_alloc_request(&voices[1]);
+          voiceAllocRequest(&voices[1]);
         }
       }
         if (voices[0].b == 0)
@@ -213,9 +213,9 @@ void func_80037E28(void)
         break;
       }
         pitch = ((rpm * 12) * D_800A4AD0) - D_800A4AD8;
-        do { func_80086E8C(&voices[0], pitch); } while(0);
+        do { setVoiceFloatForObj(&voices[0], pitch); } while(0);
         scratch.sound = &voices[1];
-        func_80086E8C(scratch.sound, pitch);
+        setVoiceFloatForObj(scratch.sound, pitch);
         if (rpm < 4000)
       {
         voiceSetVolumeByKey(&voices[0], throttle * ((*sfxScalePtr) * 120.0f));
@@ -250,14 +250,14 @@ void func_80037E28(void)
         }
         if (voiceKeyIsFree(&voices[5]))
         {
-          voice_alloc_request(&voices[5]);
+          voiceAllocRequest(&voices[5]);
           voiceSetVolumeByKey(&voices[5], ((f32)(u8)scratch.gear) * (gSfxVolumeScale * 56.0f));
         }
       }
         if (audio->last != (*car->surface))
       {
         audio->last = *car->surface;
-        voice_alloc_request(&voices[3]);
+        voiceAllocRequest(&voices[3]);
         voiceSetVolumeByKey(&voices[3], *sfxScalePtr);
         voiceSetVolumeByKey(&voices[0], (*sfxScalePtr) * 80.0f);
         voiceSetVolumeByKey(&voices[1], (*sfxScalePtr) * 80.0f);
@@ -275,7 +275,7 @@ void func_80037E28(void)
       {
         if (voiceKeyIsFree(&voices[2]))
         {
-          voice_alloc_request(&voices[2]);
+          voiceAllocRequest(&voices[2]);
         }
         if (wheelSum > 8000)
         {
@@ -308,4 +308,3 @@ void func_80037E28(void)
   }
   while (car != NULL);
 }
-

@@ -1,86 +1,107 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-extern s32 func_8006B924(u8 *);
-extern u8 D_800C02AE[];
-extern u8 D_800A73E0[];
-void func_8006C99C(void)
+extern s32 findRecordByInitials(u8 *);
+extern u8 stream_state[];
+extern u8 gGameState[];
+
+/* For each of three channels, looks up the matching record slot in the table at
+ * stream_state + 0x37E2 / 0x3822 and stores a magnitude-plus-sign delta (clamped to
+ * 0x3FFE) and the slot in the 16-bit output words at 0x6FC4; a channel with no
+ * slot gets 0xFFFF. */
+void UpdateChannelDeltas(void)
 {
-  u8 *s3 = D_800C02AE + 0x6FC4;
-  u8 *s7 = s3 - 3;
-  u8 s2 = 0;
-  s32 s6 = 5;
-  s32 s5 = 0xFFFF;
-  s32 s4 = -2;
-  s32 s0;
-  s32 s1;
-  s32 a1;
-  s32 a2;
-  u8 *a0;
+  u8 *out = stream_state + 0x6FC4;
+  u8 *nibbles = out - 3;
+  u8 ch = 0;
+  s32 notFound = 5;
+  s32 noSlot = 0xFFFF;
+  s32 magMask = -2;
+  s32 row;
+  s32 off;
+  s32 delta;
+  s32 slot;
+  u8 *p;
   do
   {
-    s0 = s2;
-    s1 = s0 << 4;
-    a2 = func_8006B924((D_800C02AE + 0x37E2) + s1);
-    if ((a2 & 0xFF) == s6)
+    row = ch;
+    off = row << 4;
+    slot = findRecordByInitials((stream_state + 0x37E2) + off);
+    if ((slot & 0xFF) == notFound)
     {
-      *((s16 *) (((u32) (s0 << 1)) + ((u32) s3))) = s5;
+#ifdef PORT
+      *((s16 *) (out + (row << 1))) = noSlot;
+#else
+      *((s16 *) (((u32) (row << 1)) + ((u32) out))) = noSlot;
+#endif
     }
     else
     {
-      a1 = (*((s32 *) (D_800A73E0 + 0x6B94))) - (*((s32 *) ((D_800C02AE + 0x37E2) + s1)));
-      if (a1 >= 0)
+      delta = (*((s32 *) (gGameState + 0x6B94))) - (*((s32 *) ((stream_state + 0x37E2) + off)));
+      if (delta >= 0)
       {
-        if (a1 >= 0x4000)
+        if (delta >= 0x4000)
         {
-          a1 = 0x3FFE;
+          delta = 0x3FFE;
         }
-        a1 &= s4;
+        delta &= magMask;
       }
       else
       {
-        a1 = -a1;
-        if (a1 >= 0x4000)
+        delta = -delta;
+        if (delta >= 0x4000)
         {
-          a1 = 0x3FFE;
+          delta = 0x3FFE;
         }
-        a1 |= 1;
+        delta |= 1;
       }
-      *((s16 *) (((u32) ((s2 & 0xFF) << 1)) + ((u32) s3))) = a1 | ((a2 & 0xFF) << 14);
-      a0 = s7 - (-(s2 & 0xFF));
-      *a0 = ((*a0) & 0xF0) + ((*((D_800C02AE + 0x37E6) + ((s2 & 0xFF) << 4))) & 0xF);
+#ifdef PORT
+      *((s16 *) (out + ((ch & 0xFF) << 1))) = delta | ((slot & 0xFF) << 14);
+#else
+      *((s16 *) (((u32) ((ch & 0xFF) << 1)) + ((u32) out))) = delta | ((slot & 0xFF) << 14);
+#endif
+      p = nibbles - (-(ch & 0xFF));
+      *p = ((*p) & 0xF0) + ((*((stream_state + 0x37E6) + ((ch & 0xFF) << 4))) & 0xF);
     }
-    s0 = s2 & 0xFF;
-    s1 = s0 << 4;
-    a2 = func_8006B924((D_800C02AE + 0x3822) + s1);
-    if ((a2 & 0xFF) == s6)
+    row = ch & 0xFF;
+    off = row << 4;
+    slot = findRecordByInitials((stream_state + 0x3822) + off);
+    if ((slot & 0xFF) == notFound)
     {
-      *((s16 *) ((((u32) (s0 << 1)) + ((u32) s3)) + 6)) = s5;
+#ifdef PORT
+      *((s16 *) (out + (row << 1) + 6)) = noSlot;
+#else
+      *((s16 *) ((((u32) (row << 1)) + ((u32) out)) + 6)) = noSlot;
+#endif
     }
     else
     {
-      a1 = (*((s32 *) (D_800A73E0 + 0x6B98))) - (*((s32 *) ((D_800C02AE + 0x3822) + s1)));
-      if (a1 >= 0)
+      delta = (*((s32 *) (gGameState + 0x6B98))) - (*((s32 *) ((stream_state + 0x3822) + off)));
+      if (delta >= 0)
       {
-        if (a1 >= 0x4000)
+        if (delta >= 0x4000)
         {
-          a1 = 0x3FFE;
+          delta = 0x3FFE;
         }
-        a1 &= s4;
+        delta &= magMask;
       }
       else
       {
-        a1 = -a1;
-        if (a1 >= 0x4000)
+        delta = -delta;
+        if (delta >= 0x4000)
         {
-          a1 = 0x3FFE;
+          delta = 0x3FFE;
         }
-        a1 |= 1;
+        delta |= 1;
       }
-      *((s16 *) ((((u32) ((s2 & 0xFF) << 1)) + ((u32) s3)) + 6)) = a1 | ((a2 & 0xFF) << 14);
-      a0 = s7 + (s2 & 0xFF);
-      *a0 = ((*a0) & 0xF) + (((*((D_800C02AE + 0x3826) + ((s2 & 0xFF) << 4))) & 0xF) << 4);
+#ifdef PORT
+      *((s16 *) (out + ((ch & 0xFF) << 1) + 6)) = delta | ((slot & 0xFF) << 14);
+#else
+      *((s16 *) ((((u32) ((ch & 0xFF) << 1)) + ((u32) out)) + 6)) = delta | ((slot & 0xFF) << 14);
+#endif
+      p = nibbles + (ch & 0xFF);
+      *p = ((*p) & 0xF) + (((*((stream_state + 0x3826) + ((ch & 0xFF) << 4))) & 0xF) << 4);
     }
-    s2++;
+    ch++;
   }
-  while ((s2 & 0xFF) < 3);
+  while ((ch & 0xFF) < 3);
 }

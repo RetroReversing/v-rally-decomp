@@ -2,45 +2,48 @@
 
 extern signed char D_800C3B04;
 extern signed char D_800C3B05;
-extern signed char D_800C3B0A;
-extern signed char D_800C3B0B;
+extern signed char sSplitFlagA;
+extern signed char sSplitFlagB;
 extern signed char D_800C3B0C;
 extern s32 D_800C3B00;
-extern void *D_800C35A0;
-s32 func_800535F4();
-s32 func_80098290();
-extern char D_800AE850[];
+extern void *gRecords;
+s32 sort_split_times();
+s32 strCpy();
+extern char gOrderState[];
 
-void func_80054F8C(void)
+/* For each record, copy its split time and name into the shared split slot,
+ * then sort the four split slots by time. */
+void update_split_times(void)
 {
-    s32 *var_s1;
-    s32 var_s0;
-    s32 var_a0;
-    char *temp_a2;
-    char *var_s3;
-    char *temp_v0;
+    s32 *slot;
+    s32 i;
+    s32 idx;
+    char *records;
+    char *times;
+    char *entry;
 
-    temp_a2 = D_800C35A0;
-    var_s3 = D_800AE850 + 0x7DB0;
-    if (*((u16 *) (temp_a2 + 0xE)) != 0)
+    records = gRecords;
+    times = gOrderState + 0x7DB0;
+    if (*((u16 *) (records + 0xE)) != 0)
     {
-        var_s1 = &D_800C3B00;
-        var_s0 = 0;
+        slot = &D_800C3B00;
+        i = 0;
         do
         {
-            var_a0 = var_s0 & 0xFF;
-            *var_s1 = *((s32 *) (var_s3 + (var_a0 * 4) + 0x168));
-            temp_v0 = temp_a2 + ((*((u8 *) (temp_a2 + var_a0 + 0x32))) * 0x28);
-            D_800C3B04 = *((u16 *) (temp_v0 + 0x4E));
-            D_800C3B05 = *((u16 *) (temp_a2 + 0x16));
-            func_80098290((char *) var_s1 + 6, temp_a2 + ((*((u8 *) (temp_a2 + var_a0 + 0x32))) * 0x28 + 0x44), temp_a2);
-            D_800C3B0A = 0;
-            D_800C3B0B = 0;
+            idx = i & 0xFF;
+            *slot = *((s32 *) (times + (idx * 4) + 0x168));
+            entry = records + ((*((u8 *) (records + idx + 0x32))) * 0x28);
+            D_800C3B04 = *((u16 *) (entry + 0x4E));
+            D_800C3B05 = *((u16 *) (records + 0x16));
+            /* the third argument is unused by strCpy, but the call passes it */
+            strCpy((char *) slot + 6, records + ((*((u8 *) (records + idx + 0x32))) * 0x28 + 0x44), records);
+            sSplitFlagA = 0;
+            sSplitFlagB = 0;
             D_800C3B0C = 1;
-            func_800535F4((char *) var_s1 - 0x30);
-            var_s0++;
-            temp_a2 = D_800C35A0;
+            sort_split_times((char *) slot - 0x30);
+            i++;
+            records = gRecords;
         }
-        while ((u32)(var_s0 & 0xFF) < *((u16 *) (temp_a2 + 0xE)));
+        while ((u32) (i & 0xFF) < *((u16 *) (records + 0xE)));
     }
 }

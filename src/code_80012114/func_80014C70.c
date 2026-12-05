@@ -1,10 +1,11 @@
 #include "common.h"
 
-s32 func_80014598();
+s32 draw_screen_line();
 
-void func_80014C70(s32 arg0, s32 arg1, s32 arg2, s32 arg3, s32 arg4) {
-    func_80014598(arg0, arg1, arg0, arg3, arg4);
-    func_80014598(arg0, arg3, arg2, arg3, arg4);
-    func_80014598(arg2, arg3, arg2, arg1, arg4);
-    func_80014598(arg2, arg1, arg0, arg1, arg4);
+/* Draws the outline of the rectangle (left, top)-(right, bottom) in the given colour. */
+void draw_screen_rect_outline(s32 left, s32 top, s32 right, s32 bottom, s32 color) {
+    draw_screen_line(left, top, left, bottom, color);
+    draw_screen_line(left, bottom, right, bottom, color);
+    draw_screen_line(right, bottom, right, top, color);
+    draw_screen_line(right, top, left, top, color);
 }

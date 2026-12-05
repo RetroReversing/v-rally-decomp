@@ -1,5 +1,5 @@
-#include "snapshot_nov8_dbba70193bdbe4bf.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Style
 {
   struct Style *next;
@@ -72,58 +72,64 @@ typedef struct Menu
   u8 pad290[0x2BD - 0x290];
   s8 f2BD;
 } Menu;
-extern u8 *D_800A1468;
-#define MENU ((Menu *)D_800A1468)
-extern Task *D_800C5D20[];
-extern void *D_800C7F84;
-extern u8 D_800C02AE[];
+extern u8 *gSelectState;
+#define MENU ((Menu *)gSelectState)
+extern Task *gMenuTaskSlots[];
+extern void *gCamera;
+extern u8 stream_state[];
 struct N { int p0; struct N *next; int p8; int key; };
-extern struct N *func_8004240C(int);
-extern void func_80047B54(void *, s32, s16, s16);
-extern void func_8005BCD4(void);
-extern void func_800599D0(u8 *, s32);
-extern void *func_800592D0(u32);
-extern void *func_800592AC(u32);
+extern struct N *findObjectById(int);
+extern void stream_draw_entry(void *, s32, s16, s16);
+extern void menuDrawSlotStrip(void);
+extern void menuDrawSelectEntry(u8 *, s32);
+extern void *textObjGet(u32);
+extern void *selectGetEntry(u32);
 typedef struct { u8 pad0[0xA]; s8 group; } GroupOwner;
-extern void func_80059618(GroupOwner *, u8, u8, u8, u8);
-extern s32 func_80057918(s32 *, s32);
+extern void group_set_color(GroupOwner *, u8, u8, u8, u8);
+extern s32 poolGetItem(s32 *, s32);
 typedef struct { u8 p[0xA]; s8 idx; u8 q; u8 t; u8 s; u8 r; u8 pad; f32 w10; f32 f14; u16 h18; } Arg;
-void func_800596F4(void *, s16, s16, void *);
-static __inline__ void __repair_aggregate_call_context_groups(u8 idx,s32 primary,s32 last,s32 other) {
-if(idx==0) { D_800C7F84=func_8004240C(primary); }
-else if(idx==1) { D_800C7F84=func_8004240C(primary); }
-else if(idx==4) { D_800C7F84=func_8004240C(last); }
-else { D_800C7F84=func_8004240C(other); }
+void draw_palette_sprite(void *, s16, s16, void *);
+
+/* Picks the current text context from the call slot: slots 0 and 1 use
+ * `primary`, slot 4 uses `last`, anything else uses `other`. */
+static __inline__ void set_group_ctx(u8 idx,s32 primary,s32 last,s32 other) {
+if(idx==0) { gCamera=findObjectById(primary); }
+else if(idx==1) { gCamera=findObjectById(primary); }
+else if(idx==4) { gCamera=findObjectById(last); }
+else { gCamera=findObjectById(other); }
 }
-void func_80059A60(void)
+
+/* Per-frame menu draw. Runs the five task slots (skipping slot 1 while
+ * MENU->f24D is set), the menu callback, then draws the style sprites, the
+ * widget and group text, and counts down the menu timers. */
+void drawMenuFrame(void)
 {
   u8 i;
   u8 j;
-  u8 n;
-  s32 which;
-  Style *s;
-  Widget *w;
-  Group *g;
-  u8 *flags;
+  u8 count;
+  s32 entryIdx;
+  Style *style;
+  Widget *widget;
+  Group *group;
+  u8 *widgetFlags;
   if (MENU->f232 && (MENU->f233 >= 0))
   {
-    func_80047B54(func_8004240C(0), (u16)MENU->f233, 0, 0);
+    stream_draw_entry(findObjectById(0), (u16)MENU->f233, 0, 0);
   }
   if (MENU->f249)
   {
     for (i = 0; i < 5; i++)
     {
-      if (D_800C5D20[i] == NULL)
+      if (gMenuTaskSlots[i] == NULL)
       {
         continue;
       }
-      __repair_aggregate_call_context_groups(i,2,1,1);
+      set_group_ctx(i,2,1,1);
       if ((i != 1) || (!MENU->f24D))
       {
-        D_800C5D20[(unsigned int) i]->fn(D_800C5D20[i]->arg);
+        gMenuTaskSlots[(unsigned int) i]->fn(gMenuTaskSlots[i]->arg);
       }
     }
-
   }
   if (MENU->callback)
   {
@@ -131,80 +137,100 @@ void func_80059A60(void)
   }
   if (MENU->f249 && (MENU->f222 >= 0))
   {
-    func_8005BCD4();
+    menuDrawSlotStrip();
   }
   if (MENU->nstyles && MENU->f249)
   {
-    n = MENU->nstyles;
-    s = MENU->styles;
- for (i = 0; i < n; i++, s = s->next) { if (s->visible) { func_800599D0((u8 *)s, s->mode); } } } if (MENU->nwidgets) { n = MENU->nwidgets; w = MENU->widgets; for (i = 0; i < n; i++, w = w->next) { flags = (u8 *)w + 0x41; if (*flags) { func_800599D0(w->sub, w->mode); if ((!w->useStyleMode) || w->mode) { s = w->styles; for (j = 0; j < w->nstyles; s = s->next, j++) { if (s->visible) { u8 hl; if (w->useStyleMode) { hl = s->mode; } else { hl = flags[1]; } if (hl) { func_80059618((GroupOwner *)s, 220, 220, 14, 255);
+    count = MENU->nstyles;
+    style = MENU->styles;
+    for (i = 0; i < count; i++, style = style->next) { if (style->visible) { menuDrawSelectEntry((u8 *)style, style->mode); } }
+  }
+  if (MENU->nwidgets)
+  {
+    count = MENU->nwidgets;
+    widget = MENU->widgets;
+    for (i = 0; i < count; i++, widget = widget->next)
+    {
+      widgetFlags = (u8 *)widget + 0x41;
+      if (*widgetFlags)
+      {
+        menuDrawSelectEntry(widget->sub, widget->mode);
+        if ((!widget->useStyleMode) || widget->mode)
+        {
+          style = widget->styles;
+          for (j = 0; j < widget->nstyles; style = style->next, j++)
+          {
+            if (style->visible)
+            {
+              u8 highlight;
+              if (widget->useStyleMode) { highlight = style->mode; } else { highlight = widgetFlags[1]; }
+              if (highlight)
+              {
+                group_set_color((GroupOwner *)style, 220, 220, 14, 255);
               }
               else
               {
-                func_80059618((GroupOwner *)s, s->r, s->g, s->b, s->a);
+                group_set_color((GroupOwner *)style, style->r, style->g, style->b, style->a);
               }
-              func_800596F4((void *)((Arg *)s), (s16)(s->x), (s16)((u16)((u16)s->y)), (void *)(func_80057918((s32 *)*((s32 *) (D_800C02AE + 0x807A)), s->id)));
+              #ifdef PORT
+              draw_palette_sprite((void *)((Arg *)style), (s16)(style->x), (s16)((u16)((u16)style->y)), (void *)(uintptr_t)(poolGetItem((s32 *)(uintptr_t)*((s32 *) (stream_state + 0x807A)), style->id)));
+#else
+              draw_palette_sprite((void *)((Arg *)style), (s16)(style->x), (s16)((u16)((u16)style->y)), (void *)(poolGetItem((s32 *)*((s32 *) (stream_state + 0x807A)), style->id)));
+#endif
             }
           }
-
         }
       }
     }
-
   }
   if (MENU->ngroups)
   {
-    n = MENU->ngroups;
-    g = MENU->groups;
-    for (i = 0; i < n; i++)
+    count = MENU->ngroups;
+    group = MENU->groups;
+    for (i = 0; i < count; i++)
     {
-      if (g->active)
+      if (group->active)
       {
         MENU->f24D = 0;
-        s = func_800592D0(g->b9);
-        for (j = 0; j < g->b8; j++, s = s->next)
+        style = textObjGet(group->b9);
+        for (j = 0; j < group->b8; j++, style = style->next)
         {
-          func_800599D0((u8 *)s, s->mode);
+          menuDrawSelectEntry((u8 *)style, style->mode);
         }
-
-        w = func_800592AC(g->w0);
-        func_800599D0(w->sub, w->mode);
-        which = g->w1;
-        w = func_800592AC((u16)which);
-        func_800599D0(w->sub, w->mode);
+        widget = selectGetEntry(group->w0);
+        menuDrawSelectEntry(widget->sub, widget->mode);
+        entryIdx = group->w1;
+        widget = selectGetEntry((u16)entryIdx);
+        menuDrawSelectEntry(widget->sub, widget->mode);
         MENU->f24D = 1;
       }
     }
-
   }
   if (MENU->ngroups2)
   {
-    n = MENU->ngroups2;
-    g = MENU->groups2;
-    for (i = 0; i < n; i++)
+    count = MENU->ngroups2;
+    group = MENU->groups2;
+    for (i = 0; i < count; i++)
     {
-      if (g->active)
+      if (group->active)
       {
         MENU->f24D = 0;
-        if (g->b9)
+        if (group->b9)
         {
-          s = func_800592D0(g->b8);
-          for (j = 0; j < g->b9; j++, s = s->next)
+          style = textObjGet(group->b8);
+          for (j = 0; j < group->b9; j++, style = style->next)
           {
-            func_800599D0((u8 *)s, s->mode);
+            menuDrawSelectEntry((u8 *)style, style->mode);
           }
-
         }
-        w = func_800592AC(g->w0);
-        for (j = 0; j < g->w1; j++, w = w->next)
+        widget = selectGetEntry(group->w0);
+        for (j = 0; j < group->w1; j++, widget = widget->next)
         {
-          func_800599D0(w->sub, w->mode);
+          menuDrawSelectEntry(widget->sub, widget->mode);
         }
-
         MENU->f24D = 1;
       }
     }
-
   }
   if (MENU->f24B >= 0)
   {
@@ -215,4 +241,3 @@ void func_80059A60(void)
     MENU->f249--;
   }
 }
-

@@ -1,22 +1,24 @@
 #include "common.h"
 
-s32 func_8005A388();
-void func_80069648();
-void func_80069690();
-extern char *D_800A1468;
-extern char *D_800C35A0;
+s32 select_copy_entry_label();
+void selectSetEntryCode();
+void drawSelectEntry();
+extern char *gSelectState;
+extern char *gRecords;
 
-s32 func_800695D0(s32 arg0)
+/* Stores the selected record index in the select state, installs the two select handlers,
+ * and copies the record's byte at +0x32 into the state. */
+s32 selectSetRecord(s32 recordIndex)
 {
-    char *p;
-    char *tbl;
-    func_8005A388();
-    p = D_800A1468;
-    *(u8 *)(p + 0x228) = arg0;
-    tbl = D_800C35A0;
-    *(void (**)())(p + 0x288) = func_80069648;
-    *(void (**)())(p + 0x28C) = func_80069690;
-    *(u8 *)(D_800A1468 + 0x22A) = *(u8 *)(tbl + arg0 + 0x32);
-    *(u8 *)(D_800A1468 + 0x22B) = *(u8 *)(D_800A1468 + 0x228);
+    char *state;
+    char *records;
+    select_copy_entry_label();
+    state = gSelectState;
+    *(u8 *)(state + 0x228) = recordIndex;
+    records = gRecords;
+    *(void (**)())(state + 0x288) = selectSetEntryCode;
+    *(void (**)())(state + 0x28C) = drawSelectEntry;
+    *(u8 *)(gSelectState + 0x22A) = *(u8 *)(records + recordIndex + 0x32);
+    *(u8 *)(gSelectState + 0x22B) = *(u8 *)(gSelectState + 0x228);
     return 0;
 }

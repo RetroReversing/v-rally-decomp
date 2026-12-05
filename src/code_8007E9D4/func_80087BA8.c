@@ -1,3 +1,3 @@
 #include "common.h"
 
-unsigned char *func_80087BA8(char *arg0, unsigned char *arg1) { unsigned char t = *arg1; *(short *)(arg0 + 0xAA) = 0; *(short *)(arg0 + 0xAC) = t; return arg1 + 1; }
+/* Reads one byte from cursor into the state at state+0xAC, clears the halfword at state+0xAA, and returns cursor advanced past the byte. */ unsigned char *readByteIntoState(char *state, unsigned char *cursor) { unsigned char value = *cursor; *(short *)(state + 0xAA) = 0; *(short *)(state + 0xAC) = value; return cursor + 1; }

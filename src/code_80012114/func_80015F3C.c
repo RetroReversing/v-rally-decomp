@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u32 w0, w1; } Gfx;
 Gfx *gfx_get_dl(s32); void gfx_set_dl(s32, Gfx *);
 extern u16 D_8009C02A, D_8009C02E; extern s32 gShadeMode; extern u8 gGameState[];
@@ -8,7 +8,7 @@ extern u16 D_8009C02A, D_8009C02E; extern s32 gShadeMode; extern u8 gGameState[]
  * In game mode 5 the fog range is derived from the two u16 values at
  * 0x6bd4 and 0x6be0, clamped to 0x2bc..0x3e4; other modes use the fixed
  * pair at D_8009C02A/D_8009C02E. */
-void func_80015F3C(s32 listId){
+void view_write_fog_cmds(s32 listId){
     Gfx *dl;
     s16 dist, fogStart;
     dl = gfx_get_dl(listId);
@@ -26,4 +26,3 @@ void func_80015F3C(s32 listId){
     { Gfx *_g = dl++; _g->w0 = 0xfb000000; _g->w1 = (gGameState[0x6be7]<<24)|(gGameState[0x6be9]<<16)|(gGameState[0x6beb]<<8)|gGameState[0x6bed]; }
     gfx_set_dl(listId, dl);
 }
-

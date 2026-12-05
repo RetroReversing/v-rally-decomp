@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
+/* Releases the head heap region block and clears the region head and free-size globals. */ /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,12 +14,12 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8007EE9C(s32);                         /* extern */
-extern s32 D_800A19E0;
-extern s32 D_800A19E4;
+M2C_UNK heapFreeBlock(s32);                         /* extern */
+extern s32 heapRegionHead;
+extern s32 heapRegionFreeSize;
 
-void func_80080640(void) {
-    func_8007EE9C(D_800A19E0);
-    D_800A19E0 = 0;
-    D_800A19E4 = 0;
+void heapRegionRelease(void) {
+    heapFreeBlock(heapRegionHead);
+    heapRegionHead = 0;
+    heapRegionFreeSize = 0;
 }

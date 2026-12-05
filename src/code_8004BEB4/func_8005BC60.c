@@ -1,25 +1,32 @@
 #include "common.h"
 
-s32 func_80035438();
-extern s32 D_800A1468;
-void func_8005BC60(void)
+s32 streamReleaseEntry();
+#ifdef PORT
+extern char *gSelectState;
+#else
+extern s32 gSelectState;
+#endif
+
+/* Clears the four slot handles at gSelectState+0x184: each non-null handle
+   is released through streamReleaseEntry (stream_release_block), then zeroed. */
+void clearSelectSlots(void)
 {
-  s32 temp_a0;
-  s32 temp_s1;
-  s32 var_s0;
+  s32 handle;
+  s32 offset;
+  s32 i;
   unsigned long new_var;
-  var_s0 = 0;
+  i = 0;
   do
   {
-    new_var = (var_s0 & 0xFF) * 4;
-    temp_s1 = new_var;
-    temp_a0 = *((s32 *) (((char *) (temp_s1 + D_800A1468)) + 0x184));
-    if (temp_a0 != 0)
+    new_var = (i & 0xFF) * 4;
+    offset = new_var;
+    handle = *((s32 *) (((char *) (offset + gSelectState)) + 0x184));
+    if (handle != 0)
     {
-      func_80035438(temp_a0);
+      streamReleaseEntry(handle);
     }
-    var_s0 += 1;
-    *((s32 *) (((char *) (temp_s1 + D_800A1468)) + 0x184)) = 0;
+    i += 1;
+    *((s32 *) (((char *) (offset + gSelectState)) + 0x184)) = 0;
   }
-  while (((u32) (var_s0 & 0xFF)) < 4U);
+  while (((u32) (i & 0xFF)) < 4U);
 }

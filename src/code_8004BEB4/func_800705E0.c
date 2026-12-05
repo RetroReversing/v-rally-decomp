@@ -1,27 +1,15 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern u8 gOrderState[];
+s32 records_restore_from_order();
+s32 select_menu_setup();
 
-M2C_UNK func_80053A78();                            /* extern */
-M2C_UNK func_8005E0D0(s32, M2C_UNK);                /* extern */
-extern M2C_UNK D_800AE850;
-
-s32 func_800705E0(s32 arg0, M2C_UNK arg1) {
-    if (M2C_FIELD(&D_800AE850, u8 *, 0x7FCA) != 0) {
-        func_80053A78();
+/* Entering the select menu: restores the records first if the order flag at +0x7FCA
+ * is set, then runs the select menu setup. */
+s32 select_menu_enter(s32 mode, s32 param) {
+    if (gOrderState[0x7FCA] != 0) {
+        records_restore_from_order();
     }
-    func_8005E0D0(arg0, arg1);
+    select_menu_setup(mode, param);
     return 0;
 }

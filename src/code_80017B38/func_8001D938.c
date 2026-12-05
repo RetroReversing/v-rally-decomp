@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_800518F4(s32);                         /* extern */
+M2C_UNK order_setup_texture_pack(s32);                         /* extern */
 
-void func_8001D938(s32 arg0) {
-    func_800518F4(arg0 + 0x4C);
+/* Passes the object's texture index (field at +0x4C) to order_setup_texture_pack. */ void order_setup_texture_pack_for_obj(s32 obj) {
+    order_setup_texture_pack(obj + 0x4C);
 }

@@ -1,69 +1,74 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-s32 func_80005500();
-s32 func_800056FC();
-s32 func_8000E8B8();
-s32 func_80015D68();
-s32 func_80015F3C();
-void *func_8004240C();
-extern char D_800A73E0[];
-extern char D_800C02AE[];
-void func_8001B97C(void **arg0)
+void *view_get_ctx_id();
+s32 view_gfx_setup();
+s32 view_set_rect();
+s32 view_write_fog_cmds();
+s32 draw_object_parts();
+void *findObjectById();
+extern char gGameState[];
+extern char stream_state[];
+
+/* Draws the split-screen views for every player in the list. Each player owns
+ * two view ids (odd and even); each view gets its rectangle, fog and object
+ * parts written into its display list. */
+void draw_player_views(void **players)
 {
-  char *s0;
-  char *s1;
-  char *s6;
-  char *tmp;
-  s32 s2;
-  s32 s3;
-  s32 s5;
-  char *s4;
-  s32 tmp2;
-  s32 tmp3;
-  s1 = *arg0;
-  s6 = *((char **) (D_800C02AE + 0x32F2));
-  s3 = 0;
-  if (s1 != NULL)
+  char *car;
+  char *player;
+  char *race_state;
+  char *phys;
+  char *car_pos;
+  s32 id_a;
+  s32 id_b;
+  void *ctx;
+  char *ctx_b;
+  s32 view;
+  player = *players;
+  race_state = *((char **) (stream_state + 0x32F2));
+  id_b = 0;
+  if (player != NULL)
   {
-    s2 = -1;
+    id_a = -1;
     do
     {
- do { s2 += 2; s0 = func_8004240C(s2); tmp3 = *((s32 *) (s0 + 0x178)); *((char **) (D_800C02AE + 0x7CD6)) = s0; } while (0);
-      func_8000E8B8(tmp3);
-      s3 += 2;
-      func_80005500(*((s32 *) (s0 + 0x178)), (*((s32 *) (s0 + 0x178))) + 8);
-      s4 = s0 + 0x38;
-      s5 = func_800056FC(*((s32 *) (s0 + 0x178)));
+ do { id_a += 2; car = findObjectById(id_a); view = *((s32 *) (car + 0x178)); *((char **) (stream_state + 0x7CD6)) = car; } while (0);
+      view_gfx_setup(view);
+      id_b += 2;
+      view_set_rect(*((s32 *) (car + 0x178)), (*((s32 *) (car + 0x178))) + 8);
+      car_pos = car + 0x38;
+      ctx = view_get_ctx_id(*((s32 *) (car + 0x178)));
       do
       {
         u16 mode;
-        volatile u16 *mode_ptr;
-        mode_ptr = (volatile u16 *) (s6 + 0x1E);
-        mode = *mode_ptr;
-        tmp = *((char **) (s0 + 0x24));
+        volatile u16 *mode_reg;
+        mode_reg = (volatile u16 *) (race_state + 0x1E);
+        mode = *mode_reg;
+        phys = *((char **) (car + 0x24));
+        /* Fog start scales with the car's speed, except in race modes 7 and 8 where it is 0. */
         if (((u32) (mode - 7)) >= 2U)
         {
-          *((s16 *) (D_800A73E0 + 0x6BE0)) = (*((s32 *) ((*((char **) (tmp + 0x5C))) + 0x58))) / 48;
+          *((s16 *) (gGameState + 0x6BE0)) = (*((s32 *) ((*((char **) (phys + 0x5C))) + 0x58))) / 48;
         }
         else
         {
-          *((s16 *) (D_800A73E0 + 0x6BE0)) = 0;
+          *((s16 *) (gGameState + 0x6BE0)) = 0;
         }
-        func_80015F3C(func_800056FC(*((s32 *) (s0 + 0x178))));
-        s0 = func_8004240C(s3);
-        func_8000E8B8(*((s32 *) (s0 + 0x178)));
-        func_80005500(*((s32 *) (s0 + 0x178)), (*((s32 *) (s0 + 0x178))) + 8);
-        tmp2 = func_800056FC(*((s32 *) (s0 + 0x178)));
-        func_80015F3C(func_800056FC(*((s32 *) (s0 + 0x178))));
-        s0 = (char *) tmp2;
-        if ((*((u16 *) (s1 + 0x1A))) != 2)
+        view_write_fog_cmds(view_get_ctx_id(*((s32 *) (car + 0x178))));
+        car = findObjectById(id_b);
+        view_gfx_setup(*((s32 *) (car + 0x178)));
+        view_set_rect(*((s32 *) (car + 0x178)), (*((s32 *) (car + 0x178))) + 8);
+        ctx_b = view_get_ctx_id(*((s32 *) (car + 0x178)));
+        view_write_fog_cmds(view_get_ctx_id(*((s32 *) (car + 0x178))));
+        car = (char *) ctx_b;
+        if ((*((u16 *) (player + 0x1A))) != 2)
         {
-          func_80015D68(D_800A73E0 + 0x6BD0, s1, s5, s0, s4);
+          draw_object_parts(gGameState + 0x6BD0, player, ctx, car, car_pos);
         }
       }
       while (0);
-      s1 = *((char **) (s1 + 4));
+      player = *((char **) (player + 4));
     }
-    while (s1 != NULL);
+    while (player != NULL);
   }
 }

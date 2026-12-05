@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* identical to func_80005BD4 (matched), with its names changed by decompdecomp */
+/* identical to stubReturnSuccess (matched), with its names changed by decompdecomp */
 /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
@@ -15,6 +15,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_8007FB34(void) {
+/* Always returns TRUE; used by checkAllReady as a ready answer. */ /* Always returns TRUE (1); a stub used where a yes/ready answer is needed. Same body as stubReturnSuccess. */ s32 stubReturnTrueReady(void) {
     return 1;
 }

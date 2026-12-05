@@ -13,33 +13,31 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
+s32 drawEdgeSegment();
 
+/* Draws a quad outline through four corners (px0,py0) (px1,py1) (px2,py2) (px3,py3):
+ * one edge segment per side, all in the same colour (0xB4). */
+void drawQuadEdges(s32 ctx, s32 px0, s32 py0, s32 px1, u16 py1, u16 px2, u16 py2, u16 px3, u16 py3) {
+    s32 savedX0;
+    s32 x0;
+    s32 x2;
+    s32 y2;
+    s32 x3;
+    s32 y3;
+    u16 y0;
+    u16 x1;
 
-
-
-s32 func_8004C2B8();
-
-void func_8004C1B4(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4, u16 arg5, u16 arg6, u16 arg7, u16 arg8) {
-    s32 sp1C;
-    s32 temp_a1;
-    s32 temp_s0;
-    s32 temp_s1;
-    s32 temp_s5;
-    s32 temp_s6;
-    u16 temp_fp;
-    u16 temp_s2;
-
-    temp_a1 = arg1 & 0xFFFF;
-    sp1C = temp_a1;
-    temp_fp = arg2 & 0xFFFF;
-    temp_s2 = arg3 & 0xFFFF;
-    func_8004C2B8(arg0, temp_a1, temp_fp, temp_s2, (s32) arg4, 0xB4);
-    temp_s0 = arg5 & 0xFFFF;
-    temp_s1 = arg6 & 0xFFFF;
-    func_8004C2B8(arg0, temp_s2, arg4, temp_s0, temp_s1, 0xB4);
-    temp_s5 = arg7 & 0xFFFF;
-    temp_s6 = arg8 & 0xFFFF;
-    func_8004C2B8(arg0, (u16) temp_s0, (u16) temp_s1, temp_s5, temp_s6, 0xB4);
-    func_8004C2B8(arg0, (u16) temp_s5, (u16) temp_s6, sp1C, (s32) temp_fp, 0xB4);
+    x0 = px0 & 0xFFFF;
+    savedX0 = x0;
+    y0 = py0 & 0xFFFF;
+    x1 = px1 & 0xFFFF;
+    drawEdgeSegment(ctx, x0, y0, x1, (s32) py1, 0xB4);
+    x2 = px2 & 0xFFFF;
+    y2 = py2 & 0xFFFF;
+    drawEdgeSegment(ctx, x1, py1, x2, y2, 0xB4);
+    x3 = px3 & 0xFFFF;
+    y3 = py3 & 0xFFFF;
+    drawEdgeSegment(ctx, (u16) x2, (u16) y2, x3, y3, 0xB4);
+    drawEdgeSegment(ctx, (u16) x3, (u16) y3, savedX0, (s32) y0, 0xB4);
     return;
 }

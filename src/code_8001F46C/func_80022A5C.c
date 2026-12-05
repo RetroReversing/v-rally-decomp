@@ -1,19 +1,14 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
+/* Calls the handler at +0x18 of entry index in obj's 0x1C-byte entry table (table pointer at obj+0xD0), passing obj. */
+void callEntryHandler(s32 index, void *obj) {
+#ifdef PORT
+    {
+        void *tbl = *(void **)((char *)obj + 0xD0);
+        void (*fn)(void *) = *(void (**)(void *))((char *)tbl + index * 0x1C + 0x18);
+        fn(obj);
+    }
+#else
+    (*(void (**)(void *))(*(s32 *)((char *)obj + 0xD0) + index * 0x1C + 0x18))(obj);
 #endif
-
-void func_80022A5C(s32 arg0, void *arg1) {
-    M2C_FIELD(((arg0 * 0x1C) + M2C_FIELD(arg1, s32 *, 0xD0)), M2C_UNK (**)(void *), 0x18)(arg1);
 }

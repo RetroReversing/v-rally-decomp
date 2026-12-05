@@ -1,17 +1,18 @@
 #include "common.h"
 
-s32 func_80022184();
-s32 func_80022200();
-s32 func_80035438();
+s32 flag_test_bit0();
+s32 flag_clear_bit0();
+s32 streamReleaseEntry();
 extern s32 D_800A1240;
-extern char D_800AE850[];
+extern char gOrderState[];
 
-void func_8005194C(void) {
-    void *temp_s0;
+/* If the order block's flag bit 0 is set, clear it and release the stream entry. */
+void order_release_if_flagged(void) {
+    void *order_block;
 
-    temp_s0 = D_800AE850 + 0x73E0;
-    if (func_80022184(temp_s0) != 0) {
-        func_80022200(temp_s0);
-        func_80035438(D_800A1240);
+    order_block = gOrderState + 0x73E0;
+    if (flag_test_bit0(order_block) != 0) {
+        flag_clear_bit0(order_block);
+        streamReleaseEntry(D_800A1240);
     }
 }

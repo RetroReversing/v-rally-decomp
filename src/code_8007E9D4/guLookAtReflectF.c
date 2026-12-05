@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u8 col[3]; s8 pad1; u8 colc[3]; s8 pad2; s8 dir[3]; s8 pad3; s32 pad4; } LightT;
 typedef struct { LightT l[2]; } LookAtT;
 void guMtxIdentF(f32 mf[4][4]);
@@ -84,4 +84,3 @@ void guLookAtReflectF(f32 mf[4][4], LookAtT *lights, f32 xEye, f32 yEye, f32 zEy
   mf[2][3] = 0;
   mf[3][3] = 1;
 }
-

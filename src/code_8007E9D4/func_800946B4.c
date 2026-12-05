@@ -3,19 +3,21 @@
 s32 osCreateMesgQueue();
 s32 osRecvMesg();
 s32 osSendMesg();
-extern s32 D_800A39A0;
-extern char D_800A73E0[];
-extern char D_800AE850[];
+extern s32 __osPiAccessQueueEnabled;
+extern char gGameState[];
+extern char gOrderState[];
 extern char D_800B6FF8[];
 
-void func_800946B4(void)
+/* Blocks until the PI access queue (at gOrderState+0x87A8) receives a message. The first call
+   creates that queue, with a one-message buffer, and posts the initial token. */
+void pi_access_wait(void)
 {
-    s32 sp10;
+    s32 msg;
 
-    if (D_800A39A0 == 0) {
-        D_800A39A0 = 1;
-        osCreateMesgQueue(D_800AE850 + 0x87A8, D_800A73E0 + 0x6AF0, 1);
+    if (__osPiAccessQueueEnabled == 0) {
+        __osPiAccessQueueEnabled = 1;
+        osCreateMesgQueue(gOrderState + 0x87A8, gGameState + 0x6AF0, 1);
         osSendMesg(D_800B6FF8, 0, 0);
     }
-    osRecvMesg(D_800AE850 + 0x87A8, &sp10, 1);
+    osRecvMesg(gOrderState + 0x87A8, &msg, 1);
 }

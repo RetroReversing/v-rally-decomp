@@ -1,11 +1,13 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-s32 func_8002D2C8();
+s32 angle_atan2_thunk();
 
-s32 func_80023648(u8 *arg0) {
+/* Returns the heading error between a car and its next track point, in 0x1000-per-turn
+ * angle units, wrapped to the shorter direction. */
+s32 carHeadingError(u8 *arg0) {
     u8 *obj;
-    u8 *temp_a2;
-    s32 temp_a0;
+    u8 *track;
+    s32 seg;
     s32 var_a0;
     s32 var_a1;
     u16 temp_v0;
@@ -38,30 +40,30 @@ s32 func_80023648(u8 *arg0) {
     s32 t38;
 
     obj = arg0;
-    temp_a2 = *(u8 **)(*(u8 **)(obj + 0x8C) + 0x28);
-    temp_a0 = *(s32 *)(*(u8 **)(obj + 0x60) + 0x28);
-    if (temp_a0 == *(u16 *)(temp_a2 + 0x88) - 1) {
-        temp_v1 = *(u16 *)(temp_a2 + 0x8A);
-        var_a0 = (temp_a0 * temp_v1) + (temp_v1 >> 1) - temp_v1;
+    track = *(u8 **)(*(u8 **)(obj + 0x8C) + 0x28);
+    seg = *(s32 *)(*(u8 **)(obj + 0x60) + 0x28);
+    if (seg == *(u16 *)(track + 0x88) - 1) {
+        temp_v1 = *(u16 *)(track + 0x8A);
+        var_a0 = (seg * temp_v1) + (temp_v1 >> 1) - temp_v1;
         var_a1 = var_a0 + temp_v1;
     } else {
-        temp_v0 = *(u16 *)(temp_a2 + 0x8A);
-        var_a0 = (temp_a0 * temp_v0) + (temp_v0 >> 1);
+        temp_v0 = *(u16 *)(track + 0x8A);
+        var_a0 = (seg * temp_v0) + (temp_v0 >> 1);
         var_a1 = var_a0 + temp_v0;
     }
-    sp20v = sp20 = *(s16 *)(*(u8 **)(temp_a2 + 0x54) + var_a0 * 6);
-    sp28v = sp28 = *(s16 *)(*(u8 **)(temp_a2 + 0x54) + var_a0 * 6 + 4);
-    sp30v = sp30 = *(s16 *)(*(u8 **)(temp_a2 + 0x54) + var_a1 * 6);
-    sp38v = sp38 = *(s16 *)(*(u8 **)(temp_a2 + 0x54) + var_a1 * 6 + 4);
+    sp20v = sp20 = *(s16 *)(*(u8 **)(track + 0x54) + var_a0 * 6);
+    sp28v = sp28 = *(s16 *)(*(u8 **)(track + 0x54) + var_a0 * 6 + 4);
+    sp30v = sp30 = *(s16 *)(*(u8 **)(track + 0x54) + var_a1 * 6);
+    sp38v = sp38 = *(s16 *)(*(u8 **)(track + 0x54) + var_a1 * 6 + 4);
     d44v = d44 = *(s16 *)(*(u8 **)(obj + 0x5C) + 0x44);
     d50 = *(s16 *)(*(u8 **)(obj + 0x5C) + 0x50);
     sp40v = sp40 = sp30 + d44;
     sp48 = sp38 + d50;
     d50v = d50;
     sp48v = sp48;
-    var_s0 = func_8002D2C8(sp48 - sp38, sp40 - sp30, temp_a2, obj);
+    var_s0 = angle_atan2_thunk(sp48 - sp38, sp40 - sp30, track, obj);
     t38 = sp38v;
-    var_a0_2 = func_8002D2C8(t38 - sp28v, sp30v - sp20v, t38);
+    var_a0_2 = angle_atan2_thunk(t38 - sp28v, sp30v - sp20v, t38);
     if ((var_s0 < -0x400) & (var_a0_2 > 0x400)) {
         var_s0 += 0x1000;
     }

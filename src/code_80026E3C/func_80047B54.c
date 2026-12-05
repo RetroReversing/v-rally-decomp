@@ -1,44 +1,43 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
+typedef struct VRViewport { s16 x, y, w, h; u8 pad08[0x24]; void *frame; } VRViewport;
+typedef struct VRStripTex { u8 pad00[6]; u16 width, height; u8 pad0A[2]; u16 stripHeight; } VRStripTex;
+typedef struct VRStripSlot { VRStripTex *tex; } VRStripSlot;
+typedef struct VRStreamData { u8 pad00[4]; VRStripSlot *slot; } VRStreamData;
+typedef struct VRStreamEntry { u8 pad00[0x0C]; VRStreamData *data; } VRStreamEntry;
+extern char stream_state[];
+extern s16 *gSceneSlot0;
+void *list_nth_node(void **, s32);
+void set_both_subobj_s16(void *, s16);
+void viewport_build_dl(VRViewport *, s16, s16, u8);
+void draw_rect_strips(void *, void *);
+
+/* Looks up stream entry `index` and attaches it to the viewport at ctx+0x178.
+ * Entries that are 512 or more wide, or exactly as wide as the screen, are
+ * drawn as one viewport at (x, y); the others are drawn as a strip of rows. */
+void stream_draw_entry(void *ctx, s32 index, s16 x, s16 y)
+{
+    VRViewport *vp;
+    VRStreamEntry *entry;
+    VRStripTex *tex;
+    u16 width;
+
+    vp = *(VRViewport **)((u8 *)ctx + 0x178);
+#ifdef PORT
+    entry = list_nth_node(*(void ***)(stream_state + 0x7672), index & 0xFFFF);
+#else
+    entry = list_nth_node((void **)*(s32 *)(stream_state + 0x7672), index & 0xFFFF);
 #endif
-
-M2C_UNK func_80005810(void *, M2C_UNK);             /* extern */
-M2C_UNK func_8000A2C4(void *, s16, s16, M2C_UNK);   /* extern */
-void *func_80022668(s32, s32);                      /* extern */
-M2C_UNK func_800475E4(void *, void *);              /* extern */
-extern void *D_8009B5A4;
-extern M2C_UNK D_800C02AE;
-
-void func_80047B54(void *arg0, s32 arg1, s16 arg2, s16 arg3) {
-    u16 temp_v1;
-    void *temp_s1;
-    void *temp_s1_2;
-    void *temp_v0;
-
-    temp_s1 = M2C_FIELD(arg0, void **, 0x178);
-    temp_v0 = func_80022668(M2C_FIELD(&D_800C02AE, s32 *, 0x7672), arg1 & 0xFFFF);
-    if (temp_v0 != NULL) {
-        M2C_FIELD(temp_s1, void **, 0x2C) = temp_v0;
-        temp_s1_2 = *M2C_FIELD(M2C_FIELD(temp_v0, void **, 0xC), void ***, 4);
-        temp_v1 = M2C_FIELD(temp_s1_2, u16 *, 6);
-        if ((temp_v1 >= 0x200U) || (temp_v1 == M2C_FIELD(D_8009B5A4, s16 *, 4))) {
-            func_80005810(M2C_FIELD(arg0, void **, 0x178), 5);
-            func_8000A2C4(M2C_FIELD(arg0, void **, 0x178), arg2, arg3, 0);
+    if (entry != NULL) {
+        vp->frame = entry;
+        tex = entry->data->slot->tex;
+        width = tex->width;
+        if ((width >= 0x200U) || (width == gSceneSlot0[2])) {
+            set_both_subobj_s16(*(void **)((u8 *)ctx + 0x178), 5);
+            viewport_build_dl(*(VRViewport **)((u8 *)ctx + 0x178), x, y, 0);
             return;
         }
-        func_80005810(M2C_FIELD(arg0, void **, 0x178), 0);
-        func_800475E4(M2C_FIELD(arg0, void **, 0x178), temp_s1_2);
+        set_both_subobj_s16(*(void **)((u8 *)ctx + 0x178), 0);
+        draw_rect_strips(*(void **)((u8 *)ctx + 0x178), tex);
     }
 }

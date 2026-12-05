@@ -1,6 +1,5 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,22 +13,23 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005A360(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8005C198();                            /* extern */
-M2C_UNK func_8007EE9C(s32);                         /* extern */
-extern void *D_800A1468;
-extern s32 D_800A14D0;
-extern M2C_UNK func_80064E48;
-extern M2C_UNK func_80064E50;
+extern void *gSelectState;
+extern s32 gSelectBuffer;
+extern M2C_UNK selectEmptyHook;
+extern M2C_UNK hud_draw_counter_text;
+M2C_UNK select_arm_if_clear(void);
+M2C_UNK selectResetText(s32, M2C_UNK);
+M2C_UNK heapFreeBlock(s32);
 
-s32 func_800654AC(s32 arg0, M2C_UNK arg1) {
-    func_8005C198();
-    if (D_800A14D0 != 0) {
-        func_8007EE9C(D_800A14D0);
-        D_800A14D0 = 0;
+/* Sets up the select screen: marks it shown, frees its text buffer if one is held, resets the text, and installs the two state callbacks. */
+s32 select_screen_setup(s32 arg0, M2C_UNK arg1) {
+    select_arm_if_clear();
+    if (gSelectBuffer != 0) {
+        heapFreeBlock(gSelectBuffer);
+        gSelectBuffer = 0;
     }
-    func_8005A360(arg0, arg1);
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80064E48;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_80064E50;
+    selectResetText(arg0, arg1);
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x288) = &selectEmptyHook;
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x28C) = &hud_draw_counter_text;
     return 1;
 }

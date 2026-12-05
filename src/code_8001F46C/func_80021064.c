@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct VR210Manager
 {
   char *contacts;
@@ -12,21 +12,21 @@ typedef struct VR210Manager
 } VR210Manager;
 extern u8 D_8009D6A8[];
 extern s32 gSnapIndex;
-extern s32 D_800AFA6C;
+extern s32 gFrameCounter;
 extern char *gRecords;
-extern char *g_ent_list;
-void func_8002FD68(void);
+extern char *gEntList;
+void updateControllerPortTimers(void);
 u64 osGetTime(void);
 void rand_seed(u32);
 int rand_next15(void);
-void *func_8002EB34(void *, int, void *);
+void *poolAcquireEntry(void *, int, void *);
 void *mtx3_transform_vec3(void *, void *, void *);
 void blendVec3Fixed(void *, void *, int, int, void *);
 int getCounterValue(void *);
-void func_8002FBD4(void *, int, int);
-void func_8002E778(void *, void *);
+void tryStartOrderSlot(void *, int, int);
+void vec3Square(void *, void *);
 void particle_list_advance(void *, void *, void *);
-/* Walks the emitter list and updates each emitter: spawns particles from its four contact slots, tracks contact points and their ring-buffer head, then advances the particle list. */ void func_80021064(void *list)
+/* Walks the emitter list and updates each emitter: spawns particles from its four contact slots, tracks contact points and their ring-buffer head, then advances the particle list. */ void emitter_list_update(void *list)
 {
   s16 a[3];
   int new_var;
@@ -58,7 +58,7 @@ void particle_list_advance(void *, void *, void *);
   int wy;
   int wz;
   int world[3];
-  func_8002FD68();
+  updateControllerPortTimers();
   obj = *((char **) (((char *) list) + 0));
   if ((*((u16 *) (((char *) gRecords) + 0xe))) < 3)
   {
@@ -73,7 +73,7 @@ void particle_list_advance(void *, void *, void *);
         extra = (int)*((char **)(((char *)obj)+0x38)); snapshot = (char *)extra + 12; manager = *(VR210Manager **)extra;
 #endif
         velocity = *((int *) (((char *) (*((char **) (((char *) obj) + 0x58)))) + 0));
-        for (i = D_800AFA6C & 1; i < 4; i += 2)
+        for (i = gFrameCounter & 1; i < 4; i += 2)
         {
           if ((*((int *) (((char *) (*((char **) (((char *) obj) + 0x80)))) + (0x310 + (i * 4))))) >= 0)
           {
@@ -115,25 +115,25 @@ void particle_list_advance(void *, void *, void *);
 
           }
 
-          if ((velocity > 1000) && (D_800AFA6C & 2))
+          if ((velocity > 1000) && (gFrameCounter & 2))
           {
             rand_seed(osGetTime());
             b[0] = 0;
             b[1] = 0;
             b[2] = 0;
-            particle = func_8002EB34(manager, effect, b);
+            particle = poolAcquireEntry(manager, effect, b);
             new_var2 = rand_next15();
             *((s16 *) (((char *) particle) + 6)) = y;
             *((s16 *) (((char *) particle) + 4)) = (x + (new_var2 % 31)) - 15;
             *((s16 *) (((char *) particle) + 8)) = (z + (rand_next15() % 31)) - 15;
           }
           special:
-          if (((((*((u16 *) (((char *) gRecords) + 0x1e))) == 0) && ((*((u16 *) (((char *) gRecords) + 0xe))) == 1)) && (((*((u16 *) (((char *) g_ent_list) + 4))) == 3) & (type == 2))) && (((u32) (v + 100)) > 200))
+          if (((((*((u16 *) (((char *) gRecords) + 0x1e))) == 0) && ((*((u16 *) (((char *) gRecords) + 0xe))) == 1)) && (((*((u16 *) (((char *) gEntList) + 4))) == 3) & (type == 2))) && (((u32) (v + 100)) > 200))
           {
             b[0] = 0;
             b[1] = 0;
             b[2] = 0;
-            particle = func_8002EB34(manager, effect, b);
+            particle = poolAcquireEntry(manager, effect, b);
             if (effect) { *((s16 *) (((char *) particle) + 4)) = x; } else { *((s16 *) (((char *) particle) + 4)) = x; }
             *((s16 *) (((char *) particle) + 6)) = y;
             *((s16 *) (((char *) particle) + 8)) = z;
@@ -203,7 +203,7 @@ void particle_list_advance(void *, void *, void *);
           b[1] = 0;
           b[2] = 0;
           emit_particle:
-          particle = func_8002EB34(manager, effect, b);
+          particle = poolAcquireEntry(manager, effect, b);
 
           *((s16 *) (((char *) particle) + 4)) = x;
           *((s16 *) (((char *) particle) + 6)) = y;
@@ -230,7 +230,7 @@ void particle_list_advance(void *, void *, void *);
             }
             if ((((!(((*((int *) (((char *) (*((char **) (((char *) obj) + 0x80)))) + (0x320 + (i * 4))))) == D_8009D6A8[gSnapIndex]) || ((gSnapIndex == 1) && ((*((int *) (((char *) (*((char **) (((char *) obj) + 0x80)))) + (0x320 + (i * 4))))) == 4)))) && ((*((int *) (((char *) (*((char **) (((char *) obj) + 0x48)))) + 0))) < 4)) && (getCounterValue(obj) >= 76)) && ((gSnapIndex != 3) & (gSnapIndex != 7)))
             {
-              func_8002FBD4(obj, 65, 2);
+              tryStartOrderSlot(obj, 65, 2);
             }
             if (((u32) (v + 2000)) > 4000)
             {
@@ -278,7 +278,7 @@ void particle_list_advance(void *, void *, void *);
               new_var = (*((s16 *) (((char *) contact) + 24))); extra = (*((s16 *) (((char *) contact) + 12))); world[0] = new_var - extra;
               new_var = (*((s16 *) (((char *) contact) + 26))); extra = (*((s16 *) (((char *) contact) + 14))); world[1] = new_var - extra;
               new_var = (*((s16 *) (((char *) contact) + 28))); extra = (*((s16 *) (((char *) contact) + 16))); world[2] = new_var - extra;
-              func_8002E778(world, world);
+              vec3Square(world, world);
               world[0] = world[0] + (world[1] + world[2]);
               trigger = manager->threshold < world[0];
               if (trigger)
@@ -369,7 +369,7 @@ void particle_list_advance(void *, void *, void *);
           }
           if ((((u32) (v + 2000)) > 4000) && ((*((int *) (((char *) (*((char **) (((char *) obj) + 0x80)))) + (0x320 + (i * 4))))) == 2))
           {
-            func_8002FBD4(obj, 130, 2);
+            tryStartOrderSlot(obj, 130, 2);
           }
         }
       }
@@ -378,5 +378,3 @@ void particle_list_advance(void *, void *, void *);
 
   }
 }
-
-

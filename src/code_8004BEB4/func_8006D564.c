@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Item {
     s32 w[4];
 } Item;
@@ -25,32 +25,32 @@ typedef struct Game {
     Slot slots[4];
 } Game;
 extern Game *gRecords;
-extern Record *gSlotTableB[5];
-extern Group g_split_times[12];
-extern Group D_800C3650[4];
+extern Record *gRoomTable[5];
+extern Group gSplitTimes[12];
+extern Group gBestTimeRecords[4];
 extern Item D_800C3A50[];
-extern s8 D_800A16F0;
-extern u8 D_800A57C0[];
+extern s8 gSavePending;
+extern u8 gTimesIniName[];
 extern s32 record_item_match_clear(void *, s32);
 extern void rebuildSplitTimes(void *);
 extern long build_glyph_lookup(void);
 extern void pack_tile_rows(void);
 extern void store_split_deltas(void);
 extern void update_split_deltas(void);
-extern void func_8006CB9C(void);
+extern void buildRaceRankKeys(void);
 extern void UpdateChannelDeltas(void);
 extern void glyph_record_reset(u8);
 extern void unpackRecord(u8);
-extern void glyph_record_pack(u8);
-extern s32 save_race_to_pak(void);
+extern void recordGlyphPack(u8);
+extern s32 saveRaceToPak(void);
 extern s32 text_load_and_parse(u8 *, u8 *);
-extern void func_8006F8E0(void);
+extern void buildRecordTable(void);
 extern void clearRaceData(void);
 extern void hiscore_update_season_standings(void);
 
 #define GROUP(p, j) ((Group *)((u8 *)(p) + ((j) * 0x40 + 0x2C)))
 
-/* Clears the given slot's entries from every record group and split table, then rebuilds the split times and saves the race record to the pak. */ /* Clears the given slot's entries from every record group and split table, then rebuilds the split times and saves the race record to the pak. */ void func_8006D564(s32 slot)
+/* Clears the given slot's entries from every record group and split table, then rebuilds the split times and saves the race record to the pak. */ /* Clears the given slot's entries from every record group and split table, then rebuilds the split times and saves the race record to the pak. */ void records_apply_slot(s32 slot)
 {
     Record *r;
     Group *g;
@@ -66,7 +66,7 @@ extern void hiscore_update_season_standings(void);
     sel = gRecords->sel;
     sub = gRecords->sub;
     for (i = 0; i < 8; i++) {
-        r = &gSlotTableB[0][i];
+        r = &gRoomTable[0][i];
         for (j = 0; j < r->count; j++) {
             item_i = 0;
             g = GROUP(r, j);
@@ -80,7 +80,7 @@ extern void hiscore_update_season_standings(void);
         }
     }
     for (j = 0; j < 4; j++) {
-        r = gSlotTableB[1];
+        r = gRoomTable[1];
         item_i = 0;
         p = (u8 *)GROUP(r, j);
         for (; item_i < 3; item_i++) {
@@ -92,7 +92,7 @@ extern void hiscore_update_season_standings(void);
         pack_tile_rows();
     }
     for (j = 0; j < 5; j++) {
-        r = gSlotTableB[2];
+        r = gRoomTable[2];
         item_i = 0;
         p = (u8 *)GROUP(r, j);
         for (; item_i < 3; item_i++) {
@@ -104,7 +104,7 @@ extern void hiscore_update_season_standings(void);
         pack_tile_rows();
     }
     for (j = 0; j < 6; j++) {
-        p = (u8 *)gSlotTableB[3];
+        p = (u8 *)gRoomTable[3];
         item_i = 0;
         p = (u8 *)GROUP(p, j);
         for (; item_i < 3; item_i++) {
@@ -116,7 +116,7 @@ extern void hiscore_update_season_standings(void);
         pack_tile_rows();
     }
     for (j = 0; j < 3; j++) {
-        p = (u8 *)gSlotTableB[4];
+        p = (u8 *)gRoomTable[4];
         item_i = 0;
         p = (u8 *)GROUP(p, j);
         for (; item_i < 3; item_i++) {
@@ -129,20 +129,20 @@ extern void hiscore_update_season_standings(void);
     }
     for (i = 0; i < 12; i++) {
         for (item_i = 0; item_i < 3; item_i++) {
-            record_item_match_clear(&g_split_times[i].item[item_i], (u8)slot);
+            record_item_match_clear(&gSplitTimes[i].item[item_i], (u8)slot);
         }
         gRecords->sel = i;
         store_split_deltas();
     }
     for (i = 0; i < 4; i++) {
         for (item_i = 0; item_i < 3; item_i++) {
-            record_item_match_clear(&D_800C3650[i].item[item_i], (u8)slot);
+            record_item_match_clear(&gBestTimeRecords[i].item[item_i], (u8)slot);
         }
         update_split_deltas();
     }
     for (item_i = 0; item_i < 3; item_i++) {
         record_item_match_clear(&D_800C3A50[item_i], (u8)slot);
-        func_8006CB9C();
+        buildRaceRankKeys();
         record_item_match_clear(&D_800C3A50[item_i + 12], (u8)slot);
         UpdateChannelDeltas();
     }
@@ -152,17 +152,17 @@ extern void hiscore_update_season_standings(void);
     glyph_record_reset(slot);
     unpackRecord(slot);
     gRecords->slots[(u8)slot].pad00[0] = 0x5B;
-    glyph_record_pack(slot);
-    save_race_to_pak();
-    D_800A16F0 = j = 0;
-    text_load_and_parse(D_800A57C0, 0);
-    func_8006F8E0();
+    recordGlyphPack(slot);
+    saveRaceToPak();
+    gSavePending = j = 0;
+    text_load_and_parse(gTimesIniName, 0);
+    buildRecordTable();
 
     mode = gRecords->mode;
     sel = gRecords->sel;
     sub = gRecords->sub;
     for (i = 0; i < 8; i++) {
-        p = (u8 *)&gSlotTableB[0][i];
+        p = (u8 *)&gRoomTable[0][i];
         for (j = 0; j < ((Record *)p)->count; j++) {
             gRecords->mode = 0;
             gRecords->sel = i;
@@ -175,7 +175,7 @@ extern void hiscore_update_season_standings(void);
         gRecords->mode = 1;
         gRecords->sel = 0;
         gRecords->sub = j;
-        p = (u8 *)gSlotTableB[1];
+        p = (u8 *)gRoomTable[1];
         rebuildSplitTimes(GROUP(p, j));
         pack_tile_rows();
     }
@@ -183,7 +183,7 @@ extern void hiscore_update_season_standings(void);
         gRecords->mode = 2;
         gRecords->sel = 0;
         gRecords->sub = j;
-        p = (u8 *)gSlotTableB[2];
+        p = (u8 *)gRoomTable[2];
         rebuildSplitTimes(GROUP(p, j));
         pack_tile_rows();
     }
@@ -191,7 +191,7 @@ extern void hiscore_update_season_standings(void);
         gRecords->mode = 3;
         gRecords->sel = 0;
         gRecords->sub = j;
-        p = (u8 *)gSlotTableB[3];
+        p = (u8 *)gRoomTable[3];
         rebuildSplitTimes(GROUP(p, j));
         pack_tile_rows();
     }
@@ -199,21 +199,21 @@ extern void hiscore_update_season_standings(void);
         gRecords->mode = 4;
         gRecords->sel = 0;
         gRecords->sub = j;
-        p = (u8 *)gSlotTableB[4];
+        p = (u8 *)gRoomTable[4];
         rebuildSplitTimes(GROUP(p, j));
         pack_tile_rows();
     }
     for (i = 0; i < 12; i++) {
         gRecords->sel = i;
-        rebuildSplitTimes(&g_split_times[i]);
+        rebuildSplitTimes(&gSplitTimes[i]);
         store_split_deltas();
     }
     for (i = 0; i < 4; i++) {
-        rebuildSplitTimes(&D_800C3650[i]);
+        rebuildSplitTimes(&gBestTimeRecords[i]);
         update_split_deltas();
     }
     rebuildSplitTimes((Group *)D_800C3A50);
-    func_8006CB9C();
+    buildRaceRankKeys();
     rebuildSplitTimes((Group *)&D_800C3A50[12]);
     UpdateChannelDeltas();
     gRecords->mode = mode;
@@ -222,4 +222,3 @@ extern void hiscore_update_season_standings(void);
     clearRaceData();
     hiscore_update_season_standings();
 }
-

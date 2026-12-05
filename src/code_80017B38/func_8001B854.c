@@ -1,5 +1,10 @@
 #include "common.h"
 
-extern char D_800A73E0[];
-void func_80015B9C(char *a, int b, int c);
-void func_8001B854(int arg0, int arg1) { func_80015B9C(D_800A73E0 + 0x6BD0, arg0, arg1); }
+extern char gGameState[];
+void runEntryList(char *a, int b, int c);
+
+/* Runs the entry list at a fixed base offset with the given parameters. */
+/* Runs the entry list at obj with the given parameter, using the game state's fixed entry-list base. */ void gameRunEntryList(int list, int param)
+{
+    runEntryList(gGameState + 0x6BD0, list, param);
+}

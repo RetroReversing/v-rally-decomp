@@ -14,16 +14,16 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8006ECB4();                            /* extern */
-M2C_UNK func_8006F0E0(s32);                         /* extern */
+M2C_UNK carStatePackRecord();                            /* extern */
+M2C_UNK recordGlyphPack(s32);                         /* extern */
 
-void func_8006F37C(void) {
-    s32 var_s0;
+/* Packs the record glyph for each of the four slots, then calls carStatePackRecord to finish. */ void record_glyphs_pack_all(void) {
+    s32 slot;
 
-    var_s0 = 0;
+    slot = 0;
     do {
-        func_8006F0E0(var_s0 & 0xFF);
-        var_s0 += 1;
-    } while ((u32) (var_s0 & 0xFF) < 4U);
-    func_8006ECB4();
+        recordGlyphPack(slot & 0xFF);
+        slot += 1;
+    } while ((u32) (slot & 0xFF) < 4U);
+    carStatePackRecord();
 }

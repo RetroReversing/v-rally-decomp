@@ -1,5 +1,7 @@
 #include "common.h"
 
+/* Copies two volume file-name templates into a local frame, clears the padding, resolves the texture
+ * pack directory, then stamps the digits 1..8 into each template in turn and adds it as a texture pack. */
 typedef struct {
     u8 b[13];
 } Buf13;
@@ -17,30 +19,30 @@ typedef struct {
 
 extern Buf13 D_800A54B4;
 extern Buf14 D_800A54C4;
-extern char D_800A5408[];
-void func_80097E30(void *, s32, s32);
-void func_8004C7F0(void *);
-void func_80081540(void *);
+extern char aTexPackDir[];
+void memset(void *, s32, s32);
+void streamAddTexturePack(void *);
+void resolvePath(void *);
 
-void func_8005EA28(void) {
-    Frame f;
-    s32 i;
+void hudLoadVolumePacks(void) {
+    Frame nameFrame;
+    s32 digit;
 
-    f.a = D_800A54B4;
-    func_80097E30(f.c, 0, 3);
-    f.d = D_800A54C4;
-    func_80097E30(f.e, 0, 2);
-    func_80081540(D_800A5408);
-    i = 1;
+    nameFrame.a = D_800A54B4;
+    memset(nameFrame.c, 0, 3);
+    nameFrame.d = D_800A54C4;
+    memset(nameFrame.e, 0, 2);
+    resolvePath(aTexPackDir);
+    digit = 1;
     do {
-        f.a.b[7] = i + 0x30;
-        func_8004C7F0(&f.a);
-        i++;
-    } while ((u8)i < 9);
-    i = 1;
+        nameFrame.a.b[7] = digit + 0x30;
+        streamAddTexturePack(&nameFrame.a);
+        digit++;
+    } while ((u8)digit < 9);
+    digit = 1;
     do {
-        f.d.b[8] = i + 0x30;
-        func_8004C7F0(&f.d);
-        i++;
-    } while ((u8)i < 9);
+        nameFrame.d.b[8] = digit + 0x30;
+        streamAddTexturePack(&nameFrame.d);
+        digit++;
+    } while ((u8)digit < 9);
 }

@@ -1,9 +1,15 @@
 #include "common.h"
 
-char *func_8008A054(int a, int b);
+char *findRecordByRange(int a, int b);
 
-void func_8008A178(int arg0, int arg1, int arg2) {
-    int s = arg1 & 0xFFFF;
-    char *v = func_8008A054(arg0, s);
-    *(int *)(*(int *)(v + 8) + (s - *(unsigned char *)(v + 0xD)) * 0xC) = arg2;
+/* Finds the record covering index `entryIndex` in range set `rangeSet`, and stores `entryWord` in
+ * the first word of that index's 12-byte entry (entries start at record+8, first index at record+0xD). */
+void rangeSetEntryWord(int rangeSet, int entryIndex, int entryWord) {
+    int slot = entryIndex & 0xFFFF;
+    char *record = findRecordByRange(rangeSet, slot);
+#ifdef PORT
+    *(int *)(*(char **)(record + 8) + (slot - *(unsigned char *)(record + 0xD)) * 0xC) = entryWord;
+#else
+    *(int *)(*(int *)(record + 8) + (slot - *(unsigned char *)(record + 0xD)) * 0xC) = entryWord;
+#endif
 }

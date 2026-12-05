@@ -1,26 +1,13 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+void buildLinkPacket(void);
+void saveRaceToPak(void);
+void select_state_reset_b(s32, s32);
 
-M2C_UNK func_8006E8A0();                            /* extern */
-M2C_UNK func_8006F75C();                            /* extern */
-M2C_UNK func_8007102C(M2C_UNK, M2C_UNK);            /* extern */
-
-s32 func_800710BC(void) {
-    func_8006E8A0();
-    func_8006F75C();
-    func_8007102C(0, 0);
+/* Builds the link packet, saves the race to the controller pak, then resets select state. */
+s32 race_save_and_reset(void) {
+    buildLinkPacket();
+    saveRaceToPak();
+    select_state_reset_b(0, 0);
     return 0;
 }

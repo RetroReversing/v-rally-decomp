@@ -1,23 +1,10 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern u8 gGameState[];
 
-extern M2C_UNK D_800A73E0;
-
-void func_8001CE6C(void) {
-    M2C_FIELD(&D_800A73E0, s16 *, 0x6BD4) = 0x2BC;
-    M2C_FIELD(&D_800A73E0, s16 *, 0x6BE2) = 0x1F4;
-    M2C_FIELD(&D_800A73E0, s16 *, 0x6BE4) = -0x1F4;
+/* Sets three s16 range parameters in the gGameState state block: +0x6BD4 = 700, +0x6BE2 = 500, +0x6BE4 = -500. */
+void initRangeParams(void) {
+    *(s16 *)(gGameState + 0x6BD4) = 0x2BC;
+    *(s16 *)(gGameState + 0x6BE2) = 0x1F4;
+    *(s16 *)(gGameState + 0x6BE4) = -0x1F4;
 }

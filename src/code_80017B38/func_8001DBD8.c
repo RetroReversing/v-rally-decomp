@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* identical to func_80009E38 (matched), with its names changed by decompdecomp */
+/* identical to heapFreeStub (matched), with its names changed by decompdecomp */
 /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
@@ -15,8 +15,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_800334F4();                            /* extern */
+M2C_UNK snap_copy_car_state();                            /* extern */
 
-void func_8001DBD8(void) {
-    func_800334F4();
+/* Calls snap_copy_car_state with whatever is left in a0 (no argument is passed here). */ void snap_copy_car_state_stub(void) {
+    snap_copy_car_state();
 }

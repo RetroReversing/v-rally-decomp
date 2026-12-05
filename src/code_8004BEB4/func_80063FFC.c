@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   u8 b[0x500];
@@ -8,33 +8,33 @@ extern Blob stream_state;
 extern u8 *gRecords;
 extern u8 *gLeague;
 #ifdef PORT
-extern u8 *gSlotTableB[];
+extern u8 *gRoomTable[];
 #else
-extern s32 gSlotTableB[];
+extern s32 gRoomTable[];
 #endif
-extern u8 D_8009E260;
+extern u8 gScriptCmdFlagMask;
 extern u8 D_800A14D6;
 extern u8 D_800A14D7;
 extern u8 D_800A14D8;
 extern u8 gStreamPhase;
 extern void *gSelectState;
-extern s32 func_80064504;
+extern s32 drawSelectListItems;
 extern s32 stage_stub_return_true;
-extern void func_800416EC();
-extern s32 func_80057B40(s32, s32, s32, s32);
-void *select_get_entry(u32);
+extern void menuUpdateFrame();
+extern s32 selectAddTextList(s32, s32, s32, s32);
+void *selectGetEntry(u32);
 void select_propagate_values(s32, u32, u32);
 extern s32 hud_setup_stage_results(void);
-void func_80061F34(void *, void *);
+void loadRoomTexturePacks(void *, void *);
 extern s32 stream_state_update(void);
-s32 record_set_byte9(void *, s32, s32);
+s32 recordSetByte9(void *, s32, s32);
 s32 setRecordSlotValue(void *, s32, s32);
 s32 league_set_hook_entry(void *, s32, s32, void *);
 
 /* Sets up the results screen for the stage just finished: fills the HUD and league menus,
  * then, for the result code in gStreamPhase, rewrites the record fields and saves the code
  * values, and finally restores the record fields and closes the screen. */
-void func_80063FFC(void)
+void setup_stage_results(void)
 {
   s32 new_var;
   u8 *p = (u8 *) stream_state.b;
@@ -50,32 +50,32 @@ void func_80063FFC(void)
     i = *((u16 *) (first + 0x20));
 #ifdef PORT
     {
-      u8 *tp = gSlotTableB[(u16) t];
+      u8 *tp = gRoomTable[(u16) t];
       u8 *base = tp + (6 * (118 * i));
       s32 offset = (*((u16 *) (first + 0x22))) << 6;
       *(first + 0x2e) = *((u8 *) ((base + offset) + 0x37));
-      func_80061F34(first, tp);
+      loadRoomTexturePacks(first, tp);
     }
 #else
-    t = ((s32 *) gSlotTableB)[(u16) t];
+    t = ((s32 *) gRoomTable)[(u16) t];
     {
       s32 base = (6 * (118 * i)) + t;
       s32 offset = (*((u16 *) (first + 0x22))) << 6;
       *(first + 0x2e) = *((u8 *) ((base + offset) + 0x37));
     }
-    func_80061F34(first, (void *)t);
+    loadRoomTexturePacks(first, (void *)t);
 #endif
   }
   {
     u8 *menu = gLeague;
     if (gStreamPhase)
     {
-      *((void **) (((u8 *) gSelectState) + 0x28c)) = &func_80064504;
+      *((void **) (((u8 *) gSelectState) + 0x28c)) = &drawSelectListItems;
       setRecordSlotValue(menu, 3, 0x14);
     }
     else
     {
-      *((void **) (((u8 *) gSelectState) + 0x28c)) = &func_80064504;
+      *((void **) (((u8 *) gSelectState) + 0x28c)) = &drawSelectListItems;
       setRecordSlotValue(menu, 3, 0x14);
     }
   }
@@ -83,8 +83,8 @@ void func_80063FFC(void)
   stream_state_update();
   if ((*((u16 *) (gRecords + 0xe))) < 2)
   {
-    record_set_byte9(gLeague, 0x1a, 0);
-    *((s8 *) (((u8 *) select_get_entry(2)) + 0x41)) = 0;
+    recordSetByte9(gLeague, 0x1a, 0);
+    *((s8 *) (((u8 *) selectGetEntry(2)) + 0x41)) = 0;
     select_propagate_values(2, 1, 4);
   }
   hud_setup_stage_results();
@@ -100,7 +100,7 @@ void func_80063FFC(void)
       case 0:
       {
         a0 = gRecords;
-        D_8009E260 = 4;
+        gScriptCmdFlagMask = 4;
         s2 = *((volatile u16 *) (a0 + 0xe));
         new_var = *((volatile s32 *) (a0 + 0x20));
         t = new_var;
@@ -155,10 +155,10 @@ void func_80063FFC(void)
           D_800A14D7 = r;
           D_800A14D8 = s;
         }
-        func_800416EC();
+        menuUpdateFrame();
         {
           u8 *restore = gRecords;
-          D_8009E260 = 1;
+          gScriptCmdFlagMask = 1;
           *((u16 *) (restore + 0x20)) = s0;
           *((u16 *) (restore + 0x1e)) = 0;
           *((u16 *) (restore + 0x22)) = s1;
@@ -179,7 +179,6 @@ void func_80063FFC(void)
   }
 
   done:
-  func_80057B40(0x1c, 2, 0, 0);
+  selectAddTextList(0x1c, 2, 0, 0);
 
 }
-

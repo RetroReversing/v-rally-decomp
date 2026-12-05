@@ -1,3 +1,12 @@
 #include "common.h"
 
-int func_80094580(char *arg0, int arg1, int arg2) { char *q = *(char **)(arg0 + 0x1C); if (arg1 == 2) { int n = *(int *)(arg0 + 0x14); *(int *)(arg0 + 0x14) = n + 1; ((int *)q)[n] = arg2; } return 0; }
+/* Command handler: when cmd == 2, appends val to the list at synth+0x1C and bumps the count at synth+0x14. */
+int alSynCommandAppend(char *synth, int cmd, int val) {
+    char *items = *(char **)(synth + 0x1C);
+    if (cmd == 2) {
+        int count = *(int *)(synth + 0x14);
+        *(int *)(synth + 0x14) = count + 1;
+        ((int *)items)[count] = val;
+    }
+    return 0;
+}

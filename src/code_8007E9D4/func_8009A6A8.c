@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8009A670(M2C_UNK);                     /* extern */
+M2C_UNK debug_port_stub(M2C_UNK);                     /* extern */
 
-void func_8009A6A8(void) {
-    func_8009A670(0xFE01);
+/* Sends debug code 0xFE01 through the debug port stub. */ void debug_send_code_fe01(void) {
+    debug_port_stub(0xFE01);
 }

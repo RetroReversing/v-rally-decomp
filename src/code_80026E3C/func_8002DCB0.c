@@ -1,22 +1,24 @@
 #include "common.h"
 
-s16 func_8002D2E4();
-s16 func_8002D348();
-s16 *func_8002DCB0(s32 arg0, s16 *arg1)
-{
-    s16 temp_s0;
-    s16 temp_v0;
+s16 cos_q12();
+s16 sin_q12();
 
-    temp_s0 = func_8002D2E4(arg0);
-    temp_v0 = func_8002D348(arg0);
-    arg1[1] = -temp_v0;
-    arg1[0] = temp_s0;
-    arg1[2] = 0;
-    arg1[3] = temp_v0;
-    arg1[4] = temp_s0;
-    arg1[5] = 0;
-    arg1[6] = 0;
-    arg1[7] = 0;
-    arg1[8] = 0x1000;
-    return arg1;
+/* Fills the 3x3 s16 matrix m (Q12) with a rotation about the Z axis by angle, using cos_q12 and sin_q12. Returns m. */
+s16 *mat3_set_rot_z(s32 angle, s16 *m)
+{
+    s16 c;
+    s16 s;
+
+    c = cos_q12(angle);
+    s = sin_q12(angle);
+    m[1] = -s;
+    m[0] = c;
+    m[2] = 0;
+    m[3] = s;
+    m[4] = c;
+    m[5] = 0;
+    m[6] = 0;
+    m[7] = 0;
+    m[8] = 0x1000;
+    return m;
 }

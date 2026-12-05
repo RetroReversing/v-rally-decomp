@@ -1,38 +1,26 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+/* If the sub-object at +0xA8 is enabled (+0x24 nonzero), sets or clears bit 2 (0x4) of the
+ * object's flags at +0x80: cleared when the sub-object's mask at +0x20 has bits 0x880000 set,
+ * otherwise set. */
+/* Syncs object flag bit 0x4 with the sub-object's mask state when the sub-object is enabled. */ void updateObjectFlagFromSub(void *obj) {
+    s32 flags;
+    void *subObj;
 
-
-
-void func_8003BA58(void *arg0) {
-    s32 var_v0;
-    void *var_v1;
-
-    var_v1 = *(void * *)((char *)arg0 + 0xA8);
-    var_v0 = *(s32 *)((char *)var_v1 + 0x24);
-    if (var_v0 != 0) {
-        var_v0 = *(s32 *)((char *)var_v1 + 0x20);
-        var_v1 = (void *)0x880000;
-        var_v0 &= 0x880000;
-        var_v1 = (void *)-5;
-        if (var_v0 != 0) {
-            var_v0 = *(s32 *)((char *)arg0 + 0x80);
-            var_v0 &= ~4;
+    subObj = *(void **)((char *)obj + 0xA8);
+    flags = *(s32 *)((char *)subObj + 0x24);
+    if (flags != 0) {
+        flags = *(s32 *)((char *)subObj + 0x20);
+        subObj = (void *)0x880000;
+        flags &= 0x880000;
+        subObj = (void *)-5;
+        if (flags != 0) {
+            flags = *(s32 *)((char *)obj + 0x80);
+            flags &= ~4;
         } else {
-            var_v0 = *(s32 *)((char *)arg0 + 0x80);
-            var_v0 |= 4;
+            flags = *(s32 *)((char *)obj + 0x80);
+            flags |= 4;
         }
-        *(s32 *)((char *)arg0 + 0x80) = var_v0;
+        *(s32 *)((char *)obj + 0x80) = flags;
     }
 }

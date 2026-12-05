@@ -1,22 +1,24 @@
 #include "common.h"
 
-s32 func_80022184();
-s32 func_800221D4();
-s32 func_80080440();
-extern char D_800AE850[];
-extern s32 func_8004276C;
-s32 func_800427CC(void)
-{
-    void *temp_s0;
-    s32 ret;
+extern char gOrderState[];
+extern s32 order_check_and_release;
+s32 flag_test_bit0(void *);
+s32 flag_set_then_call(void *, s32 *);
+s32 pool_alloc_cleared_node(void);
 
-    temp_s0 = D_800AE850 + 0x73C0;
-    if (func_80022184(temp_s0)) {
-        ret = 0;
+/* Returns 0 if the flag at gOrderState+0x73C0 is already set. Otherwise it stores pool_alloc_cleared_node()'s result at +0x87F4, registers order_check_and_release on that flag, and returns 1. */
+/* Initializes the order pool's shadow record once: returns 0 if the init flag at gOrderState+0x73C0 is already set, otherwise allocates a cleared node, stores it at +0x87F4, registers order_check_and_release on the flag, and returns 1. */ s32 orderPoolInitShadow(void)
+{
+    void *initFlag;
+    s32 result;
+
+    initFlag = gOrderState + 0x73C0;
+    if (flag_test_bit0(initFlag)) {
+        result = 0;
     } else {
-        *((s32 *) (D_800AE850 + 0x87F4)) = func_80080440();
-        func_800221D4(temp_s0, &func_8004276C);
-        ret = 1;
+        *((s32 *) (gOrderState + 0x87F4)) = pool_alloc_cleared_node();
+        flag_set_then_call(initFlag, &order_check_and_release);
+        result = 1;
     }
-    return ret;
+    return result;
 }

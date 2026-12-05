@@ -1,74 +1,82 @@
-#include "snapshot31_manual_verified.h"
+#include "common.h"
 
-#define v i
-extern s32 func_80082930(s32, s32, s32, s32);
-extern s32 func_80083C28(s32 *, s32, s32, void *, void *, s32 *, s32 *);
-extern void func_800842C0(s32);
-extern u8 D_800A1A6C[];
-extern u8 D_800A1AAC[];
-extern u8 D_800A1AEC[];
-extern u8 D_800A1B28[];
-extern u8 D_800C02AE[];
-s32 func_800830C8(void)
+/* Inflate state lives in one block of globals; these are its fields. */
+#define INFLATE_TL (*(s32 *)(stream_state + 0x30FA))
+#define INFLATE_TD (*(s32 *)(stream_state + 0x30FE))
+#define INFLATE_BL (*(s32 *)(stream_state + 0x3102))
+#define INFLATE_BD (*(s32 *)(stream_state + 0x3106))
+
+extern s32 inflate_codes(s32, s32, s32, s32);
+extern s32 huft_build(s32 *, s32, s32, void *, void *, s32 *, s32 *);
+extern void huft_free(s32);
+extern u8 cplens[];
+extern u8 cplext[];
+extern u8 cpdist[];
+extern u8 cpdext[];
+extern u8 stream_state[];
+
+/* Inflates one block with the fixed Huffman codes (RFC 1951 3.2.6). Builds the
+ * literal/length and distance tables on first use, then decodes the block. */
+s32 inflateFixedBlock(void)
 {
-  s32 a[0x120];
-  u8 *new_var;
-  s32 later;
- s32 value;
+  s32 lengths[0x120];
+  u8 *bdSlot;
+  s32 fillLen;
+  s32 fillValue;
   s32 i;
-  s32 *p;
-  s32 *s1;
-  if ((*((s32 *) (D_800C02AE + 0x30FA))) == 0)
+  s32 *lenp;
+  s32 *blSlot;
+
+  if (INFLATE_TL == 0)
   {
-    value = 8;
+    fillValue = 8;
     i = 0x8f;
-    p = &a[0x8f];
+    lenp = &lengths[0x8f];
     do
     {
-      a[i] = value;
+      lengths[i] = fillValue;
     }
     while ((--i) >= 0);
     for (i = 0x90; i < 0x100; i++)
     {
-      a[i] = 9;
+      lengths[i] = 9;
     }
 
     for (; i < 0x118; i++)
     {
-      a[i] = 7;
+      lengths[i] = 7;
     }
 
     for (; i < 0x120; i++)
     {
-      a[i] = 8;
+      lengths[i] = 8;
     }
 
-    s1 = (s32 *) (D_800C02AE + 0x3102);
-    *s1 = 7;
-    v = func_80083C28(a, 0x120, 0x101, D_800A1A6C, D_800A1AAC, s1 - 2, s1);
-    i = v;
+    blSlot = (s32 *) (stream_state + 0x3102);
+    *blSlot = 7;
+    i = huft_build(lengths, 0x120, 0x101, cplens, cplext, blSlot - 2, blSlot);
     if (i)
     {
-      *((s32 *) (s1 - 2)) = 0;
-      return v;
+      *((s32 *) (blSlot - 2)) = 0;
+      return i;
     }
-    later = 5;
-    for (p = a; i < 0x1e; i++, p++)
+    fillLen = 5;
+    for (lenp = lengths; i < 0x1e; i++, lenp++)
     {
-      *p = later;
+      *lenp = fillLen;
     }
 
-    new_var = D_800C02AE + 0x3106;
+    bdSlot = stream_state + 0x3106;
     ;
-    *((s32 *) new_var) = 5;
-    v = func_80083C28(a, 0x1e, 0, D_800A1AEC, D_800A1B28, ((s32 *)new_var) - 2, (s32 *)new_var);
-    if (v >= 2)
+    *((s32 *) bdSlot) = 5;
+    i = huft_build(lengths, 0x1e, 0, cpdist, cpdext, ((s32 *)bdSlot) - 2, (s32 *)bdSlot);
+    if (i >= 2)
     {
-      func_800842C0(*((s32 *) (D_800C02AE + 0x30FA)));
-      *((s32 *) (D_800C02AE + 0x30FA)) = 0;
-      return v;
+      huft_free(INFLATE_TL);
+      INFLATE_TL = 0;
+      return i;
     }
   }
-  v = func_80082930(*((s32 *) (D_800C02AE + 0x30FA)), *((s32 *) (D_800C02AE + 0x30FE)), *((s32 *) (D_800C02AE + 0x3102)), *((s32 *) (D_800C02AE + 0x3106)));
-  return v != 0;
+  i = inflate_codes(INFLATE_TL, INFLATE_TD, INFLATE_BL, INFLATE_BD);
+  return i != 0;
 }

@@ -1,4 +1,5 @@
 #include "common.h"
 
-void func_8002B618(int a, int b);
-void func_8001BC40(int arg0) { func_8002B618(arg0, 0); }
+s32 text_load_and_parse(u8 *name, u8 *key);
+/* Loads and parses a text file without key filtering. */
+void text_load_file(u8 *name) { text_load_and_parse(name, NULL); }

@@ -1,27 +1,14 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 flag_set_then_call();
+s32 pool_alloc_cleared_node();
+extern char gOrderState[];
+extern int gStreamHeadNode;
+extern s32 stream_flush_if_pending;
 
-
-
-s32 func_800221D4();
-s32 func_80080440();
-extern char D_800AE850[];
-extern char D_800C02AE[];
-extern s32 func_80047C78;
-
-void func_80047564(void) {
-    *(s32 *)(D_800C02AE + 0x7672) = func_80080440();
-    func_800221D4(D_800AE850 + 0x7380, &func_80047C78);
+/* Allocates the stream head node and arms the deferred flush: flag_set_then_call sets the
+ * pending flag at gOrderState+0x7380 and registers stream_flush_if_pending to run when it is handled. */
+void stream_arm_flush(void) {
+    gStreamHeadNode = pool_alloc_cleared_node();
+    flag_set_then_call(gOrderState + 0x7380, &stream_flush_if_pending);
 }

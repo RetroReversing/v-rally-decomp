@@ -1,13 +1,6 @@
 #include "common.h"
 
 typedef struct Copy40 { s32 w[10]; } Copy40;
-typedef struct Words
-{
-  s32 w0;
-  s32 w1;
-  s32 w2;
-  s32 w3;
-} Words;
 typedef struct HeaderView
 {
   u8 pad[0x1A];
@@ -15,142 +8,130 @@ typedef struct HeaderView
   u8 gap[2];
   u16 mode1E;
 } HeaderView;
-s32 func_80022A98();
-s32 func_8007B204(void *);
-extern void ** volatile D_800B5C40;
-extern void * volatile D_800C35A0;
-void func_8004F57C(void *arg0)
+s32 fillCarDescriptorWords();
+s32 carDispatchNoop(void *);
+extern void ** volatile gCarList;
+extern void * volatile gRecords;
+
+/* Sets up the 0x44-byte car display entries at entries. A mode of 0 refreshes
+ * every entry from the driver list and the record block; a nonzero mode only
+ * refreshes the entry it names (and its partner for the lap view). */
+void car_entries_refresh(void *entries)
 {
-  s32 tail1;
-  s32 tail0;
-  s32 tail2;
-  s32 tail3;
-  s32 tail4;
-  s32 tail5;
-  s32 w0;
-  s32 w1;
-  s32 w2;
-  s32 w3;
-  s32 x0;
-  s32 x1;
-  s32 x2;
-  s32 y0;
-  s32 y1;
-  s32 y2;
-  s32 y3;
-  s32 lastval;
-  s32 temp_a1;
-  s32 temp_a1_2;
-  s32 temp_s0;
-  s32 var_s0;
-  s32 var_s0_2;
-  s32 var_s3;
-  s32 var_s3_2;
-  u16 temp_a0;
-  s32 temp_v1;
-  void *temp_s1;
-  void *temp_s1_2;
-  void *temp_s1_3;
-  void *temp_v0;
-  void *temp_v0_2;
-  void *temp_v0_3;
-  void *initial;
+  s32 mode;
+  s32 entryIdx;
+  void *entry;
+  void *entry2;
+  void *src;
+  void *src2;
+  void *src3;
+  void *records;
   void *base;
-  void *end2;
-  void *end3;
-  void *var_a2;
-  void *var_a2_2;
-  void *var_a2_3;
-  void *var_a3;
-  void *var_a3_2;
-  void *var_a3_3;
-  void *var_s2;
-  void *var_s2_2;
-  void *var_s2_3;
-  initial = D_800C35A0;
-  temp_v1 = *((u8 *) (((char *) arg0) + 0x114));
-  if (((HeaderView *) initial)->mode1E == 0)
+  void *dst;
+  void *dst2;
+  void *dst3;
+  void *node;
+  void *node2;
+  s32 idx;
+  s32 idx2;
+  s32 i;
+  s32 lastval;
+  u16 mode8;
+  records = gRecords;
+  mode = *((u8 *) (((char *) entries) + 0x114));
+  if (((HeaderView *) records)->mode1E == 0)
   {
-    temp_s0 = temp_v1 & 0xFF;
-    if (((HeaderView *) initial)->mode1A != 0)
+    entryIdx = mode & 0xFF;
+    if (((HeaderView *) records)->mode1A != 0)
     {
-      register void *end;
-      var_s2 = *D_800B5C40;
-      if (temp_s0 == 1)
+      node = *gCarList;
+      if (entryIdx == 1)
       {
-        var_s2 = *((void **) (((char *) var_s2) + 4));
-        var_s2 = *((void **) (((char *) var_s2) + 4));
+        node = *((void **) (((char *) node) + 4));
+        node = *((void **) (((char *) node) + 4));
       }
-      temp_s1 = arg0 + (temp_s0 * 0x44);
-      func_80022A98(var_s2, *((s32 *) (((char *) temp_s1) + 0)));
-      base = D_800C35A0;
-      *((s16 *) (((char *) temp_s1) + 0xE)) = 0;
-      var_a3_2 = temp_s1 + 0x1C;
-      temp_v0_3 = (void *) (((*((u8 *) (((char *) (base + temp_s0)) + 0x32))) * 0x28) + ((u32) base));
-      *(Copy40 *)(temp_s1 + 0x1C) = *(Copy40 *)(temp_v0_3 + 0x44);
-      *((s32 *) (((char *) temp_s1) + 0x18)) = (s32) (*(*((s32 **) (((char *) var_s2) + 0x88))));
-      func_8007B204(var_s2);
-      *((u16 *) (((char *) temp_s1) + 8)) = (u16) (((*((u16 *) (((char *) temp_s1) + 8))) | 0x200) & 0xFBFF);
+      entry = entries + (entryIdx * 0x44);
+      fillCarDescriptorWords(node, *((s32 *) (((char *) entry) + 0)));
+      base = gRecords;
+      *((s16 *) (((char *) entry) + 0xE)) = 0;
+      dst = entry + 0x1C;
+#ifdef PORT
+      src = (void *) (((u8 *) base) + ((*((u8 *) (((char *) (base + entryIdx)) + 0x32))) * 0x28));
+#else
+      src = (void *) (((*((u8 *) (((char *) (base + entryIdx)) + 0x32))) * 0x28) + ((u32) base));
+#endif
+      *(Copy40 *)(entry + 0x1C) = *(Copy40 *)(src + 0x44);
+      *((s32 *) (((char *) entry) + 0x18)) = (s32) (*(*((s32 **) (((char *) node) + 0x88))));
+      carDispatchNoop(node);
+      *((u16 *) (((char *) entry) + 8)) = (u16) (((*((u16 *) (((char *) entry) + 8))) | 0x200) & 0xFBFF);
       return;
     }
-    temp_a0 = (u8)(s8)temp_v1;
-    if (temp_a0 != 0)
+    mode8 = (u8)(s8)mode;
+    if (mode8 != 0)
     {
       return;
     }
     {
-      var_s2_2 = *D_800B5C40;
-      var_s3 = 0;
-      if (((u32) (temp_a0 & 0xFF)) < ((u16) (*((u16 *) (((char *) arg0) + 0x110)))))
+      node2 = *gCarList;
+      i = 0;
+      if (((u32) (mode8 & 0xFF)) < ((u16) (*((u16 *) (((char *) entries) + 0x110)))))
       {
         do
         {
-          var_s0 = var_s3 & 0xFF;
-          temp_s1_2 = arg0 + (var_s0 * 0x44);
-          func_80022A98(var_s2_2, *((s32 *) (((char *) temp_s1_2) + 0)));
-          base = D_800C35A0;
-          *((s16 *) (((char *) temp_s1_2) + 0xC)) = 0;
-          *((s16 *) (((char *) temp_s1_2) + 0xE)) = 0;
-          var_a3_3 = temp_s1_2 + 0x1C;
-          temp_v0_2 = (void *)(((*((u8 *) (((char *) (base + var_s0)) + 0x32))) * 0x28) + (u32)base);
-          *(Copy40 *)(temp_s1_2 + 0x1C) = *(Copy40 *)(temp_v0_2 + 0x44);
-          *((s32 *) (((char *) temp_s1_2) + 0x18)) = (s32) (*(*((s32 **) (((char *) var_s2_2) + 0x88))));
-          func_8007B204(var_s2_2);
-          var_s3 += 1;
-          *((s16 *) (((char *) temp_s1_2) + 0xA)) = 1;
-          *((u16 *) (((char *) temp_s1_2) + 8)) = (u16) (((*((u16 *) (((char *) temp_s1_2) + 8))) | 0x200) & 0xFBFF);
-          var_s2_2 = *((void **) (((char *) var_s2_2) + 4));
+          idx = i & 0xFF;
+          entry2 = entries + (idx * 0x44);
+          fillCarDescriptorWords(node2, *((s32 *) (((char *) entry2) + 0)));
+          base = gRecords;
+          *((s16 *) (((char *) entry2) + 0xC)) = 0;
+          *((s16 *) (((char *) entry2) + 0xE)) = 0;
+          dst2 = entry2 + 0x1C;
+#ifdef PORT
+          src2 = (void *)(((u8 *) base) + ((*((u8 *) (((char *) (base + idx)) + 0x32))) * 0x28));
+#else
+          src2 = (void *)(((*((u8 *) (((char *) (base + idx)) + 0x32))) * 0x28) + (u32)base);
+#endif
+          *(Copy40 *)(entry2 + 0x1C) = *(Copy40 *)(src2 + 0x44);
+          *((s32 *) (((char *) entry2) + 0x18)) = (s32) (*(*((s32 **) (((char *) node2) + 0x88))));
+          carDispatchNoop(node2);
+          i += 1;
+          *((s16 *) (((char *) entry2) + 0xA)) = 1;
+          *((u16 *) (((char *) entry2) + 8)) = (u16) (((*((u16 *) (((char *) entry2) + 8))) | 0x200) & 0xFBFF);
+          node2 = *((void **) (((char *) node2) + 4));
 
         }
-        while (((u32) (var_s3 & 0xFF)) < ((u16) (*((u16 *) (((char *) arg0) + 0x110)))));
+        while (((u32) (i & 0xFF)) < ((u16) (*((u16 *) (((char *) entries) + 0x110)))));
       }
     }
   }
   else
   {
-    var_s3 = 0;
-    if (temp_v1 == 0)
+    i = 0;
+    if (mode == 0)
     {
-      var_s2 = *D_800B5C40;
+      node = *gCarList;
       do
       {
-        var_s0_2 = var_s3 & 0xFF;
-        temp_s1 = arg0 + (var_s0_2 * 0x44);
-        *((s16 *) (((char *) temp_s1) + 0xC)) = 0;
-        *((s16 *) (((char *) temp_s1) + 0xE)) = 0;
-        func_80022A98(var_s2, *((s32 *) (((char *) temp_s1) + 0)));
-        var_a3 = temp_s1 + 0x1C;
-        base = D_800C35A0;
-        temp_v0 = (void *)(((*((u8 *) (((char *) (base + var_s0_2)) + 0x32))) * 0x28) + (u32)base);
-        *(Copy40 *)(temp_s1 + 0x1C) = *(Copy40 *)(temp_v0 + 0x44);
-        lastval = (s32) (*(*((s32 **) (((char *) var_s2) + 0x88))));
-        var_s3 += 1;
-        *((s16 *) (((char *) temp_s1) + 0xA)) = 1;
-        *((u16 *) (((char *) temp_s1) + 8)) = (u16) (((*((u16 *) (((char *) temp_s1) + 8))) | 0x200) & 0xFBFF);
-        *((s32 *) (((char *) temp_s1) + 0x18)) = lastval;
-        var_s2 = *((void **) (((char *) var_s2) + 4));
+        idx2 = i & 0xFF;
+        entry = entries + (idx2 * 0x44);
+        *((s16 *) (((char *) entry) + 0xC)) = 0;
+        *((s16 *) (((char *) entry) + 0xE)) = 0;
+        fillCarDescriptorWords(node, *((s32 *) (((char *) entry) + 0)));
+        dst3 = entry + 0x1C;
+        base = gRecords;
+#ifdef PORT
+        src3 = (void *)(((u8 *) base) + ((*((u8 *) (((char *) (base + idx2)) + 0x32))) * 0x28));
+#else
+        src3 = (void *)(((*((u8 *) (((char *) (base + idx2)) + 0x32))) * 0x28) + (u32)base);
+#endif
+        *(Copy40 *)(entry + 0x1C) = *(Copy40 *)(src3 + 0x44);
+        lastval = (s32) (*(*((s32 **) (((char *) node) + 0x88))));
+        i += 1;
+        *((s16 *) (((char *) entry) + 0xA)) = 1;
+        *((u16 *) (((char *) entry) + 8)) = (u16) (((*((u16 *) (((char *) entry) + 8))) | 0x200) & 0xFBFF);
+        *((s32 *) (((char *) entry) + 0x18)) = lastval;
+        node = *((void **) (((char *) node) + 4));
       }
-      while (((u32) (var_s3 & 0xFF)) < 4U);
+      while (((u32) (i & 0xFF)) < 4U);
     }
   }
 }

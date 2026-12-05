@@ -1,19 +1,21 @@
 #include "common.h"
 
-extern u8 D_800AE850[];
-extern s32 D_800ADF98;
-void func_80009E7C(void)
+extern u8 gOrderState[];
+extern s32 gOrderSlot;
+
+/* Flips the 0/1 order slot and copies the entry at the old slot's mirror into the new one. */
+void orderSwapSlot(void)
 {
-  s32 *a0;
-  s32 v;
-  s32 off;
-  s32 tmp;
-  ((void (*)(void)) (*((s32 *) (D_800AE850 + 0x11F4))))();
-  a0 = &D_800ADF98;
-  v = *a0;
-  *a0 = 1 - v;
-  off = D_800ADF98 * 4;
-  tmp = *((s32 *) ((((u8 *) a0) - (-off)) - 0x10));
-  a0 -= 2;
-  *((s32 *) (((u8 *) a0) + off)) = tmp;
+  s32 *slotPtr;
+  s32 oldSlot;
+  s32 byteOff;
+  s32 entry;
+  ((void (*)(void)) (*((void **) (gOrderState + 0x11F4))))();
+  slotPtr = &gOrderSlot;
+  oldSlot = *slotPtr;
+  *slotPtr = 1 - oldSlot;
+  byteOff = gOrderSlot * 4;
+  entry = *((s32 *) ((((u8 *) slotPtr) - (-byteOff)) - 0x10));
+  slotPtr -= 2;
+  *((s32 *) (((u8 *) slotPtr) + byteOff)) = entry;
 }

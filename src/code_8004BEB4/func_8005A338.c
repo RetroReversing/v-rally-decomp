@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
+/* Resets the select text to its default entry, at gSelectState+0x1F8. */ /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,10 +14,10 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_800595EC(s32);                         /* extern */
-extern s32 D_800A1468;
+M2C_UNK select_set_text_default(s32);                         /* extern */
+extern s32 gSelectState;
 
-s32 func_8005A338(void) {
-    func_800595EC(D_800A1468 + 0x1F8);
+s32 select_reset_text_default(void) {
+    select_set_text_default(gSelectState + 0x1F8);
     return 0;
 }

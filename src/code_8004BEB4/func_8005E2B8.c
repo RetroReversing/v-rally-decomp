@@ -1,4 +1,14 @@
 #include "common.h"
 
-extern char *D_800C35A0; void func_8005A2F4(int a); void func_8005A474(int a, int b);
-int func_8005E2B8(void) { func_8005A2F4(1); func_8005A474(1, 1); *(short *)(D_800C35A0 + 0x22) = 0; return 0; }
+extern char *gRecords;
+
+void selectStateReset(s32 keep);
+void selectSetItem(char item, int use_fixed_text);
+
+/* Resets the select state to its defaults, selects item 1 with the fixed text, and clears the 16-bit field at gRecords+0x22. */
+s32 selectInitDefault(void) {
+    selectStateReset(1);
+    selectSetItem(1, 1);
+    *(short *)(gRecords + 0x22) = 0;
+    return 0;
+}

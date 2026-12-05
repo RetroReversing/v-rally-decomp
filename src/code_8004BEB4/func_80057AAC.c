@@ -1,27 +1,33 @@
 #include "common.h"
 
-s32 func_8000C188();
-s32 func_8007EE9C();
-s32 func_80081B28();
-extern void *D_800A1468;
-void func_80057AAC(void)
-{
-  s32 var_s0;
-  s32 var_s1;
-  void *temp_a0;
+s32 stream_obj_free();
+s32 heapFreeBlock();
+s32 heap_free_stub();
+extern void *gSelectState;
 
-  temp_a0 = D_800A1468;
-  var_s1 = 0;
-  if (*((u8 *)temp_a0 + 0x22C) != 0) {
-    do {
-      var_s0 = (var_s1 & 0xFF) << 2;
-      func_8000C188(*(s32 *)((u8 *)temp_a0 + (var_s0 + 0xE4)));
-      var_s1++;
-      var_s0 += (s32)D_800A1468;
-      func_80081B28(*(s32 *)(var_s0 + 0x134));
-      temp_a0 = D_800A1468;
-    } while ((u32)(u8)var_s1 < (u32)*((u8 *)temp_a0 + 0x22C));
-  }
-  func_8007EE9C(D_800A1468);
-  D_800A1468 = NULL;
+/* Frees the select screen's per-slot entries, then the state block itself, and clears gSelectState. */
+void select_state_free(void)
+{
+    s32 slot;
+    s32 offset;
+    void *state;
+
+    state = gSelectState;
+    slot = 0;
+    if (*((u8 *)state + 0x22C) != 0) {
+        do {
+            offset = (slot & 0xFF) << 2;
+            stream_obj_free(*(s32 *)((u8 *)state + (offset + 0xE4)));
+            slot++;
+#ifdef PORT
+            heap_free_stub(*(s32 *)((u8 *)gSelectState + offset + 0x134));
+#else
+            offset += (s32)gSelectState;
+            heap_free_stub(*(s32 *)(offset + 0x134));
+#endif
+            state = gSelectState;
+        } while ((u32)(u8)slot < (u32)*((u8 *)state + 0x22C));
+    }
+    heapFreeBlock(gSelectState);
+    gSelectState = NULL;
 }

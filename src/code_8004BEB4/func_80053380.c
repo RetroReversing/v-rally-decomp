@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 stream_state[];
 extern u8 gOrderState[];
 extern s32 gRecordTimeScale;
@@ -9,7 +9,7 @@ extern u8 *gRecords;
 
 /* Refreshes each record in gRecords (the count is the u16 at +14): copies its table slot,
  * scales its timer by gRecordTimeScale, and updates its flag bits and per-entry values. */
-void func_80053380(void)
+void update_records(void)
 {
   char *rec_addr;
   u8 *hdr;
@@ -80,4 +80,3 @@ void func_80053380(void)
     while (((u32) (i & 255)) < (*((u16 *) (hdr + 14))));
   }
 }
-

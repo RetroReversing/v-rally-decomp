@@ -1,22 +1,27 @@
 #include "common.h"
 
-s32 func_80023648();
+s32 carHeadingError();
 
-void func_800448A4(void *arg0) {
-    s32 temp_v1;
-    s32 var_v0;
-    s32 c;
+#define CAR_FLAGS(car) (*(vs32 *)((char *)(car) + 0x14))
 
-    c = func_80023648();
-    temp_v1 = ~0x20;
-    if ((u32)(c - 0x501) < 0x5FFU) {
-        var_v0 = *(vs32 *)((char *)arg0 + 0x14) | 0x20;
+/* Sets flag 0x20 in the car's flags word (+0x14) while its heading error is between 0x501 and
+ * 0xAFF, i.e. the car is facing away from the track. Flag 0x80 clears 0x20 again. */
+void carUpdateOffTrackFlag(void *car)
+{
+    s32 flags;
+    s32 newFlags;
+    s32 headingErr;
+
+    headingErr = carHeadingError();
+    flags = ~0x20;
+    if ((u32)(headingErr - 0x501) < 0x5FFU) {
+        newFlags = CAR_FLAGS(car) | 0x20;
     } else {
-        var_v0 = temp_v1 & *(vs32 *)((char *)arg0 + 0x14);
+        newFlags = flags & CAR_FLAGS(car);
     }
-    *(vs32 *)((char *)arg0 + 0x14) = var_v0;
-    temp_v1 = *(vs32 *)((char *)arg0 + 0x14);
-    if (temp_v1 & 0x80) {
-        *(vs32 *)((char *)arg0 + 0x14) = temp_v1 & ~0x20;
+    CAR_FLAGS(car) = newFlags;
+    flags = CAR_FLAGS(car);
+    if (flags & 0x80) {
+        CAR_FLAGS(car) = flags & ~0x20;
     }
 }

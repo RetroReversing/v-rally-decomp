@@ -14,14 +14,14 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005A388();                            /* extern */
-extern void *D_800A1468;
-extern M2C_UNK func_80068130;
-extern M2C_UNK func_800683CC;
+M2C_UNK select_copy_entry_label();                            /* extern */
+extern void *gSelectState;
+extern M2C_UNK setupLeagueResultMenu;
+extern M2C_UNK refreshSelectItem;
 
-s32 func_800680F0(void) {
-    func_8005A388();
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80068130;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_800683CC;
+/* Copies the entry label, then stores two select handler callbacks (setupLeagueResultMenu, refreshSelectItem) in the select state. Returns 0. */ s32 select_init_entry_handlers(void) {
+    select_copy_entry_label();
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x288) = &setupLeagueResultMenu;
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x28C) = &refreshSelectItem;
     return 0;
 }

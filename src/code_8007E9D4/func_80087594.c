@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern s32 D_800B0AE0;
 typedef struct AudioConfig875 {s32 pad[4]; void *loader; s32 heap; s32 freq;} AudioConfig875;
 extern s32 D_800AB964;
@@ -40,7 +40,7 @@ extern M2C_UNK audio_thread_main;
  * allocated from cfg->heap, then alInit. Runs once (D_800A1BB0 guards it).
  * init_params holds the output rate and buffer sizes; prio is the thread
  * priority for the audio thread. */
-void func_80087594(AudioConfig875 *cfg, M2C_UNK prio, void *init_params, s32 voice_count, s32 buf_count, s32 out_rate_div) {
+void audio_driver_setup(AudioConfig875 *cfg, M2C_UNK prio, void *init_params, s32 voice_count, s32 buf_count, s32 out_rate_div) {
     s32 pad[2];
     f32 temp_ft0;
     u32 var_s1;
@@ -130,4 +130,3 @@ void func_80087594(AudioConfig875 *cfg, M2C_UNK prio, void *init_params, s32 voi
     }
     D_800A1BB0 = 1;
 }
-

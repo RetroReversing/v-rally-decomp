@@ -1,35 +1,24 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 asset_list_teardown();
+s32 selectResetText(s32, s32);
+s32 select_arm_if_clear();
+extern void *gSelectState;
+extern s8 gStreamPhase;
+extern s32 updateStageRecordSelection;
+extern s32 selectTeardownSubsystems;
+extern s32 drawSelectListNodes;
 
-M2C_UNK func_80047F94();                            /* extern */
-M2C_UNK func_8005A360(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8005C198();                            /* extern */
-extern void *D_800A1468;
-extern s8 D_800A16D4;
-extern M2C_UNK func_80071B3C;
-extern M2C_UNK func_80071E08;
-extern M2C_UNK func_80072364;
-
-s32 func_8007227C(s32 arg0, M2C_UNK arg1) {
-    func_8005C198();
-    func_8005A360(arg0, arg1);
-    D_800A16D4 = 0;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80071B3C;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x290) = &func_80071E08;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_80072364;
-    func_80047F94();
+/* Resets the select screen: clears the stream phase, points the three select-state
+ * callbacks at their handlers, and tears down the asset list. */
+s32 select_init_handlers(s32 arg0, s32 arg1)
+{
+    select_arm_if_clear();
+    selectResetText(arg0, arg1);
+    gStreamPhase = 0;
+    *(s32 **)((char *)gSelectState + 0x288) = &updateStageRecordSelection;
+    *(s32 **)((char *)gSelectState + 0x290) = &selectTeardownSubsystems;
+    *(s32 **)((char *)gSelectState + 0x28C) = &drawSelectListNodes;
+    asset_list_teardown();
     return 0;
 }

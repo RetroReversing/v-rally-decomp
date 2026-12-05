@@ -1,21 +1,24 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-void func_80033238(void *arg0)
+/* Derives two complementary 0..50 values from the s16 at +6 of the record at arg0->+0x78:
+ * level = min(value / 40, 50); the record gets 50 - level at +0x14 and +0x17, and
+ * 50 + level at +0x16. */
+/* Derives two complementary 0..50 levels from the s16 at record+6 (rawValue / 40, capped at 50) and writes them into the record that car+0x78 points to. */ void updateCarRecordLevels(void *car)
 {
-  s32 var_a0;
-  s32 temp_v1;
-  s8 temp_v0;
-  void *temp_a2;
+  s32 level;
+  s32 rawValue;
+  s8 inverse;
+  void *record;
 
-  temp_a2 = *((void **) (((char *) arg0) + 0x78));
-  temp_v1 = *((s16 *) (((char *) temp_a2) + 6));
-  var_a0 = temp_v1 / 40;
-  if (var_a0 >= 0x33)
+  record = *((void **) (((char *) car) + 0x78));
+  rawValue = *((s16 *) (((char *) record) + 6));
+  level = rawValue / 40;
+  if (level >= 0x33)
   {
-    var_a0 = 0x32;
+    level = 0x32;
   }
-  temp_v0 = 0x32 - var_a0;
-  *((s8 *) (((char *) temp_a2) + 0x14)) = temp_v0;
-  *((s8 *) (((char *) (*((void **) (((char *) arg0) + 0x78)))) + 0x17)) = temp_v0;
-  *((s8 *) (((char *) (*((void **) (((char *) arg0) + 0x78)))) + 0x16)) = (s8) (var_a0 + 0x32);
+  inverse = 0x32 - level;
+  *((s8 *) (((char *) record) + 0x14)) = inverse;
+  *((s8 *) (((char *) (*((void **) (((char *) car) + 0x78)))) + 0x17)) = inverse;
+  *((s8 *) (((char *) (*((void **) (((char *) car) + 0x78)))) + 0x16)) = (s8) (level + 0x32);
 }

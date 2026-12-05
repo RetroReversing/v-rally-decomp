@@ -1,15 +1,13 @@
 #include "common.h"
 
-u8 func_80082314(s32 arg0)
-{
-    s32 v1;
+/* Case-folds a path character: lowercases A-Z and maps '\' to '/'. Returns the converted character. */
+u8 str_fold_path_char(s32 ch) {
     u8 c;
 
-    v1 = arg0;
-    if ((u8)(arg0 - 0x41) < 0x1B) {
-        return (u8)(arg0 + 0x20);
+    if ((u8)(ch - 0x41) < 0x1B) {
+        return (u8)(ch + 0x20);
     }
-    c = v1;
+    c = ch;
     if (c == 0x5C) {
         return 0x2F;
     }

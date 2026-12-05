@@ -1,33 +1,33 @@
 #include "common.h"
 
-s32 func_800154A8();
-s32 func_800195AC();
-extern s32 D_8009D4EC;
-void *func_8001994C(void *arg0)
-{
-  s32 var_s0;
-  int new_var2;
-  s32 var_s1;
-  int new_var;
-  void *var_s2;
-  void *var_s3;
-  var_s2 = arg0;
-  new_var2 = 0;
-  new_var = 4;
-  func_800154A8(arg0, 1, D_8009D4EC);
-  var_s1 = *((s32 *) (((char *) var_s2) + new_var2));
-  func_800154A8(var_s1, (s32) (*((u16 *) (((char *) var_s2) + new_var))), D_8009D4EC);
-  var_s0 = new_var2;
-  var_s3 = var_s2;
-  if (((s32) (*((u16 *) (((char *) var_s2) + 4)))) > new_var2)
-  {
-    do
-    {
-      func_800195AC(var_s1);
-      var_s0 += 1;
-      var_s1 += 8;
+/* A bank entry: a pointer to its item list and the item count. */
+typedef struct Entry { void *items; u16 count; u16 pad06; } Entry;
+
+/* Adds base to each word that is not already a pointer (top bit clear). */
+s32 rebaseWords(u32 *words, s32 count, u32 base);
+void entry_list_release(void *list);
+extern u32 gRebaseWordBase;
+
+/* Relocates a bank: its entries pointer, then every entry's items pointer.
+ * Afterwards each entry's item list is released in turn. */
+void *bank_relocate(Entry *bank) {
+    s32 i;
+    Entry *entry;
+    Entry *self;
+    s32 zero;
+
+    zero = 0;
+    rebaseWords((u32 *)bank, 1, gRebaseWordBase);
+    entry = (Entry *)bank->items;
+    rebaseWords((u32 *)entry, bank->count, gRebaseWordBase);
+    i = zero;
+    self = bank;
+    if ((s32)bank->count > zero) {
+        do {
+            entry_list_release(entry);
+            i += 1;
+            entry += 1;
+        } while (i < (s32)self->count);
     }
-    while (var_s0 < ((s32) (*((u16 *) (((char *) var_s3) + 4)))));
-  }
-  return var_s2;
+    return bank;
 }

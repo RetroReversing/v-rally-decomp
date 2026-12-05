@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct RoomEntry {
     u8 pad0[6];
     u8 name[6];
@@ -27,33 +27,32 @@ typedef struct Score {
     u8 v[5];
 } Score;
 
-extern u16 D_800D061E;
-extern RoomInfo *gSlotTableB;
+extern u16 gRoomCount;
+extern RoomInfo *gRoomTable;
 extern GameRecords *gRecords;
-extern Score D_800B0D84[];
+extern Score gPlayerScores[];
 s32 strCmp(u8 *, u8 *);
 
-/* For every room in gSlotTableB and every entry of type 1 in it, finds the player whose
+/* For every room in gRoomTable and every entry of type 1 in it, finds the player whose
    name matches the entry (search stops at index 4) and adds 2 points to that player's
    score and to the total in slot 4. */
-void func_80053F44(void)
+/* For every room and every type-1 entry in it, finds the matching player (searching the first four) and adds 2 points to that player and to the total in slot 4. */ void tallyRoomPlayerPoints(void)
 {
-    u8 i;
-    u8 j;
-    u8 k;
-    RoomInfo *room = gSlotTableB;
+    u8 roomIdx;
+    u8 entryIdx;
+    u8 playerIdx;
+    RoomInfo *room = gRoomTable;
 
-    for (i = 0; i < D_800D061E; room++, i++) {
-        for (j = 0; j < room->count; j++) {
-            if (room->entries[j].type == 1) {
-                k = 0;
-                while (strCmp(gRecords->players[k].name, room->entries[j].name) != 0 && k < 4) {
-                    k++;
+    for (roomIdx = 0; roomIdx < gRoomCount; room++, roomIdx++) {
+        for (entryIdx = 0; entryIdx < room->count; entryIdx++) {
+            if (room->entries[entryIdx].type == 1) {
+                playerIdx = 0;
+                while (strCmp(gRecords->players[playerIdx].name, room->entries[entryIdx].name) != 0 && playerIdx < 4) {
+                    playerIdx++;
                 }
-                D_800B0D84[k].v[0] += 2;
-                D_800B0D84[4].v[0] += 2;
+                gPlayerScores[playerIdx].v[0] += 2;
+                gPlayerScores[4].v[0] += 2;
             }
         }
     }
 }
-

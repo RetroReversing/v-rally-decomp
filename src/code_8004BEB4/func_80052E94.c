@@ -1,13 +1,23 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-s32 func_80099DF8(s32,void*,u16,u16,u16); extern u32 D_8009D540; extern u8 D_8009D544; extern char D_800A5050;
-void func_80052E94(s32 arg0,s32 arg1) {
- s32 a3=arg0; u32 d; u32 q,rem,sec,cs;
- if(D_8009D544==0) a3=(a3*2)/3;
- d=D_8009D540;
- q=a3/(((d<<4)-d)<<2);
- rem=a3-((((q<<4)-q)<<2)*d);
- sec=rem/d;
- rem-=sec*d; cs=(rem*100)/d;
- func_80099DF8(arg1,&D_800A5050,q&0xffff,sec&0xffff,cs&0xffff);
+s32 format_to_buffer(s32,void*,u16,u16,u16);
+extern u32 gRecordTimeScale;
+extern u8 gSkipWeightScale;
+extern char gRaceTimeFormat;
+
+/* Formats a race time for display. ticks become minutes, seconds and hundredths using
+ * gRecordTimeScale ticks per second, then are printed with gRaceTimeFormat into outBuf.
+ * Ticks are scaled by 2/3 when gSkipWeightScale is 0. */
+void formatRaceTime(s32 ticks, s32 outBuf) {
+    s32 scaledTicks = ticks;
+    u32 ticksPerSec;
+    u32 minutes, remTicks, sec, hundredths;
+
+    if (gSkipWeightScale == 0) scaledTicks = (scaledTicks * 2) / 3;
+    ticksPerSec = gRecordTimeScale;
+    minutes = scaledTicks / (((ticksPerSec << 4) - ticksPerSec) << 2);
+    remTicks = scaledTicks - ((((minutes << 4) - minutes) << 2) * ticksPerSec);
+    sec = remTicks / ticksPerSec;
+    remTicks -= sec * ticksPerSec; hundredths = (remTicks * 100) / ticksPerSec;
+    format_to_buffer(outBuf, &gRaceTimeFormat, minutes & 0xffff, sec & 0xffff, hundredths & 0xffff);
 }

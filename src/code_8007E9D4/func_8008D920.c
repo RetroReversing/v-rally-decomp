@@ -1,5 +1,10 @@
 #include "common.h"
 
-extern char D_800C02AE[];
+extern char stream_state[];
 void osSendMesg(char *a, int b, int c);
-void func_8008D920(void) { osSendMesg(D_800C02AE + 0x10312, 0, 0); }
+
+/* Releases the PIF lock: posts a zero message to the PIF queue kept at stream_state+0x10312. */
+void pif_unlock(void)
+{
+    osSendMesg(stream_state + 0x10312, 0, 0);
+}

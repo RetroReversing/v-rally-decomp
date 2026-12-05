@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80097E30(s32, M2C_UNK, M2C_UNK);       /* extern */
+M2C_UNK memset(s32, M2C_UNK, M2C_UNK);       /* extern */
 
-void func_80023520(s32 arg0) {
-    func_80097E30(arg0 + 0xC, 0, 8);
+/* Zeroes the 8-byte block at obj+0xC. */ void obj_clear_block_c(s32 obj) {
+    memset(obj + 0xC, 0, 8);
 }

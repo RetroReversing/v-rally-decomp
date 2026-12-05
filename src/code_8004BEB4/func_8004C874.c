@@ -1,7 +1,5 @@
 #include "common.h"
 
-/* identical to func_8000DA84 (matched), with its names changed by decompdecomp */
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -15,9 +13,10 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8004C834(s32);                         /* extern */
+void streamReleaseList(void **list_head);
 extern M2C_UNK D_8009B8BC;
 
-void func_8004C874(void) {
-    func_8004C834(M2C_FIELD(&D_8009B8BC, s32 *, 0x58F4));
+/* Releases the global stream list (gStreamList, at D_8009B8BC + 0x58F4). */
+void stream_release_global_list(void) {
+    streamReleaseList(M2C_FIELD(&D_8009B8BC, void **, 0x58F4));
 }

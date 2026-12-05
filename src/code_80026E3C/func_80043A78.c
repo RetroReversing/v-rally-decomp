@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Pad
 {
   s8 x;
@@ -79,11 +79,11 @@ typedef struct Game
   u16 state;
 } Game;
 extern Game *gRecords;
-extern Snd **D_800B5B4C;
+extern Snd **gMenuObjectPool;
 extern Car **gCarList;
 extern s32 gRaceState; extern u8 gOrderState[];
 extern Slot44 *gCarEntryTable;
-extern u8 D_800A4DFC[];
+extern u8 sDirectKey[];
 extern s32 getCounterValue(void *);
 extern s32 named_entry_set_value(void **, u8 *, s32);
 extern void ai_drive_compute(void *, s8 *);
@@ -96,27 +96,27 @@ static __inline__ void expired(s32 *st,u32 *timer) {s32 v=*st;if(!(v&8)){if(v&4)
  * state has bit 0x20 set, it runs the countdown and steering assist; once the
  * state clears, the finish check runs for the local players and ends the race
  * when every remaining car has finished. */
-void func_80043A78(Car *car, Pad *pad)
+void updateCarRaceStartFinish(Car *car, Pad *pad)
 {
   Ctl *ctl;
   s32 *state;
   u32 *timer;
   Trk *trk;
-  u32 track_pos;
+  u32 trackPos;
   s32 speed;
-  s32 old_state;
-  s32 timer_class;
-  u32 lap_gap;
+  s32 oldState;
+  s32 timerClass;
+  u32 lapGap;
   Snd *snd;
   union { s32 player; Car *node; } n;
-  s16 racers_left;
+  s16 racersLeft;
   s16 finished;
-  s32 all_done;
+  s32 allDone;
   u8 steer;
   ctl = car->ctl;
   speed = 0;
   trk = car->x8C->trk;
-  track_pos = car->body->x58;
+  trackPos = car->body->x58;
   state = &ctl->state;
   if (!((*state) & 0x20))
   {
@@ -126,7 +126,7 @@ void func_80043A78(Car *car, Pad *pad)
     {
       if ((*car->player) < 4)
       {
-        for (snd = *D_800B5B4C; snd != NULL; snd = snd->next)
+        for (snd = *gMenuObjectPool; snd != NULL; snd = snd->next)
         {
           if (snd->car == car)
           {
@@ -134,22 +134,22 @@ void func_80043A78(Car *car, Pad *pad)
           }
         }
 
-        named_entry_set_value((void **)((u8*)snd + 0x28), D_800A4DFC, 2);
+        named_entry_set_value((void **)((u8*)snd + 0x28), sDirectKey, 2);
       }
       car->flags |= 0x80;
-      timer_class = car->info->x8;
+      timerClass = car->info->x8;
       *timer = 250;
-      if (timer_class == 2)
+      if (timerClass == 2)
       {
         *timer = 238;
       }
       else
-        if (timer_class == 3)
+        if (timerClass == 3)
       {
         *timer = 225;
       }
       else
-        if (timer_class == 4)
+        if (timerClass == 4)
       {
         *timer = 210;
       }
@@ -163,15 +163,15 @@ void func_80043A78(Car *car, Pad *pad)
         if ((*timer) == 200)
         {
           *timer = 12;
-          old_state = *state;
-          *state = old_state | 1;
-          if (track_pos < ((u32)trk->x4C - 1U))
+          oldState = *state;
+          *state = oldState | 1;
+          if (trackPos < ((u32)trk->x4C - 1U))
           {
-            *state = old_state | 5;
+            *state = oldState | 5;
           }
           else
           {
-            *state = old_state | 3;
+            *state = oldState | 3;
           }
         }
         else
@@ -190,18 +190,18 @@ void func_80043A78(Car *car, Pad *pad)
           pad->x = -127;
         }
         pad->b4 = 0;
-        old_state = *state;
-        if (old_state & 8)
+        oldState = *state;
+        if (oldState & 8)
         {
-          *state = old_state | 1;
+          *state = oldState | 1;
         }
         else
-          if (old_state & 0x10)
+          if (oldState & 0x10)
         {
-          lap_gap = 4 - abs(trk->x4C - track_pos);
-          if (lap_gap != 0)
+          lapGap = 4 - abs(trk->x4C - trackPos);
+          if (lapGap != 0)
           {
-            steer = ((u32)speed + 27U) / lap_gap;
+            steer = ((u32)speed + 27U) / lapGap;
           }
           else
           {
@@ -243,7 +243,7 @@ expired(state,timer);
     {
       n.player = *car->player;
       { Slot44 *slot = gCarEntryTable + n.player; slot->hA = 2; }
-      racers_left = gRecords->players;
+      racersLeft = gRecords->players;
       finished = 0;
       for (n.node = *gCarList; n.node != NULL; n.node = n.node->next)
       {
@@ -254,19 +254,19 @@ expired(state,timer);
           {
             if (n.node->ctl->state & 0x20)
             {
-              racers_left--;
+              racersLeft--;
             }
           }
           else
             if ((((speed >= (-5)) && (speed <= 5)) && (n.node->info->x10 == 0)) && (n.node->flags & 0x200))
           {
             finished++;
-            racers_left--;
+            racersLeft--;
           }
         }
       }
 
-      if ((racers_left == 0) && (finished != gRecords->players))
+      if ((racersLeft == 0) && (finished != gRecords->players))
       {
         goto finish;
       }
@@ -277,17 +277,17 @@ expired(state,timer);
       {
         { Slot44 *slot=gCarEntryTable; slot += *car->player; slot->hA=2; }
       }
-      racers_left = 1;
+      racersLeft = 1;
       for (n.node = *gCarList; n.node != NULL; n.node = n.node->next)
       {
         if ((*n.node->player) < 4)
         {
-          all_done = -((n.node->flags & 0x100) != 0);
-          racers_left &= all_done;
+          allDone = -((n.node->flags & 0x100) != 0);
+          racersLeft &= allDone;
         }
       }
 
-      if (racers_left)
+      if (racersLeft)
       {
         finish:
         *(s32 *)(gOrderState + 0x8030) = 0;
@@ -308,4 +308,3 @@ expired(state,timer);
   pad->b2 = steer;
   pad->b3 = pad->b1 & steer;
 }
-

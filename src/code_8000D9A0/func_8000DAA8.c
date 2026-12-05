@@ -1,39 +1,29 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 streamObjDestroy(s32);
+s32 scene_teardown();
+s32 streamFreeMainPair();
+extern s32 gPendingStreamObj;
+extern s32 gPrevVideoHandler;
+extern s32 stream_state;
 
-extern int D_800C80C0;
+/* Per-frame scene step: publishes the previous video handler to the stream state, frees any pending
+ * stream object, and tears the scene down once streamFreeMainPair reports completion. Returns the
+ * completion flag. */
+s32 sceneStep(void)
+{
+    s32 sceneDone;
 
-
-s32 func_80005838();
-s32 func_80005948();
-s32 func_80005DEC();
-extern s32 D_8009B6E0;
-extern s32 D_8009B6E4;
-extern char D_800C02AE[];
-
-s32 func_8000DAA8(void) {
-    s32 var_v1;
-
-    D_800C80C0 = (s32) D_8009B6E4;
-    if (D_8009B6E0 != 0) {
-        func_80005838(D_8009B6E0);
-        D_8009B6E0 = 0;
+    *(s32 *)((s8 *)&stream_state + 0x7E12) = (s32) gPrevVideoHandler;
+    if (gPendingStreamObj != 0)
+    {
+        streamObjDestroy(gPendingStreamObj);
+        gPendingStreamObj = 0;
     }
-    var_v1 = func_80005DEC();
-    if (var_v1 & 0xFF) {
-        var_v1 = func_80005948();
+    sceneDone = streamFreeMainPair();
+    if (sceneDone & 0xFF)
+    {
+        sceneDone = scene_teardown();
     }
-    return var_v1 & 0xFF;
+    return sceneDone & 0xFF;
 }

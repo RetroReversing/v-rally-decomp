@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u32 w0; u32 w1; } DLGfx;
 typedef struct {
     u32 texEnable : 1;
@@ -15,7 +15,7 @@ typedef struct { u8 pad[0x14]; DLGfx *dl; u8 pad2[0x64]; s32 a7c; s32 a80; Rende
 
 /* Appends to the display list only the render-state commands whose setting changed since
  * they were last sent (all of them when force is 1): the texture enable and the texture mode. */
-s32 func_80009C90(RenderState *state, u8 force)
+s32 gfx_sync_render_state(RenderState *state, u8 force)
 {
   if (force == 1)
   {
@@ -48,4 +48,3 @@ s32 func_80009C90(RenderState *state, u8 force)
   }
   return 1;
 }
-

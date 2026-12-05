@@ -1,7 +1,7 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 s32 select_copy_entry_state(s32, s32);
-s32 select_set_active_sub(s32, s32);
+s32 selectSetActiveSub(s32, s32);
 s32 select_clear_entry_flag2(s32);
 void text_obj_set_enabled(u32);
 extern void *gSelectState;
@@ -9,7 +9,7 @@ extern char stream_state[];
 
 /* Prepares a select slot: clears its highlight, copies entry state into the destination
    entry (0x17 or 0xE) and makes the slot's current sub-entry active. */
-s32 func_80063BB8(s32 slot) {
+s32 select_setup_slot(s32 slot) {
     s32 dst;
     s32 src;
 
@@ -28,7 +28,6 @@ s32 func_80063BB8(s32 slot) {
         dst = 0xE;
     }
     select_copy_entry_state(src, dst);
-    select_set_active_sub(slot, ((u16 *) *(void **) (stream_state + 0x32F2))[0x22 / 2]);
+    selectSetActiveSub(slot, ((u16 *) *(void **) (stream_state + 0x32F2))[0x22 / 2]);
     return 0;
 }
-

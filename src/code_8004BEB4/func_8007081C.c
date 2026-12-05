@@ -1,18 +1,19 @@
 #include "common.h"
 
-void func_800592F4(s32, s32);
-extern u8 D_800AE850[];
+void slotSetSelected(s32, s32);
+extern u8 gOrderState[];
 
-s32 func_8007081C(void) {
-    s32 var_a1;
+/* Toggles the selected flag of order slot 7 (byte at gOrderState+0x7FC8) and passes the new value to slotSetSelected. Returns 0. */
+s32 slot7ToggleSelected(void) {
+    s32 selected;
 
-    if (D_800AE850[0x7FC8] == 0) {
-        D_800AE850[0x7FC8] = 1;
-        var_a1 = 1;
+    if (gOrderState[0x7FC8] == 0) {
+        gOrderState[0x7FC8] = 1;
+        selected = 1;
     } else {
-        D_800AE850[0x7FC8] = 0;
-        var_a1 = 0;
+        gOrderState[0x7FC8] = 0;
+        selected = 0;
     }
-    func_800592F4(7, var_a1);
+    slotSetSelected(7, selected);
     return 0;
 }

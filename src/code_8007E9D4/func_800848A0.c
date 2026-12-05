@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { s32 w[6]; } Pkt6;
 void dmaCopyChunks(s32 arg0, s32 arg1, u32 arg2, Pkt6 arg3);
 extern s32 gOrderState, stream_state;
@@ -17,7 +17,7 @@ extern s32 gOrderState, stream_state;
 /* Makes sure the 8 KB stream block that holds offset is loaded into the
  * buffer, and points the read pointer at offset inside it. If the block
  * is not the cached one, DMA it in and reset the bytes-left count. */
-void func_800848A0(s32 offset) {
+void stream_seek_block(s32 offset) {
  s32 inBlock; s32 blockBase; s32 original=offset;
  inBlock=offset/8192;
  offset=original;
@@ -33,4 +33,3 @@ void func_800848A0(s32 offset) {
   G(STATE_CUR_PTR)=G(STATE_BUF_RAM)+inBlock;
  }
 }
-

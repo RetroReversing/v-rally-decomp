@@ -14,14 +14,14 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005A388();                            /* extern */
-extern void *D_800A1468;
-extern M2C_UNK func_8005F5BC;
-extern M2C_UNK func_8005F5C4;
+M2C_UNK select_copy_entry_label();                            /* extern */
+extern void *gSelectState;
+extern M2C_UNK selectStateNoopCallback;
+extern M2C_UNK drawBestTimesResults;
 
-s32 func_8005F57C(void) {
-    func_8005A388();
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_8005F5BC;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_8005F5C4;
+/* Copies the selected entry's label, then installs this select state's two callbacks in gSelectState. */ s32 select_label_state_enter(void) {
+    select_copy_entry_label();
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x288) = &selectStateNoopCallback;
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x28C) = &drawBestTimesResults;
     return 0;
 }

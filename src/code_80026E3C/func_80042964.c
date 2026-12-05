@@ -1,49 +1,61 @@
 #include "common.h"
 
-s32 func_8008E118();
-s32 func_8008E13C();
-extern s32 D_8009D530;
-void func_80042964(u8 *arg0, u8 *arg1)
+s32 str_len();
+s32 memcpy();
+extern s32 LEADERBOARD_FILL_DEFAULT;
+
+/* Fills one entry block from a track record: copies the record's name into the
+ * entry, fills the 8 rows x 3 cells table with a constant value, and sets the
+ * entry's mode flag bits and two 16-bit fields from the record. */
+void fillEntryFromTrackRecord(u8 *record, u8 *entry)
 {
-  s32 temp_s0;
-  s32 temp_v0;
+#ifdef PORT
+  u8 *nameAddr;
+#else
+  s32 nameAddr;
+#endif
+  s32 nameLen;
+  u32 rowIdx;
+  u32 cellIdx;
+  s32 rowOffset;
+  s32 fillValue;
+  u8 *cell;
+  s32 mode;
   u8 *new_var;
-  s32 temp_v1;
-  s32 temp_a3;
-  u32 var_a0;
-  u32 var_a1;
-  s32 var_a2;
-  u8 *var_v1;
-  temp_s0 = ((s32) arg0) + 0x4C;
-  temp_v0 = func_8008E118(temp_s0);
- do { func_8008E13C(arg1, temp_s0, temp_v0); var_a1 = 0; } while (0);
-  temp_a3 = D_8009D530;
-  var_a2 = 0x2C;
+#ifdef PORT
+  nameAddr = record + 0x4C;
+#else
+  nameAddr = ((s32) record) + 0x4C;
+#endif
+  nameLen = str_len(nameAddr);
+  do { memcpy(entry, nameAddr, nameLen); rowIdx = 0; } while (0);
+  fillValue = LEADERBOARD_FILL_DEFAULT;
+  rowOffset = 0x2C;
   do
   {
-    var_a0 = 0;
-    var_v1 = arg1 + var_a2;
+    cellIdx = 0;
+    cell = entry + rowOffset;
     do
     {
-      *((s32 *) var_v1) = temp_a3;
-      var_a0 += 1;
-      var_v1 += 0x10;
+      *((s32 *) cell) = fillValue;
+      cellIdx += 1;
+      cell += 0x10;
     }
-    while (var_a0 < 3U);
-    var_a1 += 1;
-    var_a2 += 0x40;
+    while (cellIdx < 3U);
+    rowIdx += 1;
+    rowOffset += 0x40;
   }
-  while (var_a1 < 8U);
-  temp_v1 = *((s32 *) (arg0 + 0xDC));
-  if (temp_v1 == 1)
+  while (rowIdx < 8U);
+  mode = *((s32 *) (record + 0xDC));
+  if (mode == 1)
   {
-    *((u16 *) (arg1 + 0x10)) |= 8;
+    *((u16 *) (entry + 0x10)) |= 8;
   }
-  if (temp_v1 == 2)
+  if (mode == 2)
   {
-    *((u16 *) (arg1 + 0x10)) |= 0x18;
+    *((u16 *) (entry + 0x10)) |= 0x18;
   }
-  new_var = arg0 + 0x174;
-  *((s16 *) (arg1 + 0x16)) = *((s32 *) (arg0 + 0x128));
-  *((s16 *) (arg1 + 0x14)) = *((s32 *) new_var);
+  new_var = record + 0x174;
+  *((s16 *) (entry + 0x16)) = *((s32 *) (record + 0x128));
+  *((s16 *) (entry + 0x14)) = *((s32 *) new_var);
 }

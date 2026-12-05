@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((1 << (w)) - 1)) << (s)))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -19,48 +19,47 @@ typedef struct
 } Gfx;
 
 /* Emits the RDP command list that loads one texture: sets the texture image
- * (address advanced by row offset, scaled to the texel size from `size`:
+ * (address advanced by row offset, scaled to the texel size from `texelSize`:
  * 1 = 4-bit, 2 = 8-bit (16-bit via pixel pairs), 3 = 16-bit), then the load
  * tile, the load block and the render tile, and returns the next free command. */
-Gfx *func_80007F18(Gfx *gfx, s32 tex_image, s32 fmt, s32 size, s32 width, s32 a5, s32 a6, s32 row, s32 a8, s32 height, s32 pal, s32 cms, s32 cmt, s32 masks, s32 maskt, s32 shifts, s32 shiftt)
+Gfx *gfxLoadTextureTiles(Gfx *gfx, s32 texImage, s32 format, s32 texelSize, s32 texWidth, s32 a5, s32 a6, s32 rowIndex, s32 a8, s32 texHeight, s32 palette, s32 cms, s32 cmt, s32 masks, s32 maskt, s32 shifts, s32 shiftt)
 {
-  s32 img = tex_image;
+  s32 texAddr = texImage;
 
-  switch (size)
+  switch (texelSize)
   {
     case 1:
-      img += row * width;
-      gDPSetTextureImage(gfx++, fmt, 2, 1, img);
-      gDPSetTile(gfx++, fmt, 2, 0, 0, 7, 0, cmt, maskt, shiftt, cms, masks, shifts);
+      texAddr += rowIndex * texWidth;
+      gDPSetTextureImage(gfx++, format, 2, 1, texAddr);
+      gDPSetTile(gfx++, format, 2, 0, 0, 7, 0, cmt, maskt, shiftt, cms, masks, shifts);
       gDPLoadSync(gfx++);
-      gDPLoadBlock(gfx++, 7, 0, 0, (((width * height) + 1) >> 1) - 1, CALC_DXT(width, 1));
+      gDPLoadBlock(gfx++, 7, 0, 0, (((texWidth * texHeight) + 1) >> 1) - 1, CALC_DXT(texWidth, 1));
       gDPPipeSync(gfx++);
-      gDPSetTile(gfx++, fmt, 1, ((width * 1) + 7) >> 3, 0, 0, pal, cmt, maskt, shiftt, cms, masks, shifts);
-      gDPSetTileSize(gfx++, 0, 0, 0, (width - 1) << 2, (height - 1) << 2);
+      gDPSetTile(gfx++, format, 1, ((texWidth * 1) + 7) >> 3, 0, 0, palette, cmt, maskt, shiftt, cms, masks, shifts);
+      gDPSetTileSize(gfx++, 0, 0, 0, (texWidth - 1) << 2, (texHeight - 1) << 2);
       break;
 
     case 2:
-      img += (row * width) * 2;
-      gDPSetTextureImage(gfx++, fmt, 2, 1, img);
-      gDPSetTile(gfx++, fmt, 2, 0, 0, 7, 0, cmt, maskt, shiftt, cms, masks, shifts);
+      texAddr += (rowIndex * texWidth) * 2;
+      gDPSetTextureImage(gfx++, format, 2, 1, texAddr);
+      gDPSetTile(gfx++, format, 2, 0, 0, 7, 0, cmt, maskt, shiftt, cms, masks, shifts);
       gDPLoadSync(gfx++);
-      gDPLoadBlock(gfx++, 7, 0, 0, (width * height) - 1, CALC_DXT(width, 2));
+      gDPLoadBlock(gfx++, 7, 0, 0, (texWidth * texHeight) - 1, CALC_DXT(texWidth, 2));
       gDPPipeSync(gfx++);
-      gDPSetTile(gfx++, fmt, 2, ((width * 2) + 7) >> 3, 0, 0, pal, cmt, maskt, shiftt, cms, masks, shifts);
-      gDPSetTileSize(gfx++, 0, 0, 0, (width - 1) << 2, (height - 1) << 2);
+      gDPSetTile(gfx++, format, 2, ((texWidth * 2) + 7) >> 3, 0, 0, palette, cmt, maskt, shiftt, cms, masks, shifts);
+      gDPSetTileSize(gfx++, 0, 0, 0, (texWidth - 1) << 2, (texHeight - 1) << 2);
       break;
 
     case 3:
-      img += (row * width) * 4;
-      gDPSetTextureImage(gfx++, fmt, 3, 1, img);
-      gDPSetTile(gfx++, fmt, 3, 0, 0, 7, 0, cmt, maskt, shiftt, cms, masks, shifts);
+      texAddr += (rowIndex * texWidth) * 4;
+      gDPSetTextureImage(gfx++, format, 3, 1, texAddr);
+      gDPSetTile(gfx++, format, 3, 0, 0, 7, 0, cmt, maskt, shiftt, cms, masks, shifts);
       gDPLoadSync(gfx++);
-      gDPLoadBlock(gfx++, 7, 0, 0, (width * height) - 1, CALC_DXT(width, 4));
+      gDPLoadBlock(gfx++, 7, 0, 0, (texWidth * texHeight) - 1, CALC_DXT(texWidth, 4));
       gDPPipeSync(gfx++);
-      gDPSetTile(gfx++, fmt, 3, ((width * 2) + 7) >> 3, 0, 0, pal, cmt, maskt, shiftt, cms, masks, shifts);
-      gDPSetTileSize(gfx++, 0, 0, 0, (width - 1) << 2, (height - 1) << 2);
+      gDPSetTile(gfx++, format, 3, ((texWidth * 2) + 7) >> 3, 0, 0, palette, cmt, maskt, shiftt, cms, masks, shifts);
+      gDPSetTileSize(gfx++, 0, 0, 0, (texWidth - 1) << 2, (texHeight - 1) << 2);
       break;
   }
   return gfx;
 }
-

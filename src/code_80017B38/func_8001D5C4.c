@@ -1,21 +1,21 @@
 #include "common.h"
 
-s32 func_800401FC();
-extern char D_800AE850[];
-void func_8001D5C4(s32 arg0)
+s32 nameTableLookup();
+extern char gOrderState[];
+/* Looks up the object's name (+0x4C) in the name table; if the current order entry exists and the value is nonzero, stores the value at entry +0x6E. */ /* Looks up the object's name at +0x4C in the name table; if the current order entry exists and the value is nonzero, stores it at entry +0x6E. */ void order_apply_name_value(s32 order_obj)
 {
-  s32 temp_v0;
-  u8 var_v1;
-  s16 *var_a0;
+  s32 name_value;
+  u8 name_byte;
+  s16 *cur_entry;
 
-  temp_v0 = func_800401FC(arg0 + 0x4C);
-  var_a0 = *((s16 **) (D_800AE850 + 0x8A28));
-  if (var_a0 != NULL)
+  name_value = nameTableLookup(order_obj + 0x4C);
+  cur_entry = *((s16 **) (gOrderState + 0x8A28));
+  if (cur_entry != NULL)
   {
-    var_v1 = temp_v0;
-    if (var_v1 != 0)
+    name_byte = name_value;
+    if (name_byte != 0)
     {
-      var_a0[0x6E / 2] = var_v1;
+      cur_entry[0x6E / 2] = name_byte;
     }
   }
 }

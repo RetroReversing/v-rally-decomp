@@ -1,59 +1,62 @@
 #include "common.h"
 
-void func_80032FE8(void *arg0)
+/* Walks a ring of linked objects (next at +0x5C). For each object with a partner at +0x58, computes a weighted average of the two endpoints' bytes and writes it back to both. */
+/* Walks a ring of linked objects; for each with a partner at +0x58, blends the two endpoints' bytes by weight and writes the average back to both. */ void blendLinkedObjectBytes(void *ringStart)
 {
-    s32 temp_lo;
-    s32 var_t1;
-    s32 var_a3;
-    char *var_a0;
-    char *temp_t3;
-    s32 temp_t0;
-    s32 temp_a2;
-    s32 temp_v1;
-    s32 temp_t2;
-    char *temp_a1;
-    char *temp_v0;
+    s32 avg;
+    s32 weightA;
+    s32 weightB;
+    char *node;
+    char *ringHead;
+    s32 flagsA;
+    s32 flagsB;
+    s32 valA;
+    s32 unusedB;
+    char *objA;
+    char *other;
+    s32 valB;
+    char *unusedPtr;
 
-    var_a0 = arg0;
-    temp_t3 = arg0;
+    node = ringStart;
+    ringHead = ringStart;
     do
     {
-        temp_v0 = *((char **) (var_a0 + 0x58));
-        if (temp_v0 != NULL)
+        other = *((char **) (node + 0x58));
+        if (other != NULL)
         {
-            temp_a1 = *((char **) (var_a0 + 0x78));
-            temp_v0 = *((char **) (temp_v0 + 0x78));
-            temp_t0 = *((u8 *) (temp_a1 + 0xF));
-            temp_a2 = *((u8 *) (temp_a1 + 0xE));
-            temp_v1 = *((u8 *) (temp_a1 + 0x14));
-            temp_t2 = *((u8 *) (temp_v0 + 0x17));
-            var_t1 = 1;
-            if (temp_t0 < temp_a2)
+            objA = *((char **) (node + 0x78));
+            other = *((char **) (other + 0x78));
+            flagsA = *((u8 *) (objA + 0xF));
+            flagsB = *((u8 *) (objA + 0xE));
+            valA = *((u8 *) (objA + 0x14));
+            valB = *((u8 *) (other + 0x17));
+            weightA = 1;
+            if (flagsA < flagsB)
             {
-                var_t1 = *((s16 *) (temp_a1 + 4)) + 1;
+                weightA = *((s16 *) (objA + 4)) + 1;
             }
-            else if (temp_a2 != 0)
+            else if (flagsB != 0)
             {
-                var_t1 = *((s16 *) (temp_a1 + 6)) + 1;
+                weightA = *((s16 *) (objA + 6)) + 1;
             }
-            temp_a1 = *((char **) (*((char **) (var_a0 + 0x58)) + 0x78));
-            temp_t0 = *((u8 *) (temp_a1 + 0xF));
-            temp_a2 = *((u8 *) (temp_a1 + 0xE));
-            var_a3 = 1;
-            if (temp_t0 < temp_a2)
+            objA = *((char **) (*((char **) (node + 0x58)) + 0x78));
+            flagsA = *((u8 *) (objA + 0xF));
+            flagsB = *((u8 *) (objA + 0xE));
+            weightB = 1;
+            if (flagsA < flagsB)
             {
-                var_a3 = *((s16 *) (temp_a1 + 6)) + 1;
+                weightB = *((s16 *) (objA + 6)) + 1;
             }
-            else if (temp_a2 != 0)
+            else if (flagsB != 0)
             {
-                var_a3 = *((s16 *) (temp_a1 + 4)) + 1;
+                weightB = *((s16 *) (objA + 4)) + 1;
             }
-            temp_v1 = temp_v1 * var_t1;
-            temp_t2 = temp_t2 * var_a3;
-            temp_lo = (temp_v1 + temp_t2) / (var_t1 + var_a3);
-            *((u8 *) (*((char **) (var_a0 + 0x78)) + 0x14)) = (u8) temp_lo;
-            *((s8 *) (*((char **) (*((char **) (var_a0 + 0x58)) + 0x78)) + 0x17)) = (s8) temp_lo;
+            valA = valA * weightA;
+            valB = valB * weightB;
+            avg = (valA + valB) / (weightA + weightB);
+            *((u8 *) (*((char **) (node + 0x78)) + 0x14)) = (u8) avg;
+            *((s8 *) (*((char **) (*((char **) (node + 0x58)) + 0x78)) + 0x17)) = (s8) avg;
         }
-        var_a0 = *((char **) (var_a0 + 0x5C));
-    } while ((var_a0 != temp_t3) && (var_a0 != NULL));
+        node = *((char **) (node + 0x5C));
+    } while ((node != ringHead) && (node != NULL));
 }

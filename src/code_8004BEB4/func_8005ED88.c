@@ -1,24 +1,12 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 selectDrawSlot(s32 id, s16 value, s32 flags);
+extern char stream_state[];
 
-M2C_UNK func_8005EE50(M2C_UNK, s16, M2C_UNK);       /* extern */
-extern M2C_UNK D_800C02AE;
-
-void func_8005ED88(void) {
-    func_8005EE50(0xC, (s16) (s32) (M2C_FIELD(&D_800C02AE, f32 *, 0x3332) * 8.0f), 0);
-    func_8005EE50(0xD, (s16) (s32) (M2C_FIELD(&D_800C02AE, f32 *, 0x333A) * 8.0f), 0);
-    func_8005EE50(0xE, (s16) (s32) (M2C_FIELD(&D_800C02AE, f32 *, 0x332E) * 8.0f), 0);
+/* Sends three stream float parameters to the mixer slots 0xC, 0xD and 0xE. Each float is scaled by 8 and
+ * truncated to s16 before the call. */
+void pushStreamFloatParams(void) {
+    selectDrawSlot(0xC, (s16) (s32) (*(f32 *) (stream_state + 0x3332) * 8.0f), 0);
+    selectDrawSlot(0xD, (s16) (s32) (*(f32 *) (stream_state + 0x333A) * 8.0f), 0);
+    selectDrawSlot(0xE, (s16) (s32) (*(f32 *) (stream_state + 0x332E) * 8.0f), 0);
 }

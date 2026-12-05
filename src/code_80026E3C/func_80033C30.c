@@ -1,40 +1,44 @@
 #include "common.h"
 
-void func_80033C30(void *arg0, void *arg1)
+/* Updates the two fade counters at obj->state (+0x174, +0x178) from the sum of the two
+ * words at obj->src (+0x10, +0x14). A large sum raises the counter towards 250 and
+ * subtracts it from the matching byte of out (+4, +5), floored at zero; a small sum
+ * lets the counter decay by 1 down to 6. */
+/* Updates two fade counters from the sum of two source words: a large sum raises them towards 250 and subtracts from the out bytes; a small sum lets them decay to 6. */ void updateFadeCounters(void *obj, void *out)
 {
-  s32 temp_a0;
-  s32 temp_a2;
-  s32 temp_a3;
-  s32 temp_v0_2;
-  s32 temp_v0_3;
-  void *temp_v0;
-  void *temp_v1;
+  s32 sumWords;
+  s32 fade5;
+  s32 fade4;
+  s32 adjusted4;
+  s32 adjusted5;
+  void *srcWords;
+  void *fadeState;
 
-  temp_v0 = *((void **) (((char *) arg0) + 0x54));
-  temp_v1 = *((void **) (((char *) arg0) + 0x60));
-  temp_a2 = *((s32 *) (((char *) temp_v1) + 0x178));
-  temp_a3 = *((s32 *) (((char *) temp_v1) + 0x174));
-  temp_a0 = *((s32 *) (((char *) temp_v0) + 0x10)) + *((s32 *) (((char *) temp_v0) + 0x14));
-  if (temp_a0 >= 0x5DD)
+  srcWords = *((void **) (((char *) obj) + 0x54));
+  fadeState = *((void **) (((char *) obj) + 0x60));
+  fade5 = *((s32 *) (((char *) fadeState) + 0x178));
+  fade4 = *((s32 *) (((char *) fadeState) + 0x174));
+  sumWords = *((s32 *) (((char *) srcWords) + 0x10)) + *((s32 *) (((char *) srcWords) + 0x14));
+  if (sumWords >= 0x5DD)
   {
-    temp_a3 += (temp_a3 < 0xFA);
-    temp_v0_2 = *((u8 *) (((char *) arg1) + 4)) - temp_a3;
-    *((u8 *) (((char *) arg1) + 4)) = (u8) (temp_v0_2 & (~temp_v0_2 >> 0x1F));
+    fade4 += (fade4 < 0xFA);
+    adjusted4 = *((u8 *) (((char *) out) + 4)) - fade4;
+    *((u8 *) (((char *) out) + 4)) = (u8) (adjusted4 & (~adjusted4 >> 0x1F));
   }
   else
   {
-    temp_a3 -= (temp_a3 >= 6);
+    fade4 -= (fade4 >= 6);
   }
-  if (temp_a0 < (-0x5DC))
+  if (sumWords < (-0x5DC))
   {
-    temp_a2 += (temp_a2 < 0xFA);
-    temp_v0_3 = *((u8 *) (((char *) arg1) + 5)) - temp_a2;
-    *((u8 *) (((char *) arg1) + 5)) = (u8) (temp_v0_3 & (~temp_v0_3 >> 0x1F));
+    fade5 += (fade5 < 0xFA);
+    adjusted5 = *((u8 *) (((char *) out) + 5)) - fade5;
+    *((u8 *) (((char *) out) + 5)) = (u8) (adjusted5 & (~adjusted5 >> 0x1F));
   }
   else
   {
-    temp_a2 -= (temp_a2 >= 6);
+    fade5 -= (fade5 >= 6);
   }
-  *((s32 *) (((char *) (*((void **) (((char *) arg0) + 0x60)))) + 0x178)) = temp_a2;
-  *((s32 *) (((char *) (*((void **) (((char *) arg0) + 0x60)))) + 0x174)) = temp_a3;
+  *((s32 *) (((char *) (*((void **) (((char *) obj) + 0x60)))) + 0x178)) = fade5;
+  *((s32 *) (((char *) (*((void **) (((char *) obj) + 0x60)))) + 0x174)) = fade4;
 }

@@ -1,13 +1,14 @@
 #include "common.h"
 
-extern char D_800A167C[];
+extern char sHudSlotTileIndex[];
 
-s32 func_80068CA4(s32 arg0, s32 arg1) {
-    u8 temp_v1;
+/* Bumps the per-slot tile counter sHudSlotTileIndex[slot] by one, saturating at 8. Returns 0. */
+s32 hudBumpSlotTile(s32 unused, s32 slot) {
+    u8 count;
 
-    temp_v1 = *(D_800A167C + arg1);
-    if (temp_v1 < 8U) {
-        *(D_800A167C + arg1) = temp_v1 + 1;
+    count = *(sHudSlotTileIndex + slot);
+    if (count < 8U) {
+        *(sHudSlotTileIndex + slot) = count + 1;
     }
     return 0;
 }

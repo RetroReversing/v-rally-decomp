@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   u32 w0;
@@ -39,17 +39,17 @@ Gfx *gfx_get_dl(void *);
 void gfx_set_dl(void *, Gfx *);
 void gfx_push_mtx(void *, s32);
 void gfx_set_quad_pos(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_80006EF8(void *, s32);
+s32 dlAddColourQuad(void *, s32);
 void gfx_set_quad_color(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 void texture_build_dl(void *, void *, s32);
 void gfx_set_quad_uv(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 obj_mtx_visible(s32, void *, Xform *);
+s32 objBuildWorldMatrix(s32, void *, Xform *);
 s32 mtx_pool_alloc(void);
 void guMtxIdentF(void *);
-extern u8 D_8009EB00[];
-extern u8 D_8009EB40[];
+extern u8 gTrackDlNormal[];
+extern u8 gTrackDlAlt[];
 extern s32 gShadeMode;
-extern f64 D_800A4A60;
+extern f64 gObjDrawRange;
 extern u8 stream_state[];
 
 /* Draws a run of track objects. Objects with flags bit 0 set are drawn in
@@ -57,161 +57,161 @@ extern u8 stream_state[];
  * commands) and starts a run, following objects in the run are kept when they
  * lie within a small distance of the previous one, and each kept object emits
  * its textured quad. Walks `count + 1` objects from `obj` and returns nothing. */
-void func_8002F270(void *ctx, Obj *obj, s32 count, Size *size, void *gfx_ctx)
+void drawTrackObjectRuns(void *ctx, Obj *obj, s32 count, Size *size, void *gfxCtx)
 {
-  u8 loaded;
-  Xform tr;
+  u8 texLoaded;
+  Xform xform;
   s16 delta[3];
-  u8 setup;
-  s32 first;
-  s32 result;
+  u8 dlStarted;
+  s32 runStart;
+  s32 visible;
   
-  s32 dist;
-  s32 dist_x;
+  s32 mtxIdx;
+  s32 camDx;
   s16 dx;
   s16 dy;
   s16 dz;
-  u8 *cam;
-  Gfx *g;
-  u16 id;
-  f64 limit;
-  loaded = 0;
-  result = 0;
-  *((u16 *) (((u8 *) gfx_ctx) + 0x78)) = 0;
-  guMtxIdentF(tr.mat);
-  first = 1;
-  setup = 0;
+  u8 *camera;
+  Gfx *dl;
+  u16 quadId;
+  f64 drawRange;
+  texLoaded = 0;
+  visible = 0;
+  *((u16 *) (((u8 *) gfxCtx) + 0x78)) = 0;
+  guMtxIdentF(xform.mat);
+  runStart = 1;
+  dlStarted = 0;
   if (count--)
   {
-    limit = D_800A4A60;
+    drawRange = gObjDrawRange;
     do
     {
       if (obj->flags & 1)
       {
-        if (!loaded)
+        if (!texLoaded)
         {
-          texture_build_dl(gfx_ctx, size, 0);
-          loaded = 1;
+          texture_build_dl(gfxCtx, size, 0);
+          texLoaded = 1;
         }
-        if (first)
+        if (runStart)
         {
-          first = 0;
-          if (!setup)
+          runStart = 0;
+          if (!dlStarted)
           {
-            setup = first + 1;
-            g = gfx_get_dl(gfx_ctx);
+            dlStarted = runStart + 1;
+            dl = gfx_get_dl(gfxCtx);
             
             if (gShadeMode == 5)
             {
-              Gfx *_g = g++;
+              Gfx *_g = dl++;
               _g->w0 = 0xDE000000;
               #ifdef PORT
-              _g->w1 = (uintptr_t) D_8009EB40;
+              _g->w1 = (uintptr_t) gTrackDlAlt;
 #else
-              _g->w1 = (u32) D_8009EB40;
+              _g->w1 = (u32) gTrackDlAlt;
 #endif
             }
             else
             {
-              Gfx *_g = g++;
+              Gfx *_g = dl++;
               _g->w0 = 0xDE000000;
               #ifdef PORT
-              _g->w1 = (uintptr_t) D_8009EB00;
+              _g->w1 = (uintptr_t) gTrackDlNormal;
 #else
-              _g->w1 = (u32) D_8009EB00;
+              _g->w1 = (u32) gTrackDlNormal;
 #endif
             }
             {
-              Gfx *_g = g++;
+              Gfx *_g = dl++;
               _g->w0 = 0xDE000000;
 #ifdef PORT
-              _g->w1 = (uintptr_t) D_8009EB00;
+              _g->w1 = (uintptr_t) gTrackDlNormal;
 #else
-              _g->w1 = (u32) D_8009EB00;
+              _g->w1 = (u32) gTrackDlNormal;
 #endif
             }
             {
-              Gfx *_g = g++;
+              Gfx *_g = dl++;
               _g->w0 = 0xFA000000;
               _g->w1 = ((stream_state[0x6C27] << 24) | (stream_state[0x6C27] << 16)) | (stream_state[0x6C27] << 8);
             }
             {
-              Gfx *_g = g++;
+              Gfx *_g = dl++;
               _g->w0 = 0xFB000000;
               _g->w1 = (((stream_state[0x6C26] << 24) | (stream_state[0x6C26] << 16)) | (stream_state[0x6C26] << 8)) | stream_state[0x6C28];
             }
-            gfx_set_dl(gfx_ctx, g);
+            gfx_set_dl(gfxCtx, dl);
           }
-          dist = mtx_pool_alloc();
-          tr.mat[3][0] = obj->x;
-          tr.mat[3][1] = obj->y;
-          tr.mat[3][2] = obj->z;
-          tr.origin[0] = obj->x;
-          tr.origin[1] = obj->y;
-          tr.origin[2] = obj->z;
-          tr.offset[0] = 0;
-          tr.offset[1] = 0;
-          tr.offset[2] = 0;
-          cam = *((u8 **) (stream_state + 0x7CD6));
-          dist_x = (*((f32 *) (cam + 0x118))) - ((f32) obj->x);
-          if (__builtin_abs(dist_x) <= 6000)
+          mtxIdx = mtx_pool_alloc();
+          xform.mat[3][0] = obj->x;
+          xform.mat[3][1] = obj->y;
+          xform.mat[3][2] = obj->z;
+          xform.origin[0] = obj->x;
+          xform.origin[1] = obj->y;
+          xform.origin[2] = obj->z;
+          xform.offset[0] = 0;
+          xform.offset[1] = 0;
+          xform.offset[2] = 0;
+          camera = *((u8 **) (stream_state + 0x7CD6));
+          camDx = (*((f32 *) (camera + 0x118))) - ((f32) obj->x);
+          if (__builtin_abs(camDx) <= 6000)
           {
-            s32 dz2 = (*((f32 *) (cam + 0x120))) - ((f32) obj->z);
-            if (__builtin_abs(dz2) < 6001)
+            s32 camDz = (*((f32 *) (camera + 0x120))) - ((f32) obj->z);
+            if (__builtin_abs(camDz) < 6001)
             {
-              result = obj_mtx_visible(dist, cam + 0x38, &tr);
-              if (result == 1)
+              visible = objBuildWorldMatrix(mtxIdx, camera + 0x38, &xform);
+              if (visible == 1)
               {
-                gfx_push_mtx(gfx_ctx, dist);
+                gfx_push_mtx(gfxCtx, mtxIdx);
               }
             }
             else
             {
-              result = 0;
+              visible = 0;
             }
           }
           else
           {
-            result = 0;
+            visible = 0;
           }
         }
         else
         {
-          dx = obj->x - tr.origin[0];
+          dx = obj->x - xform.origin[0];
           delta[0] = dx;
-          dy = obj->y - tr.origin[1];
+          dy = obj->y - xform.origin[1];
           delta[1] = dy;
-          dz = obj->z - tr.origin[2];
+          dz = obj->z - xform.origin[2];
           delta[2] = dz;
-          if (((((f64) abs(dx)) < limit) && (((f64) abs(dy)) < limit)) && (((f64) abs(dz)) < limit))
+          if (((((f64) abs(dx)) < drawRange) && (((f64) abs(dy)) < drawRange)) && (((f64) abs(dz)) < drawRange))
           {
-            s32 e = obj->y;
-            e = e - (*((s32 *) ((*((u8 **) (((u8 *) ctx) + 0x5C))) + 0x58)));
-            e = __builtin_abs(e);
-            if (e < 160)
+            s32 heightDiff = obj->y;
+            heightDiff = heightDiff - (*((s32 *) ((*((u8 **) (((u8 *) ctx) + 0x5C))) + 0x58)));
+            heightDiff = __builtin_abs(heightDiff);
+            if (heightDiff < 160)
             {
-              tr.offset[0] = dx;
-              tr.offset[1] = dy;
-              tr.offset[2] = dz;
+              xform.offset[0] = dx;
+              xform.offset[1] = dy;
+              xform.offset[2] = dz;
               goto draw;
             }
           }
           obj--;
           count++;
-          first = 1;
-          result = 0;
+          runStart = 1;
+          visible = 0;
         }
         draw:
-        if (result == 1)
+        if (visible == 1)
         {
-          id = func_80006EF8(gfx_ctx, 0);
-          gfx_set_quad_pos(gfx_ctx, id, (s16) tr.offset[0], (s16) tr.offset[1], (s16) tr.offset[2], (s16) (obj->v0[0] + tr.offset[0]), (s16) (obj->v0[1] + tr.offset[1]), (s16) (obj->v0[2] + tr.offset[2]), (s16) (obj->v1[0] + tr.offset[0]), (s16) (obj->v1[1] + tr.offset[1]), (s16) (obj->v1[2] + tr.offset[2]), (s16) (obj->v2[0] + tr.offset[0]), (s16) (obj->v2[1] + tr.offset[1]), (s16) (obj->v2[2] + tr.offset[2]));
-          gfx_set_quad_color(gfx_ctx, id, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
-          gfx_set_quad_uv(gfx_ctx, id, 0, 0, size->w, 0, size->w, size->h, 0, size->h);
+          quadId = dlAddColourQuad(gfxCtx, 0);
+          gfx_set_quad_pos(gfxCtx, quadId, (s16) xform.offset[0], (s16) xform.offset[1], (s16) xform.offset[2], (s16) (obj->v0[0] + xform.offset[0]), (s16) (obj->v0[1] + xform.offset[1]), (s16) (obj->v0[2] + xform.offset[2]), (s16) (obj->v1[0] + xform.offset[0]), (s16) (obj->v1[1] + xform.offset[1]), (s16) (obj->v1[2] + xform.offset[2]), (s16) (obj->v2[0] + xform.offset[0]), (s16) (obj->v2[1] + xform.offset[1]), (s16) (obj->v2[2] + xform.offset[2]));
+          gfx_set_quad_color(gfxCtx, quadId, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0);
+          gfx_set_quad_uv(gfxCtx, quadId, 0, 0, size->w, 0, size->w, size->h, 0, size->h);
         }
         else
         {
-          first = 1;
+          runStart = 1;
         }
 
       }
@@ -220,4 +220,3 @@ void func_8002F270(void *ctx, Obj *obj, s32 count, Size *size, void *gfx_ctx)
     while (count--);
   }
 }
-

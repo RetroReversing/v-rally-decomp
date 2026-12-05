@@ -1,12 +1,12 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern int D_800AE004;
 s32 getCounterValue(void *);
 void *streamSetCurrent(void *);
 u64 osGetTime(void);
 s32 rand_next15(void);
 s32 rand_seed();
-extern u8 D_8009BA34;
+extern u8 gEmptyNodeCount;
 extern s32 gPadFlags;
 extern char gGameState[];
 extern char stream_state[];
@@ -61,91 +61,91 @@ typedef struct {
    groups ahead of the player (nearest first, with a random skip once a target is
    reached) and aims the camera at the target and the player. Does nothing while
    the race flags or the pause byte are set. */
-void func_80012638(Ctl *ctl)
+void updateChaseCamera(Ctl *ctl)
 {
   Cam *cam;
-  Vec diff;
-  Vec pos;
-  Obj *follow;
-  Node *first;
-  Node *grp;
-  Node *best;
-  Node *best_grp;
-  Node *it;
-  Node *next_grp;
-  Node *next_grp2;
-  s32 hit;
-  s32 gap;
-  s32 t;
-  s16 k;
-  u32 min_d;
-  u32 dsq;
+  Vec offset;
+  Vec playerPos;
+  Obj *followObj;
+  Node *firstGroup;
+  Node *group;
+  Node *bestNode;
+  Node *bestGroup;
+  Node *candidate;
+  Node *nextGroup;
+  Node *aheadGroup;
+  s32 targetSeen;
+  s32 counter;
+  s32 unused;
+  s16 count;
+  u32 minDistSq;
+  u32 distSq;
 
   rand_seed((u32) osGetTime());
   cam = *(Cam **)(stream_state + 0x7cd6);
-  best_grp = NULL;
+  bestGroup = NULL;
   cam->f130 = 0;
   cam->f134 = 100.0f;
   cam->f138 = 0;
   cam->f114 = 1.0f;
-  if (!(gPadFlags & 2) && D_8009BA34 == 0 && D_800AE004 != 0) {
-    follow = cam->node;
-    pos = follow->f58->pos;
-    gap = getCounterValue(follow);
-    first = *(Node **)&follow->f8C->f28;
-    best = NULL;
-    grp = first;
-    if (first->f58 != NULL) grp = first->f58;
-    min_d = 99999999;
-    k = 0;
+  if (!(gPadFlags & 2) && gEmptyNodeCount == 0 && D_800AE004 != 0) {
+    followObj = cam->node;
+    playerPos = followObj->f58->pos;
+    counter = getCounterValue(followObj);
+    firstGroup = *(Node **)&followObj->f8C->f28;
+    bestNode = NULL;
+    group = firstGroup;
+    if (firstGroup->f58 != NULL) group = firstGroup->f58;
+    minDistSq = 99999999;
+    count = 0;
     do {
-      hit = 0;
-      if (grp->f7C != NULL) {
-        it = grp->f7C;
+      targetSeen = 0;
+      if (group->f7C != NULL) {
+        candidate = group->f7C;
         do {
-          if (it == ctl->target) hit = 1;
-          diff.x = pos.x - it->pos.x;
-          diff.z = pos.z - it->pos.z;
-          dsq = (diff.x >> 4) * (diff.x >> 4) + (diff.z >> 4) * (diff.z >> 4);
-          if (min_d >= dsq) {
-            min_d = dsq;
-            best = grp->f7C;
-            best_grp = grp;
+          if (candidate == ctl->target) targetSeen = 1;
+          offset.x = playerPos.x - candidate->pos.x;
+          offset.z = playerPos.z - candidate->pos.z;
+          distSq = (offset.x >> 4) * (offset.x >> 4) + (offset.z >> 4) * (offset.z >> 4);
+          if (minDistSq >= distSq) {
+            minDistSq = distSq;
+            bestNode = group->f7C;
+            bestGroup = group;
           }
-          if (grp->f7C == grp->f7C->next) break;
-          it = it->next;
-        } while (it != NULL);
-        if (hit) best = ctl->target;
+          if (group->f7C == group->f7C->next) break;
+          candidate = candidate->next;
+        } while (candidate != NULL);
+        if (targetSeen) bestNode = ctl->target;
       }
-      if (grp->f5C != NULL) grp = grp->f5C;
-      k++;
-    } while (k < 3);
-    if (best != NULL) {
-      if (ctl->target != best && ctl->timer >= 0x33) {
-        if (best_grp == first)
+      if (group->f5C != NULL) group = group->f5C;
+      count++;
+    } while (count < 3);
+    if (bestNode != NULL) {
+      if (ctl->target != bestNode && ctl->timer >= 0x33) {
+        if (bestGroup == firstGroup)
         {
-          dsq = follow->f60->f28;
-          if ((u32)(best_grp->f88 - dsq) < 10U)
+          distSq = followObj->f60->f28;
+          if ((u32)(bestGroup->f88 - distSq) < 10U)
           {
-            next_grp = best_grp->f5C;
-            if (next_grp != NULL)
+            nextGroup = bestGroup->f5C;
+            if (nextGroup != NULL)
             {
-              if (next_grp->f7C != NULL)
+              if (nextGroup->f7C != NULL)
               {
-                best = next_grp->f7C;
-                best_grp = next_grp;
+                bestNode = nextGroup->f7C;
+                bestGroup = nextGroup;
               }
             }
           }
         }
-        if (((gap >= 0x83) & (best_grp != NULL)) && ((next_grp2 = best_grp->f5C, next_grp2 != NULL)))
+        if (((counter >= 0x83) & (bestGroup != NULL)) && ((aheadGroup = bestGroup->f5C, aheadGroup != NULL)))
         {
-          hit = best_grp != NULL;
-          if (best_grp->type != 1)
+          targetSeen = bestGroup != NULL;
+          if (bestGroup->type != 1)
           {
-            if (next_grp2->f7C != NULL)
+            if (aheadGroup->f7C != NULL)
             {
-              best = next_grp2->f7C;
+              bestNode = aheadGroup->f7C;
             }
             goto block_33;
           }
@@ -153,21 +153,21 @@ void func_80012638(Ctl *ctl)
         else
         {
           block_33:
-          hit = best_grp != NULL;
+          targetSeen = bestGroup != NULL;
         }
-        if ((best_grp != NULL) & (best != NULL))
+        if ((bestGroup != NULL) & (bestNode != NULL))
         {
-          k = rand_next15() % 6;
-          while (k > 0)
+          count = rand_next15() % 6;
+          while (count > 0)
           {
-            if (best->next != NULL)
-              best = best->next;
+            if (bestNode->next != NULL)
+              bestNode = bestNode->next;
             else
-              best = best_grp->f7C;
-            k -= 1;
+              bestNode = bestGroup->f7C;
+            count -= 1;
           }
         }
-        ctl->target = best;
+        ctl->target = bestNode;
         ctl->timer = 0;
       } else {
         ctl->timer++;
@@ -177,9 +177,9 @@ void func_80012638(Ctl *ctl)
       cam->f118 = ctl->target->pos.x;
       cam->f11c = ctl->target->pos.y;
       cam->f120 = ctl->target->pos.z;
-      cam->f124 = pos.x;
-      cam->f128 = pos.y;
-      cam->f12c = pos.z;
+      cam->f124 = playerPos.x;
+      cam->f128 = playerPos.y;
+      cam->f12c = playerPos.z;
       cam->f108 = 0;
       if (*(u16 *)(*(char **)(stream_state + 0x32F2) + 0xE) == 1) {
         cam->f114 = 0.5f;
@@ -190,4 +190,3 @@ void func_80012638(Ctl *ctl)
   }
   streamSetCurrent(*(void **)(stream_state + 0x7CD6));
 }
-

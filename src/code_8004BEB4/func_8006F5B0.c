@@ -1,27 +1,14 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 glyph_record_reset(s32);
 
-M2C_UNK func_8006F4A8(s32);                         /* extern */
+/* Calls glyph_record_reset for indices 0 to 3. */
+/* Resets glyph records 0 through 3. */ void glyphResetAllRecords(void) {
+    u32 index;
 
-void func_8006F5B0(void) {
-    u32 var_s0;
-
-    var_s0 = 0;
+    index = 0;
     do {
-        func_8006F4A8(var_s0 & 0xFF);
-        var_s0 += 1;
-    } while (var_s0 < 4U);
+        glyph_record_reset(index & 0xFF);
+        index += 1;
+    } while (index < 4U);
 }

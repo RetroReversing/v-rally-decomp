@@ -1,7 +1,7 @@
 #include "common.h"
 
-void func_80020098(int a, int b);
+void stream_fill_envelope(int a, int b);
 
-void func_8001C910(int arg0) {
-    func_80020098(arg0, 0);
+/* Fills envelope row 0 of stream_state from the given track; channel index is 0. */ void stream_fill_envelope_ch0(int track) {
+    stream_fill_envelope(track, 0);
 }

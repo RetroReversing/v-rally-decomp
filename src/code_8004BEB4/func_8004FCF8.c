@@ -1,29 +1,18 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 objLoadSlotTables(void *, s32);
+void init_car_from_record(u8 *car, u8 *record);
 
-M2C_UNK func_80022BE8(void *, s32);                 /* extern */
-M2C_UNK func_800239CC(void *, void *);              /* extern */
+/* Initialises one 0x44-byte slot of the table for this car, unless the car's
+ * flag 0x80 is set: clears the slot's counter, loads its data block into the
+ * car with objLoadSlotTables and runs init_car_from_record on the record at +0x1C. */
+void initCarSlot(u8 *table, u8 *car, s32 slot) {
+    u8 *entry;
 
-void func_8004FCF8(s32 arg0, void *arg1, s32 arg2) {
-    void *temp_s0;
-
-    if (!(M2C_FIELD(arg1, s32 *, 0x14) & 0x80)) {
-        temp_s0 = arg0 + ((arg2 & 0xFF) * 0x44);
-        M2C_FIELD(temp_s0, s16 *, 0xC) = 0;
-        func_80022BE8(arg1, M2C_FIELD(temp_s0, s32 *, 0));
-        func_800239CC(arg1, temp_s0 + 0x1C);
+    if (!(*(s32 *)(car + 0x14) & 0x80)) {
+        entry = table + ((slot & 0xFF) * 0x44);
+        *(s16 *)(entry + 0xC) = 0;
+        objLoadSlotTables(car, *(s32 *)entry);
+        init_car_from_record(car, entry + 0x1C);
     }
 }

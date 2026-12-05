@@ -1,19 +1,19 @@
-#include "decompdecomp_sync_8bfa16339ea09aaa83f0.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern f64 D_800A5890;
 extern f64 D_800A58A0;
 extern f64 D_800A5898;
 extern u8 *gRecords;
-extern u8 *gSlotTableB[];
+extern u8 *gRoomTable[];
 extern u16 D_800C5D9C[];
 extern u8 gRecordPackets[];
-extern s32 func_8006B924(u8 *);
+extern s32 findRecordByInitials(u8 *);
 
 /* Packs one group of three rows into the byte buffer gRecordPackets. Each column
- * gets a code from func_8006B924 and a level from D_800C5D9C; code 5 writes a
+ * gets a code from findRecordByInitials and a level from D_800C5D9C; code 5 writes a
  * fixed pattern, other codes write the level as 2-bit flags plus a 10-bit
  * value. The group base depends on the table selected by gRecords[31]. */
-void func_8006D10C(void)
+void pack_tile_rows(void)
 {
   s32 r;
   u8 n;
@@ -35,7 +35,7 @@ void func_8006D10C(void)
   s32 row_product;
   b = gRecords[31];
   n = gRecords[35];
-  s6 = gSlotTableB[b];
+  s6 = gRoomTable[b];
   j = 0;
   switch (b)
   {
@@ -75,7 +75,7 @@ packed_loop:
     q = (((k * 3) + row_product) * 4) - ((j & 255) * 8);
     item = (s6 + (((*((u16 *) (gRecords + 34))) << 6) + 44)) + (k * 16);
     do {
-      code = func_8006B924(item);
+      code = findRecordByInitials(item);
     } while (0);
     out = gRecordPackets;
     if ((code & 255) == 5)
@@ -200,4 +200,3 @@ packed_loop:
   }
   if ((i & 255) < 3) goto packed_loop;
 }
-

@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80047CC0(s32);                         /* extern */
+M2C_UNK stream_obj_attach_texture_pack(s32);                         /* extern */
 
-void func_8001E4EC(s32 arg0) {
-    func_80047CC0(arg0 + 0x4C);
+/* Attaches the texture pack of the object's sub-block at +0x4C. */ void stream_subobj_attach_texture_pack(s32 obj) {
+    stream_obj_attach_texture_pack(obj + 0x4C);
 }

@@ -1,26 +1,14 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern void *gSelectState;
+void *findObjectById(s32);
+s32 bgLayerInitFromListEntry(s32, u8);
+void stream_obj_attach_texture_pack();
 
-void *func_8004240C(M2C_UNK);                       /* extern */
-M2C_UNK func_80047C2C(s32, u8);                     /* extern */
-M2C_UNK func_80047CC0();                            /* extern */
-extern void *D_800A1468;
-
-void func_80058590(void) {
-    func_80047CC0();
-    func_80047C2C(M2C_FIELD(func_8004240C(0), s32 *, 0x178), M2C_FIELD(D_800A1468, u8 *, 0x232));
-    M2C_FIELD(D_800A1468, u8 *, 0x232) = (u8) (M2C_FIELD(D_800A1468, u8 *, 0x232) + 1);
+/* Runs the per-tick select step: the object's field at 0x178 is passed to bgLayerInitFromListEntry
+ * along with the select state's counter at 0x232, which is then incremented. */
+void select_tick(void) {
+    stream_obj_attach_texture_pack();
+    bgLayerInitFromListEntry(*(s32 *) ((u8 *) findObjectById(0) + 0x178), *(u8 *) ((u8 *) gSelectState + 0x232));
+    *(u8 *) ((u8 *) gSelectState + 0x232) = (u8) (*(u8 *) ((u8 *) gSelectState + 0x232) + 1);
 }

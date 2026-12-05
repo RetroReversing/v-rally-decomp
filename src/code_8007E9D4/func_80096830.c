@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u32 ramarray[15];
     u32 pifstatus;
@@ -30,7 +30,7 @@ s32 osRecvMesg(s32, s32, s32);
  * building the PIF command block in __osPifBuf (reused when the same channel
  * was used last). Retries up to 3 times on a bad data CRC, then returns the
  * result (0 ok, 1 error, 4 retry exhausted, or the error from getPakStatus). */
-u32 func_80096830(s32 mq, s32 channel, u16 address, s32 buffer)
+u32 __osContRamRead(s32 mq, s32 channel, u16 address, s32 buffer)
 {
     u32 res;
     s32 i;
@@ -82,4 +82,3 @@ u32 func_80096830(s32 mq, s32 channel, u16 address, s32 buffer)
     pif_unlock();
     return res;
 }
-

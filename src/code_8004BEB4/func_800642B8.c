@@ -1,4 +1,14 @@
 #include "common.h"
 
-extern char *D_800A1468; void func_800580D0(int a, int b);
-int func_800642B8(void) { *(char *)(D_800A1468 + 0x2BD) = 1; func_800580D0(0, 0); *(char *)(D_800A1468 + 0x24D) = 0; return 0; }
+extern char *gSelectState;
+void select_set_entry_flag(int index, int value);
+
+/* Marks the select state as needing an entry reset, clears entry 0's flag and the
+ * pending flag at +0x24D. */
+int select_reset_entries(void)
+{
+    *(char *)(gSelectState + 0x2BD) = 1;
+    select_set_entry_flag(0, 0);
+    *(char *)(gSelectState + 0x24D) = 0;
+    return 0;
+}

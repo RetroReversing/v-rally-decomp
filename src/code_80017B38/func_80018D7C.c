@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Ent
 {
   u8 *p0;
@@ -12,17 +12,17 @@ extern s32 D_8009C2C4[];
 extern u16 D_800B5B50;
 extern s32 D_800B5B44;
 extern u8 *g_prepared_list;
-extern u8 g_dark_mode;
-extern u8 *g_camera;
+extern u8 gDarkMode;
+extern u8 *gCamera;
 u8 *boxListFind(void *, void *, void *);
-void func_8000DBC0(s32);
+void objFoldCounters(s32);
 void heapFreeBlock(s32);
 
 /* Resolves the object's current node (falling back to the default node when
  * none is found). When the node changes and the feature flag is set, it frees
  * the old node's children, then makes the new node current. Otherwise it marks
  * the object active and runs each child's handler from the D_8009C254 table. */
-void func_80018D7C(s32 arg0, u8 *obj, u8 *ctx, s32 arg3)
+void UpdateObjectChildren(s32 arg0, u8 *obj, u8 *ctx, s32 arg3)
 {
   int __repair_literal;
   u8 *target;
@@ -31,7 +31,7 @@ void func_80018D7C(s32 arg0, u8 *obj, u8 *ctx, s32 arg3)
   u8 *new_var;
   s32 v;
   u8 *cur;
-  target = boxListFind(g_prepared_list, g_camera + 0x38, *((void **) (obj + 0x14)));
+  target = boxListFind(g_prepared_list, gCamera + 0x38, *((void **) (obj + 0x14)));
   if (target == NULL)
   {
     cur = *((u8 **) (obj + 0x14));
@@ -60,7 +60,7 @@ void func_80018D7C(s32 arg0, u8 *obj, u8 *ctx, s32 arg3)
         idx--;
       }
 
-      func_8000DBC0(D_800B5B44);
+      objFoldCounters(D_800B5B44);
       *((u8 **) (obj + 0x14)) = target;
       return;
     }
@@ -77,7 +77,7 @@ void func_80018D7C(s32 arg0, u8 *obj, u8 *ctx, s32 arg3)
       {
         rec->f4 = 4;
       }
-      v = D_8009C254[D_800B5B50][g_dark_mode][rec->f4];
+      v = D_8009C254[D_800B5B50][gDarkMode][rec->f4];
       if (v >= 0)
       {
         new_var = rec->p0;
@@ -90,4 +90,3 @@ void func_80018D7C(s32 arg0, u8 *obj, u8 *ctx, s32 arg3)
   }
   *((u8 **) (obj + 0x14)) = target;
 }
-

@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern M2C_UNK D_800A73E0;
+extern M2C_UNK gGameState;
 
-s32 func_80015408(s32 arg0) {
-    return (~M2C_FIELD(&D_800A73E0, s32 *, 0x6BF8) & arg0) == 0;
+/* Returns 1 when every bit in mask is set in the flag word at D_800A73E0 + 0x6BF8, otherwise 0. */ s32 flags_all_set_at_6BF8(s32 mask) {
+    return (~M2C_FIELD(&gGameState, s32 *, 0x6BF8) & mask) == 0;
 }

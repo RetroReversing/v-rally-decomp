@@ -1,18 +1,22 @@
 #include "common.h"
 
-s32 func_80022184();
-s32 func_800221C4();
-s32 func_80080440();
-s32 func_80097E30();
-extern char D_800AE850[];
+s32 flag_test_bit0();
+s32 flag_set_bit0();
+s32 pool_alloc_cleared_node();
+s32 memset();
+extern char gOrderState[];
 
-void func_80022278(void) {
-    void *temp_s0;
+/* One-time init of the order state block at gOrderState+0x7390 (bit 0 of its
+ * first word is the done flag). If not yet done, clears the 0xE8 bytes before
+ * it, allocates the pool entry stored at gOrderState+0x2370, and sets the flag. */
+void order_state_init(void)
+{
+    void *flags;
 
-    temp_s0 = D_800AE850 + 0x7390;
-    if (func_80022184(temp_s0) == 0) {
-        func_80097E30(temp_s0 - 0x88, 0, 0xE8);
-        *(s32 *)(D_800AE850 + 0x2370) = func_80080440();
-        func_800221C4(temp_s0);
+    flags = gOrderState + 0x7390;
+    if (flag_test_bit0(flags) == 0) {
+        memset(flags - 0x88, 0, 0xE8);
+        *(s32 *)(gOrderState + 0x2370) = pool_alloc_cleared_node();
+        flag_set_bit0(flags);
     }
 }

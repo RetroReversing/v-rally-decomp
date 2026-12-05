@@ -1,42 +1,22 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+void slotSetSelected(s32 slot, s32 selected_index);
+extern u8 stream_state[];
 
+/* Toggles flag 4 in the u16 at +0x2C of the object at stream_state+0x32F2, then
+ * sets the selection of `slot` to 1 if the flag was just turned on, else 0. */
+s32 toggle_slot_sel_bit4(s32 slot) {
+    s32 selected;
+    u16 flags;
 
-
-
-
-s32 func_800592F4();
-extern char D_800C02AE[];
-
-s32 func_80060204(s32 arg0) {
-    s32 var_a1;
-    u16 temp_v1;
-
-    temp_v1 = M2C_FIELD(*(void * *)(D_800C02AE + 0x32F2), u16 *, 0x2C);
-    if (temp_v1 & 4) {
-        goto block_2;
+    flags = *(u16 *)(*(u8 **)(stream_state + 0x32F2) + 0x2C);
+    if (flags & 4) {
+        *(u16 *)(*(u8 **)(stream_state + 0x32F2) + 0x2C) = (u16) (flags & 0xFFFB);
+        selected = 0;
+    } else {
+        *(u16 *)(*(u8 **)(stream_state + 0x32F2) + 0x2C) = (u16) (flags | 4);
+        selected = 1;
     }
-    goto block_4;
-block_2:
-    M2C_FIELD(*(void * *)(D_800C02AE + 0x32F2), u16 *, 0x2C) = (u16) (temp_v1 & 0xFFFB);
-    var_a1 = 0;
-    goto block_5;
-block_4:
-    M2C_FIELD(*(void * *)(D_800C02AE + 0x32F2), u16 *, 0x2C) = (u16) (temp_v1 | 4);
-    var_a1 = 1;
-block_5:
-    func_800592F4(arg0, var_a1);
+    slotSetSelected(slot, selected);
     return 0;
 }

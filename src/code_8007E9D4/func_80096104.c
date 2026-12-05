@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* Checksums a 14-word block: sum of the words and sum of their complements. */
 static inline static static static void checksum(u16 *p, u16 *sum, u16 *inv)
 {
@@ -23,7 +23,7 @@ s32 __osContRamWrite(s32, s32, u16, u16 *, s32);
    banks[]; the first copy whose checksum matches the stored words at buf[14]/buf[15] is
    the good one, and it is then written back over the other copies. Returns 0 on success,
    10 if no copy is valid, or the error from a failed read or write. */
-s32 func_80096104(void *pfs, u16 *buf)
+s32 __osCheckPackId(void *pfs, u16 *buf)
 {
   u16 banks[4];
   u16 sum;
@@ -103,4 +103,3 @@ s32 func_80096104(void *pfs, u16 *buf)
   }
   return ret;
 }
-

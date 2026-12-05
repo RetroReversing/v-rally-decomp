@@ -1,13 +1,22 @@
 #include "common.h"
 
-struct M { int m[16]; };
-void func_8001C2C0(char *a, char *b, char *c);
-void func_8000E7B0(char *arg0) {
-    if (*(char **)(arg0 + 4) != 0) {
-        func_8000E7B0(*(char **)(arg0 + 4));
-        func_8001C2C0(*(char **)(arg0 + 4) + 0x48, arg0 + 8, arg0 + 0x48);
-    } else if (*(int *)arg0 != 0) {
-        *(int *)arg0 = 0;
-        *(struct M *)(arg0 + 0x48) = *(struct M *)(arg0 + 8);
+typedef struct { int m[16]; } Matrix;
+typedef struct VRTransform {
+    int dirty;
+    struct VRTransform *parent;
+    Matrix local;
+    Matrix world;
+} VRTransform;
+void mtxConcat(char *a, char *b, char *c);
+
+/* Brings a transform's world matrix up to date from its parent chain. A node with a parent first updates the
+ * parent, then concatenates local with the parent's world. A dirty root copies local to world. */
+void transformUpdateNode(VRTransform *node) {
+    if (node->parent != 0) {
+        transformUpdateNode(node->parent);
+        mtxConcat((char *)&node->parent->world, (char *)&node->local, (char *)&node->world);
+    } else if (node->dirty != 0) {
+        node->dirty = 0;
+        node->world = node->local;
     }
 }

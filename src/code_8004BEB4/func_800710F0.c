@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Obj71
 {
   u8 p[6];
@@ -25,7 +25,7 @@ typedef struct Cfg71
 extern Cfg71 *gRecords;
 extern s32 gSelectStepHandle;
 extern u16 D_800A171C[];
-extern Rec71 g_split_times[][4];
+extern Rec71 gSplitTimes[][4];
 extern Rec71 D_800C3A90[];
 extern Rec71 D_800C3AD0[];
 extern char D_800A5CFC[];
@@ -33,8 +33,8 @@ extern s16 D_800A5D04;
 extern s8 D_800A5D06;
 extern char D_800A5D08[];
 void *textObjGet(u32);
-extern char *pool_get_item(s32, u16);
-extern void func_80052E94(s32, char *);
+extern char *poolGetItem(s32, u16);
+extern void formatRaceTime(s32, char *);
 extern void group_set_color(Obj71 *, u8, u8, u8, s32);
 void draw_palette_sprite(void *, s16, s16, void *);
 extern void memset(char *, s32, s32);
@@ -44,7 +44,7 @@ extern void format_to_buffer(char *, char *, ...);
 /* Draws the best-times screen for the current track: the track name, the
  * top three times of the selected set (with gap to the best), and the
  * player's own list. Track indices 8 and up use the second table. */
-void func_800710F0(void)
+void draw_best_times_screen(void)
 {
   char buf[16];
   s32 best = 0;
@@ -56,14 +56,14 @@ void func_800710F0(void)
   char *s;
   obj = textObjGet(0x13);
   j = 0;
-  s = pool_get_item(gSelectStepHandle, D_800A171C[gRecords->idx]);
+  s = poolGetItem(gSelectStepHandle, D_800A171C[gRecords->idx]);
   group_set_color(obj, obj->b, obj->c, obj->d, obj->e);
   draw_palette_sprite((void *)(obj), (s16)(obj->x), (s16)(obj->y), (void *)(s));
   memset(buf, 0, 15);
   obj = textObjGet(0x10);
   do
   {
-    format_to_buffer(buf, D_800A5CFC, j + 1, g_split_times[gRecords->idx][j].name);
+    format_to_buffer(buf, D_800A5CFC, j + 1, gSplitTimes[gRecords->idx][j].name);
     draw_palette_sprite((void *)(obj), (s16)(obj->x), (s16)(obj->y + (j * 22)), (void *)(buf));
     j++;
   }
@@ -74,9 +74,9 @@ void func_800710F0(void)
   p = buf;
   do
   {
-    t = g_split_times[gRecords->idx][j].time;
+    t = gSplitTimes[gRecords->idx][j].time;
     memset(buf, 0, 15);
-    func_80052E94(t, buf);
+    formatRaceTime(t, buf);
     draw_palette_sprite((void *)(obj), (s16)(obj->x), (s16)(obj->y + (j * 22)), (void *)(buf));
     if (j == 0)
     {
@@ -92,7 +92,7 @@ void func_800710F0(void)
         *(&buf[2]) = c;
  do { } while (0);
       }
-      func_80052E94(t - best, &buf[2]);
+      formatRaceTime(t - best, &buf[2]);
       appendString(p, D_800A5D08);
       draw_palette_sprite((void *)(obj2), (s16)(obj2->x), (s16)(obj2->y + ((j - 1) * 22)), (void *)(p));
     }
@@ -140,7 +140,7 @@ void func_800710F0(void)
     {
       t = D_800C3AD0[j].time;
     }
-    func_80052E94(t, buf);
+    formatRaceTime(t, buf);
     draw_palette_sprite((void *)(obj), (s16)(obj->x), (s16)(obj->y + (j * 22)), (void *)(buf));
     if (j == 0)
     {
@@ -156,7 +156,7 @@ void func_800710F0(void)
         *(&buf[2]) = c;
  do { } while (0);
       }
-      func_80052E94(t - best, &buf[2]);
+      formatRaceTime(t - best, &buf[2]);
       appendString(p, D_800A5D08);
       draw_palette_sprite((void *)(obj2), (s16)(obj2->x), (s16)(obj2->y + ((j - 1) * 22)), (void *)(p));
     }
@@ -164,4 +164,3 @@ void func_800710F0(void)
   }
   while (j < 3);
 }
-

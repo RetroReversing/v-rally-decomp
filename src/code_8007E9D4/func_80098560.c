@@ -1,9 +1,9 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* Copies the NUL-terminated string src to dst and returns dst. Copies a word
  * at a time once both pointers are aligned, and stops at the first zero byte
  * (the bytes of the last word are checked, so the terminator is not overrun). */
-char *func_80098560(char *dst, char *src, u32 n)
+char *copyString(char *dst, char *src, u32 n)
 {
     char *d = dst;
     u32 w;
@@ -64,4 +64,3 @@ bytes:
     n &= 3;
     goto bytes;
 }
-

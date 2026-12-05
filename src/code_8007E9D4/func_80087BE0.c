@@ -1,12 +1,15 @@
 #include "common.h"
 
-extern f64 D_800A6D08;
+extern f64 gStreamByteScale;
 
-void *func_80087BE0(void *arg0, u8 *arg1) {
-    *(u8 *)((char *)arg0 + 0xAE) = arg1[0];
-    arg1++;
-    *(u8 *)((char *)arg0 + 0xCD) = arg1[0];
-    arg1++;
-    *(f32 *)((char *)arg0 + 0x1C) = (f64)(f32)arg1[0] * D_800A6D08;
-    return arg1 + 1;
+/* Reads three bytes from src: the first goes to obj+0xAE, the second to obj+0xCD,
+ * and the third, scaled by gStreamByteScale, to the float at obj+0x1C. Returns src
+ * advanced past the three bytes. */
+/* Reads three bytes from the stream at cursor: the first goes to obj+0xAE, the second to obj+0xCD, and the third, scaled by gStreamByteScale, to the float at obj+0x1C. Returns the cursor advanced past the three bytes. */ void *objStreamReadParams(void *obj, u8 *cursor) {
+    *(u8 *)((char *)obj + 0xAE) = cursor[0];
+    cursor++;
+    *(u8 *)((char *)obj + 0xCD) = cursor[0];
+    cursor++;
+    *(f32 *)((char *)obj + 0x1C) = (f64)(f32)cursor[0] * gStreamByteScale;
+    return cursor + 1;
 }

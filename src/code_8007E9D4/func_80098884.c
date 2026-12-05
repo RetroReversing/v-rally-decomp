@@ -1,22 +1,22 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-extern u8 *D_800ADF00;
-extern u8 D_800AE850[];
+extern u8 *gDigitChars;
+extern u8 gOrderState[];
 
-u8 *func_80098884(u32 arg0, u32 arg1) {
-    u8 *out;
-    u32 n;
-    u32 q;
-    u32 r;
+/* Writes value in radix digits backwards, ending just below the buffer end at gOrderState+0x87A0, and returns the first digit's address. */ /* Writes value in radix digits backwards, ending just below the buffer end at gOrderState+0x87A0, and returns the first digit's address. */ u8 *format_uint_reverse(u32 value, u32 radix) {
+    u8 *cursor;
+    u32 remaining;
+    u32 quot;
+    u32 digit;
 
-    n = arg0;
-    out = D_800AE850 + 0x87A0;
+    remaining = value;
+    cursor = gOrderState + 0x87A0;
     do {
-        q = n / arg1;
-        r = n % arg1;
-        out--;
-        *out = D_800ADF00[r];
-        n = q;
-    } while (q != 0);
-    return out;
+        quot = remaining / radix;
+        digit = remaining % radix;
+        cursor--;
+        *cursor = gDigitChars[digit];
+        remaining = quot;
+    } while (quot != 0);
+    return cursor;
 }

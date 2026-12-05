@@ -1,25 +1,32 @@
 #include "common.h"
 
-void func_800071EC(void *arg0, s32 arg1, s8 arg2, s8 arg3, u8 arg4, u8 arg5, u8 arg6, u8 arg7, u8 arg8, u8 arg9, u8 arg10, u8 arg11, u8 arg12, u8 arg13)
-{
-  int new_var;
-  s32 temp_a1;
-  temp_a1 = (arg1 & 0xFFFF) * 0x10;
-  *((s8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0xC)) = arg2;
-  *((s8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0xD)) = arg3;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0xE)) = arg4;
-  new_var = 0xFF;
-  *((s8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0xF)) = new_var;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x1C)) = arg5;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x1D)) = arg6;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x1E)) = arg7;
-  *((s8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x1F)) = new_var;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x2C)) = arg8;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x2D)) = arg9;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x2E)) = arg10;
-  *((s8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x2F)) = new_var;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x3C)) = arg11;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x3D)) = arg12;
-  *((u8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x3E)) = arg13;
-  *((s8 *) (((char *) (temp_a1 + (*((s32 *) (((char *) arg0) + 0x70))))) + 0x3F)) = new_var;
+#ifdef PORT
+#define VTX_PTR(obj, off) ((s8 *)(*(s8 **)((s8 *)(obj) + 0x70)) + (off))
+#else
+#define VTX_PTR(obj, off) ((s8 *)((off) + *(s32 *)((s8 *)(obj) + 0x70)))
+#endif
+
+/* Sets the colour bytes of the four vertices of quad `index` (16-byte Vtx entries, array at obj+0x70).
+ * Vertex 0 gets two signed and one unsigned colour byte, vertices 1-3 three unsigned bytes each.
+ * Alpha is forced to 0xFF for every vertex. */
+void gfx_set_quad_color(void *obj, s32 index, s8 v0a, s8 v0b, u8 v0c, u8 v1a, u8 v1b, u8 v1c, u8 v2a, u8 v2b, u8 v2c, u8 v3a, u8 v3b, u8 v3c) {
+    s32 off;
+
+    off = (index & 0xFFFF) * 0x10;
+    *(s8 *)(VTX_PTR(obj, off) + 0xC) = v0a;
+    *(s8 *)(VTX_PTR(obj, off) + 0xD) = v0b;
+    *(u8 *)(VTX_PTR(obj, off) + 0xE) = v0c;
+    *(u8 *)(VTX_PTR(obj, off) + 0xF) = 0xFF;
+    *(u8 *)(VTX_PTR(obj, off) + 0x1C) = v1a;
+    *(u8 *)(VTX_PTR(obj, off) + 0x1D) = v1b;
+    *(u8 *)(VTX_PTR(obj, off) + 0x1E) = v1c;
+    *(u8 *)(VTX_PTR(obj, off) + 0x1F) = 0xFF;
+    *(u8 *)(VTX_PTR(obj, off) + 0x2C) = v2a;
+    *(u8 *)(VTX_PTR(obj, off) + 0x2D) = v2b;
+    *(u8 *)(VTX_PTR(obj, off) + 0x2E) = v2c;
+    *(u8 *)(VTX_PTR(obj, off) + 0x2F) = 0xFF;
+    *(u8 *)(VTX_PTR(obj, off) + 0x3C) = v3a;
+    *(u8 *)(VTX_PTR(obj, off) + 0x3D) = v3b;
+    *(u8 *)(VTX_PTR(obj, off) + 0x3E) = v3c;
+    *(u8 *)(VTX_PTR(obj, off) + 0x3F) = 0xFF;
 }

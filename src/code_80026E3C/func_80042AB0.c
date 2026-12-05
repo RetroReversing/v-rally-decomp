@@ -1,6 +1,5 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,8 +13,9 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80035438(s32);                         /* extern */
+M2C_UNK streamReleaseEntry(s32);
 
-void func_80042AB0(void *arg0) {
-    func_80035438(M2C_FIELD(arg0, s32 *, 0xC));
+/* Releases the stream entry stored at +0xC of the given order record. */
+void orderReleaseNodeStream(void *orderRec) {
+    streamReleaseEntry(M2C_FIELD(orderRec, s32 *, 0xC));
 }

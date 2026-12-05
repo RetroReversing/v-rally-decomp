@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern void *gSelectState;
 extern char D_800A51A8[];
 extern char D_800A51B0[];
@@ -14,11 +14,12 @@ extern char D_800A51E4[];
 extern char D_800A51EC[];
 extern int D_800ADF80;
 s32 view_get_ctx_id();
-void font_set_color(void *, s32, s32, s32, u8);
+void fontSetColor(void *, s32, s32, s32, u8);
 s32 font_draw_text();
 
-/* Picks the menu label for option `index` (0-9) and shows it in the select view. */
-void func_80057334(s16 x, s16 y, s32 index) {
+/* Draws the menu label for option `index` (0-9) in the select view. Indices outside
+   0-9 keep the default label at D_800A51A8. */
+void selectDrawOptionLabel(s16 x, s16 y, s32 index) {
     s32 *label;
 
     label = &D_800A51A8;
@@ -82,11 +83,10 @@ block_18:
     label = &D_800A51EC;
 block_20:
     #ifdef PORT
-    font_set_color((void *)(uintptr_t)(*(s32 *)((char *)gSelectState + 0xE4)), (s32)(0xFF), (s32)(0), (s32)(0), (u8)(0xFF));
+    fontSetColor((void *)(uintptr_t)(*(s32 *)((char *)gSelectState + 0xE4)), (s32)(0xFF), (s32)(0), (s32)(0), (u8)(0xFF));
 #else
-    font_set_color((void *)(*(s32 *)((char *)gSelectState + 0xE4)), (s32)(0xFF), (s32)(0), (s32)(0), (u8)(0xFF));
+    fontSetColor((void *)(*(s32 *)((char *)gSelectState + 0xE4)), (s32)(0xFF), (s32)(0), (s32)(0), (u8)(0xFF));
 #endif
     font_draw_text(*(s32 *)((char *)gSelectState + 0xE4), view_get_ctx_id(D_800ADF80), x, y, label, 0);
     return;
 }
-

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     s32 time;
     u8 car;
@@ -23,11 +23,11 @@ typedef struct {
     Ent e[4];
 } Game;
 extern Game *gRecords;
-extern Rec D_800C3650[4][4];
+extern Rec gBestTimeRecords[4][4];
 extern Rec D_800C3A50[4];
 extern void sort_split_times(Rec *);
-extern void func_8006CB9C(void);
-extern void save_race_to_pak(void);
+extern void buildRaceRankKeys(void);
+extern void saveRaceToPak(void);
 extern s32 strCmp(char *, char *);
 extern void strCpy(char *, char *);
 
@@ -35,7 +35,7 @@ extern void strCpy(char *, char *);
  * record groups (only entries flagged e == 1 count). If the player's total is not
  * already in the top table D_800C3A50, it is written into slot 3 and the table is
  * re-sorted by sort_split_times. */
-void func_80054BB8(void)
+void hiscore_update_race_records(void)
 {
     struct {
         s32 time[4];
@@ -63,11 +63,11 @@ void func_80054BB8(void)
             k = 0;
             do
             {
-                if (D_800C3650[g][k].e == 1 && strCmp(name, D_800C3650[g][k].name) == 0)
+                if (gBestTimeRecords[g][k].e == 1 && strCmp(name, gBestTimeRecords[g][k].name) == 0)
                 {
-                    acc.time[c] += D_800C3650[g][k].time;
+                    acc.time[c] += gBestTimeRecords[g][k].time;
                     found = 1;
-                    acc.laps[c] += D_800C3650[g][k].c;
+                    acc.laps[c] += gBestTimeRecords[g][k].c;
                     searching = 0;
                     break;
                 }
@@ -104,7 +104,6 @@ void func_80054BB8(void)
         }
         c++;
     } while (c < 4);
-    func_8006CB9C();
-    save_race_to_pak();
+    buildRaceRankKeys();
+    saveRaceToPak();
 }
-

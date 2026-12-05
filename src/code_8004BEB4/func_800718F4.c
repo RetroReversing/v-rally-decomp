@@ -1,20 +1,23 @@
 #include "common.h"
 
-s32 func_8005946C();
-extern char D_800C02AE[];
+s32 selectSetActiveSub();
+extern char stream_state[];
 
-s32 func_800718F4(s32 arg0)
+/* Steps the select-screen counter at +0x22 of the active select state down by one. When it is
+ * zero, it restarts from the entry count at +0x14 of the entry selected by the group at +0x1E
+ * and the index at +0x20 (0x2C4-byte entries). Then selects the new counter value and returns 0. */
+s32 selectStepCounter(s32 panel)
 {
-    char *p;
-    s32 v;
+    char *sel;
+    s32 count;
 
-    p = *((char **)(D_800C02AE + 0x32F2));
-    if (*((u16 *)(p + 0x22)) == 0) {
-        v = *((u16 *)(*((char **)(D_800C02AE + 0x10386 + *((u16 *)(p + 0x1E)) * 4)) + *((u16 *)(p + 0x20)) * 0x2C4 + 0x14));
+    sel = *((char **)(stream_state + 0x32F2));
+    if (*((u16 *)(sel + 0x22)) == 0) {
+        count = *((u16 *)(*((char **)(stream_state + 0x10386 + *((u16 *)(sel + 0x1E)) * 4)) + *((u16 *)(sel + 0x20)) * 0x2C4 + 0x14));
     } else {
-        v = *((u16 *)(p + 0x22));
+        count = *((u16 *)(sel + 0x22));
     }
-    *((u16 *)(p + 0x22)) = v - 1;
-    func_8005946C(arg0, *((u16 *)(*((char **)(D_800C02AE + 0x32F2)) + 0x22)));
+    *((u16 *)(sel + 0x22)) = count - 1;
+    selectSetActiveSub(panel, *((u16 *)(*((char **)(stream_state + 0x32F2)) + 0x22)));
     return 0;
 }

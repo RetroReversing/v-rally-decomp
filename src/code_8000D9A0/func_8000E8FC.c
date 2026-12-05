@@ -1,32 +1,34 @@
 #include "common.h"
 
-s32 func_80005C48(void *);
-void func_8000E9D4(void *, s32, u16 *, u8 *);
-void func_8000EB58(void *, s32, u16 *);
+s32 obj_get_owner(void *);
+void dlAppendFillRect(void *, s32, u16 *, u8 *);
+void gfx_clear_zbuffer_rect(void *, s32, u16 *);
 
-void func_8000E8FC(void *arg0, void *arg1, void *arg2) {
-    u16 sp10[4];
-    u8 sp18[4];
-    s32 temp;
+/* Draws the fill rect for obj (its colour is at offset 0x10) if fillRect is set, and clears
+ * the z-buffer rect zRect for obj if it is set. Each rect is four u16 words: x, y, w, h. */
+/* Draws the object's fill rect (colour at 0x10) if fillRect is set, and clears the z-buffer rect if zRect is set. */ void drawObjectFillAndZRects(void *obj, void *fillRect, void *zRect) {
+    u16 rectXYWH[4];
+    u8 fillColor[4];
+    s32 owner;
 
-    if (arg1 != NULL) {
-        temp = func_80005C48(arg1);
-        sp10[0] = ((u16 *)arg1)[0];
-        sp10[1] = ((u16 *)arg1)[1];
-        sp10[2] = ((u16 *)arg1)[2];
-        sp10[3] = ((u16 *)arg1)[3];
-        sp18[0] = ((u8 *)arg0)[0x10];
-        sp18[1] = ((u8 *)arg0)[0x11];
-        sp18[2] = ((u8 *)arg0)[0x12];
-        sp18[3] = ((u8 *)arg0)[0x13];
-        func_8000E9D4(arg0, temp, sp10, sp18);
+    if (fillRect != NULL) {
+        owner = obj_get_owner(fillRect);
+        rectXYWH[0] = ((u16 *)fillRect)[0];
+        rectXYWH[1] = ((u16 *)fillRect)[1];
+        rectXYWH[2] = ((u16 *)fillRect)[2];
+        rectXYWH[3] = ((u16 *)fillRect)[3];
+        fillColor[0] = ((u8 *)obj)[0x10];
+        fillColor[1] = ((u8 *)obj)[0x11];
+        fillColor[2] = ((u8 *)obj)[0x12];
+        fillColor[3] = ((u8 *)obj)[0x13];
+        dlAppendFillRect(obj, owner, rectXYWH, fillColor);
     }
-    if (arg2 != NULL) {
-        temp = func_80005C48(arg2);
-        sp10[0] = ((u16 *)arg2)[0];
-        sp10[1] = ((u16 *)arg2)[1];
-        sp10[2] = ((u16 *)arg2)[2];
-        sp10[3] = ((u16 *)arg2)[3];
-        func_8000EB58(arg0, temp, sp10);
+    if (zRect != NULL) {
+        owner = obj_get_owner(zRect);
+        rectXYWH[0] = ((u16 *)zRect)[0];
+        rectXYWH[1] = ((u16 *)zRect)[1];
+        rectXYWH[2] = ((u16 *)zRect)[2];
+        rectXYWH[3] = ((u16 *)zRect)[3];
+        gfx_clear_zbuffer_rect(obj, owner, rectXYWH);
     }
 }

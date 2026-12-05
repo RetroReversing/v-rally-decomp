@@ -1,33 +1,36 @@
 #include "common.h"
 
-extern s32 D_8009E230;
-extern s32 D_8009FF30;
-extern char D_800A47C4[], D_800A47CC[], D_800A47D4[], D_800A47DC[], D_800A47E4[], D_800A47EC[], D_800A47F4[], D_800A4800[];
-void func_8002B618(void *a0, void *a1);
+extern s32 gWeatherParam;
+extern s32 gShadeMode;
+extern char gTextTagStart[], gTextTagDay[], gTextTagDusk[], gTextTagNight[], gTextTagRain[], gTextTagSnow[], gTextTagFog[], gTextTagEnd[];
+void text_load_and_parse(void *a0, void *a1);
 
-void func_8001DAF0(u8 *arg0) {
-    func_8002B618(arg0 + 0x4C, D_800A47C4);
-    D_8009E230 = 0;
-    switch (D_8009FF30) {
+/* Applies the shade mode's setting to the object's +0x4C block. Each mode picks its own
+ * table; mode 3 also sets gWeatherParam. Then always applies the final table. */
+/* Loads the weather text tables into the owner's +0x4C block for the current gShadeMode (day, dusk, night, rain, snow, fog), then always loads the end table. Rain also sets gWeatherParam. */ void applyShadeModeTables(u8 *owner)
+{
+    text_load_and_parse(owner + 0x4C, gTextTagStart);
+    gWeatherParam = 0;
+    switch (gShadeMode) {
     case 0:
-        func_8002B618(arg0 + 0x4C, D_800A47CC);
+        text_load_and_parse(owner + 0x4C, gTextTagDay);
         break;
     case 1:
-        func_8002B618(arg0 + 0x4C, D_800A47D4);
+        text_load_and_parse(owner + 0x4C, gTextTagDusk);
         break;
     case 2:
-        func_8002B618(arg0 + 0x4C, D_800A47DC);
+        text_load_and_parse(owner + 0x4C, gTextTagNight);
         break;
     case 3:
-        func_8002B618(arg0 + 0x4C, D_800A47E4);
-        D_8009E230 = 0xD;
+        text_load_and_parse(owner + 0x4C, gTextTagRain);
+        gWeatherParam = 0xD;
         break;
     case 4:
-        func_8002B618(arg0 + 0x4C, D_800A47EC);
+        text_load_and_parse(owner + 0x4C, gTextTagSnow);
         break;
     case 5:
-        func_8002B618(arg0 + 0x4C, D_800A47F4);
+        text_load_and_parse(owner + 0x4C, gTextTagFog);
         break;
     }
-    func_8002B618(arg0 + 0x4C, D_800A4800);
+    text_load_and_parse(owner + 0x4C, gTextTagEnd);
 }

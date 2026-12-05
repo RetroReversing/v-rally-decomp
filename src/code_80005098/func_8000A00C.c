@@ -1,19 +1,26 @@
 #include "common.h"
 
 extern s32 D_800C3594;
-extern s32 D_800C35B8;
-void func_8000A00C(void)
+extern s32 gEntryPoolSlot;
+
+/* Runs the stream callback, then flips the double-buffer index and copies the
+ * saved word for the new side into the other buffer slot. */
+void streamFlipBuffer(void)
 {
-  s32 *a0;
-  s32 v;
-  s32 off;
-  s32 tmp;
-  ((void (*)(void)) D_800C3594)();
-  a0 = &D_800C35B8;
-  v = *a0;
-  *a0 = 1 - v;
-  off = D_800C35B8 * 4;
-  tmp = *((s32 *) ((((u8 *) a0) - (-off)) - 0x10));
-  a0 -= 2;
-  *((s32 *) (((u8 *) a0) + off)) = tmp;
+    s32 *indexPtr;
+    s32 oldIndex;
+    s32 off;
+    s32 saved;
+#ifdef PORT
+    ((void (*)(void)) (uintptr_t)D_800C3594)();
+#else
+    ((void (*)(void)) D_800C3594)();
+#endif
+    indexPtr = &gEntryPoolSlot;
+    oldIndex = *indexPtr;
+    *indexPtr = 1 - oldIndex;
+    off = gEntryPoolSlot * 4;
+    saved = *((s32 *) ((((u8 *) indexPtr) - (-off)) - 0x10));
+    indexPtr -= 2;
+    *((s32 *) (((u8 *) indexPtr) + off)) = saved;
 }

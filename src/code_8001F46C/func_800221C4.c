@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_800221C4(s32 *arg0) {
-    *arg0 |= 1;
+/* Sets bit 0 of the flags word. */ void flag_set_bit0(s32 *flags) {
+    *flags |= 1;
 }

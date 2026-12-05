@@ -1,19 +1,31 @@
 #include "common.h"
 
-void func_800068C0(u8 *arg0, s32 arg1, u16 arg2, u16 arg3, u32 arg4, u32 arg5, u32 arg6, u32 arg7, u32 arg8, u32 arg9, u32 arg10, u32 arg11, u32 arg12, u32 arg13) {
-    s32 off = (arg1 & 0xFFFF) << 4;
+/* Writes the four corners of a quad into the vertex buffer at obj->verts + vtxIndex * 16.
+ * Each corner is x, y, z; the z/x/y arguments are packed 32-bit words, and only the low 16 bits are stored. */
+void gfx_set_quad_pos(u8 *obj, s32 vtxIndex, u16 x0, u16 y0, u32 z0, u32 x1, u32 y1, u32 z1, u32 x2, u32 y2, u32 z2, u32 x3, u32 y3, u32 z3) {
+    s32 byteOff = (vtxIndex & 0xFFFF) << 4;
+#ifdef PORT
+    u8 *vb = *(u8 **)(obj + 0x70);
+#define VXW(o) (*(u16 *)(vb + byteOff + (o)))
+#else
+#define VXW(o) (*(u16 *)(byteOff + (s32)*(u8 **)(obj + 0x70) + (o)))
+#endif
 
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70)) = arg2;
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 2) = arg3;
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 4) = *(u16 *)((u8 *)&arg4 + 2);
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 0x10) = *(u16 *)((u8 *)&arg5 + 2);
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 0x12) = *(u16 *)((u8 *)&arg6 + 2);
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 0x14) = *(u16 *)((u8 *)&arg7 + 2);
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 0x20) = *(u16 *)((u8 *)&arg8 + 2);
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 0x22) = *(u16 *)((u8 *)&arg9 + 2);
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 0x24) = *(u16 *)((u8 *)&arg10 + 2);
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 0x30) = *(u16 *)((u8 *)&arg11 + 2);
-    *(u16 *)(off + (s32)*(u8 **)(arg0 + 0x70) + 0x32) = *(u16 *)((u8 *)&arg12 + 2);
-    off = off + (s32)*(u8 **)(arg0 + 0x70);
-    *(u16 *)(off + 0x34) = *(u16 *)((u8 *)&arg13 + 2);
+    VXW(0) = x0;
+    VXW(2) = y0;
+    VXW(4) = *(u16 *)((u8 *)&z0 + 2);
+    VXW(0x10) = *(u16 *)((u8 *)&x1 + 2);
+    VXW(0x12) = *(u16 *)((u8 *)&y1 + 2);
+    VXW(0x14) = *(u16 *)((u8 *)&z1 + 2);
+    VXW(0x20) = *(u16 *)((u8 *)&x2 + 2);
+    VXW(0x22) = *(u16 *)((u8 *)&y2 + 2);
+    VXW(0x24) = *(u16 *)((u8 *)&z2 + 2);
+    VXW(0x30) = *(u16 *)((u8 *)&x3 + 2);
+    VXW(0x32) = *(u16 *)((u8 *)&y3 + 2);
+#ifdef PORT
+    *(u16 *)(vb + byteOff + 0x34) = *(u16 *)((u8 *)&z3 + 2);
+#else
+    byteOff = byteOff + (s32)*(u8 **)(obj + 0x70);
+    *(u16 *)(byteOff + 0x34) = *(u16 *)((u8 *)&z3 + 2);
+#endif
 }

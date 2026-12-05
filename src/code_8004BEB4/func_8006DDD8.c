@@ -1,21 +1,21 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 stream_state[];
 extern u8 *gRecords;
-extern u8 *gSlotTableB;
+extern u8 *gRoomTable;
 extern u16 D_800C5D38[];
 extern u8 D_800C7125[];
 extern f64 D_800A58A8;
 extern f64 D_800A58B0;
 extern f64 D_800A58B8;
-u8 func_8006B9E0(u8, u8);
-s32 func_8006B924(void *, int);
+u8 addIndexStepOffset(u8, u8);
+s32 findRecordByInitials(void *, int);
 
 /* Fills the lookup cells in D_800C7125 for the car's record: three rows, each
  * stepping through 256 entries. Every cell is written from the row's value
  * (its bound check picks the high or low bits), and the cell's delta is
  * clamped to 0..1022 with its sign in bit 0. */
-long func_8006DDD8(void)
+long build_glyph_lookup(void)
 {
   f64 bound = D_800A58A8;
 #ifdef PORT
@@ -41,9 +41,9 @@ long func_8006DDD8(void)
   f64 base_val;
   int bit40;
 #ifdef PORT
-  code = func_8006B9E0(rec[0x21], rec[0x23]);
+  code = addIndexStepOffset(rec[0x21], rec[0x23]);
 #else
-  code = func_8006B9E0(((u8 *)code)[0x21], ((u8 *)code)[0x23]);
+  code = addIndexStepOffset(((u8 *)code)[0x21], ((u8 *)code)[0x23]);
 #endif
   stride = gRecords[0x23] * 64;
   idx = (u8) code;
@@ -66,7 +66,7 @@ long func_8006DDD8(void)
     }
     nibble_sel = ((idx * 36) + ((i & 255) * 12)) - (((u8) x) * 8);
     { s32 off16;
-    code = func_8006B924((base + (stride + 0x2c)) + (off16 = (i & 255) * 16), i & 255); }
+    code = findRecordByInitials((base + (stride + 0x2c)) + (off16 = (i & 255) * 16), i & 255); }
     if (((u8) code) == 5)
     {
       if ((u8) nibble_sel)
@@ -194,4 +194,3 @@ long func_8006DDD8(void)
     goto loop;
   }
 }
-

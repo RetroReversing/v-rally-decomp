@@ -1,44 +1,61 @@
 #include "common.h"
 
-void func_80088514(void *arg0)
+typedef struct {
+  u8 p0[8];
+  u32 endTime;
+  u8 p1[0x80];
+  u32 time;
+  u8 p2[0x25];
+  u8 level;
+  u8 p3[0x16];
+  u8 step;
+  u8 p4[4];
+  u8 accum;
+  u8 dir;
+} VoiceRamp;
+
+/* Runs a volume ramp: each pass adds the step to the accumulator, carries whole 64-step units
+ * into the level (rising or falling by the direction flag, clamped to 0..0x7F), and stops once
+ * the time counter reaches the end time. */
+void voiceVolumeRampStep(VoiceRamp *r)
 {
-    u32 temp_a1;
-    u32 temp_v0;
-    u32 temp_v1;
+    u32 accum;
+    u32 carry;
+    u32 level;
     do
     {
-        temp_a1 = (*((u8 *) (((char *) arg0) + 0xD1))) + (*((u8 *) (((char *) arg0) + 0xCC)));
-        *((u32 *) (((char *) arg0) + 0x8C)) += 0x100;
-        if (temp_a1 < 0x40U)
+        accum = r->accum + r->step;
+        r->time += 0x100;
+        if (accum < 0x40U)
         {
-            *((u8 *) (((char *) arg0) + 0xD1)) = temp_a1;
+            r->accum = accum;
         }
         else
         {
-            *((u8 *) (((char *) arg0) + 0xD1)) = temp_a1 & 0x3F;
-            temp_a1 = temp_a1 >> 6;
-            if ((*((u8 *) (((char *) arg0) + 0xD2))) == 0)
+            r->accum = accum & 0x3F;
+            accum = accum >> 6;
+            if (r->dir == 0)
             {
-                temp_v0 = (*((u8 *) (((char *) arg0) + 0xB5))) + temp_a1;
-                *((u8 *) (((char *) arg0) + 0xB5)) = temp_v0;
-                if (((temp_v0 & 0xFF)) >= 0x80U)
+                carry = r->level + accum;
+                r->level = carry;
+                if (((carry & 0xFF)) >= 0x80U)
                 {
-                    *((u8 *) (((char *) arg0) + 0xB5)) = 0x7FU;
-                    *((u8 *) (((char *) arg0) + 0xD2)) = 1U;
+                    r->level = 0x7FU;
+                    r->dir = 1U;
                 }
             }
             else
             {
-                temp_v1 = (*((u8 *) (((char *) arg0) + 0xB5))) - temp_a1;
-                *((u8 *) (((char *) arg0) + 0xB5)) = temp_v1;
-                temp_v1 &= 0xFF;
-                if ((temp_v1 >= 0x80U) | (temp_v1 == 0))
+                level = r->level - accum;
+                r->level = level;
+                level &= 0xFF;
+                if ((level >= 0x80U) | (level == 0))
                 {
-                    *((u8 *) (((char *) arg0) + 0xB5)) = 0U;
-                    *((u8 *) (((char *) arg0) + 0xD2)) = 0U;
+                    r->level = 0U;
+                    r->dir = 0U;
                 }
             }
         }
     }
-    while (((*((u32 *) (((char *) arg0) + 0x8C)))) < ((u32) (*((u32 *) (((char *) arg0) + 8)))));
+    while (r->time < r->endTime);
 }

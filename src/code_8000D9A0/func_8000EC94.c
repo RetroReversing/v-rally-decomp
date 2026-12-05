@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u32 w0, w1; } Gfx;
 #define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((0x01 << (w)) - 1)) << (s)))
 #define GPACK_RGBA5551(r, g, b, a) ((((r) << 8) & 0xf800) | (((g) << 3) & 0x7c0) | (((b) >> 2) & 0x3e) | ((a) & 0x1))
@@ -21,23 +21,22 @@ u32 osVirtualToPhysical(void *);
 
 /* Fills a screen rectangle (rect = ulx, uly, lrx, lry) with an RGB colour on the current
  * frame buffer, by appending scissor, fill and cycle-type commands to the layer's display list. */
-void func_8000EC94(s32 layer, s16 *rect, u8 *rgb)
+void fillScreenRect(s32 layer, s16 *rect, u8 *rgb)
 {
-    void *fb;
-    s32 task;
-    Gfx *gdl;
+    void *frameBuffer;
+    s32 ctxId;
+    Gfx *dl;
 
-    fb = obj_get_owner(gSceneSlot1);
-    task = view_get_ctx_id(layer);
-    gdl = gfx_get_dl(task);
-    gDPSetScissor(gdl++, 0, rect[0], rect[1], rect[2], rect[3]);
-    gDPPipeSync(gdl++);
-    gDPSetCycleType(gdl++, 0x300000);
-    gDPSetColorImage(gdl++, 0, 2, gSceneSlot1->width, osVirtualToPhysical(fb));
-    gDPSetFillColor(gdl++, GPACK_RGBA5551(rgb[0], rgb[1], rgb[2], 1) << 16 | GPACK_RGBA5551(rgb[0], rgb[1], rgb[2], 1));
-    gDPFillRectangle(gdl++, rect[0], rect[1], rect[2] - 1, rect[3] - 1);
-    gDPPipeSync(gdl++);
-    gDPSetCycleType(gdl++, 0);
-    gfx_set_dl(task, gdl);
+    frameBuffer = obj_get_owner(gSceneSlot1);
+    ctxId = view_get_ctx_id(layer);
+    dl = gfx_get_dl(ctxId);
+    gDPSetScissor(dl++, 0, rect[0], rect[1], rect[2], rect[3]);
+    gDPPipeSync(dl++);
+    gDPSetCycleType(dl++, 0x300000);
+    gDPSetColorImage(dl++, 0, 2, gSceneSlot1->width, osVirtualToPhysical(frameBuffer));
+    gDPSetFillColor(dl++, GPACK_RGBA5551(rgb[0], rgb[1], rgb[2], 1) << 16 | GPACK_RGBA5551(rgb[0], rgb[1], rgb[2], 1));
+    gDPFillRectangle(dl++, rect[0], rect[1], rect[2] - 1, rect[3] - 1);
+    gDPPipeSync(dl++);
+    gDPSetCycleType(dl++, 0);
+    gfx_set_dl(ctxId, dl);
 }
-

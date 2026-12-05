@@ -1,45 +1,79 @@
 #include "common.h"
 
-s16 func_800306A8(void *arg0,s32 arg1,void *arg2)
+/* Looks up the keyframe/track sample at `index` in a track object and writes three
+ * s32 values (x, y, z) to `out`. Indices past the object's count wrap into the
+ * owner's table. Returns the s16 entry at the sample's +4 slot. */
+s16 track_sample_lookup(void *obj, s32 index, void *out)
 {
-s32 temp_a0,x,var_a1,var_v0;
-void *table;
-s32 first;
-int new_var;
-u16 temp_t0;
-void *temp_v0,*var_a3;
-var_a1=arg1;
-temp_t0=*(u16*)((char*)arg0+0x88);
-if(var_a1<(s32)temp_t0){
-var_a3=arg0;
-first=*(s32*)((char*)arg0+0x78);
-do {
-arg0=(void*)(var_a1<<1);
-var_v0=*(s32*)((char*)first+0x1C);
-arg0=(void*)((s32)arg0+var_a1);
-} while(0);
-}else{
-if(var_a1||arg0){
-temp_v0=*(void**)((char*)arg0+0x5C);
-var_a3=arg0;
-}else{
-temp_v0=*(void**)((char*)arg0+0x5C);
-var_a3=arg0;
-}
-if(temp_v0!=NULL)var_a3=temp_v0;
-table=*(void**)((char*)var_a3+0x78);
-do {
-var_a1=(var_a1-temp_t0)+1;
-arg0=(void*)(var_a1<<1);
-arg0=(void*)((s32)arg0+var_a1);
-var_v0=*(s32*)((char*)table+0x1c);
-} while(0);
-}
-temp_a0=(s32)arg0*4;
-new_var=6;
-x=*(s32*)((char*)var_a3+0x24);
-*(s32*)((char*)arg2)=*(s16*)(temp_a0+var_v0+new_var)+x;
-*(s32*)((char*)arg2+4)=*(s16*)(temp_a0+*(s32*)((char*)*(void**)((char*)var_a3+0x78)+0x1c)+8)+*(s32*)((char*)var_a3+0x28);
-*(s32*)((char*)arg2+8)=*(s16*)(temp_a0+*(s32*)((char*)*(void**)((char*)var_a3+0x78)+0x1c)+10)+*(s32*)((char*)var_a3+0x2c);
-return *(s16*)(var_a1*12+*(s32*)((char*)*(void**)((char*)var_a3+0x78)+0x1c)+4);
+  s32 i;
+  s32 baseX;
+#ifdef PORT
+  char *data;
+#else
+  s32 data;
+#endif
+  s32 byteOff;
+  s32 unit;
+  int xOffset;
+  void *table;
+#ifdef PORT
+  void *first;
+#else
+  s32 first;
+#endif
+  u16 count;
+  void *owner;
+  void *parent;
+  i = index;
+  count = *(u16*)((char*)obj+0x88);
+  if (i < (s32)count) {
+    owner = obj;
+#ifdef PORT
+    first = *(void**)((char*)obj+0x78);
+#else
+    first = *(s32*)((char*)obj+0x78);
+#endif
+    do {
+      unit = (i<<1);
+#ifdef PORT
+      data = *(char**)((char*)first+0x1C);
+#else
+      data = *(s32*)((char*)first+0x1C);
+#endif
+      unit = (s32)unit+i;
+    } while(0);
+  } else {
+    if (i || obj) {
+      parent = *(void**)((char*)obj+0x5C);
+      owner = obj;
+    } else {
+      parent = *(void**)((char*)obj+0x5C);
+      owner = obj;
+    }
+    if (parent != NULL) owner = parent;
+    table = *(void**)((char*)owner+0x78);
+    do {
+      i = (i-count)+1;
+      unit = (i<<1);
+      unit = (s32)unit+i;
+#ifdef PORT
+      data = *(char**)((char*)table+0x1C);
+#else
+      data = *(s32*)((char*)table+0x1C);
+#endif
+    } while(0);
+  }
+  byteOff = (s32)unit*4;
+  xOffset = 6;
+  baseX = *(s32*)((char*)owner+0x24);
+  *(s32*)((char*)out) = *(s16*)(byteOff+data+xOffset)+baseX;
+#ifdef PORT
+  *(s32*)((char*)out+4) = *(s16*)(byteOff+*(char**)((char*)*(void**)((char*)owner+0x78)+0x1c)+8)+*(s32*)((char*)owner+0x28);
+  *(s32*)((char*)out+8) = *(s16*)(byteOff+*(char**)((char*)*(void**)((char*)owner+0x78)+0x1c)+10)+*(s32*)((char*)owner+0x2c);
+  return *(s16*)(i*12+*(char**)((char*)*(void**)((char*)owner+0x78)+0x1c)+4);
+#else
+  *(s32*)((char*)out+4) = *(s16*)(byteOff+*(s32*)((char*)*(void**)((char*)owner+0x78)+0x1c)+8)+*(s32*)((char*)owner+0x28);
+  *(s32*)((char*)out+8) = *(s16*)(byteOff+*(s32*)((char*)*(void**)((char*)owner+0x78)+0x1c)+10)+*(s32*)((char*)owner+0x2c);
+  return *(s16*)(i*12+*(s32*)((char*)*(void**)((char*)owner+0x78)+0x1c)+4);
+#endif
 }

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u32 D_8000A840;
 void *poolAllocListNode(void *, s32);
 typedef void (*SpriteHook)(void *);
@@ -7,7 +7,7 @@ typedef struct { u8 r; u8 g; u8 b; u8 a; } Color4;
 
 /* Allocates a 0xB0-byte sprite under parent and sets its defaults: active, position
  * (x, y), layer, unit scale (0x400), a half-alpha white tint and the per-frame hook. */
-void *func_80040260(void *parent, s16 x, s16 y, s32 layerFlags, SpriteHook hook, s32 unused_mode) {
+void *spriteCreate(void *parent, s16 x, s16 y, s32 layerFlags, SpriteHook hook, s32 unused_mode) {
     s16 layer = layerFlags;
     Color4 tint;
     u8 *sprite;
@@ -36,4 +36,3 @@ void *func_80040260(void *parent, s16 x, s16 y, s32 layerFlags, SpriteHook hook,
     *(u32 **)(sprite + 0x88) = &D_8000A840;
     return sprite;
 }
-

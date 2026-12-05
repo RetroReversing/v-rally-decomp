@@ -1,56 +1,60 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-s32 func_80087910(s32 *, s32);
-s32 func_80088514(s32 *);
-s32 func_8008871C(s32 *, s32);
-s32 func_80088AA4(s32 *, s32);
-s32 func_80088B30(s32 *);
-s32 func_80088BF4(s32 *);
-s32 func_80088D10(s32 *);
-f32 func_80088F1C(s32 *);
-f32 func_80088F9C(s32 *);
-s32 func_80088FF4(s32 *, s32, f32);
-s32 func_8008910C(s32 *, s32);
+s32 voice_clear(s32 *, s32);
+s32 voiceVolumeRampStep(s32 *);
+s32 seqChannelNextNote(s32 *, s32);
+s32 voice_slot_restart(s32 *, s32);
+s32 cmdStreamStep(s32 *);
+s32 ctrlTrackAdvance(s32 *);
+s32 stepFadeRamp(s32 *);
+f32 voiceSineOutput(s32 *);
+f32 blinkTick(s32 *);
+s32 voiceUpdatePitch(s32 *, s32, f32);
+s32 voiceRefreshVolPan(s32 *, s32);
 s32 alSynStopVoice(void *, s32);
-extern s32 D_800AE850;
-extern s32 D_800C02AE;
-s32 func_800882B0(void)
+extern s32 gOrderState;
+extern s32 stream_state;
+
+/* Steps every active voice in the voice table (stride 0x134, at the pointer stored at 0x800B68F0):
+ * runs its timers and envelope, stops it when its counter runs out, and writes its output level.
+ * Returns the value at gOrderState + 0x7420. */
+s32 update_voices(void)
 {
   volatile s32 pad[2];
-  f32 var_fs0;
-  s32 *var_s1;
+  f32 level;
+  s32 *voice;
   s32 temp_v0;
-  s32 var_s2;
-  s32 var_s3;
+  s32 vi;
+  s32 voff;
   s32 minus_one;
-  u32 temp_v1;
-  s16 *var_s0;
-  var_s1 = *((s32 **) 0x800B68F0);
-  var_s2 = 0;
-  if ((*((s32 *) (((char *) (&D_800C02AE)) + 0x757E))) > 0)
+  u32 tick;
+  s16 *vp;
+  voice = *((s32 **) 0x800B68F0);
+  vi = 0;
+  if ((*((s32 *) (((char *) (&stream_state)) + 0x757E))) > 0)
   {
     minus_one = -1;
-    var_s0 = (s16 *) (((u8 *) var_s1) + 0xA2);
-    var_s3 = 0;
+    vp = (s16 *) (((u8 *) voice) + 0xA2);
+    voff = 0;
     loop_start:
     {
-      if ((*var_s1) != 0)
+      if ((*voice) != 0)
       {
-        if ((*((s32 *) (((char *) var_s0) + (-0x9E)))) != 0)
+        if ((*((s32 *) (((char *) vp) + (-0x9E)))) != 0)
         {
-          func_80088AA4(var_s1, var_s2);
+          voice_slot_restart(voice, vi);
         }
-        temp_v1 = (*((u32 *) (((char *) var_s0) + (-0x9A)))) + (*((u16 *) (((char *) var_s0) + (-0xE))));
-        *((u32 *) (((char *) var_s0) + (-0x9A))) = temp_v1;
-        if ((*((u16 *) (((char *) var_s0) + (-0x10)))) != 0x7FFF)
+        tick = (*((u32 *) (((char *) vp) + (-0x9A)))) + (*((u16 *) (((char *) vp) + (-0xE))));
+        *((u32 *) (((char *) vp) + (-0x9A))) = tick;
+        if ((*((u16 *) (((char *) vp) + (-0x10)))) != 0x7FFF)
         {
-          if (((u32) (*((u32 *) (((char *) var_s0) + (-0x6A))))) < temp_v1)
+          if (((u32) (*((u32 *) (((char *) vp) + (-0x6A))))) < tick)
           {
             loop_7:
-            if ((*var_s1) != 0)
+            if ((*voice) != 0)
             {
-              func_8008871C(var_s1, var_s2);
-              if (((u32) (*((u32 *) (((char *) var_s0) + (-0x6A))))) >= ((u32) (*((u32 *) (((char *) var_s0) + (-0x9A))))))
+              seqChannelNextNote(voice, vi);
+              if (((u32) (*((u32 *) (((char *) vp) + (-0x6A))))) >= ((u32) (*((u32 *) (((char *) vp) + (-0x9A))))))
               {
                 goto block_9;
               }
@@ -61,7 +65,7 @@ s32 func_800882B0(void)
           else
           {
             block_9:
-            if ((*var_s1) != 0)
+            if ((*voice) != 0)
             {
               goto block_10;
             }
@@ -71,69 +75,69 @@ s32 func_800882B0(void)
         else
         {
           block_10:
-          if (((*((s32 *) (((char *) var_s0) + (-0x6E)))) != 0) && (((u32) (*((u32 *) (((char *) var_s0) + (-0x8E))))) < ((u32) (*((u32 *) (((char *) var_s0) + (-0x9A)))))))
+          if (((*((s32 *) (((char *) vp) + (-0x6E)))) != 0) && (((u32) (*((u32 *) (((char *) vp) + (-0x8E))))) < ((u32) (*((u32 *) (((char *) vp) + (-0x9A)))))))
           {
-            func_80088B30(var_s1);
+            cmdStreamStep(voice);
           }
 
-          if (((*((s32 *) (((char *) var_s0) + (-0x72)))) != 0) && (((u32) (*((u32 *) (((char *) var_s0) + (-0x8E))))) < ((u32) (*((u32 *) (((char *) var_s0) + (-0x9A)))))))
+          if (((*((s32 *) (((char *) vp) + (-0x72)))) != 0) && (((u32) (*((u32 *) (((char *) vp) + (-0x8E))))) < ((u32) (*((u32 *) (((char *) vp) + (-0x9A)))))))
           {
-            func_80088BF4(var_s1);
+            ctrlTrackAdvance(voice);
           }
-          temp_v0 = *((s32 *) (((char *) var_s0) + (-0x96)));
-          if ((temp_v0 != minus_one) && ((*((s32 *) (((char *) var_s0) + (-0x96))) = --temp_v0, temp_v0 == minus_one)))
+          temp_v0 = *((s32 *) (((char *) vp) + (-0x96)));
+          if ((temp_v0 != minus_one) && ((*((s32 *) (((char *) vp) + (-0x96))) = --temp_v0, temp_v0 == minus_one)))
           {
-            *var_s1 = func_80087910(var_s1, 0);
-            if ((*((u8 *) (((char *) var_s0) + 0x1F))) != 0)
+            *voice = voice_clear(voice, 0);
+            if ((*((u8 *) (((char *) vp) + 0x1F))) != 0)
             {
-              *((u8 *) (((char *) var_s0) + 0x1F)) = 0U;
-              alSynStopVoice(((u8 *) (&D_800AE850)) + 0x2304, (*((s32 *) (((char *) (&D_800C02AE)) + 0x7576))) + var_s3);
+              *((u8 *) (((char *) vp) + 0x1F)) = 0U;
+              alSynStopVoice(((u8 *) (&gOrderState)) + 0x2304, (*((s32 *) (((char *) (&stream_state)) + 0x7576))) + voff);
               goto block_20;
             }
           }
           else
           {
             block_20:
-            if ((*((u8 *) (((char *) var_s0) + 0x1F))) != 0)
+            if ((*((u8 *) (((char *) vp) + 0x1F))) != 0)
             {
-              if ((*((u8 *) (((char *) var_s0) + 0x19))) != 0)
+              if ((*((u8 *) (((char *) vp) + 0x19))) != 0)
               {
-                func_80088D10(var_s1);
+                stepFadeRamp(voice);
               }
-              if (((*((u8 *) (((char *) var_s0) + 0x2A))) != 0) && (((u32) (*((u32 *) (((char *) var_s0) + (-0x16))))) < ((u32) (*((u32 *) (((char *) var_s0) + (-0x9A)))))))
+              if (((*((u8 *) (((char *) vp) + 0x2A))) != 0) && (((u32) (*((u32 *) (((char *) vp) + (-0x16))))) < ((u32) (*((u32 *) (((char *) vp) + (-0x9A)))))))
               {
-                func_80088514(var_s1);
+                voiceVolumeRampStep(voice);
               }
-              var_fs0 = *((f32 *) (((char *) var_s0) + (-0x76)));
-              if ((*((u8 *) (((char *) var_s0) + 0x2B))) != 0)
+              level = *((f32 *) (((char *) vp) + (-0x76)));
+              if ((*((u8 *) (((char *) vp) + 0x2B))) != 0)
               {
-                var_fs0 += func_80088F1C(var_s1);
+                level += voiceSineOutput(voice);
               }
-              if ((*((u8 *) (((char *) var_s0) + 0x24))) != 0)
+              if ((*((u8 *) (((char *) vp) + 0x24))) != 0)
               {
-                var_fs0 += func_80088F9C(var_s1);
+                level += blinkTick(voice);
               }
-              if ((*((s32 *) (((char *) var_s0) + (-0x9E)))) == 0)
+              if ((*((s32 *) (((char *) vp) + (-0x9E)))) == 0)
               {
-                func_80088FF4(var_s1, var_s2, var_fs0);
-                func_8008910C(var_s1, var_s2);
+                voiceUpdatePitch(voice, vi, level);
+                voiceRefreshVolPan(voice, vi);
               }
             }
 
           }
-          *var_s0 = (s16) (((u32) ((*((u32 *) (((char *) var_s0) + (-0x9A)))) - (*((s32 *) (((char *) var_s0) + (-0x66)))))) >> 8);
+          *vp = (s16) (((u32) ((*((u32 *) (((char *) vp) + (-0x9A)))) - (*((s32 *) (((char *) vp) + (-0x66)))))) >> 8);
         }
       }
-      var_s3 += 0x1C;
-      var_s2 += 1;
-      var_s0 += 0x9A;
-      var_s1 = (s32 *) (((u8 *) var_s1) + 0x134);
+      voff += 0x1C;
+      vi += 1;
+      vp += 0x9A;
+      voice = (s32 *) (((u8 *) voice) + 0x134);
     }
 
-    if (var_s2 < (*((s32 *) (((char *) (&D_800C02AE)) + 0x757E))))
+    if (vi < (*((s32 *) (((char *) (&stream_state)) + 0x757E))))
     {
       goto loop_start;
     }
   }
-  return *((s32 *) (((char *) (&D_800AE850)) + 0x7420));
+  return *((s32 *) (((char *) (&gOrderState)) + 0x7420));
 }

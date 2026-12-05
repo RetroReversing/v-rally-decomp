@@ -1,29 +1,39 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-s32 func_8008A054(void *arg0, s32 arg1) {
-    u16 n;
-    u8 *q;
+/* Scans the record table (count at +0, records of 20 bytes at +16) for the first
+ * record whose range end (bytes +12 + +13) is above key. Returns it, or NULL. */
+#ifdef PORT
+void *findRecordByRange(void *table, s32 key) {
+#else
+s32 findRecordByRange(void *table, s32 key) {
+#endif
+    u16 count;
+    u8 *rec;
     u32 i;
     u32 t0;
     s32 pad[1];
-    n = *(u16 *)arg0;
-    q = *(u8 **)((u8 *)arg0 + 16);
+    count = *(u16 *)table;
+    rec = *(u8 **)((u8 *)table + 16);
     i = 0;
-    if (n == 0) {
+    if (count == 0) {
         return 0;
     } else {
         u8 *p;
-        arg1 &= 65535;
-        t0 = n;
-        arg0 = (void *)((u8 *)q + 13);
+        key &= 65535;
+        t0 = count;
+        table = (void *)((u8 *)rec + 13);
         do {
-            p = (u8 *)arg0;
-            if (arg1 < p[-1] + p[0]) {
-                return (s32)q;
+            p = (u8 *)table;
+            if (key < p[-1] + p[0]) {
+#ifdef PORT
+                return rec;
+#else
+                return (s32)rec;
+#endif
             }
-            arg0 = (void *)(p + 20);
+            table = (void *)(p + 20);
             i++;
-            q += 20;
+            rec += 20;
         } while (i < t0);
     }
     (void)&pad;

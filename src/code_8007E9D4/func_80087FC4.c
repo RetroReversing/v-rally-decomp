@@ -1,3 +1,3 @@
 #include "common.h"
 
-int func_80087FC4(int a, int b) { return b + 2; }
+/* Callback that returns its value plus 2; the first argument is ignored. */ int addTwoHook(int unused, int value) { return value + 2; }

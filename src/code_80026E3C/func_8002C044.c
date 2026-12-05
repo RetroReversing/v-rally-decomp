@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define W(p,o) (*(int*)((char*)(p)+(o)))
 #define U(p,o) (*(u16*)((char*)(p)+(o)))
 #define P(p,o) (*(char**)((char*)(p)+(o)))
@@ -14,224 +14,224 @@ typedef struct { s32 x, y, z; } V3;
 typedef struct { u8 pad[0x10]; E20 s[12]; E20 d[12]; E20 o[12]; } Blk20;
 extern char *gCarList;
 void mat3_mul_vec3_q12(void *, void *, void *);
-int func_80028E94(void *, void *, int);
+int walkGridCellEdges(void *, void *, int);
 char *find_zone_at_pos(void *, void *);
-void func_80029AA8(void *, void *, void *, int);
+void solveGridCellPoint(void *, void *, void *, int);
 void track_edge_add_point(void *, void *, int, int);
-int func_80029EAC(void *, void *, int);
-void func_8002D7E4(int, int *);
-void func_8002E778(void *, void *);
+int addTrackPlaneRecord(void *, void *, int);
+void countLeadingBitRun(int, int *);
+void vec3Square(void *, void *);
 void func_8002C6EC(void *, void *);
-void func_8002B7D4(void *);
+void updateCarTrackProgress(void *);
 static __inline__ void vadd(E20 *d, E20 *s, int *t)
 {
   d->v[0] = s->v[0] + t[0];
   d->v[1] = s->v[1] + t[1];
   d->v[2] = s->v[2] + t[2];
 }
-void func_8002C044(char *a)
+/* Re-evaluates the 12 track probe points of an object against their grid cells, updates the track plane and edge records, then checks the object against other cars and refreshes its track progress. */
+void updateObjectTrackRecords(char *obj)
 {
 int __repair_literal;
 
-  int v[3];
-  int q[3];
-  Vec pos;
-  Vec save;
-  int shift[3];
-  unsigned i;
-  char *g;
-  char *old;
-  char *b;
-  int result;
-  int row;
-  int col;
-  int oldrow;
-  int oldcol;
+  int worldPos[3];
+  int gridPos[3];
+  Vec localPos;
+  Vec savedPos;
+  int shiftAmt[3];
+  unsigned idx;
+  char *cell;
+  char *prevCell;
+  char *other;
+  int edge;
+  int cellRow;
+  int cellCol;
+  int prevRow;
+  int prevCol;
   
-  int w;
-  int k;
-  for (i = 0; i < 12; i++)
+  int rowStride;
+  int cellIndex;
+  for (idx = 0; idx < 12; idx++)
   {
-    mat3_mul_vec3_q12(P(a, 0x5c) + 64, &((Blk20 *) P(a, 0x80))->s[i], &((Blk20 *) P(a, 0x80))->d[i]);
-    vadd(&((Blk20 *) P(a, 0x80))->o[i], &((Blk20 *) P(a, 0x80))->d[i], (int *) (P(a, 0x58) + 12));
+    mat3_mul_vec3_q12(P(obj, 0x5c) + 64, &((Blk20 *) P(obj, 0x80))->s[idx], &((Blk20 *) P(obj, 0x80))->d[idx]);
+    vadd(&((Blk20 *) P(obj, 0x80))->o[idx], &((Blk20 *) P(obj, 0x80))->d[idx], (int *) (P(obj, 0x58) + 12));
   }
-  old = 0;
+  prevCell = 0;
 
-  for (i = 0; i < 12; i++)
+  for (idx = 0; idx < 12; idx++)
   {
-    *(V3 *) v = *(V3 *) &((Blk20 *) P(a, 0x80))->o[i];
-    g = ((char **) P(a, 0x8c))[i];
-    pos.x = v[0] - W(g, 36);
-    pos.y = v[1] - W(g, 40);
-    pos.z = v[2] - W(g, 44);
-    result = func_80028E94(a, &pos, i);
-    if (result > 0)
+    *(V3 *) worldPos = *(V3 *) &((Blk20 *) P(obj, 0x80))->o[idx];
+    cell = ((char **) P(obj, 0x8c))[idx];
+    localPos.x = worldPos[0] - W(cell, 36);
+    localPos.y = worldPos[1] - W(cell, 40);
+    localPos.z = worldPos[2] - W(cell, 44);
+    edge = walkGridCellEdges(obj, &localPos, idx);
+    if (edge > 0)
     {
-      int oldrow;
-      int oldcol;
+      int prevRow;
+      int prevCol;
       int __repair_literal;
-      col = 0;
-      row = 0;
-      oldcol = ((int *) P(a, 0x60))[i + 12];
-      oldrow = ((int *) P(a, 0x60))[i];
-      save = pos;
-      __repair_literal = result;
-      g = find_zone_at_pos(old = g, v);
-      if (g != old)
+      cellCol = 0;
+      cellRow = 0;
+      prevCol = ((int *) P(obj, 0x60))[idx + 12];
+      prevRow = ((int *) P(obj, 0x60))[idx];
+      savedPos = localPos;
+      __repair_literal = edge;
+      cell = find_zone_at_pos(prevCell = cell, worldPos);
+      if (cell != prevCell)
       {
-        switch (result)
+        switch (edge)
         {
           case 3:
           case 4:
-            row = -1;
-            col = -1;
+            cellRow = -1;
+            cellCol = -1;
             break;
           case 2:
           case 5:
           case 6:
-            row = 0;
-            col = oldcol - (W(old, 76) - W(g, 76));
+            cellRow = 0;
+            cellCol = prevCol - (W(prevCell, 76) - W(cell, 76));
             break;
           case 1:
           case 7:
           case 8:
-            row = U(g, 136) - 2;
-            col = oldcol - (W(old, 76) - W(g, 76));
+            cellRow = U(cell, 136) - 2;
+            cellCol = prevCol - (W(prevCell, 76) - W(cell, 76));
             break;
         }
 
-        w = U(g, 138) - 1; k = row * w;
-        if (!((u16 *) P(g, 112))[k + col])
+        rowStride = U(cell, 138) - 1; cellIndex = cellRow * rowStride;
+        if (!((u16 *) P(cell, 112))[cellIndex + cellCol])
         {
-          col = -1;
+          cellCol = -1;
         }
-        if (row >= 0 && col >= 0 && row < U(g, 136) - 1 && col < U(g, 138) - 1)
+        if (cellRow >= 0 && cellCol >= 0 && cellRow < U(cell, 136) - 1 && cellCol < U(cell, 138) - 1)
         {
-          W(P(a, 96), (i * 4) + 48) = col;
-          W(P(a, 96), i * 4) = row;
-          P(P(a, 140), i * 4) = g;
-          pos.x = v[0] - W(g, 36);
-          pos.y = v[1] - W(g, 40);
-          pos.z = v[2] - W(g, 44);
-          result = func_80028E94(a, &pos, i);
-          if (result)
+          W(P(obj, 96), (idx * 4) + 48) = cellCol;
+          W(P(obj, 96), idx * 4) = cellRow;
+          P(P(obj, 140), idx * 4) = cell;
+          localPos.x = worldPos[0] - W(cell, 36);
+          localPos.y = worldPos[1] - W(cell, 40);
+          localPos.z = worldPos[2] - W(cell, 44);
+          edge = walkGridCellEdges(obj, &localPos, idx);
+          if (edge)
           {
-            result = -result;
+            edge = -edge;
           }
         }
         else
         {
-          W(P(a, 96), (i * 4) + 48) = oldcol + oldcol - oldcol;
-          W(P(a, 96), i * 4) = oldrow;
+          W(P(obj, 96), (idx * 4) + 48) = prevCol + prevCol - prevCol;
+          W(P(obj, 96), idx * 4) = prevRow;
           #ifdef PORT
-          g = old;
+          cell = prevCell;
 #else
-          g = (char *)((int)old + (int)old - (int)old);
+          cell = (char *)((int)prevCell + (int)prevCell - (int)prevCell);
 #endif
-          P(P(a, 140), i * 4) = g;
-          pos = save;
-          result = -__repair_literal;
+          P(P(obj, 140), idx * 4) = cell;
+          localPos = savedPos;
+          edge = -__repair_literal;
         }
       }
       else
       {
-        result = -result;
+        edge = -edge;
       }
     }
-    if (i < 4)
+    if (idx < 4)
     {
-      mat3_mul_vec3_q12(P(a, 88) + 252, (P(a, 128) + 16) + (i * 20), v);
-      v[0] <<= 2;
-      v[1] <<= 2;
-      v[2] <<= 2;
-      v[0] += W(P(a, 88), 232);
-      v[1] += W(P(a, 88), 236);
-      v[2] += W(P(a, 88), 240);
-      q[0] = v[0] - (W(g, 36) << 4);
-      q[1] = v[1] - (W(g, 40) << 4);
-      q[2] = v[2] - (W(g, 44) << 4);
-      if (result < 0)
+      mat3_mul_vec3_q12(P(obj, 88) + 252, (P(obj, 128) + 16) + (idx * 20), worldPos);
+      worldPos[0] <<= 2;
+      worldPos[1] <<= 2;
+      worldPos[2] <<= 2;
+      worldPos[0] += W(P(obj, 88), 232);
+      worldPos[1] += W(P(obj, 88), 236);
+      worldPos[2] += W(P(obj, 88), 240);
+      gridPos[0] = worldPos[0] - (W(cell, 36) << 4);
+      gridPos[1] = worldPos[1] - (W(cell, 40) << 4);
+      gridPos[2] = worldPos[2] - (W(cell, 44) << 4);
+      if (edge < 0)
       {
-        if (i == 0)
+        if (idx == 0)
         {
-          shift[0] = 11;
+          shiftAmt[0] = 11;
         }
-        if (i == 1)
+        if (idx == 1)
         {
-          shift[0] = 10;
+          shiftAmt[0] = 10;
         }
-        if (i == 2)
+        if (idx == 2)
         {
-          shift[0] = 5;
+          shiftAmt[0] = 5;
         }
-        if (i == 3)
+        if (idx == 3)
         {
-          shift[0] = 4;
+          shiftAmt[0] = 4;
         }
         {
-          int k = shift[0] * 4;
-          W(P(a, 96), (i * 4) + 48) = W(P(a, 96), k + 48);
+          int cellIndex = shiftAmt[0] * 4;
+          W(P(obj, 96), (idx * 4) + 48) = W(P(obj, 96), cellIndex + 48);
           #ifdef PORT
-          W(P(a, 96), i * 4) = *(int *)(P(a, 96) + k);
+          W(P(obj, 96), idx * 4) = *(int *)(P(obj, 96) + cellIndex);
 #else
-          W(P(a, 96), i * 4) = *(int *)(k + (int)P(a, 96));
+          W(P(obj, 96), idx * 4) = *(int *)(cellIndex + (int)P(obj, 96));
 #endif
           #ifdef PORT
-          P(P(a, 140), i * 4) = *(char **)(P(a, 140) + k);
+          P(P(obj, 140), idx * 4) = *(char **)(P(obj, 140) + cellIndex);
 #else
-          P(P(a, 140), i * 4) = *(char **)(k + (int)P(a, 140));
+          P(P(obj, 140), idx * 4) = *(char **)(cellIndex + (int)P(obj, 140));
 #endif
         }
-        func_80029AA8(a, q, &pos, i);
+        solveGridCellPoint(obj, gridPos, &localPos, idx);
       }
       else
-        func_80029AA8(a, q, &pos, i);
+        solveGridCellPoint(obj, gridPos, &localPos, idx);
     }
-    else if (result < 0)
+    else if (edge < 0)
     {
-      track_edge_add_point(a, &pos, i, result);
+      track_edge_add_point(obj, &localPos, idx, edge);
     }
     else
     {
-      func_80029EAC(a, &pos, i);
+      addTrackPlaneRecord(obj, &localPos, idx);
     }
   }
 
-  for (b = P(gCarList, 0); b; b = P(b, 4))
+  for (other = P(gCarList, 0); other; other = P(other, 4))
   {
-    if (((b == a) || (W(b, 20) & 64)) || (W(a, 20) & 64))
+    if (((other == obj) || (W(other, 20) & 64)) || (W(obj, 20) & 64))
     {
       continue;
     }
-    v[0] = W(P(a, 92), 84) - W(P(b, 92), 84);
-    v[1] = W(P(a, 92), 88) - W(P(b, 92), 88);
-    v[2] = W(P(a, 92), 92) - W(P(b, 92), 92);
-    func_8002D7E4(v[0], shift);
-    func_8002D7E4(v[1], shift + 1);
-    func_8002D7E4(v[2], shift + 2);
-    if (((shift[0] < 17) || (shift[1] < 17)) || (shift[2] < 17))
+    worldPos[0] = W(P(obj, 92), 84) - W(P(other, 92), 84);
+    worldPos[1] = W(P(obj, 92), 88) - W(P(other, 92), 88);
+    worldPos[2] = W(P(obj, 92), 92) - W(P(other, 92), 92);
+    countLeadingBitRun(worldPos[0], shiftAmt);
+    countLeadingBitRun(worldPos[1], shiftAmt + 1);
+    countLeadingBitRun(worldPos[2], shiftAmt + 2);
+    if (((shiftAmt[0] < 17) || (shiftAmt[1] < 17)) || (shiftAmt[2] < 17))
     {
-      if (shift[0] > shift[1])
+      if (shiftAmt[0] > shiftAmt[1])
       {
-        shift[0] = shift[1];
+        shiftAmt[0] = shiftAmt[1];
       }
-      if (shift[0] > shift[2])
+      if (shiftAmt[0] > shiftAmt[2])
       {
-        shift[0] = shift[2];
+        shiftAmt[0] = shiftAmt[2];
       }
-      shift[0] = 17 - shift[0];
-      v[0] >>= shift[0];
-      v[1] >>= shift[0];
-      v[2] >>= shift[0];
+      shiftAmt[0] = 17 - shiftAmt[0];
+      worldPos[0] >>= shiftAmt[0];
+      worldPos[1] >>= shiftAmt[0];
+      worldPos[2] >>= shiftAmt[0];
     }
-    func_8002E778(v, v);
-    v[0] += v[1] + v[2];
-    if (v[0] <= 0x4e1ff)
+    vec3Square(worldPos, worldPos);
+    worldPos[0] += worldPos[1] + worldPos[2];
+    if (worldPos[0] <= 0x4e1ff)
     {
-      func_8002C6EC(a, b);
+      func_8002C6EC(obj, other);
     }
   }
 
-  func_8002B7D4(a + i - i);
+  updateCarTrackProgress(obj + idx - idx);
 }
-

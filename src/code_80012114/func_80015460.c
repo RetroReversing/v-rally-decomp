@@ -1,19 +1,23 @@
 #include "common.h"
 
-extern int D_800B56EC;
-void func_80015460(u32 *arg0, s32 arg1) {
+extern int g_pos_bias;
+
+/* For count entries spaced two words apart, adds g_pos_bias to each word that is
+ * non-negative as a signed value. */
+void addPosBiasWords(u32 *words, s32 count) {
     char pad[8];
     s32 i;
     u32 *p;
     u32 v;
-    p = arg0;
+
+    p = words;
     i = 0;
-    if (arg1 > 0) {
+    if (count > 0) {
         do {
             v = *p;
             i++;
-            if (v <= 0x7FFFFFFFU) *p = v + D_800B56EC;
+            if (v <= 0x7FFFFFFFU) *p = v + g_pos_bias;
             p += 2;
-        } while (i < arg1);
+        } while (i < count);
     }
 }

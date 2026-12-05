@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define W(p,o) (*(s32*)((char*)(p)+(o)))
 #define U(p,o) (*(u16*)((char*)(p)+(o)))
 #define P(p,o) (*(char**)((char*)(p)+(o)))
@@ -33,96 +33,93 @@ typedef union
   int word;
 } Pair;
 void cross_product(int *, int *, int *);
-void func_8002D740(int *, int *, int *);
-void func_8002D75C(int, int, int, int *);
-void func_8002D7E4(int, int *);
+void vec3Cross(int *, int *, int *);
+void crossSumPacked(int, int, int, int *);
+void countLeadingBitRun(int, int *);
 void *mat3_copy_transposed(void *, void *);
-int *func_8002E530(s16 *, s16 *, int *);
+int *transformVecByMat3(s16 *, s16 *, int *);
 int vec3_normalize_fixed(int *, int *);
 
-/* Looks up the cell of a track sector's height grid under `point`, builds the
- * local plane from the cell's two triangle edges, and (for special sector
- * indices) snaps the plane's height. Appends a plane record to the sector's
- * list and returns the depth (0 when the record was written). */
-int func_80029EAC(void *track, void *point, int index)
+/* Looks up the cell of a track sector's height grid under `pos`, builds the\n * local plane from the cell's two triangle edges, and (for special sector\n * indices) snaps the plane's height. Appends a plane record to the sector's\n * list and returns the depth (0 when the record was written). */
+int addTrackPlaneRecord(void *sector, void *pos, int sectorIdx)
 {
-  Pair pa;
-  Pair pb;
-  Pair pt;
-  int local[4];
-  int b[4];
-  int d[4];
-  int c[4];
+  Pair vA;
+  Pair vB;
+  Pair vP;
+  int localPos[4];
+  int edgeDown[4];
+  int edgeSide[4];
+  int edgeRight[4];
   int normal[4];
-  Matrix mat;
-  Matrix inv;
-  s16 delta[3];
+  Matrix planeMat;
+  Matrix planeInv;
+  s16 pointDelta[3];
   int sign;
   int row;
   int col;
-  int corner;
-  int idx_right;
-  int idx_down;
-  int slot;
-  int height;
-  int dot;
-  int cell;
-  u16 w;
-  char *grid;
-  char *cell_ids;
-  char *rec;
-  Vertex *v;
-  grid = P(P(track, 140), index * 4);
-  row = W(P(track, 96) + (index * 4), 0);
-  col = W(P(track, 96) + (index * 4), 48);
-  w = U(grid, 138);
-  cell_ids = P(grid, 112);
-  corner = (w * row) + col;
-  pt.p.x = (*(s16 *)((unsigned char *)point + 0));
-  pt.p.z = (*(s16 *)((unsigned char *)point + 4));
-  idx_right = corner + 1;
-  pa.p.x = ((Vertex *) P(grid, 84))[idx_right].x;
-  pa.p.z = ((Vertex *) P(grid, 84))[idx_right].z;
-  idx_down = corner + w;
-  pb.p.x = ((Vertex *) P(grid, 84))[idx_down].x;
-  pb.p.z = ((Vertex *) P(grid, 84))[idx_down].z;
-  cell = (row * (w - 1)) + col;
-  func_8002D75C(pa.word, pb.word, pt.word, &sign);
-  height = idx_down;
-  height++;
-  slot = idx_right;
+  int cornerIdx;
+  int rightIdx;
+  int downIdx;
+  int scratch;
+  int planeType;
+  int planeD;
+  int cellIdx;
+  u16 gridW;
+  char *heightGrid;
+  char *cellIds;
+  char *record;
+  Vertex *verts;
+  heightGrid = P(P(sector, 140), sectorIdx * 4);
+  row = W(P(sector, 96) + (sectorIdx * 4), 0);
+  col = W(P(sector, 96) + (sectorIdx * 4), 48);
+  gridW = U(heightGrid, 138);
+  cellIds = P(heightGrid, 112);
+  cornerIdx = (gridW * row) + col;
+  vP.p.x = (*(s16 *)((unsigned char *)pos + 0));
+  vP.p.z = (*(s16 *)((unsigned char *)pos + 4));
+  rightIdx = cornerIdx + 1;
+  vA.p.x = ((Vertex *) P(heightGrid, 84))[rightIdx].x;
+  vA.p.z = ((Vertex *) P(heightGrid, 84))[rightIdx].z;
+  downIdx = cornerIdx + gridW;
+  vB.p.x = ((Vertex *) P(heightGrid, 84))[downIdx].x;
+  vB.p.z = ((Vertex *) P(heightGrid, 84))[downIdx].z;
+  cellIdx = (row * (gridW - 1)) + col;
+  crossSumPacked(vA.word, vB.word, vP.word, &sign);
+  planeType = downIdx;
+  planeType++;
+  scratch = rightIdx;
   if (sign < 0)
   {
-    corner = height;
-    idx_right = idx_down;
-    idx_down = slot;
+    cornerIdx = planeType;
+    rightIdx = downIdx;
+    downIdx = scratch;
   }
-  c[0] = ((Vertex *) P(grid, 84))[idx_right].x - ((Vertex *) P(grid, 84))[corner].x;
-  c[1] = ((Vertex *) P(grid, 84))[idx_right].y - ((Vertex *) P(grid, 84))[corner].y;
-  c[2] = ((Vertex *) P(grid, 84))[idx_right].z - ((Vertex *) P(grid, 84))[corner].z;
-  b[0] = ((Vertex *) P(grid, 84))[idx_down].x - ((Vertex *) P(grid, 84))[corner].x;
-  b[1] = ((Vertex *) P(grid, 84))[idx_down].y - ((Vertex *) P(grid, 84))[corner].y;
-  b[2] = ((Vertex *) P(grid, 84))[idx_down].z - ((Vertex *) P(grid, 84))[corner].z;
-  if (((((unsigned) index - 4U) < 2) | (index == 10)) || (index == 11))
+  edgeRight[0] = ((Vertex *) P(heightGrid, 84))[rightIdx].x - ((Vertex *) P(heightGrid, 84))[cornerIdx].x;
+  edgeRight[1] = ((Vertex *) P(heightGrid, 84))[rightIdx].y - ((Vertex *) P(heightGrid, 84))[cornerIdx].y;
+  edgeRight[2] = ((Vertex *) P(heightGrid, 84))[rightIdx].z - ((Vertex *) P(heightGrid, 84))[cornerIdx].z;
+  edgeDown[0] = ((Vertex *) P(heightGrid, 84))[downIdx].x - ((Vertex *) P(heightGrid, 84))[cornerIdx].x;
+  edgeDown[1] = ((Vertex *) P(heightGrid, 84))[downIdx].y - ((Vertex *) P(heightGrid, 84))[cornerIdx].y;
+  edgeDown[2] = ((Vertex *) P(heightGrid, 84))[downIdx].z - ((Vertex *) P(heightGrid, 84))[cornerIdx].z;
+  if (((((unsigned) sectorIdx - 4U) < 2) | (sectorIdx == 10)) || (sectorIdx == 11))
   {
     int sx;
     int sy;
     int sz;
-    slot = 0;
-    cross_product(c, b, normal);
-    height = (index == 4) * 2;
-    if (index == 5)
+    scratch = 0;
+    cross_product(edgeRight, edgeDown, normal);
+    planeType = (sectorIdx == 4) * 2;
+    if (sectorIdx == 5)
     {
-      height = 3;
+      planeType = 3;
     }
-    height &= -(index != 10);
-    if (index == 11)
+    planeType &= -(sectorIdx != 10);
+    if (sectorIdx == 11)
     {
-      height = 1;
+      planeType = 1;
     }
-    func_8002D7E4(normal[0], &sx);
-    func_8002D7E4(normal[1], &sy);
-    func_8002D7E4(normal[2], &sz);
+    countLeadingBitRun(normal[0], &sx);
+    countLeadingBitRun(normal[1], &sy);
+    countLeadingBitRun(normal[2], &sz);
     if (((sx < 16) || (sy < 16)) || (sz < 16))
     {
       if (sx > sy)
@@ -138,60 +135,59 @@ int func_80029EAC(void *track, void *point, int index)
       normal[1] >>= sx;
       normal[2] >>= sx;
     }
-    v = (Vertex *) P(grid, 84);
-    dot = ((unsigned)v[corner].x * normal[0] + (unsigned)v[corner].y * normal[1]) + (unsigned)v[corner].z * normal[2];
+    verts = (Vertex *) P(heightGrid, 84);
+    planeD = ((unsigned)verts[cornerIdx].x * normal[0] + (unsigned)verts[cornerIdx].y * normal[1]) + (unsigned)verts[cornerIdx].z * normal[2];
     do
     {
       if (normal[1])
       {
-        slot = normal[2];
+        scratch = normal[2];
         do {
-        slot = (int)(((0U - normal[0]) * pt.p.x - (unsigned)slot * pt.p.z) + (unsigned)dot) / normal[1];
+        scratch = (int)(((0U - normal[0]) * vP.p.x - (unsigned)scratch * vP.p.z) + (unsigned)planeD) / normal[1];
         } while (0);
       }
     }
     while (0);
-    W(P(track, 140), (height * 20) + 176) = (*(s16 *)((unsigned char *)point + 0));
-    W(P(track, 140), (height * 20) + 180) = slot;
-    W(P(track, 140), (height * 20) + 184) = (*(s16 *)((unsigned char *)point + 4));
+    W(P(sector, 140), (planeType * 20) + 176) = (*(s16 *)((unsigned char *)pos + 0));
+    W(P(sector, 140), (planeType * 20) + 180) = scratch;
+    W(P(sector, 140), (planeType * 20) + 184) = (*(s16 *)((unsigned char *)pos + 4));
   }
-  vec3_normalize_fixed(c, c);
-  vec3_normalize_fixed(b, b);
-  func_8002D740(c, b, d);
-  func_8002D740(b, d, c);
-  mat.h[0] = b[0];
-  mat.h[1] = b[1];
-  mat.h[2] = b[2];
-  mat.h[3] = d[0];
-  mat.h[4] = d[1];
-  mat.h[5] = d[2];
-  mat.h[6] = c[0];
-  mat.h[7] = c[1];
-  mat.h[8] = c[2];
-  delta[0] = (*(s16 *)((unsigned char *)point + 0)) - ((Vertex *) P(grid, 84))[corner].x;
-  delta[1] = (*(s16 *)((unsigned char *)point + 2)) - ((Vertex *) P(grid, 84))[corner].y;
-  delta[2] = (*(s16 *)((unsigned char *)point + 4)) - ((Vertex *) P(grid, 84))[corner].z;
-  func_8002E530(mat.h, delta, local);
-  mat3_copy_transposed(&mat, &inv);
-  mat = inv;
+  vec3_normalize_fixed(edgeRight, edgeRight);
+  vec3_normalize_fixed(edgeDown, edgeDown);
+  vec3Cross(edgeRight, edgeDown, edgeSide);
+  vec3Cross(edgeDown, edgeSide, edgeRight);
+  planeMat.h[0] = edgeDown[0];
+  planeMat.h[1] = edgeDown[1];
+  planeMat.h[2] = edgeDown[2];
+  planeMat.h[3] = edgeSide[0];
+  planeMat.h[4] = edgeSide[1];
+  planeMat.h[5] = edgeSide[2];
+  planeMat.h[6] = edgeRight[0];
+  planeMat.h[7] = edgeRight[1];
+  planeMat.h[8] = edgeRight[2];
+  pointDelta[0] = (*(s16 *)((unsigned char *)pos + 0)) - ((Vertex *) P(heightGrid, 84))[cornerIdx].x;
+  pointDelta[1] = (*(s16 *)((unsigned char *)pos + 2)) - ((Vertex *) P(heightGrid, 84))[cornerIdx].y;
+  pointDelta[2] = (*(s16 *)((unsigned char *)pos + 4)) - ((Vertex *) P(heightGrid, 84))[cornerIdx].z;
+  transformVecByMat3(planeMat.h, pointDelta, localPos);
+  mat3_copy_transposed(&planeMat, &planeInv);
+  planeMat = planeInv;
   { int depth;
-  depth = (unsigned)local[1] * 16U;
+  depth = (unsigned)localPos[1] * 16U;
   if (depth > 0) return depth;
   {
-    height = depth;
+    planeType = depth;
     #ifdef PORT
-    rec = (char *)P(track, 140) + 824;
-    rec += W(P(track, 140), 820) * 48;
+    record = (char *)P(sector, 140) + 824;
+    record += W(P(sector, 140), 820) * 48;
 #else
-    rec = (char *)(824 + W(P(track, 140), 820) * 48 + (u32)P(track, 140));
+    record = (char *)(824 + W(P(sector, 140), 820) * 48 + (u32)P(sector, 140));
 #endif
-    W(rec, 40) = height;
-    W(rec, 36) = index;
-    W(rec, 32) = 0;
-    *((Matrix *) rec) = mat;
-    W(rec, 44) = U(cell_ids, cell * 2);
-    W(P(track, 140), 820)++;
+    W(record, 40) = planeType;
+    W(record, 36) = sectorIdx;
+    W(record, 32) = 0;
+    *((Matrix *) record) = planeMat;
+    W(record, 44) = U(cellIds, cellIdx * 2);
+    W(P(sector, 140), 820)++;
   }
   }
 }
-

@@ -1,84 +1,58 @@
 #include "common.h"
 
-void func_800561FC(void *list, s32 *n);
-void func_80019314(u8 *obj, s32 *a1, s32 *a2, s32 *a3)
+void updateMaxExtent(void *list, s32 *n);
+
+/* Walks the object's part record list: each record adds its value to *extentX or *extentY (by
+ * type), tracks the highest record index, and stores the count in obj+0xA and adds it to *total. */
+void objSumPartExtents(u8 *obj, s32 *extentX, s32 *extentY, s32 *total)
 {
-  struct { s32 n; s32 pad[2]; } local;
-#define n local.n
-  u8 *info;
-  s32 count;
-  s32 *list;
-  u16 *cmd;
-  s32 i;
+  struct { s32 n; s32 pad[2]; } scratch;
+#define maxIndex scratch.n
+  u8 *partInfo;
+  s32 recCount;
+  s32 *recs;
+  u16 *cmdPtr;
+  s32 idx;
   if ((*((s16 *) (obj + 0x8))) != (-1))
   {
-    info = *((u8 **) (obj + 0x18));
-    count = *((u16 *) (info + 0x10));
-    n = 0;
-    list = *((s32 **) (info + 0x14));
-    i = 0;
-    if (count != 0)
+    partInfo = *((u8 **) (obj + 0x18));
+    recCount = *((u16 *) (partInfo + 0x10));
+    maxIndex = 0;
+    recs = *((s32 **) (partInfo + 0x14));
+    idx = 0;
+    if (recCount != 0)
     {
       ;
       do
       {
-        switch ((u32) (((u16 *) (((u8 *) list) + 4))[1] - 0x18))
+        /* port: the cases of the console's jump table (jtbl_800A41A0). The matched C had 0 and 1 here, which
+           compile to the same code but a different table: no slot got its vertex records. */
+        switch ((u32) (((u16 *) (((u8 *) recs) + 4))[1] - 0x18))
         {
-          case 0:
-            *a2 += ((u16 *) (((u8 *) list) + 4))[0];
+          case 11:
+            *extentY += ((u16 *) (((u8 *) recs) + 4))[0];
             break;
-
-          case 1:
-            *a1 += ((u16 *) (((u8 *) list) + 4))[0];
-            break;
-
           case 2:
+          case 6:
+            *extentX += ((u16 *) (((u8 *) recs) + 4))[0];
             break;
-
-          case 3:
-            break;
-
+          case 0:
           case 4:
             break;
-
-          case 5:
-            break;
-
-          case 6:
-            break;
-
-          case 7:
-            break;
-
-          case 8:
-            break;
-
-          case 9:
-            break;
-
-          case 10:
-            break;
-
-          case 11:
-            break;
-
           default:
             while (1)
           {
           }
-
-
         }
-
-        func_800561FC(list, &n);
-        cmd += 4;
-        list += 2;
+        updateMaxExtent(recs, &maxIndex);
+        cmdPtr += 4;
+        recs += 2;
       }
-      while ((++i) < count);
+      while ((++idx) < recCount);
     }
-    { s32 total = n + 1; n = total;
-      *((s16 *) (obj + 0xA)) = total;
-      *a3 += total;
+    { s32 n = maxIndex + 1; maxIndex = n;
+      *((s16 *) (obj + 0xA)) = n;
+      *total += n;
     }
   }
 }

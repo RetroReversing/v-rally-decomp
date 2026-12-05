@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern s32 D_8009E29C;
+extern s32 gSavedValue;
 
-void func_8002E670(s32 arg0) {
-    D_8009E29C = arg0;
+/* Stores the value in the global gSavedValue; called through a function pointer. */ /* Stores a value into the global gSavedValue. */ void setSavedValue(s32 value) {
+    gSavedValue = value;
 }

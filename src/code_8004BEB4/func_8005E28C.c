@@ -1,5 +1,6 @@
 #include "common.h"
 
+/* Requests a select reset: sets the reset flag, then resets the select state. */ /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2 -g, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -13,13 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
+M2C_UNK select_reset_all();                            /* extern */
+extern s8 select_reset_requested;
 
-
-s32 func_8005E470();
-extern s8 D_800A13B2;
-
-s32 func_8005E28C(void) {
-    D_800A13B2 = 1;
-    func_8005E470();
+s32 select_request_reset(void) {
+    select_reset_requested = 1;
+    select_reset_all();
     return 0;
 }

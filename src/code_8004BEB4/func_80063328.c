@@ -1,120 +1,123 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
 static inline int __repair_inline_sum(int left, int right)
 {
   return left + right;
 }
 
-#define P (*(Obj **)(D_800C02AE+0x32F2))
-extern u8 D_800C02AE[];
-void func_80063264(s32);
+#define CUR_EVENT (*(RaceObj **)(stream_state+0x32F2))
+extern u8 stream_state[];
+void markStreamSlotsByTag(s32);
 typedef struct 
 {
   u8 pad[42];
   u16 flags;
   u32 word;
-} Obj;
-void func_80063328(void)
+} RaceObj;
+
+/* Rebuilds the 8-byte per-slot table at stream_state+0x327E from the current
+ * event object's flag bits, then queues the matching entries for the HUD. */
+/* Rebuilds the 8-byte per-slot table at stream_state+0x327E from the current event's flag bits, then queues the matching entries for the HUD. */ void hudRebuildSlotTable(void)
 {
   u8 i;
-  u8 v;
+  u8 tier;
   s32 flags;
   s32 w;
-  s32 base;
-  s32 off;
+  s32 tagBase;
+  s32 tagOff;
   s32 bit;
-  s32 base2;
+  s32 tagBase2;
   i = 0;
   do
   {
-    D_800C02AE[0x327E + i] = 0;
+    stream_state[0x327E + i] = 0;
     i++;
   }
   while (i < 8);
   i = 0;
   do
   {
-    D_800C02AE[0x327E + i] |= 1;
+    stream_state[0x327E + i] |= 1;
     i++;
   }
   while (i < 8);
-  flags = P->flags;
+  flags = CUR_EVENT->flags;
   w = flags & 0x1000;
-  v = w != 0;
+  tier = w != 0;
   if (flags & 0x2000)
   {
-    v++;
+    tier++;
   }
   if (flags & 0x4000)
   {
-    v++;
+    tier++;
   }
-  switch ((u8) v)
+  switch ((u8) tier)
   {
     case 3:
-      func_80063264(15);
-      func_80063264(16);
-      func_80063264(17);
+      markStreamSlotsByTag(15);
+      markStreamSlotsByTag(16);
+      markStreamSlotsByTag(17);
 
     case 2:
-      func_80063264(9);
-      func_80063264(10);
-      func_80063264(11);
-      func_80063264(12);
-      func_80063264(13);
-      func_80063264(14);
+      markStreamSlotsByTag(9);
+      markStreamSlotsByTag(10);
+      markStreamSlotsByTag(11);
+      markStreamSlotsByTag(12);
+      markStreamSlotsByTag(13);
+      markStreamSlotsByTag(14);
 
     case 1:
-      func_80063264(4);
-      func_80063264(5);
-      func_80063264(6);
-      func_80063264(7);
-      func_80063264(8);
+      markStreamSlotsByTag(4);
+      markStreamSlotsByTag(5);
+      markStreamSlotsByTag(6);
+      markStreamSlotsByTag(7);
+      markStreamSlotsByTag(8);
 
     case 0:
-      func_80063264(0);
-      func_80063264(1);
-      func_80063264(2);
-      func_80063264(3);
+      markStreamSlotsByTag(0);
+      markStreamSlotsByTag(1);
+      markStreamSlotsByTag(2);
+      markStreamSlotsByTag(3);
 
   }
 
-  base = 18;
+  tagBase = 18;
   i = 0;
   bit = 1;
-  base2 = 42;
+  tagBase2 = 42;
   for (; i < 12; i++)
   {
-    if ((P->flags & (bit << i)) == (bit << i))
+    if ((CUR_EVENT->flags & (bit << i)) == (bit << i))
     {
       if (i < 8)
       {
-        off = i * 2;
-        off += i;
-        off = __repair_inline_sum(base, off);
-        func_80063264(off);
-        func_80063264(off + 1);
-        func_80063264(off + 2);
+        tagOff = i * 2;
+        tagOff += i;
+        tagOff = __repair_inline_sum(tagBase, tagOff);
+        markStreamSlotsByTag(tagOff);
+        markStreamSlotsByTag(tagOff + 1);
+        markStreamSlotsByTag(tagOff + 2);
       }
       else
       {
-        off = i - 8;
-        off = off * 2;
-        func_80063264(__repair_inline_sum(base, off + 24) & 65534);
-        off = __repair_inline_sum(base2, off);
-        func_80063264((off + 1) & 65535);
-        off += 2;
-        func_80063264(off & 65534);
+        tagOff = i - 8;
+        tagOff = tagOff * 2;
+        markStreamSlotsByTag(__repair_inline_sum(tagBase, tagOff + 24) & 65534);
+        tagOff = __repair_inline_sum(tagBase2, tagOff);
+        markStreamSlotsByTag((tagOff + 1) & 65535);
+        tagOff += 2;
+        markStreamSlotsByTag(tagOff & 65534);
       }
     }
   }
 
-  if ((P->word & 0x3000000) == 0x3000000)
+  if ((CUR_EVENT->word & 0x3000000) == 0x3000000)
   {
     i = 0;
     do
     {
-      D_800C02AE[0x327E + i] = 255;
+      stream_state[0x327E + i] = 255;
       i++;
     }
     while (i < 8);

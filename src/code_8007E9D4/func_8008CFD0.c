@@ -1,16 +1,16 @@
 #include "common.h"
 
-extern s32 D_800A2540;
-extern s32 D_800A2548;
+extern s32 osPiIsInitialized;
+extern s32 osPiCommandQueue;
 
-s32 osPiGetCmdQueue(void)
+/* Returns the PI command queue, or NULL (0) if the PI manager has not been initialised. */ s32 osPiGetCommandQueuePtr(void)
 {
-  s32 temp_v1;
+  s32 initialized;
 
-  temp_v1 = D_800A2540;
-  if (temp_v1 == 0)
+  initialized = osPiIsInitialized;
+  if (initialized == 0)
   {
     return 0;
   }
-  return D_800A2548;
+  return osPiCommandQueue;
 }

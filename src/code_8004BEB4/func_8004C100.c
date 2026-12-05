@@ -1,20 +1,24 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-void func_8004C2B8(s32, s32, s32, s32, s32, s32);
-void func_8004C100(s32 arg0, s32 arg1, s32 arg2, s32 arg3, u16 arg4)
+void drawEdgeSegment(s32, s32, s32, s32, s32, s32);
+
+/* Draws three edge segments of a menu box at layer `layer`: `x` is the left edge of the first
+ * segment, `left` and `right` are the box sides, `bottom` is the lowest edge, and `midY` is
+ * bottom - 16. Every segment uses colour 0xCC. */
+void drawMenuBoxEdges(s32 layer, s32 x, s32 left, s32 bottom, u16 right)
 {
-  s32 var_s5 = arg0;
-  s32 var_s4 = arg3;
-  u16 var_s1 = var_s4 - 0x10;
-  s32 var_s0 = arg2 & 0xFFFF;
-  u16 var_s2 = arg4;
-  u16 new_var;
-  s32 var_s3 = 0xCC;
-  var_s1 &= 0xFFFF;
-  func_8004C2B8(var_s5, arg1 & 0xFFFF, var_s0, var_s1, var_s0, var_s3);
-  var_s2 &= 0xFFFF;
-  func_8004C2B8(var_s5, var_s1, var_s0, var_s1, var_s2, var_s3);
-  new_var = var_s2;
-  var_s2 = var_s4;
-  func_8004C2B8(var_s5, var_s1, new_var, var_s2 & 0xFFFF, new_var, var_s3);
+  s32 curLayer = layer;
+  s32 bottomY = bottom;
+  u16 midY = bottomY - 0x10;
+  s32 leftX = left & 0xFFFF;
+  u16 rightX = right;
+  u16 rightSaved;
+  s32 color = 0xCC;
+  midY &= 0xFFFF;
+  drawEdgeSegment(curLayer, x & 0xFFFF, leftX, midY, leftX, color);
+  rightX &= 0xFFFF;
+  drawEdgeSegment(curLayer, midY, leftX, midY, rightX, color);
+  rightSaved = rightX;
+  rightX = bottomY;
+  drawEdgeSegment(curLayer, midY, rightSaved, rightX & 0xFFFF, rightSaved, color);
 }

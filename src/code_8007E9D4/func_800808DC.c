@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Header
 {
   struct Header *next;
@@ -90,7 +90,7 @@ static inline u8 *fit(Header *h, s32 avail, s32 size, s32 shift, s32 mask, s32 *
  * with used == 0 is free. Returns a pointer to 'size' bytes aligned to 'align',
  * placed so the range avoids granules whose bits in D_800C33D0 overlap 'mask'
  * (granule = 1 << shift). Splits the chosen free block around the result. */
-void *func_800808DC(Header *arg0, s32 size, s32 align, s32 shift, s32 mask)
+void *heap_alloc_granule(Header *arg0, s32 size, s32 align, s32 shift, s32 mask)
 {
   Header *first;
   Header *h;
@@ -299,4 +299,3 @@ void *func_800808DC(Header *arg0, s32 size, s32 align, s32 shift, s32 mask)
   }
   return res;
 }
-

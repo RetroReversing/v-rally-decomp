@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
@@ -13,9 +13,8 @@ typedef s32 M2C_UNK32;
 #define M2C_CARRY 0
 #define M2C_OVERFLOW(a) (0)
 #endif
-void *select_get_entry(u32);                              /* extern */
+void *selectGetEntry(u32);                              /* extern */
 
-/* Clears the byte at offset 0x41 of the select entry at entryIndex. */ void func_8005A724(u32 entryIndex) {
-    M2C_FIELD(select_get_entry(entryIndex), s8 *, 0x41) = 0;
+/* Clears the byte at offset 0x41 of the select entry at entryIndex. */ void select_clear_entry_flag(u32 entryIndex) {
+    M2C_FIELD(selectGetEntry(entryIndex), s8 *, 0x41) = 0;
 }
-

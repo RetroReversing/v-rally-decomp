@@ -1,23 +1,27 @@
 #include "common.h"
 
-s32 func_80099DF8();
-extern u32 D_8009D540;
+s32 format_to_buffer();
+extern u32 gRecordTimeScale;
 extern char D_800A4B20[];
-void func_8003AB38(u32 arg0, s32 arg1)
+
+/* Writes a race time into buf as minutes, seconds and hundredths. time is in
+   timer ticks (gRecordTimeScale ticks per second). Times of 10 minutes or more
+   are shown as 0. */
+void format_time_text(u32 time, s32 buf)
 {
-    u32 temp_a0;
-    u16 temp_a1;
-    u16 var_a3;
-    u16 var_t0;
-    u16 var_v0;
-    var_t0 = arg0 / ((u32) (D_8009D540 * 0x3C));
-    temp_a1 = var_t0;
-    temp_a0 = temp_a1 * 0x3C; temp_a0 = arg0 - (temp_a0 * D_8009D540);
-    var_a3 = temp_a0 / ((u32) D_8009D540);
-    var_v0 = ((u32) ((temp_a0 - (var_a3 * D_8009D540)) * 0x64)) / ((u32) D_8009D540);
-    if (temp_a1 >= 0xA)
+    u32 totalTicks;
+    u16 minutesU16;
+    u16 seconds;
+    u16 minutes;
+    u16 hundredths;
+    minutes = time / ((u32) (gRecordTimeScale * 0x3C));
+    minutesU16 = minutes;
+    totalTicks = minutesU16 * 0x3C; totalTicks = time - (totalTicks * gRecordTimeScale);
+    seconds = totalTicks / ((u32) gRecordTimeScale);
+    hundredths = ((u32) ((totalTicks - (seconds * gRecordTimeScale)) * 0x64)) / ((u32) gRecordTimeScale);
+    if (minutesU16 >= 0xA)
     {
-        var_v0 = (var_a3 = (var_t0 = 0));
+        hundredths = (seconds = (minutes = 0));
     }
-    func_80099DF8(arg1, &D_800A4B20, var_t0, var_a3, var_v0);
+    format_to_buffer(buf, &D_800A4B20, minutes, seconds, hundredths);
 }

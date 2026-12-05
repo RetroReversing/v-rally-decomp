@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u16 enable : 1;
     u16 a : 5;
@@ -21,7 +21,7 @@ extern u8 gRecordTier[];
 extern GlyphRecord gRecordGlyphs[];
 
 /* Resets glyph record slot `slot` to its default settings. The mode depends on the slot index. */
-void func_8006F4A8(u8 slot) {
+void glyph_record_reset(u8 slot) {
     GlyphRecord *r;
 
     gRecordTier[slot] = 2;
@@ -54,4 +54,3 @@ void func_8006F4A8(u8 slot) {
     r->e = 0x55;
     r->enable = 0;
 }
-

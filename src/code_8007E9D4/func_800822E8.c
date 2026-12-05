@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
+/* Reads a 32-bit little-endian integer from unaligned byte buffer buf. */ /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_800822E8(void *arg0) {
+s32 readU32LE(void *arg0) {
     return ((M2C_FIELD(arg0, u8 *, 3) << 0x18) + (M2C_FIELD(arg0, u8 *, 2) << 0x10) + (M2C_FIELD(arg0, u8 *, 1) << 8)) | M2C_FIELD(arg0, u8 *, 0);
 }

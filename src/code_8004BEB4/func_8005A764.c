@@ -1,10 +1,9 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
-void *select_get_entry(u32);
+#include "common.h"
+
+void *selectGetEntry(u32);
 
 /* Stores value into the byte at offset 0x42 of the select entry for index. */
-void func_8005A764(char value, int unused, int index)
+/* Stores a status byte (offset 0x42) in the select-list entry at entryIndex. */ void setSelectEntryStatus(char status, int unused, int entryIndex)
 {
-  ((u8 *)select_get_entry(index))[0x42] = value;
+  ((u8 *)selectGetEntry(entryIndex))[0x42] = status;
 }
-

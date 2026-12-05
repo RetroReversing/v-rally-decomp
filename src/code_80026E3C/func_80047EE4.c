@@ -1,23 +1,26 @@
 #include "common.h"
 
-s32 func_80022184();
-s32 func_800221D4();
-s32 func_80080440();
-extern char D_800AE850[];
-extern s32 func_80047F94;
+s32 flag_test_bit0();
+s32 flag_set_then_call();
+s32 pool_alloc_cleared_node();
+extern char gOrderState[];
+extern s32 asset_list_teardown;
 
-s32 func_80047EE4(void)
+/* Initializes the asset list at gOrderState+0x6D94 the first time it is called
+ * (flag word at gOrderState+0x7348). Returns 1 if this call did the init, 0 if
+ * the list was already set up. The teardown callback is registered with the flag. */
+s32 asset_list_init_once(void)
 {
-    void *temp_s0;
-    s32 ret;
+    void *flags;
+    s32 did_init;
 
-    temp_s0 = D_800AE850 + 0x7348;
-    if (func_80022184(temp_s0)) {
-        ret = 0;
+    flags = gOrderState + 0x7348;
+    if (flag_test_bit0(flags)) {
+        did_init = 0;
     } else {
-        *((s32 *) (D_800AE850 + 0x6D94)) = func_80080440();
-        func_800221D4(temp_s0, &func_80047F94);
-        ret = 1;
+        *((s32 *)(gOrderState + 0x6D94)) = pool_alloc_cleared_node();
+        flag_set_then_call(flags, &asset_list_teardown);
+        did_init = 1;
     }
-    return ret;
+    return did_init;
 }

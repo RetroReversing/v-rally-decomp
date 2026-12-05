@@ -1,41 +1,44 @@
 #include "common.h"
 
-/* identical to func_8001D258 (matched), with its names changed by decompdecomp */
-
-void *func_8003FFB4();
-s32 func_8008E118();
-s32 func_80098370();
-extern char D_800A47BC[];
-extern char D_800AE850[];
+void *dispatch_name_handler();
+s32 str_len();
+s32 str_ncat();
+extern char sNameSuffix[];
+extern char gOrderState[];
 extern char D_800C02AA[];
-void func_8001D344(s32 *arg0)
+
+/* Duplicate of record_attach_sprite that reads the sprite table through D_800C02AA:
+   appends the suffix in sNameSuffix to the record's name (at +0x4C), looks up the
+   sprite through dispatch_name_handler, stores it in gOrderState+0x8A28 and sets
+   flag 0x40 in its word at +0x80. */
+void recordAttachSpriteAlt(s32 *record)
 {
-  s32 *var_a1;
-  s32 temp_v0;
-  s32 var_a0;
-  s32 var_a2;
-  s32 var_s0;
-  s32 var_v1;
-  void *temp_v0_2;
-  void *var_v0;
-  int new_var;
-  temp_v0_2 = arg0;
-  var_s0 = temp_v0_2 + 0x4C;
-  var_a0 = var_s0;
-  temp_v0 = func_8008E118(var_a0);
-  var_a1 = &D_800A47BC;
-  var_a0 = var_s0;
-  var_a1 = &D_800A47BC;
-  var_a2 = temp_v0;
-  func_80098370(var_a0, &D_800A47BC, var_a2);
-  var_v0 = D_800C02AA + 0x5A76;
-  var_v0 = *((void **) (D_800C02AA + 0x5A76));
-  var_a0 = *((s32 *) (var_v0 + 0x10));
-  var_a1 = temp_v0_2;
-  temp_v0_2 = func_8003FFB4(var_a0, var_a1);
-  var_v1 = *((s32 *) (((char *) temp_v0_2) + 0x80));
-  *((void **) (D_800AE850 + 0x8A28)) = temp_v0_2;
-  var_v1 |= 0x40;
-  new_var = 0x80;
-  *((s32 *) (((char *) temp_v0_2) + new_var)) = var_v1;
+  s32 *src;
+  s32 name_len;
+  void *arg;
+  s32 max;
+  char *name;
+  s32 flags;
+  void *sprite;
+  void *hdr;
+  int offset;
+  sprite = record;
+  name = sprite + 0x4C;
+  arg = name;
+  name_len = str_len(arg);
+  src = &sNameSuffix;
+  arg = name;
+  src = &sNameSuffix;
+  max = name_len;
+  str_ncat(arg, &sNameSuffix, max);
+  hdr = D_800C02AA + 0x5A76;
+  hdr = *((void **) (D_800C02AA + 0x5A76));
+  arg = *((void **) (hdr + 0x10));
+  src = sprite;
+  sprite = dispatch_name_handler(arg, src);
+  flags = *((s32 *) (((char *) sprite) + 0x80));
+  *((void **) (gOrderState + 0x8A28)) = sprite;
+  flags |= 0x40;
+  offset = 0x80;
+  *((s32 *) (((char *) sprite) + offset)) = flags;
 }

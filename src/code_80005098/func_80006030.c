@@ -1,5 +1,6 @@
 #include "common.h"
 
+/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2 -g, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -13,8 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-
-
-u16 func_80006030(void *arg0) {
-    return *(u16 *)((char *)arg0 + 6);
+/* Returns the 16-bit field at +0x06 of a gfx context. */ /* Returns the 16-bit field at +0x06 of a gfx context. */ u16 gfxCtxGetField06(void *ctx) {
+    return M2C_FIELD(ctx, u16 *, 6);
 }

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Vertex3
 {
   s16 x;
@@ -18,9 +18,9 @@ typedef struct Inv4
   s32 c;
   s32 d;
 } Inv4;
-void func_8002D75C(s32, s32, s32, s32 *);
+void crossSumPacked(s32, s32, s32, s32 *);
 void vec3_normalize_fixed(s32 *, s32 *);
-void func_8002D740(s32 *, s32 *, s32 *);
+void vec3Cross(s32 *, s32 *, s32 *);
 void mat3_mul_vec3_q12(void *, void *, void *);
 void mat3_copy_transposed(void *, void *);
 typedef struct Grid29
@@ -46,127 +46,126 @@ static inline int inline_fn(int arg0)
   return arg0 + 0x310;
 }
 
-/* Solves the sample point's position inside grid cell idx (a 2x2 quad of verts).
+/* Solves the sample point's position inside grid cell cellIdx (a 2x2 quad of verts).
    Builds the cell's basis from the right and down edges, inverts it, and stores the
-   clamped in-cell coordinate in obj->out[idx] and the cell attribute at +0x320.
+   clamped in-cell coordinate in obj->out[cellIdx] and the cell attribute at +0x320.
    The inverse matrix is also written into the grid's block in obj->grids. */
-void func_80029AA8(Obj29 *obj, s32 *point, Vertex3 *sample, s32 idx)
+void solveGridCellPoint(Obj29 *obj, s32 *samplePoint, Vertex3 *sampleVert, s32 cellIdx)
 {
   PairHalves rightXZ;
   PairHalves downXZ;
   PairHalves sampleXZ;
-  int one;
-  s32 solved[4];
-  s32 delta[4];
-  s32 diffDown[4];
-  s32 cross[4];
+  int unit;
+  s32 solvedPos[4];
+  s32 offset[4];
+  s32 downEdge[4];
+  s32 normal[4];
   int dstBase;
-  s32 diffRight[4];
+  s32 rightEdge[4];
   s16 mat[16];
-  s32 inv[8];
-  volatile long sign;
-  s32 cell;
+  s32 invMat[8];
+  volatile long sideSign;
+  s32 cellAttrIdx;
   Grid29 *grid;
-  u16 *attr;
-  s32 base;
-  s32 down;
-  union { s32 index; s32 *ptr; } rightIdx;
-  Inv4 *matInv;
-  s32 diag;
-  s32 clamped;
-  s32 *slot;
-  s32 row;
-  s32 col;
-  s32 origRight;
-  s32 count;
-  Inv4 *dst;
+  u16 *cellAttr;
+  s32 baseIdx;
+  s32 downIdx;
+  union { s32 index; s32 *ptr; } rightRef;
+  Inv4 *matInvPtr;
+  s32 diagIdx;
+  s32 clampedRow;
+  s32 *slotPtr;
+  s32 cellRow;
+  s32 cellCol;
+  s32 origRightIdx;
+  s32 gridWidth;
+  Inv4 *dstInv;
   #ifdef PORT
-  grid = ((Grid29 **) obj->grids)[idx];
+  grid = ((Grid29 **) obj->grids)[cellIdx];
 #else
-  grid = *((Grid29 **) (((s32) obj->grids) + (idx * 4)));
+  grid = *((Grid29 **) (((s32) obj->grids) + (cellIdx * 4)));
 #endif
   #ifdef PORT
-  slot = (s32 *) ((char *) obj->table + idx * 4);
+  slotPtr = (s32 *) ((char *) obj->table + cellIdx * 4);
 #else
-  slot = (s32 *) ((idx * 4) + ((s32) obj->table));
+  slotPtr = (s32 *) ((cellIdx * 4) + ((s32) obj->table));
 #endif
-  row = slot[0];
-  col = slot[12];
-  count = grid->count;
-  attr = grid->attr;
-  sampleXZ.x = sample->x;
-  sampleXZ.z = sample->z;
-  base = count * row + col;
-  one = 1;
-  down = base + count;
-  rightIdx.index = base + one;
-  cell = (row * (count - one)) + col;
-  rightXZ.x = grid->verts[rightIdx.index].x;
-  rightXZ.z = grid->verts[rightIdx.index].z;
-  downXZ.x = grid->verts[down].x;
-  diag = down + one;
-  origRight = rightIdx.index;
-  downXZ.z = grid->verts[down].z;
-  func_8002D75C(*((s32 *) (&rightXZ)), *((s32 *) (&downXZ)), *((s32 *) (&sampleXZ)), &sign);
-  if (sign < 0)
+  cellRow = slotPtr[0];
+  cellCol = slotPtr[12];
+  gridWidth = grid->count;
+  cellAttr = grid->attr;
+  sampleXZ.x = sampleVert->x;
+  sampleXZ.z = sampleVert->z;
+  baseIdx = gridWidth * cellRow + cellCol;
+  unit = 1;
+  downIdx = baseIdx + gridWidth;
+  rightRef.index = baseIdx + unit;
+  cellAttrIdx = (cellRow * (gridWidth - unit)) + cellCol;
+  rightXZ.x = grid->verts[rightRef.index].x;
+  rightXZ.z = grid->verts[rightRef.index].z;
+  downXZ.x = grid->verts[downIdx].x;
+  diagIdx = downIdx + unit;
+  origRightIdx = rightRef.index;
+  downXZ.z = grid->verts[downIdx].z;
+  crossSumPacked(*((s32 *) (&rightXZ)), *((s32 *) (&downXZ)), *((s32 *) (&sampleXZ)), &sideSign);
+  if (sideSign < 0)
   {
     do
     {
-      base = diag;
-      rightIdx.index = down;
+      baseIdx = diagIdx;
+      rightRef.index = downIdx;
     }
     while (0);
-    down = origRight;
+    downIdx = origRightIdx;
   }
-  diffRight[0] = grid->verts[rightIdx.index].x - grid->verts[base].x;
-  diffRight[one] = grid->verts[rightIdx.index].y - grid->verts[base].y;
-  diffRight[2] = grid->verts[rightIdx.index].z - grid->verts[base].z;
-  diffDown[0] = grid->verts[down].x - grid->verts[base].x;
-  diffDown[one] = grid->verts[down].y - grid->verts[base].y;
-  diffDown[2] = grid->verts[down].z - grid->verts[base].z;
-  rightIdx.ptr = diffRight;
-  vec3_normalize_fixed(rightIdx.ptr, rightIdx.ptr);
-  vec3_normalize_fixed(diffDown, diffDown);
-  func_8002D740(rightIdx.ptr, diffDown, cross);
-  func_8002D740(diffDown, cross, rightIdx.ptr);
-  mat[0] = diffDown[0];
-  mat[one] = diffDown[one];
-  mat[2] = diffDown[2];
-  mat[3] = cross[0];
-  matInv = (Inv4 *) mat;
-  mat[4] = cross[one];
-  mat[5] = cross[2];
-  mat[6] = diffRight[0];
-  mat[7] = diffRight[one];
-  mat[8] = diffRight[2];
-  delta[0] = point[0] - (grid->verts[base].x * 16);
-  delta[one] = point[one] - (grid->verts[base].y * 16);
-  delta[2] = point[2] - (grid->verts[base].z * 16);
-  mat3_mul_vec3_q12(mat, delta, solved);
-  mat3_copy_transposed(mat, inv);
-  *((Inv4 *) mat) = *((Inv4 *) inv);
-  *(matInv + one) = *(((Inv4 *) inv) + one);
-  clamped = (solved[one] < one) ? (solved[one]) : (0);
+  rightEdge[0] = grid->verts[rightRef.index].x - grid->verts[baseIdx].x;
+  rightEdge[unit] = grid->verts[rightRef.index].y - grid->verts[baseIdx].y;
+  rightEdge[2] = grid->verts[rightRef.index].z - grid->verts[baseIdx].z;
+  downEdge[0] = grid->verts[downIdx].x - grid->verts[baseIdx].x;
+  downEdge[unit] = grid->verts[downIdx].y - grid->verts[baseIdx].y;
+  downEdge[2] = grid->verts[downIdx].z - grid->verts[baseIdx].z;
+  rightRef.ptr = rightEdge;
+  vec3_normalize_fixed(rightRef.ptr, rightRef.ptr);
+  vec3_normalize_fixed(downEdge, downEdge);
+  vec3Cross(rightRef.ptr, downEdge, normal);
+  vec3Cross(downEdge, normal, rightRef.ptr);
+  mat[0] = downEdge[0];
+  mat[unit] = downEdge[unit];
+  mat[2] = downEdge[2];
+  mat[3] = normal[0];
+  matInvPtr = (Inv4 *) mat;
+  mat[4] = normal[unit];
+  mat[5] = normal[2];
+  mat[6] = rightEdge[0];
+  mat[7] = rightEdge[unit];
+  mat[8] = rightEdge[2];
+  offset[0] = samplePoint[0] - (grid->verts[baseIdx].x * 16);
+  offset[unit] = samplePoint[unit] - (grid->verts[baseIdx].y * 16);
+  offset[2] = samplePoint[2] - (grid->verts[baseIdx].z * 16);
+  mat3_mul_vec3_q12(mat, offset, solvedPos);
+  mat3_copy_transposed(mat, invMat);
+  *((Inv4 *) mat) = *((Inv4 *) invMat);
+  *(matInvPtr + unit) = *(((Inv4 *) invMat) + unit);
+  clampedRow = (solvedPos[unit] < unit) ? (solvedPos[unit]) : (0);
   #ifdef PORT
-  *(s32 *) ((char *) obj->out + idx * 4 + 0x310) = clamped;
+  *(s32 *) ((char *) obj->out + cellIdx * 4 + 0x310) = clampedRow;
 #else
-  *((s32 *) inline_fn(((s32) obj->out) + (idx * 4))) = clamped;
+  *((s32 *) inline_fn(((s32) obj->out) + (cellIdx * 4))) = clampedRow;
 #endif
   #ifdef PORT
-  *(s32 *) ((char *) obj->out + idx * 4 + 0x320) = attr[cell];
+  *(s32 *) ((char *) obj->out + cellIdx * 4 + 0x320) = cellAttr[cellAttrIdx];
 #else
-  *((s32 *) ((((s32) obj->out) + (idx * 4)) + 0x320)) = attr[cell];
+  *((s32 *) ((((s32) obj->out) + (cellIdx * 4)) + 0x320)) = cellAttr[cellAttrIdx];
 #endif
   dstBase = 0x30;
   #ifdef PORT
-  dst = (Inv4 *) ((char *) obj->grids + 0x30 + idx * 32);
+  dstInv = (Inv4 *) ((char *) obj->grids + 0x30 + cellIdx * 32);
 #else
   dstBase = ((s32) obj->grids) + dstBase;
 #endif
   #ifndef PORT
-  dst = (Inv4 *) ((idx * 32) + dstBase);
+  dstInv = (Inv4 *) ((cellIdx * 32) + dstBase);
 #endif
-  dst[0] = *((Inv4 *) mat);
-  dst[one] = *(((Inv4 *) mat) + one);
+  dstInv[0] = *((Inv4 *) mat);
+  dstInv[unit] = *(((Inv4 *) mat) + unit);
 }
-

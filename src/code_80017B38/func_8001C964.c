@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80022E24(s32, M2C_UNK);                /* extern */
-M2C_UNK func_80023B7C(s32, s32);                    /* extern */
-extern s32 D_800B0C20;
+M2C_UNK objSetFlagSlot(s32, M2C_UNK);                /* extern */
+M2C_UNK build_time_splits(s32, s32);                    /* extern */
+extern s32 gMainObj;
 
-void func_8001C964(s32 arg0) {
-    func_80022E24(D_800B0C20, 1);
-    func_80023B7C(arg0, D_800B0C20);
+/* Marks the main object's flag slot, then builds the split times for the record against it. */ /* Marks the main object's flag slot, then builds the split times for the record against it. */ void markMainObjAndBuildSplits(s32 record) {
+    objSetFlagSlot(gMainObj, 1);
+    build_time_splits(record, gMainObj);
 }

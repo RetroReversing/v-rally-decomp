@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
   u32 score;
   u8 b4;
@@ -35,7 +35,7 @@ s32 strCpy(char *, void *);
  * of the records whose name matches the player's name (up to three entries per
  * record). If the player is the top scorer it is written into the high-score
  * slot at ITEMS[3] and the table is re-sorted. */
-void func_800548A0(void)
+void hiscore_update_player_totals(void)
 {
 char *__repair_addr;
 
@@ -118,4 +118,3 @@ __repair_addr = (char *)(G + (G + player)[0x32] * 40 + 0x4E);
     }
   }
 }
-

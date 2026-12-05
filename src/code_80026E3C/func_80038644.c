@@ -1,32 +1,33 @@
 #include "common.h"
 
-s32 func_80098180();
+s32 strCmp();
 extern char D_800A4AE0[];
 extern char D_800A4AE8[];
 extern char D_800A4AF0[];
-extern char D_800C02AE[];
+extern char stream_state[];
 
-void func_80038644(char *arg0)
+/* Reads the name string at item+0x4C and sets the stream mode byte (stream_state+0x331A) to 0x18, 0x19 or 0x1A for the three known names. Unknown names leave the mode unchanged. */
+void streamSetModeByName(char *item)
 {
-  char *temp_s0;
-  s8 var_v0;
+  char *name;
+  s8 mode;
 
-  temp_s0 = arg0 + 0x4C;
-  if (func_80098180(temp_s0, D_800A4AE0) == 0)
+  name = item + 0x4C;
+  if (strCmp(name, D_800A4AE0) == 0)
   {
-    var_v0 = 0x18;
+    mode = 0x18;
   }
-  else if (func_80098180(temp_s0, D_800A4AE8) == 0)
+  else if (strCmp(name, D_800A4AE8) == 0)
   {
-    var_v0 = 0x19;
+    mode = 0x19;
   }
-  else if (func_80098180(temp_s0, D_800A4AF0) == 0)
+  else if (strCmp(name, D_800A4AF0) == 0)
   {
-    var_v0 = 0x1A;
+    mode = 0x1A;
   }
   else
   {
     return;
   }
-  D_800C02AE[0x331A] = var_v0;
+  stream_state[0x331A] = mode;
 }

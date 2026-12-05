@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u8 pad0[6];
     u8 name[6];
@@ -37,31 +37,31 @@ extern Group *D_800D063C;
 extern Group *D_800D0640;
 extern Group *D_800D0644;
 extern Cfg *gRecords;
-extern Slot D_800B0D80[];
+extern Slot gDriverScores[];
 s32 strCmp(const u8 *, const u8 *);
 
 /* Adds 4 points to each active record's driver slot (slot 4 is the running total).
  * The driver slot is the first config name that matches the record's name, or slot 4 if none. */
 #define TALLY_GROUP(n_recs, grp)                                               \
     g = grp;                                                                   \
-    for (i = 0; i < n_recs; i++) {                                             \
-        for (j = 0; j < g->count; j++) {                                       \
-            if (g->items[j].active == 1) {                                     \
-                for (k = 0; strCmp(gRecords->entries[k].name,         \
-                                          g->items[j].name) != 0 && k < 4;     \
-                     k++) {                                                    \
+    for (recIdx = 0; recIdx < n_recs; recIdx++) {                              \
+        for (itemIdx = 0; itemIdx < g->count; itemIdx++) {                     \
+            if (g->items[itemIdx].active == 1) {                               \
+                for (slotIdx = 0; strCmp(gRecords->entries[slotIdx].name,      \
+                                          g->items[itemIdx].name) != 0 && slotIdx < 4; \
+                     slotIdx++) {                                              \
                 }                                                              \
-                D_800B0D80[k].score += 4;                                      \
-                D_800B0D80[4].score += 4;                                      \
+                gDriverScores[slotIdx].score += 4;                             \
+                gDriverScores[4].score += 4;                                   \
             }                                                                  \
         }                                                                      \
     }
 
-void func_800540A0(void)
+void tallyGroupPoints(void)
 {
-    u8 i;
-    u8 j;
-    u8 k;
+    u8 recIdx;
+    u8 itemIdx;
+    u8 slotIdx;
     Group *g;
 
     TALLY_GROUP(D_800D0620, D_800D0638);
@@ -69,4 +69,3 @@ void func_800540A0(void)
     TALLY_GROUP(D_800D0624, D_800D0640);
     TALLY_GROUP(D_800D0626, D_800D0644);
 }
-

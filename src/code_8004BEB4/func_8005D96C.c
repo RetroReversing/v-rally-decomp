@@ -1,4 +1,4 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
 typedef struct 
 {
@@ -32,97 +32,103 @@ typedef struct
   s16 c;
   s8 d;
 } Params;
-extern s32 D_8009F640;
-extern Config *D_800A1468;
-extern Params D_800A5450;
-extern Params D_800A545C;
-extern Params D_800A5468;
-extern Params D_800A5474;
-extern u8 D_800AE850[];
-extern Root *D_800C3508;
-extern s32 D_800C3558;
-void func_80084AF4(void);
-void func_80084AD8(void);
-s32 func_80084DD4(s32);
-void func_8005A338(s32, s32);
-void func_8002FB64(void);
-void func_8005E1B8(void);
-s32 func_800857C0(s32, s32);
-void func_8005E68C(void);
-void func_8005E6AC(void);
-void func_8005E820(void);
-s32 func_8005D96C(s32 arg0, s32 arg1)
+extern s32 gRaceFlags;
+extern Config *gSelectState;
+extern Params sLeagueParamsController;
+extern Params sLeagueParamsSramError;
+extern Params sLeagueParamsLangChoice;
+extern Params sLeagueParamsLogoEden;
+extern u8 gOrderState[];
+extern Root *gLeague;
+extern s32 gSelectStepMode;
+void stub_noop_80084AF4(void);
+void padInitRumblePak4(void);
+s32 pad_port_disconnected(s32);
+void select_reset_text_default(s32, s32);
+void resetOrderSlots(void);
+void select_begin_reset(void);
+s32 cont_port_is_connected(s32, s32);
+void order_set_timeout(void);
+void drawCountdownTimer(void);
+void select_touch_first_entry(void);
+
+/* Picks the attract/league state for the menu: sets the league state code, copies the
+ * matching parameter block into the config and installs the menu callbacks. The
+ * state depends on the save-slot checks: state 1 when no slot is valid, 2 when the
+ * flag bit is set, 3 when the count is zero, otherwise a slot scan decides between
+ * the normal state (5) and the plain callback. */
+/* Picks the league/menu state from the save-slot checks: sets the league state code, copies the matching parameter block into the select state and installs the menu callbacks. */ s32 selectChooseLeagueState(s32 setupA, s32 setupB)
 {
-  s32 s0;
-  s32 s1;
-  u32 mask;
-  s32 s2;
-  u32 s4;
-  void (*new_var)(void);
-  u8 temp;
-  Root *r;
-  func_80084AF4();
-  func_80084AD8();
-  if ((func_80084DD4(0) == 0) || ((temp = D_800AE850[0x7D50]) == 0))
+  s32 port;
+  s32 i;
+  u32 flagBits;
+  s32 allPortsOk;
+  u32 portCount;
+  void (*fn)(void);
+  u8 slotCount;
+  Root *root;
+  stub_noop_80084AF4();
+  padInitRumblePak4();
+  if ((pad_port_disconnected(0) == 0) || ((slotCount = gOrderState[0x7D50]) == 0))
   {
     ;
-    D_800C3508->p10->p4->state = 1;
+    gLeague->p10->p4->state = 1;
     ;
-    __builtin_memcpy(((u8 *) D_800A1468) + 0x1f8, &D_800A5450, 11);
-    func_8005A338(arg0, arg1);
-    new_var = func_8005E68C;
-    D_800A1468->f288 = new_var;
-    D_800A1468->f28c = func_8005E6AC;
+    __builtin_memcpy(((u8 *) gSelectState) + 0x1f8, &sLeagueParamsController, 11);
+    select_reset_text_default(setupA, setupB);
+    fn = order_set_timeout;
+    gSelectState->f288 = fn;
+    gSelectState->f28c = drawCountdownTimer;
     goto done;
   }
-  if ((short) (mask = D_8009F640 & 0x8000))
+  if ((short) (flagBits = gRaceFlags & 0x8000))
   {
     ;
-    D_800C3508->p10->p4->state = 2;
+    gLeague->p10->p4->state = 2;
     ;
-    __builtin_memcpy(((u8 *) D_800A1468) + 0x1f8, &D_800A545C, 10);
-    func_8005A338(arg0, arg1);
+    __builtin_memcpy(((u8 *) gSelectState) + 0x1f8, &sLeagueParamsSramError, 10);
+    select_reset_text_default(setupA, setupB);
     return 0;
   }
-  s2 = 1;
-  if (D_800C3558 == 0)
+  allPortsOk = 1;
+  if (gSelectStepMode == 0)
   {
-    D_800C3508->p10->p4->state = 3;
+    gLeague->p10->p4->state = 3;
     ;
-    __builtin_memcpy(((u8 *) D_800A1468) + 0x1f8, &D_800A5468, 11);
-    func_8005A338(arg0, arg1);
+    __builtin_memcpy(((u8 *) gSelectState) + 0x1f8, &sLeagueParamsLangChoice, 11);
+    select_reset_text_default(setupA, setupB);
     return 0;
   }
-  s1 = 0;
-  if (mask < temp)
+  i = 0;
+  if (flagBits < slotCount)
   {
-    s4 = temp;
+    portCount = slotCount;
     do
     {
-      s0 = s1 & 255;
-      if (func_80084DD4(s0))
+      port = i & 255;
+      if (pad_port_disconnected(port))
       {
-        s2 &= -(func_800857C0(s0, 2) != 0);
+        allPortsOk &= -(cont_port_is_connected(port, 2) != 0);
       }
-      s1++;
+      i++;
     }
-    while ((s1 & 255) < s4);
+    while ((i & 255) < portCount);
   }
-  if ((s2 & 255) != 0)
+  if ((allPortsOk & 255) != 0)
   {
-    func_80084AF4();
-    func_80084AD8();
-    func_8002FB64();
-    D_800C3508->p10->p4->state = 5;
-    r = D_800A1468;
-    __builtin_memcpy(((u8 *) r) + 0x1f8, &D_800A5474, 9);
-    func_8005A338(arg0, arg1);
-    func_8005E1B8();
+    stub_noop_80084AF4();
+    padInitRumblePak4();
+    resetOrderSlots();
+    gLeague->p10->p4->state = 5;
+    root = gSelectState;
+    __builtin_memcpy(((u8 *) root) + 0x1f8, &sLeagueParamsLogoEden, 9);
+    select_reset_text_default(setupA, setupB);
+    select_begin_reset();
   }
   else
   {
-    func_8005A338(arg0, arg1);
-    D_800A1468->f28c = func_8005E820;
+    select_reset_text_default(setupA, setupB);
+    gSelectState->f28c = select_touch_first_entry;
   }
 done:
   return 0;

@@ -1,5 +1,5 @@
 #include "common.h"
 
-extern char D_800C02AE[];
-void func_8005F014(int a, char *b);
-int func_8005F11C(int arg0) { func_8005F014(arg0, D_800C02AE + 0x333A); return 0; }
+extern char stream_state[];
+void clampAboveThreshold(int a, char *b);
+/* League hook callback: clamps the speed value at stream_state+0x333A. The argument is unused. */ int select_clamp_speed_cb(int unused) { clampAboveThreshold(unused, stream_state + 0x333A); return 0; }

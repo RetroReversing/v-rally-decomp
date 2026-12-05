@@ -1,6 +1,5 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,17 +13,19 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_80081470();                                /* extern */
-s32 func_800823C8(M2C_UNK);                         /* extern */
+s32 nameNodeFind();                                 /* extern */
+s32 nameSlotAlloc(M2C_UNK);                         /* extern */
 
-s32 func_80082578(void *arg0, M2C_UNK arg1) {
-    s32 var_v0;
+/* Returns the node or the child already holding `name`. If there is none, appends a new
+ * child slot (count at 0x10, child table at 0x14) with `name` copied in and returns it. */
+s32 nameNodeFindOrAdd(void *node, M2C_UNK name) {
+    s32 found;
 
-    var_v0 = func_80081470();
-    if (var_v0 == 0) {
-        M2C_FIELD(arg0, s32 *, 0x10) = (s32) (M2C_FIELD(arg0, s32 *, 0x10) + 1);
-        M2C_FIELD(((M2C_FIELD(arg0, s32 *, 0x10) * 4) + arg0), s32 *, 0x14) = func_800823C8(arg1);
-        var_v0 = M2C_FIELD(((M2C_FIELD(arg0, s32 *, 0x10) * 4) + arg0), s32 *, 0x14);
+    found = nameNodeFind(node, name);
+    if (found == 0) {
+        M2C_FIELD(node, s32 *, 0x10) = (s32) (M2C_FIELD(node, s32 *, 0x10) + 1);
+        M2C_FIELD(((M2C_FIELD(node, s32 *, 0x10) * 4) + node), s32 *, 0x14) = nameSlotAlloc(name);
+        found = M2C_FIELD(((M2C_FIELD(node, s32 *, 0x10) * 4) + node), s32 *, 0x14);
     }
-    return var_v0;
+    return found;
 }

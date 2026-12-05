@@ -1,5 +1,10 @@
 #include "common.h"
 
-void func_8000DF50();
-void func_8000DF74(int a);
-void func_80005718(int arg0, int arg1) { func_8000DF50(); func_8000DF74(arg1); }
+void objStartOrder();
+void objSwapBuffersAndFold(int a);
+
+/* Starts the order stored in obj (via objStartOrder), then swaps and folds the buffers on obj. */
+void objStepAndSwapBuffers(int unused, int obj) {
+    objStartOrder();
+    objSwapBuffersAndFold(obj);
+}

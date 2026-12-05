@@ -1,18 +1,21 @@
 #include "common.h"
 
-extern u8 D_800AE850[];
-extern u8 D_800C02AE[];
-extern s32 D_800B0108[];
-extern void func_800607F0();
-void func_80097F30(void *, s32, s32, void *);
+extern u8 gOrderState[];
+extern u8 stream_state[];
+extern s32 gCategoryScores[];
+extern s32 compareScores();
+void shell_sort(void *, s32, s32, void *);
 static inline u16 inline_fn(u8 *arg0)
 {
   return *((u16 *) (arg0 + 0x22));
 }
 
-u8 func_80060820(s32 arg0)
+/* Totals the four score categories over the entries of the current record
+ * list, then ranks the categories by total with a shell sort. Returns the
+ * category at the given rank (0 = best). */
+u8 getRankedIndex(s32 rank)
 {
-  u8 sp10[4];
+  u8 order[4];
   u8 i;
   u8 j;
   u16 count;
@@ -20,11 +23,11 @@ u8 func_80060820(s32 arg0)
   u8 *base;
   u8 *tbl;
   s32 *res;
-  s32 sel = arg0;
+  s32 sel = rank;
   i = 0;
-  base = *((u8 **) (D_800C02AE + 0x32F2));
-  tbl = D_800AE850 + 0x7EC8;
-  res = D_800B0108;
+  base = *((u8 **) (stream_state + 0x32F2));
+  tbl = gOrderState + 0x7EC8;
+  res = gCategoryScores;
   for (; i < 4; i++)
   {
     count = inline_fn(base);
@@ -39,9 +42,9 @@ u8 func_80060820(s32 arg0)
 
   for (i = 0; i < 4; i++)
   {
-    sp10[i] = i;
+    order[i] = i;
   }
 
-  func_80097F30(sp10, 4, 1, func_800607F0);
-  return sp10[sel & 0xFF];
+  shell_sort(order, 4, 1, compareScores);
+  return order[sel & 0xFF];
 }

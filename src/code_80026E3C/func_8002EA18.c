@@ -1,20 +1,25 @@
 #include "common.h"
 
-s32 func_8002D2A0();
-s32 func_8002EA18(s32 arg0)
+s32 int_sqrt();
+
+/* One Newton-Raphson step for the integer square root of `value`: refines the initial estimate
+ * from int_sqrt() as estimate + (value - estimate*estimate) / (2*estimate). Returns 0 if the
+ * estimate is 0. */
+s32 intSqrtNewtonStep(s32 value)
 {
- s32 temp_v0;
- temp_v0 = func_8002D2A0();
- if (temp_v0 == 0)
- {
- return 0;
- }
- if (temp_v0)
- {
- return temp_v0 + (arg0 - temp_v0 * temp_v0) / (temp_v0 * 2);
- }
- else
- {
- return temp_v0 + (arg0 - temp_v0 * temp_v0) / (temp_v0 * 2);
- }
+    s32 estimate;
+
+    estimate = int_sqrt();
+    if (estimate == 0)
+    {
+        return 0;
+    }
+    if (estimate)
+    {
+        return estimate + (value - estimate * estimate) / (estimate * 2);
+    }
+    else
+    {
+        return estimate + (value - estimate * estimate) / (estimate * 2);
+    }
 }

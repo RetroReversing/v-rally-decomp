@@ -1,22 +1,25 @@
 #include "common.h"
 
-void func_8002F9EC(void *arg0, s32 arg1)
+/* identical to func_8002EDF8 in V-RALLY (matched), with its names changed by decompdecomp */
+/* identical to records_clear_flags in V-RALLY (matched), with its names changed by decompdecomp */
+
+/* Clears the s32 at +0x20 of each of count records, which are 0x24 bytes apart. */ void records_clear_flags(void *records, s32 count)
 {
-  s32 var_v0;
-  void *var_a0;
-  var_a0 = arg0;
-  arg1 = arg1;
-  var_v0 = arg1;
+  s32 remaining;
+  void *rec;
+  rec = records;
+  count = count;
+  remaining = count;
   goto loop_2;
   block_1:
-  *((s32 *) (((char *) var_a0) + 0x20)) = 0;
+  *((s32 *) (((char *) rec) + 0x20)) = 0;
 
-  var_a0 += 0x24;
-  var_v0 = arg1;
+  rec += 0x24;
+  remaining = count;
   loop_2:
-  arg1 -= 1;
+  count -= 1;
 
-  if (var_v0 != 0)
+  if (remaining != 0)
   {
     goto block_1;
   }

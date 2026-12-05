@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005CE80(M2C_UNK);                     /* extern */
+M2C_UNK hud_refresh_colors(M2C_UNK);                     /* extern */
 
-void func_8005D854(void) {
-    func_8005CE80(0);
+/* Called from select_league_setup to refresh the HUD colours (passes mode 0). */ void select_league_hud_setup(void) {
+    hud_refresh_colors(0);
 }

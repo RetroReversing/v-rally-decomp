@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Trk {
     u8 pad00[0x30];
     s32 x30;
@@ -30,19 +30,18 @@ typedef struct Trk {
 
 /* Pushes the current track state onto the track's save stack (one slot per
  * depth level), then returns the read position advanced by one byte. */
-u8 *func_80087DE4(Trk *track, u8 *pos)
+/* Pushes the current track state onto the track's save stack (one slot per depth level), then returns the read position advanced by one byte. */ u8 *pushTrackSaveState(Trk *track, u8 *readPos)
 {
-    s32 level = track->depth;
+    s32 depthLevel = track->depth;
 
-    track->b124[level] = *pos++;
-    track->ret[level] = pos;
-    track->e8[level] = track->x34;
-    track->fc[level] = track->x30;
-    track->b129[level] = track->bB4;
-    track->b12E[level] = track->f6C;
-    track->h110[level] = track->h9A;
-    track->h11A[level] = track->h9C;
+    track->b124[depthLevel] = *readPos++;
+    track->ret[depthLevel] = readPos;
+    track->e8[depthLevel] = track->x34;
+    track->fc[depthLevel] = track->x30;
+    track->b129[depthLevel] = track->bB4;
+    track->b12E[depthLevel] = track->f6C;
+    track->h110[depthLevel] = track->h9A;
+    track->h11A[depthLevel] = track->h9C;
     track->depth++;
-    return pos;
+    return readPos;
 }
-

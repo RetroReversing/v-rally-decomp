@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     s32 base;
     s32 len;
@@ -34,7 +34,7 @@ void osWritebackDCacheAll(void);
 /* Relocates a sound bank loaded at pptr: turns its stored offsets into pointers,
  * converts detune/basenote bytes into float pitch offsets, and fixes up each
  * wave's base, loop and book addresses. wptr is the wave data base. */
-void func_80089704(s32 pptr, s32 wptr) {
+void ptrbank_relocate(s32 pptr, s32 wptr) {
     MusWave *wave;
     MusPtrBank *ptr;
     s32 i;
@@ -85,4 +85,3 @@ void func_80089704(s32 pptr, s32 wptr) {
     }
     osWritebackDCacheAll();
 }
-

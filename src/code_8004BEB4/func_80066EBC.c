@@ -1,19 +1,23 @@
 #include "common.h"
 
-extern char D_800C02AE[];
-s32 func_8006874C();
+extern char stream_state[];
+s32 select_draw_results_table();
 
-void func_80066EBC(void) {
-    char *base;
-    u8 v;
-    s8 arg;
+/* Looks up the current select entry (from stream_state+0x325A, indexed by its
+ * word at +2, 20-byte entries in the table at +0x10) and passes the value at
+ * entry+0xE through the state's lookup table at stream_state+0x32F2 (+0x32).
+ * Values of 2 or more pass -1. */
+/* Looks up the current select entry and passes its mapped value to select_draw_results_table; values of 2 or more pass -1. */ void drawCurrentSelectEntry(void) {
+    char *entry;
+    u8 kind;
+    s8 drawArg;
 
-    base = *(char **)(D_800C02AE + 0x325A);
-    v = *(u8 *)(*(char **)(base + 0x10) + *(s16 *)(base + 2) * 20 + 0xE);
-    if (v < 2) {
-        arg = *(u8 *)(*(char **)(D_800C02AE + 0x32F2) + v + 0x32);
+    entry = *(char **)(stream_state + 0x325A);
+    kind = *(u8 *)(*(char **)(entry + 0x10) + *(s16 *)(entry + 2) * 20 + 0xE);
+    if (kind < 2) {
+        drawArg = *(u8 *)(*(char **)(stream_state + 0x32F2) + kind + 0x32);
     } else {
-        arg = -1;
+        drawArg = -1;
     }
-    func_8006874C(arg);
+    select_draw_results_table(drawArg);
 }

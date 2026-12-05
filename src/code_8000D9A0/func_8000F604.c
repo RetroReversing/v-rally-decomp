@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_8000F604(void) {
+/* Empty placeholder; does nothing (used where a callback slot needs a no-op function). */ void stub_noop_void(void) {
 
 }

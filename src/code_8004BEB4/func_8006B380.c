@@ -1,37 +1,25 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 slotSetSelected(s32, s32);
+s32 select_stream_char(u8, u8, u8);
+extern void *gSelectState;
+extern s32 stream_state;
 
-M2C_UNK func_800592F4(s32, s32);                    /* extern */
-s32 func_8006204C(u8, u8, u8);                      /* extern */
-extern void *D_800A1468;
-extern M2C_UNK D_800C02AE;
+/* Steps the stream entry chosen by select_stream_char: if its step count at +0x18 is non-zero it is
+ * decremented and the new count is passed to slotSetSelected. Always returns 1. */
+/* Decrements the step count (+0x18) of the stream entry picked by select_stream_char, if non-zero, and passes the new count to slotSetSelected. Always returns 1. */ s32 selectStepStreamSteps(s32 selectIdx) {
+    u8 stepCount;
+    u8 stepCountNext;
+    char *slotGroup;
+    char *entryPtr;
 
-s32 func_8006B380(s32 arg0) {
-    u8 temp_a1;
-    u8 temp_a1_2;
-    void *temp_s0;
-    void *temp_s0_2;
-
-    temp_s0 = M2C_FIELD(&D_800C02AE, void **, 0x32F2) + ((M2C_FIELD((M2C_FIELD(&D_800C02AE, void **, 0x32F2) + M2C_FIELD(D_800A1468, s8 *, 0x228)), u8 *, 0x32) * 0x28) + 0x44);
-    temp_s0_2 = temp_s0 + (func_8006204C(M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), u8 *, 0x1F), M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), u8 *, 0x21), M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), u8 *, 0x23)) & 0xFF);
-    temp_a1 = M2C_FIELD(temp_s0_2, u8 *, 0x18);
-    if (temp_a1 != 0) {
-        temp_a1_2 = temp_a1 - 1;
-        M2C_FIELD(temp_s0_2, u8 *, 0x18) = temp_a1_2;
-        func_800592F4(arg0, temp_a1_2 & 0xFF);
+    slotGroup = *(char **)((char *)&stream_state + 0x32F2) + ((*(u8 *)(*(char **)((char *)&stream_state + 0x32F2) + *(s8 *)((char *)gSelectState + 0x228) + 0x32) * 0x28) + 0x44);
+    entryPtr = slotGroup + (select_stream_char(*(u8 *)(*(char **)((char *)&stream_state + 0x32F2) + 0x1F), *(u8 *)(*(char **)((char *)&stream_state + 0x32F2) + 0x21), *(u8 *)(*(char **)((char *)&stream_state + 0x32F2) + 0x23)) & 0xFF);
+    stepCount = *(u8 *)(entryPtr + 0x18);
+    if (stepCount != 0) {
+        stepCountNext = stepCount - 1;
+        *(u8 *)(entryPtr + 0x18) = stepCountNext;
+        slotSetSelected(selectIdx, stepCountNext & 0xFF);
     }
     return 1;
 }

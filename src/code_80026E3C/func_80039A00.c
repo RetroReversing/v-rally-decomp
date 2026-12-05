@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef void (*SpriteHook)(void *);
 typedef struct { u8 flags; u8 pad[0x27]; } GEntry;
 typedef struct {
@@ -8,13 +8,13 @@ typedef struct {
 extern GState *gRecords;
 typedef struct { s16 pad[4]; s16 x, y, w, h; } Rect;
 typedef struct Node { u8 pad0[0xC]; s32 kind; u8 pad10[0x168]; Rect *rect; } Node;
-extern Node *g_camera;
+extern Node *gCamera;
 typedef struct Obj { u8 pad0[0x76]; s16 unk76, unk78, unk7A; u8 pad7C[0x10]; struct Obj *unk8C; u8 pad90[0x14]; void *unkA4; Node *unkA8; } Obj;
 extern u8 gCurCount;
 extern u8 D_800ADFE1;
 typedef void (*Cb)();
-Node *find_object_by_id(s32);
-void *sprite_create(void *, s16, s16, s32, SpriteHook, s32);
+Node *findObjectById(s32);
+void *spriteCreate(void *, s16, s16, s32, SpriteHook, s32);
 void *getTexturePack(s32, s32);
 void objUpdateNeighborFlag(void *);
 void obj_update_layout_flags(void *);
@@ -24,7 +24,7 @@ void obj_update_flag_vs_count(void *);
 /* Lays out the sprite buttons for every slot in the record list. The layout
  * depends on each slot's mode, its object kind and the selection flags, and
  * the buttons are created with the slot's texture pack at slotInfo+0x4C. */
-void func_80039A00(void *layer, s32 slotInfo)
+void layout_slot_sprites(void *layer, s32 slotInfo)
 {
     GState *rec = gRecords;
     u32 slotIdx;
@@ -47,11 +47,11 @@ void func_80039A00(void *layer, s32 slotInfo)
         return;
 #define slotTex (slotInfo + 0x4C)
     do {
-        node = find_object_by_id(((slotIdx - 1) * 2) | 1);
+        node = findObjectById(((slotIdx - 1) * 2) | 1);
         rect = node->rect;
         left = rect->x;
         top = rect->y;
-        g_camera = node;
+        gCamera = node;
         innerX = left + 20;
         innerTop = top + 6;
         width = rect->w;
@@ -65,27 +65,27 @@ void func_80039A00(void *layer, s32 slotInfo)
                     if (!(rec->entries[rec->sel[1]].flags & 1)) goto flags4; {
                         btnX = width - 0x47;
                         btnY = top + 0x11;
-                        btn = ((Obj *)sprite_create((void *)(layer), btnX, btnY, (s16)(5), objUpdateNeighborFlagByCount, 1));
+                        btn = ((Obj *)spriteCreate((void *)(layer), btnX, btnY, (s16)(5), objUpdateNeighborFlagByCount, 1));
                         btn->unkA4 = getTexturePack(slotTex, 0);
-                        btn->unkA8 = g_camera;
-                        btn = ((Obj *)sprite_create((void *)(layer), btnX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                        btn->unkA8 = gCamera;
+                        btn = ((Obj *)spriteCreate((void *)(layer), btnX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                         btn->unkA4 = getTexturePack(slotTex, 0);
                         btn->unk7A = 5;
-                        btn->unkA8 = g_camera;
-                        btn = ((Obj *)sprite_create((void *)(layer), width - 0x31, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                        btn->unkA8 = gCamera;
+                        btn = ((Obj *)spriteCreate((void *)(layer), width - 0x31, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                         btn->unkA4 = getTexturePack(slotTex, 0);
-                        btn->unkA8 = g_camera;
+                        btn->unkA8 = gCamera;
                     }
                 }
                 rec = gRecords;
                 {s32 index=((volatile GState*)rec)->sel[1]; index=index*5; index <<=3; rec=(GState*)((u8*)rec+index); if(rec->entries[0].flags & 1) {
                     btnY = top + 7;
-                    btn = ((Obj *)sprite_create((void *)(layer), (u16)innerW + (u16)-0x4D, btnY, (s16)(5), (SpriteHook)(NULL), 1));
+                    btn = ((Obj *)spriteCreate((void *)(layer), (u16)innerW + (u16)-0x4D, btnY, (s16)(5), (SpriteHook)(NULL), 1));
                     btn->unkA4 = getTexturePack(slotTex, 0);
-                    btn = ((Obj *)sprite_create((void *)(layer), width - 0x74, btnY, (s16)(5), (SpriteHook)(NULL), 1));
+                    btn = ((Obj *)spriteCreate((void *)(layer), width - 0x74, btnY, (s16)(5), (SpriteHook)(NULL), 1));
                     btn->unkA4 = getTexturePack(slotTex, 0);
                     btn->unk7A = 1;
-                    btn = ((Obj *)sprite_create((void *)(layer), left + 0x32, btnY, (s16)(5), (SpriteHook)(NULL), 1));
+                    btn = ((Obj *)spriteCreate((void *)(layer), left + 0x32, btnY, (s16)(5), (SpriteHook)(NULL), 1));
                     btn->unkA4 = getTexturePack(slotTex, 0);
                     btn->unk7A = 1;
                 }}
@@ -93,14 +93,14 @@ flags4:
                 rec = gRecords;
                 {s32 index=((volatile GState*)rec)->sel[1]; index=index*5; index <<=3; rec=(GState*)((u8*)rec+index); if(rec->entries[0].flags & 4) {
                     bottomY = innerTop + innerH;
-                    btn = ((Obj *)sprite_create((void *)(layer), innerX, bottomY - 0x12, (s16)(5), obj_update_layout_flags, 1));
+                    btn = ((Obj *)spriteCreate((void *)(layer), innerX, bottomY - 0x12, (s16)(5), obj_update_layout_flags, 1));
                     btn->unkA4 = getTexturePack(slotTex, 0);
                     btn->unk76 = 4;
-                    btn->unkA8 = g_camera;
-                    btn2 = ((Obj *)sprite_create((void *)(layer), innerX + 0x14, bottomY - 0x44, (s16)(5), (SpriteHook)(NULL), 1));
+                    btn->unkA8 = gCamera;
+                    btn2 = ((Obj *)spriteCreate((void *)(layer), innerX + 0x14, bottomY - 0x44, (s16)(5), (SpriteHook)(NULL), 1));
                     btn2->unkA4 = getTexturePack(slotTex, 0);
                     btn2->unk7A = 4;
-                    btn2->unkA8 = g_camera;
+                    btn2->unkA8 = gCamera;
                     btn->unk8C = btn2;
                 }}
             } else {
@@ -108,29 +108,29 @@ flags4:
                     if (D_800ADFE1) {
                         btnX = width - 0x47;
                         btnY = top + 0x11;
-                        btn = ((Obj *)sprite_create((void *)(layer), btnX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                        btn = ((Obj *)spriteCreate((void *)(layer), btnX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                         btn->unkA4 = getTexturePack(slotTex, 0);
                         btn->unk7A = 5;
-                        btn->unkA8 = g_camera;
-                        btn = ((Obj *)sprite_create((void *)(layer), width - 0x31, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                        btn->unkA8 = gCamera;
+                        btn = ((Obj *)spriteCreate((void *)(layer), width - 0x31, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                         btn->unkA4 = getTexturePack(slotTex, 0);
-                        btn->unkA8 = g_camera;
-                        btn = ((Obj *)sprite_create((void *)(layer), btnX, btnY, (s16)(5), objUpdateNeighborFlagByCount, 1));
+                        btn->unkA8 = gCamera;
+                        btn = ((Obj *)spriteCreate((void *)(layer), btnX, btnY, (s16)(5), objUpdateNeighborFlagByCount, 1));
                         btn->unkA4 = getTexturePack(slotTex, 0);
-                        btn->unkA8 = g_camera;
+                        btn->unkA8 = gCamera;
                     } else {
-                        btn = ((Obj *)sprite_create((void *)(layer), width - 0x47, top + 0x11, (s16)(5), (SpriteHook)(NULL), 1));
+                        btn = ((Obj *)spriteCreate((void *)(layer), width - 0x47, top + 0x11, (s16)(5), (SpriteHook)(NULL), 1));
                         btn->unkA4 = getTexturePack(slotInfo + 0x4C, 0);
-                        btn->unkA8 = g_camera;
+                        btn->unkA8 = gCamera;
                     }
                     btnY = (u16)(innerTop + innerH) + (u16)-0x17;
-                    btn = ((Obj *)sprite_create((void *)(layer), innerX + 0xA, btnY, (s16)(5), objUpdateNeighborFlag, 1));
+                    btn = ((Obj *)spriteCreate((void *)(layer), innerX + 0xA, btnY, (s16)(5), objUpdateNeighborFlag, 1));
                     btn->unkA4 = getTexturePack(slotTex, 0);
                     btn->unk7A = 1;
-                    btn->unkA8 = g_camera;
-                    btn = ((Obj *)sprite_create((void *)(layer), innerX + 0x21, btnY, (s16)(5), objUpdateNeighborFlag, 1));
+                    btn->unkA8 = gCamera;
+                    btn = ((Obj *)spriteCreate((void *)(layer), innerX + 0x21, btnY, (s16)(5), objUpdateNeighborFlag, 1));
                     btn->unkA4 = getTexturePack(slotTex, 0);
-                    btn->unkA8 = g_camera;
+                    btn->unkA8 = gCamera;
                 }
             }
             break;
@@ -140,14 +140,14 @@ flags4:
                     innerX = left;
                     if (rec->entries[rec->sel[slotIdx]].flags & 1) {
                         btnY = top + 0x11;
-                        btn = ((Obj *)sprite_create((void *)(layer), innerX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                        btn = ((Obj *)spriteCreate((void *)(layer), innerX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                         btn->unkA4 = getTexturePack(slotTex, 0);
                         btn->unk7A = 5;
-                        btn->unkA8 = g_camera;
-                        btn = ((Obj *)sprite_create((void *)(layer), innerX + 0x17, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                        btn->unkA8 = gCamera;
+                        btn = ((Obj *)spriteCreate((void *)(layer), innerX + 0x17, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                         btn->unkA4 = getTexturePack(slotTex, 0);
-                        btn->unkA8 = g_camera;
-                        btn = ((Obj *)sprite_create((void *)(layer), innerX - kindOff, top + 7, (s16)(5), (SpriteHook)(NULL), 1));
+                        btn->unkA8 = gCamera;
+                        btn = ((Obj *)spriteCreate((void *)(layer), innerX - kindOff, top + 7, (s16)(5), (SpriteHook)(NULL), 1));
                         btn->unkA4 = getTexturePack(slotTex, 0);
                         btn->unk7A = 1;
                     }
@@ -158,29 +158,29 @@ flags4:
                             if (D_800ADFE1) {
                                 s32 sx = innerX + innerW;
                                 btnY = top + 0x11;
-                                btn = ((Obj *)sprite_create((void *)(layer), sx - 0x46, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                                btn = ((Obj *)spriteCreate((void *)(layer), sx - 0x46, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                                 btn->unkA4 = getTexturePack(slotTex, 0);
                                 btn->unk7A = 5;
-                                btn->unkA8 = g_camera;
-                                btn = ((Obj *)sprite_create((void *)(layer), (u16)sx + (u16)-0x2F, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                                btn->unkA8 = gCamera;
+                                btn = ((Obj *)spriteCreate((void *)(layer), (u16)sx + (u16)-0x2F, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                                 btn->unkA4 = getTexturePack(slotTex, 0);
-                                btn->unkA8 = g_camera;
+                                btn->unkA8 = gCamera;
                             }
-                            btn = ((Obj *)sprite_create((void *)(layer), innerX + innerW - 0x5E, top + 7, (s16)(5), (SpriteHook)(NULL), 1));
+                            btn = ((Obj *)spriteCreate((void *)(layer), innerX + innerW - 0x5E, top + 7, (s16)(5), (SpriteHook)(NULL), 1));
                             btn->unkA4 = getTexturePack(slotInfo + 0x4C, 0);
                             btn->unk7A = 1;
                         }break;default:{
                             if (D_800ADFE1) {
                                 btnY = top + 0x11;
-                                btn = ((Obj *)sprite_create((void *)(layer), innerX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                                btn = ((Obj *)spriteCreate((void *)(layer), innerX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                                 btn->unkA4 = getTexturePack(slotTex, 0);
-                                btn->unkA8 = g_camera;
+                                btn->unkA8 = gCamera;
                                 btn->unk7A = 5;
-                                btn = ((Obj *)sprite_create((void *)(layer), left + 0x2B, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                                btn = ((Obj *)spriteCreate((void *)(layer), left + 0x2B, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                                 btn->unkA4 = getTexturePack(slotTex, 0);
-                                btn->unkA8 = g_camera;
+                                btn->unkA8 = gCamera;
                             }
-                            btn = ((Obj *)sprite_create((void *)(layer), innerX, top + 7, (s16)(5), (SpriteHook)(NULL), 1));
+                            btn = ((Obj *)spriteCreate((void *)(layer), innerX, top + 7, (s16)(5), (SpriteHook)(NULL), 1));
                             btn->unkA4 = getTexturePack(slotInfo + 0x4C, 0);
                             btn->unk7A = 1;
                         }break;}
@@ -193,13 +193,13 @@ flags4:
                             innerTop = top + 8;
                         if (D_800ADFE1) {
                             btnY = innerTop + innerH - 0x15;
-                            btn = ((Obj *)sprite_create((void *)(layer), left, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                            btn = ((Obj *)spriteCreate((void *)(layer), left, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                             btn->unkA4 = getTexturePack(slotTex, 0);
-                            btn->unkA8 = g_camera;
+                            btn->unkA8 = gCamera;
                             btn->unk7A = 5;
-                            btn = ((Obj *)sprite_create((void *)(layer), left + 0x17, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                            btn = ((Obj *)spriteCreate((void *)(layer), left + 0x17, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                             btn->unkA4 = getTexturePack(slotTex, 0);
-                            btn->unkA8 = g_camera;
+                            btn->unkA8 = gCamera;
                         }
                     }
                 } else {
@@ -208,13 +208,13 @@ flags4:
                             innerX = left + 6;
                         if (D_800ADFE1) {
                             btnY = (u16)innerH + (u16)-0x1D;
-                            btn = ((Obj *)sprite_create((void *)(layer), innerX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                            btn = ((Obj *)spriteCreate((void *)(layer), innerX, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                             btn->unkA4 = getTexturePack(slotTex, 0);
                             btn->unk7A = 5;
-                            btn->unkA8 = g_camera;
-                            btn = ((Obj *)sprite_create((void *)(layer), innerX + 0x17, btnY, (s16)(5), obj_update_flag_vs_count, 1));
+                            btn->unkA8 = gCamera;
+                            btn = ((Obj *)spriteCreate((void *)(layer), innerX + 0x17, btnY, (s16)(5), obj_update_flag_vs_count, 1));
                             btn->unkA4 = getTexturePack(slotTex, 0);
-                            btn->unkA8 = g_camera;
+                            btn->unkA8 = gCamera;
                         }
                     }
                 }
@@ -224,4 +224,3 @@ flags4:
         slotIdx++;
     } while (slotIdx <= slotCount);
 }
-

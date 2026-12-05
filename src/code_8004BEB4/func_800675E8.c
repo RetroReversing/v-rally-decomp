@@ -1,47 +1,24 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern void *gSelectState;
 
+/* Steps the select screen's animation state: the signed timer at +0x280 counts
+ * a frame (stored at +0x281, wrapping at 26) while positive, is cleared when
+ * negative, and is reloaded with 8 when zero. */
+s32 select_anim_step(void)
+{
+    s8 timer;
 
-
-extern void *D_800A1468;
-
-s32 func_800675E8(void) {
-    s8 temp_v0;
-
-    temp_v0 = *(s8 *)((char *)D_800A1468 + 0x280);
-    if (temp_v0 <= 0) {
-        goto block_5;
+    timer = *(s8 *)((char *)gSelectState + 0x280);
+    if (timer > 0) {
+        *(u8 *)((char *)gSelectState + 0x281) = (u8)(*(u8 *)((char *)gSelectState + 0x281) + 1);
+        if ((s8)*(u8 *)((char *)gSelectState + 0x281) == 0x1A) {
+            *(u8 *)((char *)gSelectState + 0x281) = 0U;
+        }
+    } else if (timer < 0) {
+        *(s8 *)((char *)gSelectState + 0x280) = 0;
+    } else {
+        *(s8 *)((char *)gSelectState + 0x280) = 8;
     }
-    *(u8 *)((char *)D_800A1468 + 0x281) = (u8) (*(u8 *)((char *)D_800A1468 + 0x281) + 1);
-    if ((s8) *(u8 *)((char *)D_800A1468 + 0x281) != 0x1A) {
-        goto block_3;
-    }
-    *(u8 *)((char *)D_800A1468 + 0x281) = 0U;
-    goto block_10;
-block_3:
-    goto block_10;
-block_5:
-    if (temp_v0 < 0) {
-        goto block_7;
-    }
-    goto block_9;
-block_7:
-    *(s8 *)((char *)D_800A1468 + 0x280) = 0;
-    goto block_10;
-block_9:
-    *(s8 *)((char *)D_800A1468 + 0x280) = 8;
-block_10:
     return 0;
 }

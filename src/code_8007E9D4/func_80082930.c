@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define MASK(x) (*(u16 *)(mask_bits+(x)*2))
 #define NEED(x) while(bitcnt<(x)){s32 c;if(--*(s32 *)(stream_state+0x3092)>=0)c=*(*(u8 **)((s32 *)(stream_state+0x3092)-1))++;else c=order_stream_next_byte();if(c==-1)return 1;bitbuf|=(u32)c<<bitcnt;bitcnt+=8;}
 #define DUMP(x) bitbuf>>=(x);bitcnt-=(x)
@@ -15,7 +15,7 @@ typedef struct Huft
   } v;
 } Huft;
 extern s32 order_stream_next_byte(void);
-extern void func_800821A4(void *, s32, s32);
+extern void appendOutputBytes(void *, s32, s32);
 extern void memcpy(void *, void *, u32);
 extern u8 stream_state[];
 extern u8 gOrderState[];
@@ -49,9 +49,9 @@ static inline void wcopy(u32 *to, u32 *from, u32 len)
 /* Inflate (DEFLATE) compressed-block decoder: decodes literal/length and
  * distance codes from the bit buffer kept in the global decoder state, writes
  * the output into the 32 KB sliding window at gOrderState+0x8AE8 (flushing it
- * through func_800821A4 when full), and saves the state back. Returns 0 at end
+ * through appendOutputBytes when full), and saves the state back. Returns 0 at end
  * of block, 1 on a bad code. */
-s32 func_80082930(Huft *lit_tbl, Huft *dist_tbl, u32 lit_bits, u32 dist_bits)
+s32 inflate_codes(Huft *lit_tbl, Huft *dist_tbl, u32 lit_bits, u32 dist_bits)
 {
   u32 bitbuf;
   int new_var2;
@@ -96,7 +96,7 @@ s32 func_80082930(Huft *lit_tbl, Huft *dist_tbl, u32 lit_bits, u32 dist_bits)
       ((u8 *) (gOrderState + 0x8AE8))[wpos++] = t->v.n;
       if (wpos == 0x8000)
       {
-        func_800821A4(gOrderState + 0x8AE8, 0x8000, 0);
+        appendOutputBytes(gOrderState + 0x8AE8, 0x8000, 0);
         wpos = 0;
       }
       continue;
@@ -209,7 +209,7 @@ s32 func_80082930(Huft *lit_tbl, Huft *dist_tbl, u32 lit_bits, u32 dist_bits)
       }
       if (wpos == 0x8000)
       {
-        func_800821A4(gOrderState + 0x8AE8, 0x8000, 0);
+        appendOutputBytes(gOrderState + 0x8AE8, 0x8000, 0);
         wpos = 0;
       }
       dist &= 0x7fff;

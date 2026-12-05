@@ -1,22 +1,23 @@
 #include "common.h"
 
-void *func_80087C84(void *arg0, u8 *arg1)
+/* Reads a 1- or 2-byte packed value from src (a set high bit marks the two-byte form) and stores it at obj+0xA4. Returns the advanced src. */
+void *decodeVarLenAndStore(void *obj, u8 *src)
 {
-  u8 temp_v1;
-  s32 temp_v0;
-  s32 temp_a;
+  u8 first;
+  s32 high;
+  s32 second;
 
-  temp_v1 = *arg1++;
-  if (temp_v1 < 0x80)
+  first = *src++;
+  if (first < 0x80)
   {
-    *(s16 *)((u8 *)arg0 + 0xA4) = temp_v1;
+    *(s16 *)((u8 *)obj + 0xA4) = first;
   }
   else
   {
-    temp_v0 = (temp_v1 & 0x7F) << 8;
-    *(s16 *)((u8 *)arg0 + 0xA4) = temp_v0;
-    temp_a = *arg1++;
-    *(s16 *)((u8 *)arg0 + 0xA4) = temp_v0 + temp_a;
+    high = (first & 0x7F) << 8;
+    *(s16 *)((u8 *)obj + 0xA4) = high;
+    second = *src++;
+    *(s16 *)((u8 *)obj + 0xA4) = high + second;
   }
-  return arg1;
+  return src;
 }

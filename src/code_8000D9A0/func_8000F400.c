@@ -1,34 +1,37 @@
 #include "common.h"
 
-extern s16 D_800B5C6A;
-extern s32 D_800B5C60;
-extern s16 D_800B5C68;
-extern s16 D_800B5C58[];
+extern s16 gFadeLayer;
+extern s32 gFadeDirection;
+extern s16 gFadeLevel;
+extern s16 gFadeTimer[];
 
-void func_8000F400(u8 arg0, u16 arg1, u8 arg2)
+/* Starts a screen fade on one layer. fade_out != 0 starts at full brightness;
+ * otherwise it starts at black. duration is clamped to 255 frames and the
+ * per-frame step is 255 / duration. */
+void fade_start(u8 layer, u16 duration, u8 fade_out)
 {
-    s16 *temp_a0;
-    u32 temp_v0;
-    s32 temp_q;
+    s16 *timer;
+    u32 dur;
+    s32 step;
 
-    D_800B5C6A = arg0;
-    temp_a0 = D_800B5C58;
-    D_800B5C60 = arg2;
-    if (arg2 == 1)
+    gFadeLayer = layer;
+    timer = gFadeTimer;
+    gFadeDirection = fade_out;
+    if (fade_out == 1)
     {
-        D_800B5C68 = 0xFF;
-        temp_v0 = arg1;
+        gFadeLevel = 0xFF;
+        dur = duration;
     }
     else
     {
-        D_800B5C68 = 0;
-        temp_v0 = arg1;
+        gFadeLevel = 0;
+        dur = duration;
     }
-    if (temp_v0 >= 0x100)
+    if (dur >= 0x100)
     {
-        arg1 = 0xFF;
+        duration = 0xFF;
     }
-    temp_q = 0xFF / arg1;
-    temp_a0[0] = arg1;
-    temp_a0[2] = temp_q;
+    step = 0xFF / duration;
+    timer[0] = duration;
+    timer[2] = step;
 }

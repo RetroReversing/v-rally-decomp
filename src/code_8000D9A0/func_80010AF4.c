@@ -1,47 +1,60 @@
 #include "common.h"
 
+#ifdef PORT
+typedef struct {
+    uintptr_t w0;
+    uintptr_t w1;
+} Gfx;
+#else
 typedef struct {
     u32 w0;
     u32 w1;
 } Gfx;
+#endif
 
-s32 func_800056FC(s32);
-void *func_80006008(s32);
-s32 func_80006014(s32, void *);
-void *func_8004240C(u32);
+s32 view_get_ctx_id(s32);
+void *gfx_get_dl(s32);
+s32 gfx_set_dl(s32, void *);
+void *findObjectById(u32);
 s32 guMtxIdent(void *);
-extern u8 *D_800C35A0;
-extern u8 D_800C8380[];
+extern u8 *gRecords;
+extern u8 gIdentityMtx[];
 
-void func_80010AF4(void) {
-    u8 *p;
+/* For each object in the record table, emits a G_MOVEWORD, a matrix load of the identity matrix, and a
+ * pipe sync into that object's view display list. */
+void emitIdentityMtxForObjects(void) {
+    u8 *object;
     Gfx *dl;
-    Gfx *q;
-    Gfx *r;
-    u8 *s4;
-    s32 s1;
-    u8 count;
-    u32 s3;
+    Gfx *moveCmd;
+    Gfx *matCmd;
+    u8 *identityMtx;
+    s32 ctxId;
+    u8 objCount;
+    u32 objId;
 
-    count = (*(u16 *)(D_800C35A0 + 0xE) * 2) & 0xFF;
-    s3 = 1;
-    if (count != 0) {
-        s4 = D_800C8380;
+    objCount = (*(u16 *)(gRecords + 0xE) * 2) & 0xFF;
+    objId = 1;
+    if (objCount != 0) {
+        identityMtx = gIdentityMtx;
         do {
-            p = func_8004240C(s3);
-            s3 += 1;
-            s1 = func_800056FC(*(s32 *)(p + 0x178));
-            dl = func_80006008(s1);
-            guMtxIdent(s4);
-            q = dl++;
-            q->w0 = 0xDB0E0000;
-            q->w1 = *(u16 *)(p + 0x104);
-            r = dl++;
-            r->w0 = 0xDA380003;
-            r->w1 = (u32)s4;
+            object = findObjectById(objId);
+            objId += 1;
+            ctxId = view_get_ctx_id(*(s32 *)(object + 0x178));
+            dl = gfx_get_dl(ctxId);
+            guMtxIdent(identityMtx);
+            moveCmd = dl++;
+            moveCmd->w0 = 0xDB0E0000;
+            moveCmd->w1 = *(u16 *)(object + 0x104);
+            matCmd = dl++;
+            matCmd->w0 = 0xDA380003;
+#ifdef PORT
+            matCmd->w1 = (uintptr_t)identityMtx;
+#else
+            matCmd->w1 = (u32)identityMtx;
+#endif
             dl->w0 = 0xE7000000;
             dl->w1 = 0;
-            func_80006014(s1, dl + 1);
-        } while (count >= s3);
+            gfx_set_dl(ctxId, dl + 1);
+        } while (objCount >= objId);
     }
 }

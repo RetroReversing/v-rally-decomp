@@ -1,27 +1,14 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern void *gSelectState;
+extern s32 finish_race_results;
+extern s32 best_times_select_update;
+s32 select_copy_entry_label(void);
 
-M2C_UNK func_8005A388();                            /* extern */
-extern void *D_800A1468;
-extern M2C_UNK func_80070C34;
-extern M2C_UNK func_8007159C;
-
-s32 func_800708B4(void) {
-    func_8005A388();
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80070C34;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_8007159C;
+/* Copies the entry label, then points the select-screen state at the race-results and best-times callbacks. */
+s32 select_setup_callbacks(void) {
+    select_copy_entry_label();
+    *(s32 **)((s8 *)gSelectState + 0x288) = &finish_race_results;
+    *(s32 **)((s8 *)gSelectState + 0x28C) = &best_times_select_update;
     return 0;
 }

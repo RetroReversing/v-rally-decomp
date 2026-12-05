@@ -1,15 +1,15 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern char gGameState[];
 extern char gOrderState[];
 extern void *gOrderPrevHook;
 s32 pool_alloc_records(s32 count);
-void func_80009E7C(void);
+void orderSwapSlot(void);
 
 /* Sets up the double-buffered record ticker at gGameState+0x6BA8: two pools of
  * 350 records are allocated, and this module's tick callback is chained in front
  * of the previous one, which is kept at gOrderState+0x11F4. */
-void func_80009ED8(void) {
+void order_ticker_init(void) {
     int count;
     s32 *ticker = (s32 *)(gGameState + 0x6BA8);
     s32 second;
@@ -32,7 +32,7 @@ void func_80009ED8(void) {
         unused = 5;
         ticker[3] = second;
         ticker[5] = count;
-        gOrderPrevHook = func_80009E7C;
+        gOrderPrevHook = orderSwapSlot;
     } while (0);
     ticker[2] = first;
     do {
@@ -43,4 +43,3 @@ void func_80009ED8(void) {
     *(s32 *)(gOrderState + 0x11F4) = prev_callback;
 #endif
 }
-

@@ -1,15 +1,15 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
-extern int g_camera;
-s32 func_8003C968();
+#include "common.h"
+
+extern int gCamera;
+s32 addSlotMarkerSprites();
 s32 layout_slot_buttons();
 s32 hudAddLabels();
-s32 func_8003D8F4();
-s32 func_8003D9C8();
-s32 func_8003E1BC();
-s32 func_8003E3E0();
+s32 placeTimerLabels();
+s32 hudBuildSlotRow();
+s32 recordMenuAddRows();
+s32 hudAddTimeLabel();
 s32 add_gray_label_rows();
-s32 find_object_by_id();
+s32 findObjectById();
 extern void *gRecords;
 static inline static static static static static static static char *inline_fn(s32 arg0)
 {
@@ -21,7 +21,7 @@ static inline static static char *inline_fn2(char *arg0, int arg1)
   return arg0 + arg1;
 }
 
-/* Draws the HUD for every slot of the current record block: slots 1..mode each get their labels, buttons and digits according to the flag bits of their record entry. */ void func_8003DDBC(s32 arg0, s32 arg1)
+/* Draws the HUD for every slot of the current record block: slots 1..mode each get their labels, buttons and digits according to the flag bits of their record entry. */ void hud_update_slots(s32 arg0, s32 arg1)
 {
   int mask4;
   s32 slot_u16;
@@ -48,9 +48,9 @@ static inline static static char *inline_fn2(char *arg0, int arg1)
       slot_idx = (u16) slot;
       do
       {
-        obj = find_object_by_id(((slot_idx - 1) * 2) | 1);
+        obj = findObjectById(((slot_idx - 1) * 2) | 1);
         state = *((u16 *) inline_fn2((char *) rec, 0x1E));
-        g_camera = obj;
+        gCamera = obj;
         if (state == 0)
         {
           if ((*((u8 *) inline_fn2(inline_fn((*((u8 *) inline_fn2(inline_fn(slot_idx), 0x31))) * 0x28), 0x48))) & 4)
@@ -75,7 +75,7 @@ static inline static static char *inline_fn2(char *arg0, int arg1)
           entry_off = (8 * (*((u8 *) inline_fn2(inline_fn(slot_u16), 0x31)))) * 5;
           if ((*((u8 *) inline_fn2((char *) inline_fn2(gRecords, entry_off), 0x48))) & 1)
           {
-            func_8003D8F4(arg0, arg1, slot_u16);
+            placeTimerLabels(arg0, arg1, slot_u16);
           }
         }
         slot_masked = slot;
@@ -86,7 +86,7 @@ static inline static static char *inline_fn2(char *arg0, int arg1)
         mask4 = 4;
         if ((*((u8 *) inline_fn2((char *) entry_b, 0x48))) & mask4)
         {
-          func_8003D9C8(arg0, arg1, slot_masked);
+          hudBuildSlotRow(arg0, arg1, slot_masked);
         }
         if ((*((u8 *) inline_fn2((char *) inline_fn2(gRecords, (*((u8 *) inline_fn2(inline_fn(slot_masked), 0x31))) * 0x28), 0x48))) & 1)
         {
@@ -99,16 +99,16 @@ static inline static static char *inline_fn2(char *arg0, int arg1)
         }
         if ((*((u8 *) inline_fn2(inline_fn(10 * (4 * (*((u8 *) inline_fn2(inline_fn(slot_masked), 0x31))))), 0x48))) & 1)
         {
-          func_8003E3E0(arg0, arg1, slot_masked);
+          hudAddTimeLabel(arg0, arg1, slot_masked);
         }
         if ((*((u8 *) inline_fn2(inline_fn((*((u8 *) inline_fn2(inline_fn(slot_masked), kind_off))) * 0x28), 0x48))) & 4)
         {
-          func_8003E1BC(arg0, arg1, slot_masked);
+          recordMenuAddRows(arg0, arg1, slot_masked);
         }
         state = *((u16 *) inline_fn2((char *) rec_b, 0x1E));
         if ((state != 5) & (state != 0))
         {
-          func_8003C968(arg0, arg1, slot_masked);
+          addSlotMarkerSprites(arg0, arg1, slot_masked);
         }
         slot += 1;
         slot_idx = (s32) ((u16) slot);
@@ -117,5 +117,3 @@ static inline static static char *inline_fn2(char *arg0, int arg1)
     }
   }
 }
-
-

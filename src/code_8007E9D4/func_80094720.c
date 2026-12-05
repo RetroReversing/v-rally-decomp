@@ -1,5 +1,6 @@
 #include "common.h"
 
-extern char D_800AE850[];
+extern char gOrderState[];
 void osSendMesg(char *a, int b, int c);
-void func_80094720(void) { osSendMesg(D_800AE850 + 0x87A8, 0, 0); }
+/* Posts a zero-valued blocking message to the order state's message queue. */
+/* Wakes the order thread by posting a zero message to the queue at gOrderState+0x87A8 (no wait). */ void order_post_wakeup(void) { osSendMesg(gOrderState + 0x87A8, 0, 0); }

@@ -1,34 +1,38 @@
 #include "common.h"
 
-extern u8 D_800C02AE[];
-s8 func_800686D8(s8 arg0)
+extern u8 stream_state[];
+/* Scans slot entries (40 bytes each, name at +0x44) from index start-1 down to 0 and
+ * returns the first index whose name starts with an uppercase letter. If none is found,
+ * or start is 0, returns start unchanged. */
+s8 slot_find_upper_before(s8 start)
 {
   u8 found;
-  s8 i;
-  u8 *tbl;
-  tbl = (*((u8 **) (D_800C02AE + 0x32F2))) + 0x44;
+  s8 idx;
+  u8 *names;
+
+  names = (*((u8 **) (stream_state + 0x32F2))) + 0x44;
   found = 0;
-  if (arg0 != 0)
+  if (start != 0)
   {
-    i = arg0 - 1;
+    idx = start - 1;
     while (1)
     {
-      if (((u8) (tbl[i * 40] - 0x41)) <= (0x1A - 1))
+      if (((u8) (names[idx * 40] - 0x41)) <= (0x1A - 1))
       {
         found = 1;
         break;
       }
-      if (i == 0)
+      if (idx == 0)
       {
         break;
       }
-      i--;
+      idx--;
     }
 
     if (found)
     {
-      arg0 = i;
+      start = idx;
     }
   }
-  return arg0;
+  return start;
 }

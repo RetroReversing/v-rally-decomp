@@ -1,29 +1,16 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 select_copy_entry_label();
+extern void *gSelectState;
+extern void hudRefreshFrame();
+extern void pushStreamFloatParams();
+extern void stream_free_all();
 
-M2C_UNK func_8005A388();                            /* extern */
-extern void *D_800A1468;
-extern M2C_UNK func_8005EB48;
-extern M2C_UNK func_8005ED88;
-extern M2C_UNK func_8005EE34;
-
-s32 func_8005E9DC(void) {
-    func_8005A388();
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_8005EB48;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_8005ED88;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x290) = &func_8005EE34;
+/* Copies the select screen's entry label, then stores the three select-screen callbacks in gSelectState (at +0x288, +0x28C, +0x290). Returns 0. */
+s32 selectSetCallbacks(void) {
+    select_copy_entry_label();
+    *(void **)((char *)gSelectState + 0x288) = &hudRefreshFrame;
+    *(void **)((char *)gSelectState + 0x28C) = &pushStreamFloatParams;
+    *(void **)((char *)gSelectState + 0x290) = &stream_free_all;
     return 0;
 }

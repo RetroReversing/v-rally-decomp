@@ -1,23 +1,25 @@
 #include "common.h"
 
-s32 func_800106F4(void *a, void *b, s32 c, s32 d);
-s32 func_800425F4(void *a);
-extern u8 *D_800C7F84;
+s32 setupCameraProjection(void *a, void *b, s32 c, s32 d);
+s32 updateCameraTarget(void *a);
+extern u8 *gCamera;
 
 typedef struct {
     s32 w[4];
 } Block16;
 
-void func_80010A6C(u8 *arg0, void *arg1) {
+/* Refreshes the camera (projection from the viewport, then the target update), and
+ * copies its state block (camera +0x38 to +0x178) into dst_cam. */
+void camera_refresh_and_copy(u8 *dst_cam, void *viewport) {
     Block16 *src;
     Block16 *end;
     Block16 *dst;
 
-    func_800106F4(D_800C7F84 + 0x38, arg1, *(s32 *)(*(u8 **)(D_800C7F84 + 0x178) + 0x3C), *(s32 *)(*(u8 **)(D_800C7F84 + 0x178) + 0x40));
-    func_800425F4(D_800C7F84);
-    dst = (Block16 *)(arg0 + 0x38);
-    src = (Block16 *)(D_800C7F84 + 0x38);
-    end = (Block16 *)(D_800C7F84 + 0x178);
+    setupCameraProjection(gCamera + 0x38, viewport, *(s32 *)(*(u8 **)(gCamera + 0x178) + 0x3C), *(s32 *)(*(u8 **)(gCamera + 0x178) + 0x40));
+    updateCameraTarget(gCamera);
+    dst = (Block16 *)(dst_cam + 0x38);
+    src = (Block16 *)(gCamera + 0x38);
+    end = (Block16 *)(gCamera + 0x178);
     do {
         *dst++ = *src++;
     } while (src != end);

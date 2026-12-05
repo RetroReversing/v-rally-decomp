@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   s32 m[4][4];
@@ -37,4 +37,3 @@ void guMtxIdent(Mtx *m)
   identF(mf);
   f2l(mf, m);
 }
-

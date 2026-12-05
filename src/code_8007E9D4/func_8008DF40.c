@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80095AC0(M2C_UNK);                     /* extern */
+M2C_UNK sp_status_write(M2C_UNK);                     /* extern */
 
-void func_8008DF40(void) {
-    func_80095AC0(0x400);
+/* Clears the RSP signal bit by writing 0x400 to the SP status register. */ void sp_clear_signal(void) {
+    sp_status_write(0x400);
 }

@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
+/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2 -g3, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,10 +14,10 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8002B618(s32, M2C_UNK *);              /* extern */
+M2C_UNK text_load_and_parse(s32, M2C_UNK *);        /* extern */
 extern M2C_UNK D_800A4820;
-extern M2C_UNK D_800C02AE;
+extern M2C_UNK stream_state;
 
-void func_8001E3A8(s32 arg0) {
-    func_8002B618(M2C_FIELD(&D_800C02AE, s32 *, 0x103AA) + (arg0 * 0x2C4), &D_800A4820);
+void stream_load_slot_text(s32 arg0) {
+    text_load_and_parse(M2C_FIELD(&stream_state, s32 *, 0x103AA) + (arg0 * 0x2C4), &D_800A4820);
 }

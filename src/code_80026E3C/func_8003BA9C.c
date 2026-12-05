@@ -1,20 +1,20 @@
 #include "common.h"
 
-extern void *D_800C35A0;
-void func_8003BA9C(void *arg0)
+extern void *gRecords;
+/* Copies a position value from the linked sub-record into obj+0x7A, adding 4 when the global mode word is 2. */ /* Copies a value from the linked sub-record into obj+0x7A, adding 4 when the global mode word is 2. */ void setHudIconPosFromLink(void *obj)
 {
-  s32 temp_a1;
-  u16 *new_var;
-  void *temp_v0;
-  temp_v0 = *((void **) (((s8 *) (*((void **) (((s8 *) arg0) + 0xA8)))) + 0x24));
-  if (temp_v0 != NULL)
+  s32 posValue;
+  u16 *modePtr;
+  void *subRec;
+  subRec = *((void **) (((s8 *) (*((void **) (((s8 *) obj) + 0xA8)))) + 0x24));
+  if (subRec != NULL)
   {
-    new_var = (u16 *) (((s8 *) D_800C35A0) + 0xE);
-    temp_a1 = *((s32 *) (((s8 *) (*((void **) (((s8 *) temp_v0) + 0x5C)))) + 0x60));
-    *((s16 *) (((s8 *) arg0) + 0x7A)) = (s16) temp_a1;
-    if ((*new_var) == 2)
+    modePtr = (u16 *) (((s8 *) gRecords) + 0xE);
+    posValue = *((s32 *) (((s8 *) (*((void **) (((s8 *) subRec) + 0x5C)))) + 0x60));
+    *((s16 *) (((s8 *) obj) + 0x7A)) = (s16) posValue;
+    if ((*modePtr) == 2)
     {
-      *((s16 *) (((s8 *) arg0) + 0x7A)) = (s16) (temp_a1 + 4);
+      *((s16 *) (((s8 *) obj) + 0x7A)) = (s16) (posValue + 4);
     }
   }
 }

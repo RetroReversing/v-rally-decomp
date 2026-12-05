@@ -1,26 +1,14 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 strCpy(void *, s32);
+extern void *gSelectState;
 
-M2C_UNK func_80098290(void *, s32);                 /* extern */
-extern void *D_800A1468;
-
-void func_800594F4(s32 arg0) {
-    M2C_FIELD(D_800A1468, s8 *, 0x29C) = 1;
-    func_80098290(D_800A1468 + 0x2A1, arg0);
-    M2C_FIELD(D_800A1468, s32 *, 0x288) = 0;
-    M2C_FIELD(D_800A1468, s32 *, 0x28C) = 0;
-    M2C_FIELD(D_800A1468, s32 *, 0x290) = 0;
+/* Copies `text` into the select state's text buffer at +0x2A1, marks it dirty (+0x29C) and
+ * clears the three handler slots at +0x288, +0x28C and +0x290. */
+void selectSetText(s32 text) {
+    *(s8 *)((u8 *)gSelectState + 0x29C) = 1;
+    strCpy((u8 *)gSelectState + 0x2A1, text);
+    *(s32 *)((u8 *)gSelectState + 0x288) = 0;
+    *(s32 *)((u8 *)gSelectState + 0x28C) = 0;
+    *(s32 *)((u8 *)gSelectState + 0x290) = 0;
 }

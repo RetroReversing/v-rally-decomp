@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 D_800B0D94;
 extern u8 D_800B0D95;
 extern char D_800A56BC[];
@@ -11,7 +11,7 @@ s32 format_to_buffer();
 /* Draws the counter text object 5: sets its colour from bytes +0xB..+0xE, formats the
  * sum of two counter bytes into a 4-character buffer, then draws the object at its
  * position (+6, +8) with that buffer. */
-void func_80064E50(void)
+void hud_draw_counter_text(void)
 {
     s8 buf[5];
     void *text;
@@ -22,4 +22,3 @@ void func_80064E50(void)
     format_to_buffer(buf, &D_800A56BC, D_800B0D94 + D_800B0D95);
     draw_palette_sprite((void *)(text), (s16)(*((s16 *)(((char *)text) + 6))), (s16)(*((s16 *)(((char *)text) + 8))), (void *)(buf));
 }
-

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_dbba70193bdbe4bf36bd.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { s32 x, y, z; } Vec3i;
 
 typedef struct CamEntry {
@@ -37,64 +37,66 @@ typedef struct Cam {
 
 typedef struct { s32 x, y, z; } OffTbl;
 
-extern Game *D_800C7F84;
-extern u8 *D_800C35A0;
-extern u8 D_800A16F4[];
-extern CamEntry *D_8009BEE0;
-extern OffTbl D_8009CE8C[];
-extern f32 D_8009F590;
+extern Game *gCamera;
+extern u8 *gRecords;
+extern u8 gRecordTier[];
+extern CamEntry *gMirrorTable;
+extern OffTbl gSlotSampleA[];
+extern f32 gCamPanOffset;
 extern f64 D_800A4030;
 extern f64 D_800A4038;
 extern s32 D_8009BA38;
-extern s32 D_8009BA30;
+extern s32 gIntroActive;
 
-s32 func_80010DEC(s32, s32, s32);
-void func_80010E08(s32, s32, s32, s32 *, s32);
-void func_80010EC8(Cam *, Car *);
-void func_80010F90(Cam *, Car *);
-s32 func_8001FD14(Car *);
-s32 func_8002D2C8(s16, s16);
-s32 func_8002D2E4(s32);
-s32 func_8002D348(s32);
-void func_8002D75C(s32, s32, s32, s32 *);
-void func_8002E148(s16 *, s16 *);
-void *func_8002E514(void *, void *, void *);
+s32 lerp_q7(s32, s32, s32);
+void setObjectTransform(s32, s32, s32, s32 *, s32);
+void advanceStreamFrame(Cam *, Car *);
+void updatePlayerPauseInput(Cam *, Car *);
+s32 cameraSteerOffset(Car *);
+s32 angle_atan2_thunk(s16, s16);
+s32 cos_q12(s32);
+s32 sin_q12(s32);
+void crossSumPacked(s32, s32, s32, s32 *);
+void mat3x3FromEuler(s16 *, s16 *);
+void *mtx3_transform_vec3(void *, void *, void *);
 
-void func_80011178(Cam *cam) {
+/* Per-frame camera update: picks the mode's target position and yaw from the player car,
+ * eases toward it, and writes the result into gCamera's cam_data. */
+void update_camera(Cam *cam) {
     Car *car;
-    CamEntry *ent;
-    CamData *cd;
+    CamEntry *entry;
+    CamData *cam_data;
     s32 i;
-    s32 ang;
-    s32 r;
-    s32 s1;
-    s32 s0;
-    s32 idx;
-    u32 fl;
-    s32 tgt;
-    s32 cur;
+    s32 heading;
+    s32 yaw;
+    s32 off_z;
+    s32 off_x;
+    s32 info_idx;
+    u32 car_flags;
+    s32 target_yaw;
+    s32 cur_yaw;
 #define dd i
-    CamEntry **tp;
-    s32 out[3];
-    s16 p2[3];
-    s16 p1[3];
-    s16 p0[3];
-    s16 a[3];
-    s16 b[3];
-    s16 d[3];
+    CamEntry **tbl;
+    s32 pos_out[3];
+    s16 pack2[3];
+    s16 pack1[3];
+    s16 pack0[3];
+    s16 vec_a[3];
+    s16 vec_b[3];
+    s16 delta[3];
     s16 mtx[16];
-    s32 sgn;
+    s32 cross_sign;
 
-    car = D_800C7F84->car;
+    car = gCamera->car;
     if (car == NULL) {
         return;
     }
-    fl = car->flags;
-    if (fl & 0x800) {
-        if (!(fl & 0x400)) {
+    car_flags = car->flags;
+    if (car_flags & 0x800) {
+        if (!(car_flags & 0x400)) {
             if (car->info->unk20 == 0) {
-                car->flags = fl | 0x400;
-                cam->mode = D_800A16F4[*(D_800C35A0 + car->info->unk0 + 0x32)];
+                car->flags = car_flags | 0x400;
+                cam->mode = gRecordTier[*(gRecords + car->info->unk0 + 0x32)];
                 if (cam->mode >= 5) {
                     cam->mode = 2;
                 }
@@ -104,293 +106,296 @@ void func_80011178(Cam *cam) {
     if (cam->unk6C->unk8 == 1) {
         car->flags |= 0x800;
     }
-    tp = &D_8009BEE0;
-    ent = *tp; ent += cam->mode;
-    tp=(CamEntry**)((u32)tp^(u32)cam); tp=(CamEntry**)((u32)tp^(u32)cam);
-    cd = &D_800C7F84->cd;
-    if (D_800C7F84->flags & 0x100) {
-        if (!(D_800C7F84->flags & 0x200)) {
+    tbl = &gMirrorTable;
+    entry = *tbl; entry += cam->mode;
+    #ifdef PORT
+        /* XOR round trip on the pointer is a no-op on the PC */
+#else
+        tbl=(CamEntry**)((u32)tbl^(u32)cam); tbl=(CamEntry**)((u32)tbl^(u32)cam);
+#endif
+    cam_data = &gCamera->cd;
+    if (gCamera->flags & 0x100) {
+        if (!(gCamera->flags & 0x200)) {
             cam->unk34 = cam->mode;
-            D_800C7F84->flags |= 0x200;
+            gCamera->flags |= 0x200;
         }
-        D_800C7F84->flags &= 0xFF77;
+        gCamera->flags &= 0xFF77;
         if (cam->mode == 0) {
-            func_80010EC8(cam, car);
+            advanceStreamFrame(cam, car);
             goto again;
         } else if (cam->mode == 1) {
         again:
-            func_80010EC8(cam, car);
+            advanceStreamFrame(cam, car);
         }
         if (car->state->unk39C == 4) {
-            if (D_800C7F84->flags & 0x200) {
-                D_800C7F84->flags &= 0xFEFF;
+            if (gCamera->flags & 0x200) {
+                gCamera->flags &= 0xFEFF;
                 cam->mode = cam->unk34;
-                D_800C7F84->flags &= 0xFDFF;
+                gCamera->flags &= 0xFDFF;
             }
         }
-    } else if (car->obj->m[4] < 0 && (*(u32 *)&D_800C7F84->flags & 0x880000)) {
-        D_800C7F84->flags |= 0x100;
+    } else if (car->obj->m[4] < 0 && (*(u32 *)&gCamera->flags & 0x880000)) {
+        gCamera->flags |= 0x100;
     }
 
     switch (cam->mode) {
     case 0:
-        D_800C7F84->flags |= 8;
-        cd->E0 = car->obj->x;
-        cd->E4 = car->obj->y - 50;
-        cd->E8 = car->obj->z;
-        if (D_800C7F84->flags & 0x40) {
-            cd->EC = cd->E0 - car->obj->m[2];
-            cd->F0 = cd->E4 + car->obj->m[5];
-            cd->F4 = cd->E8 - car->obj->m[8];
+        gCamera->flags |= 8;
+        cam_data->E0 = car->obj->x;
+        cam_data->E4 = car->obj->y - 50;
+        cam_data->E8 = car->obj->z;
+        if (gCamera->flags & 0x40) {
+            cam_data->EC = cam_data->E0 - car->obj->m[2];
+            cam_data->F0 = cam_data->E4 + car->obj->m[5];
+            cam_data->F4 = cam_data->E8 - car->obj->m[8];
         } else {
-            cd->EC = cd->E0 + car->obj->m[2];
-            cd->F0 = cd->E4 + car->obj->m[5];
-            cd->F4 = cd->E8 + car->obj->m[8];
+            cam_data->EC = cam_data->E0 + car->obj->m[2];
+            cam_data->F0 = cam_data->E4 + car->obj->m[5];
+            cam_data->F4 = cam_data->E8 + car->obj->m[8];
         }
         for (i = 0; i < 2; i++) {
             cam->v[i].x = 0;
             cam->v[i].y = 0;
             cam->v[i].z = 0;
         }
-        if (D_800C7F84->flags & 0x40) {
-            d[0] = cd->EC - cd->E0;
-            d[2] = cd->F4 - cd->E8;
-            ang = -func_8002D2C8(d[2], d[0]);
-            cam->unk50 = cam->unk54 = ang;
+        if (gCamera->flags & 0x40) {
+            delta[0] = cam_data->EC - cam_data->E0;
+            delta[2] = cam_data->F4 - cam_data->E8;
+            heading = -angle_atan2_thunk(delta[2], delta[0]);
+            cam->unk50 = cam->unk54 = heading;
         } else {
-            ang = func_8001FD14(car);
-            cam->unk50 = cam->unk54 = ang;
+            heading = cameraSteerOffset(car);
+            cam->unk50 = cam->unk54 = heading;
         }
-        a[0] = 0x1000;
-        a[1] = 0;
-        a[2] = 0;
-        func_8002E514(car->obj->m, a, b);
-        r = func_8002D2C8(b[2], b[0]);
-        a[0] = 0;
-        a[1] = r;
-        a[2] = 0;
-        func_8002E148(a, mtx);
-        func_8002E514(mtx, b, a);
-        r = func_8002D2C8(a[1], a[0]);
-        p0[0] = car->obj->m[2];
-        p0[1] = car->obj->m[8];
-        p1[0] = 0;
-        p1[1] = 0;
-        p2[0] = car->obj->m[0];
-        p2[1] = car->obj->m[6];
-        func_8002D75C(*(s32 *)p0, *(s32 *)p1, *(s32 *)p2, &sgn);
-        if (sgn < 0) {
-            cd->D0 = 0x800 - (s16)r;
+        vec_a[0] = 0x1000;
+        vec_a[1] = 0;
+        vec_a[2] = 0;
+        mtx3_transform_vec3(car->obj->m, vec_a, vec_b);
+        yaw = angle_atan2_thunk(vec_b[2], vec_b[0]);
+        vec_a[0] = 0;
+        vec_a[1] = yaw;
+        vec_a[2] = 0;
+        mat3x3FromEuler(vec_a, mtx);
+        mtx3_transform_vec3(mtx, vec_b, vec_a);
+        yaw = angle_atan2_thunk(vec_a[1], vec_a[0]);
+        pack0[0] = car->obj->m[2];
+        pack0[1] = car->obj->m[8];
+        pack1[0] = 0;
+        pack1[1] = 0;
+        pack2[0] = car->obj->m[0];
+        pack2[1] = car->obj->m[6];
+        crossSumPacked(*(s32 *)pack0, *(s32 *)pack1, *(s32 *)pack2, &cross_sign);
+        if (cross_sign < 0) {
+            cam_data->D0 = 0x800 - (s16)yaw;
         } else {
-            cd->D0 = (s16)r;
+            cam_data->D0 = (s16)yaw;
         }
-        cd->F8 = car->obj->m[1];
-        cd->FC = car->obj->m[4];
-        cd->F100 = car->obj->m[7];
-        if (D_800C7F84->flags & 0x40) {
-            cd->D0 = -cd->D0;
+        cam_data->F8 = car->obj->m[1];
+        cam_data->FC = car->obj->m[4];
+        cam_data->F100 = car->obj->m[7];
+        if (gCamera->flags & 0x40) {
+            cam_data->D0 = -cam_data->D0;
         }
         break;
     case 1:
-        D_800C7F84->flags |= 0x88;
-        if (*(u16 *)(D_800C35A0 + 0x1E) == 7) {
-            idx = 0;
+        gCamera->flags |= 0x88;
+        if (*(u16 *)(gRecords + 0x1E) == 7) {
+            info_idx = 0;
         } else {
-            idx = car->info->unk0;
+            info_idx = car->info->unk0;
         }
-        cd->E0 = car->obj->x + D_8009CE8C[idx].x;
-        if (D_800C7F84->flags & 0x40) {
-            cd->E4 = car->obj->y + D_8009CE8C[idx].y - 40;
+        cam_data->E0 = car->obj->x + gSlotSampleA[info_idx].x;
+        if (gCamera->flags & 0x40) {
+            cam_data->E4 = car->obj->y + gSlotSampleA[info_idx].y - 40;
         } else {
-            cd->E4 = car->obj->y + D_8009CE8C[idx].y;
+            cam_data->E4 = car->obj->y + gSlotSampleA[info_idx].y;
         }
-        cd->E8 = car->obj->z + D_8009CE8C[idx].z;
-        if (D_800C7F84->flags & 0x40) {
-            cd->EC = cd->E0 - car->obj->m[2];
-            cd->F0 = cd->E4 + car->obj->m[5];
-            cd->F4 = cd->E8 - car->obj->m[8];
+        cam_data->E8 = car->obj->z + gSlotSampleA[info_idx].z;
+        if (gCamera->flags & 0x40) {
+            cam_data->EC = cam_data->E0 - car->obj->m[2];
+            cam_data->F0 = cam_data->E4 + car->obj->m[5];
+            cam_data->F4 = cam_data->E8 - car->obj->m[8];
         } else {
-            cd->EC = cd->E0 + car->obj->m[2];
-            cd->F0 = cd->E4 + car->obj->m[5];
-            cd->F4 = cd->E8 + car->obj->m[8];
+            cam_data->EC = cam_data->E0 + car->obj->m[2];
+            cam_data->F0 = cam_data->E4 + car->obj->m[5];
+            cam_data->F4 = cam_data->E8 + car->obj->m[8];
         }
         for (i = 0; i < 2; i++) {
             cam->v[i].x = 0;
             cam->v[i].y = 0;
             cam->v[i].z = 0;
         }
-        if (D_800C7F84->flags & 0x40) {
-            d[0] = cd->EC - cd->E0;
-            d[2] = cd->F4 - cd->E8;
-            ang = -func_8002D2C8(d[2], d[0]);
-            cam->unk50 = cam->unk54 = ang;
+        if (gCamera->flags & 0x40) {
+            delta[0] = cam_data->EC - cam_data->E0;
+            delta[2] = cam_data->F4 - cam_data->E8;
+            heading = -angle_atan2_thunk(delta[2], delta[0]);
+            cam->unk50 = cam->unk54 = heading;
         } else {
-            ang = func_8001FD14(car);
-            cam->unk50 = cam->unk54 = ang;
+            heading = cameraSteerOffset(car);
+            cam->unk50 = cam->unk54 = heading;
         }
-        a[0] = 0x1000;
-        a[1] = 0;
-        a[2] = 0;
-        func_8002E514(car->obj->m, a, b);
-        r = func_8002D2C8(b[2], b[0]);
-        a[0] = 0;
-        a[1] = r;
-        a[2] = 0;
-        func_8002E148(a, mtx);
-        func_8002E514(mtx, b, a);
-        r = func_8002D2C8(a[1], a[0]);
-        p0[0] = car->obj->m[2];
-        p0[1] = car->obj->m[8];
-        p1[0] = 0;
-        p1[1] = 0;
-        p2[0] = car->obj->m[0];
-        p2[1] = car->obj->m[6];
-        func_8002D75C(*(s32 *)p0, *(s32 *)p1, *(s32 *)p2, &sgn);
-        if (sgn < 0) {
-            cd->D0 = 0x800 - (s16)r;
+        vec_a[0] = 0x1000;
+        vec_a[1] = 0;
+        vec_a[2] = 0;
+        mtx3_transform_vec3(car->obj->m, vec_a, vec_b);
+        yaw = angle_atan2_thunk(vec_b[2], vec_b[0]);
+        vec_a[0] = 0;
+        vec_a[1] = yaw;
+        vec_a[2] = 0;
+        mat3x3FromEuler(vec_a, mtx);
+        mtx3_transform_vec3(mtx, vec_b, vec_a);
+        yaw = angle_atan2_thunk(vec_a[1], vec_a[0]);
+        pack0[0] = car->obj->m[2];
+        pack0[1] = car->obj->m[8];
+        pack1[0] = 0;
+        pack1[1] = 0;
+        pack2[0] = car->obj->m[0];
+        pack2[1] = car->obj->m[6];
+        crossSumPacked(*(s32 *)pack0, *(s32 *)pack1, *(s32 *)pack2, &cross_sign);
+        if (cross_sign < 0) {
+            cam_data->D0 = 0x800 - (s16)yaw;
         } else {
-            cd->D0 = (s16)r;
+            cam_data->D0 = (s16)yaw;
         }
-        cd->F8 = car->obj->m[1];
-        cd->FC = car->obj->m[4];
-        cd->F100 = car->obj->m[7];
-        if (D_800C7F84->flags & 0x40) {
-            cd->D0 = -cd->D0;
+        cam_data->F8 = car->obj->m[1];
+        cam_data->FC = car->obj->m[4];
+        cam_data->F100 = car->obj->m[7];
+        if (gCamera->flags & 0x40) {
+            cam_data->D0 = -cam_data->D0;
         }
-        D_800C7F84->flags &= 0xFFF7;
+        gCamera->flags &= 0xFFF7;
         break;
     case 2:
     case 3:
-    case 6:
+    case 4:
         {
-        if (cam->unk68 & 1) { tgt = cam->unk60; } else {
-            tgt = (func_8001FD14(car) + 0x800) + D_8009F590 * D_800A4030;
+        if (cam->unk68 & 1) { target_yaw = cam->unk60; } else {
+            target_yaw = (cameraSteerOffset(car) + 0x800) + gCamPanOffset * D_800A4030;
         }
-        cur = (cam->unk54 + 0x800) & 0xFFF;
-        dd = tgt - cur;
+        cur_yaw = (cam->unk54 + 0x800) & 0xFFF;
+        dd = target_yaw - cur_yaw;
         if (dd < 0) {
             dd = -dd;
         }
         if (dd > 0x800) {
-            if (tgt < cur) {
-                tgt += 0x1000;
+            if (target_yaw < cur_yaw) {
+                target_yaw += 0x1000;
             } else {
-                cur += 0x1000;
+                cur_yaw += 0x1000;
             }
         }
 
-        cur = func_80010DEC(cur, tgt, cam->unk20) - 0x800;
+        cur_yaw = lerp_q7(cur_yaw, target_yaw, cam->unk20) - 0x800;
         if (cam->mode >= 2) {
-            cam->unk20 = func_80010DEC(cam->unk20, cam->unk10, cam->unk18);
-            cam->unk24 = func_80010DEC(cam->unk24, cam->unk14, cam->unk18);
+            cam->unk20 = lerp_q7(cam->unk20, cam->unk10, cam->unk18);
+            cam->unk24 = lerp_q7(cam->unk24, cam->unk14, cam->unk18);
         }
-        cam->unk54 = cur;
-        if ((D_800C7F84->flags & 0x40) || (cam->unk68 & 2)) {
-            cam->unk54 = (tgt + 0x800) & 0xFFF;
-            if (D_800C7F84->flags & 0x40) {
-                ent += 5;
+        cam->unk54 = cur_yaw;
+        if ((gCamera->flags & 0x40) || (cam->unk68 & 2)) {
+            cam->unk54 = (target_yaw + 0x800) & 0xFFF;
+            if (gCamera->flags & 0x40) {
+                entry += 5;
             }
         }
-        func_80010E08(cam->unk54, ent->unkE, ent->unk16, out, cam->unk6A);
-        cam->v[1].x = out[0];
-        cam->v[1].y = ent->unk10;
-        cam->v[1].z = out[2];
-        if ((D_800C7F84->flags & 0x40) || (cam->unk68 & 2)) {
+        setObjectTransform(cam->unk54, entry->unkE, entry->unk16, pos_out, cam->unk6A);
+        cam->v[1].x = pos_out[0];
+        cam->v[1].y = entry->unk10;
+        cam->v[1].z = pos_out[2];
+        if ((gCamera->flags & 0x40) || (cam->unk68 & 2)) {
             cam->v[0] = cam->v[1];
         }
-        cam->v[0].x = func_80010DEC(cam->v[0].x, cam->v[1].x, cam->unk24);
-        cam->v[0].y = func_80010DEC(cam->v[0].y, cam->v[1].y, cam->unk24);
-        cam->v[0].z = func_80010DEC(cam->v[0].z, cam->v[1].z, cam->unk24);
-        cd->E0 = cam->v[0].x;
-        cd->E4 = cam->v[0].y;
-        cd->E8 = cam->v[0].z;
-        func_80010E08(cam->unk54, ent->unk1A, ent->unk22, out, cam->unk6A);
-        cd->EC = out[0];
-        cd->F0 = ent->unk1C;
-        cd->F4 = out[2];
-        cd->E0 += car->obj->x;
-        cd->E4 += car->obj->y;
-        cd->E8 += car->obj->z;
-        cd->EC += car->obj->x;
-        cd->F0 += car->obj->y;
-        cd->F4 += car->obj->z;
-        cd->F8 = 0.0f;
-        cd->FC = 1.0f;
-        cd->F100 = 0.0f;
-        cd->DC = 1.0f;
-        cd->D0 = 0.0f;
-        D_800C7F84->flags &= 0xFF77;
+        cam->v[0].x = lerp_q7(cam->v[0].x, cam->v[1].x, cam->unk24);
+        cam->v[0].y = lerp_q7(cam->v[0].y, cam->v[1].y, cam->unk24);
+        cam->v[0].z = lerp_q7(cam->v[0].z, cam->v[1].z, cam->unk24);
+        cam_data->E0 = cam->v[0].x;
+        cam_data->E4 = cam->v[0].y;
+        cam_data->E8 = cam->v[0].z;
+        setObjectTransform(cam->unk54, entry->unk1A, entry->unk22, pos_out, cam->unk6A);
+        cam_data->EC = pos_out[0];
+        cam_data->F0 = entry->unk1C;
+        cam_data->F4 = pos_out[2];
+        cam_data->E0 += car->obj->x;
+        cam_data->E4 += car->obj->y;
+        cam_data->E8 += car->obj->z;
+        cam_data->EC += car->obj->x;
+        cam_data->F0 += car->obj->y;
+        cam_data->F4 += car->obj->z;
+        cam_data->F8 = 0.0f;
+        cam_data->FC = 1.0f;
+        cam_data->F100 = 0.0f;
+        cam_data->DC = 1.0f;
+        cam_data->D0 = 0.0f;
+        gCamera->flags &= 0xFF77;
         cam->unk68 &= 0xFFFD;
         }
         break;
-    case 4:
-        D_8009BA38 = (D_8009BA38 + 20) & 0xFFF;
-        D_800C7F84->flags &= 0xFF77;
-        s0 = func_8002D348(D_8009BA38) * 3048 / 32768;
-        s1 = func_8002D2E4(D_8009BA38) * 3048 / 32768;
-        cd->EC = car->obj->x;
-        cd->F0 = car->obj->y;
-        cd->F4 = car->obj->z;
-        cd->E0 = cd->EC + s0;
-        cd->E4 = cd->F0 - 100.0f;
-        cd->E8 = cd->F4 + s1;
-        cd->F8 = 0.0f;
-        cd->FC = 1.0f;
-        cd->F100 = 0.0f;
-        cd->DC = 1.0f;
-        break;
     case 5:
-        ent = *tp;
-        tgt = (func_8001FD14(car) + 0x800) + D_8009F590 * D_800A4038;
-        ent += 4;
-        cur = (cam->unk54 + 0x800) & 0xFFF;
-        dd = tgt - cur;
+        D_8009BA38 = (D_8009BA38 + 20) & 0xFFF;
+        gCamera->flags &= 0xFF77;
+        off_x = sin_q12(D_8009BA38) * 3048 / 32768;
+        off_z = cos_q12(D_8009BA38) * 3048 / 32768;
+        cam_data->EC = car->obj->x;
+        cam_data->F0 = car->obj->y;
+        cam_data->F4 = car->obj->z;
+        cam_data->E0 = cam_data->EC + off_x;
+        cam_data->E4 = cam_data->F0 - 100.0f;
+        cam_data->E8 = cam_data->F4 + off_z;
+        cam_data->F8 = 0.0f;
+        cam_data->FC = 1.0f;
+        cam_data->F100 = 0.0f;
+        cam_data->DC = 1.0f;
+        break;
+    case 6:
+        entry = *tbl;
+        target_yaw = (cameraSteerOffset(car) + 0x800) + gCamPanOffset * D_800A4038;
+        entry += 4;
+        cur_yaw = (cam->unk54 + 0x800) & 0xFFF;
+        dd = target_yaw - cur_yaw;
         if (dd < 0) {
             dd = -dd;
         }
         if (dd > 0x800) {
-            if (tgt < cur) {
-                tgt += 0x1000;
+            if (target_yaw < cur_yaw) {
+                target_yaw += 0x1000;
             } else {
-                cur += 0x1000;
+                cur_yaw += 0x1000;
             }
         }
-        s0 = func_80010DEC(cur, tgt, cam->unk20) - 0x800;
+        off_x = lerp_q7(cur_yaw, target_yaw, cam->unk20) - 0x800;
         if (cam->mode >= 2) {
-            cam->unk20 = func_80010DEC(cam->unk20, cam->unk10, cam->unk18);
-            cam->unk24 = func_80010DEC(cam->unk24, cam->unk14, cam->unk18);
+            cam->unk20 = lerp_q7(cam->unk20, cam->unk10, cam->unk18);
+            cam->unk24 = lerp_q7(cam->unk24, cam->unk14, cam->unk18);
         }
-        cam->unk54 = s0;
-        func_80010E08(cam->unk54, ent->unkE, ent->unk16, out, cam->unk6A);
-        cam->v[1].x = out[0];
-        cam->v[1].y = ent->unk10;
-        cam->v[1].z = out[2];
-        cam->v[0].x = func_80010DEC(cam->v[1].x, cam->v[1].x, cam->unk24);
-        cam->v[0].y = func_80010DEC(cam->v[1].y, cam->v[1].y, cam->unk24);
-        cam->v[0].z = func_80010DEC(cam->v[1].z, cam->v[1].z, cam->unk24);
-        cd->E0 = cam->v[0].x;
-        cd->E4 = cam->v[0].y;
-        cd->E8 = cam->v[0].z;
-        func_80010E08(cam->unk54, ent->unk1A, ent->unk22, out, cam->unk6A);
-        cd->EC = out[0];
-        cd->F0 = ent->unk1C;
-        cd->F4 = out[2];
-        cd->E0 += car->obj->x;
-        cd->E4 += car->obj->y;
-        cd->E8 += car->obj->z;
-        cd->EC += car->obj->x;
-        cd->F0 += car->obj->y;
-        cd->F4 += car->obj->z;
-        cd->F8 = 0.0f;
-        cd->FC = 1.0f;
-        cd->F100 = 0.0f;
-        cd->D0 = 0.0f;
-        D_800C7F84->flags &= 0xFF77;
+        cam->unk54 = off_x;
+        setObjectTransform(cam->unk54, entry->unkE, entry->unk16, pos_out, cam->unk6A);
+        cam->v[1].x = pos_out[0];
+        cam->v[1].y = entry->unk10;
+        cam->v[1].z = pos_out[2];
+        cam->v[0].x = lerp_q7(cam->v[1].x, cam->v[1].x, cam->unk24);
+        cam->v[0].y = lerp_q7(cam->v[1].y, cam->v[1].y, cam->unk24);
+        cam->v[0].z = lerp_q7(cam->v[1].z, cam->v[1].z, cam->unk24);
+        cam_data->E0 = cam->v[0].x;
+        cam_data->E4 = cam->v[0].y;
+        cam_data->E8 = cam->v[0].z;
+        setObjectTransform(cam->unk54, entry->unk1A, entry->unk22, pos_out, cam->unk6A);
+        cam_data->EC = pos_out[0];
+        cam_data->F0 = entry->unk1C;
+        cam_data->F4 = pos_out[2];
+        cam_data->E0 += car->obj->x;
+        cam_data->E4 += car->obj->y;
+        cam_data->E8 += car->obj->z;
+        cam_data->EC += car->obj->x;
+        cam_data->F0 += car->obj->y;
+        cam_data->F4 += car->obj->z;
+        cam_data->F8 = 0.0f;
+        cam_data->FC = 1.0f;
+        cam_data->F100 = 0.0f;
+        cam_data->D0 = 0.0f;
+        gCamera->flags &= 0xFF77;
         cam->unk68 &= 0xFFFD;
         break;
     }
-    if (D_8009BA30 == 0) {
-        func_80010F90(cam, car);
+    if (gIntroActive == 0) {
+        updatePlayerPauseInput(cam, car);
     }
 }
-

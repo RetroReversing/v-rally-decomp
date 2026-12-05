@@ -1,6 +1,5 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,10 +13,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern M2C_UNK D_800C02AE;
+extern M2C_UNK stream_state;
 
-void func_8001F624(void) {
-    if (M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), u16 *, 0xE) != 1) {
-        M2C_FIELD(&D_800C02AE, s8 *, 0x7681) = 3;
+/* Sets the stream state to 3 unless the sub-object at +0x32F2 reports state 1. */
+void stream_check_sub_state(void) {
+    if (M2C_FIELD(M2C_FIELD(&stream_state, void **, 0x32F2), u16 *, 0xE) != 1) {
+        M2C_FIELD(&stream_state, s8 *, 0x7681) = 3;
     }
 }

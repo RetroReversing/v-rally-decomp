@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005D0B0(M2C_UNK);                     /* extern */
+M2C_UNK results_draw_record_panel(M2C_UNK);                     /* extern */
 
-void func_8005D870(void) {
-    func_8005D0B0(0);
+/* No-argument entry; calls results_draw_record_panel with its own argument fixed at 0. */ void results_draw_record_panel_entry(void) {
+    results_draw_record_panel(0);
 }

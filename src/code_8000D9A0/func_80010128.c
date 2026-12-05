@@ -1,41 +1,43 @@
 #include "common.h"
 
-extern char D_800C02AE[];
-extern char D_800AE850[];
-extern char D_800A73E0[];
+extern char stream_state[];
+extern char gOrderState[];
+extern char gGameState[];
 extern char D_15DB10[];
 extern char D_BB9470[];
-void func_80035438();
-void func_80035A10();
-void func_80038DF8();
-void func_80022214();
-void func_80005DEC();
-void func_80005948();
-void func_8004BFEC();
-void func_800506D8();
-void func_80022484();
-void func_80080478();
-void func_8001BAF4();
-void func_80015C74();
-void func_80081514();
-void func_80081B28();
+void streamReleaseEntry();
+void entityListDestroy();
+void soundResetState();
+void drainCallbackList();
+void streamFreeMainPair();
+void scene_teardown();
+void race_ctx_free();
+void reset_owner_slots();
+void nodeListRunCallbacks();
+void heapReleaseBlock();
+void freeNodeList();
+void runEntryCommands();
+void resetAndBuildEntryTable();
+void heap_free_stub();
 
-void func_80010128(void)
+/* Shuts down the game subsystems in turn, passing each the handle it holds in stream_state
+ * or gOrderState. Last, rebuilds the stream entry table over the block from D_15DB10 up to D_BB9470. */
+void gameShutdownSubsystems(void)
 {
-  func_80035438(*((s32 *) (D_800C02AE + 0x103B2)));
-  func_80035438(*((s32 *) (D_800C02AE + 0x103B6)));
-  func_80081B28(*((s32 *) (D_800C02AE + 0x103BA)));
-  func_80081B28(*((s32 *) (D_800AE850 + 0x72F8)));
-  func_80038DF8();
-  func_80035A10();
-  func_80022214();
-  func_80005DEC();
-  func_80005948();
-  func_8004BFEC();
-  func_800506D8();
-  func_80022484(*((s32 *) (D_800AE850 + 0x87F0)));
-  func_80080478(*((s32 *) (D_800AE850 + 0x87F0)));
-  func_8001BAF4(*((s32 *) (D_800C02AE + 0x80C6)));
-  func_80015C74(D_800A73E0 + 0x6BD0, 0);
-  func_80081514(D_15DB10, D_BB9470 - D_15DB10, 1);
+  streamReleaseEntry(*((s32 *) (stream_state + 0x103B2)));
+  streamReleaseEntry(*((s32 *) (stream_state + 0x103B6)));
+  heap_free_stub(*((s32 *) (stream_state + 0x103BA)));
+  heap_free_stub(*((s32 *) (gOrderState + 0x72F8)));
+  soundResetState();
+  entityListDestroy();
+  drainCallbackList();
+  streamFreeMainPair();
+  scene_teardown();
+  race_ctx_free();
+  reset_owner_slots();
+  nodeListRunCallbacks(*((s32 *) (gOrderState + 0x87F0)));
+  heapReleaseBlock(*((s32 *) (gOrderState + 0x87F0)));
+  freeNodeList(*((s32 *) (stream_state + 0x80C6)));
+  runEntryCommands(gGameState + 0x6BD0, 0);
+  resetAndBuildEntryTable(D_15DB10, D_BB9470 - D_15DB10, 1);
 }

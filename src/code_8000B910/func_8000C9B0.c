@@ -1,5 +1,9 @@
-#include "decompdecomp_sync_2ff2cc6e2fe88f8528da.h"
-#line 1 "func.c"
+#ifndef DECOMP_MIPS_DEBUG_BREAK
+#define DECOMP_MIPS_DEBUG_BREAK
+#define __builtin_mips_debug_break() __asm__ volatile("break 9" : : : "memory")
+#endif
+#include "common.h"
+
 typedef struct
 {
   s16 code;
@@ -21,13 +25,13 @@ typedef struct
 } Font;
 
 extern s32 str_len(u8 *);
-extern void func_8008E3A0(char *, s32);
+extern void fontDebugNoop(char *, s32);
 extern char D_800A3F28[];
 
 /* Returns the pixel width of a string drawn with a list of fonts. A character missing from
  * the current font (code == -0x80) is looked up in the next font in the list. mode 1 uses
  * wider letter spacing (2) than the other modes (1). */
-s32 func_8000C9B0(void *font_list, void *text, u8 font_count, f32 scale, u8 mode)
+s32 fontTextWidth(void *font_list, void *text, u8 font_count, f32 scale, u8 mode)
 {
   s32 kerning = 0;
   u8 font_idx = 0;
@@ -58,7 +62,7 @@ s32 func_8000C9B0(void *font_list, void *text, u8 font_count, f32 scale, u8 mode
   text_len = str_len(text);
   if ((text_len == 0) | (text_len > 0xA0))
   {
-    func_8008E3A0(D_800A3F28, text_len);
+    fontDebugNoop(D_800A3F28, text_len);
 #ifndef PORT
     __builtin_mips_debug_break();
 #endif
@@ -99,4 +103,3 @@ s32 func_8000C9B0(void *font_list, void *text, u8 font_count, f32 scale, u8 mode
 
   return (pen_x - font->adv) + kerning;
 }
-

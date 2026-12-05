@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct VertRec
 {
   s16 v[17];
@@ -33,10 +33,10 @@ extern void *gfx_get_dl(s32);
 extern void gfx_set_dl(s32, void *);
 extern void dl_emit_texture_chunk(s32);
 extern void gfx_sync_render_state(s32, s32);
-extern s32 func_80006060(s32);
+extern s32 gfxCtxTimeValue(s32);
 extern void slot_update_list(void *, s32 *, s32 *, s32 *, s32);
-extern void func_800197A4(void *, VertRec **, void *, s32 *, s32, void **);
-extern void func_80056FE4(VertPacket *);
+extern void drawEnabledSlots(void *, VertRec **, void *, s32 *, s32, void **);
+extern void loadAndSortEntries(VertPacket *);
 extern void order_set_and_sort(void *, u16);
 extern void gfx_draw_item_list(s32, VertPacket *, void *);
 extern void heapFreeBlock(void *);
@@ -44,7 +44,7 @@ extern void heapFreeBlock(void *);
 /* Builds the per-slot vertex and display-list data for one mesh. The two source
    lists are counted, one scratch block is allocated for all their records, then
    each of the 12 slots gets its records and a DL that loads them. */
-void func_8001AAB4(MeshSrc *mesh)
+void mesh_build_slot_data(MeshSrc *mesh)
 {
   s32 count[12];
   s32 extra[12];
@@ -95,23 +95,23 @@ void func_8001AAB4(MeshSrc *mesh)
       sub[i] = 0;
     }
   }
-  func_800197A4(mesh->lists_a, end, buf, &used, mesh->flags, sub);
-  func_800197A4(mesh->lists_b, end, buf, &used, mesh->flags, sub);
+  drawEnabledSlots(mesh->lists_a, end, buf, &used, mesh->flags, sub);
+  drawEnabledSlots(mesh->lists_b, end, buf, &used, mesh->flags, sub);
   h = D_800B5B44;
   for (i = 0; i < 12; i++)
   {
     if (end[i] - start[i])
     {
       mesh->out->dl[i] = gfx_get_dl(h);
-      mesh->out->time[i] = func_80006060(h);
+      mesh->out->time[i] = gfxCtxTimeValue(h);
       packet.ptr = start[i];
       packet.count = end[i] - start[i];
       packet.zero = 0;
-      func_80056FE4(&packet);
+      loadAndSortEntries(&packet);
       order_set_and_sort(mesh->out->verts[i], mesh->out->nverts[i]);
       gfx_sync_render_state(h, 1);
       gfx_draw_item_list(h, &packet, buf);
-      mesh->out->dur[i] = (func_80006060(h) - mesh->out->time[i]) >> 4;
+      mesh->out->dur[i] = (gfxCtxTimeValue(h) - mesh->out->time[i]) >> 4;
       dl_emit_texture_chunk(h);
       dl = gfx_get_dl(h);
       dl[0] = 0xDF000000;
@@ -131,4 +131,3 @@ void func_8001AAB4(MeshSrc *mesh)
   }
   heapFreeBlock(buf);
 }
-

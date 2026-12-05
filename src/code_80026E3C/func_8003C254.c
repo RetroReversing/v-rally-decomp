@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 s32 getCounterValue(s32);
 void format_to_buffer(u8 *, void *, s32);
 extern u8 D_800A4B3C[];
@@ -7,7 +7,7 @@ extern u8 D_800A4B3C[];
 /* Shows the counter's value (clamped at 0) on its digit sprites. The object
    is the ones digit; its children at +0x8C are the tens and hundreds digits.
    Leading-zero digits are hidden (flag bit 4 in +0x80). */
-void func_8003C254(void *counter) {
+void updateCounterDigits(void *counter) {
     u8 *obj = counter;
     u8 digits[4];
     s32 src;
@@ -42,4 +42,3 @@ void func_8003C254(void *counter) {
         }
     }
 }
-

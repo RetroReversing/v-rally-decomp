@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Ent {
     s32 active;
     u8 pad04[0x9A];
@@ -11,7 +11,7 @@ extern Ent *gVoices;
 
 /* Counts the active voices that match the flags: bit 0 selects voices with h9E set,
  * bit 1 selects voices with h9E clear. */
-s32 func_800869B8(s32 flags)
+s32 voice_count_flagged(s32 flags)
 {
     u8 pad[1];
     s32 i;
@@ -38,4 +38,3 @@ s32 func_800869B8(s32 flags)
     }
     return hits;
 }
-

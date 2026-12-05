@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
+/* Requests a voice from the sound state's voice block and sets its volume to 0x30. */ /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80086B34(s32);                         /* extern */
-M2C_UNK func_80086D90(s32, M2C_UNK);                /* extern */
-extern s32 D_800C81D4;
+M2C_UNK voiceAllocRequest(s32);                         /* extern */
+M2C_UNK voiceSetVolumeByKey(s32, M2C_UNK);                /* extern */
+extern s32 gSoundState;
 
-void func_80038E9C(void) {
-    func_80086B34(D_800C81D4 + 0x1A4);
-    func_80086D90(D_800C81D4 + 0x1A4, 0x30);
+void sound_voice_request_default(void) {
+    voiceAllocRequest(gSoundState + 0x1A4);
+    voiceSetVolumeByKey(gSoundState + 0x1A4, 0x30);
 }

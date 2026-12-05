@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Item
 {
   s32 x;
@@ -20,16 +20,16 @@ typedef struct Tbl
   u16 v;
 } Tbl;
 extern Game *gRecords;
-extern Group g_split_times[];
+extern Group gSplitTimes[];
 extern s32 gSplitBaseTimes[];
 extern u8 gSplitRecordIds[];
-extern u8 func_8006B924(Item *);
+extern u8 findRecordByInitials(Item *);
 
 /* For the selected record, computes the three split results against the base
    times and stores them as 16-bit words in gSplitRecordIds: the value is the
    time delta (sign in bit 0), capped at 0x3FFE, with the split result in bits 14-15.
    A split with result 5 is stored as 0xFFFF. */
-void func_8006C640(void)
+void store_split_deltas(void)
 {
   u8 idx;
   u8 i;
@@ -41,7 +41,7 @@ void func_8006C640(void)
   idx = gRecords->sel;
   for (i = 0; i < 3; i++)
   {
-    r = func_8006B924(&g_split_times[idx].item[i]);
+    r = findRecordByInitials(&gSplitTimes[idx].item[i]);
     slot_i = i;
     if (r == 5)
     {
@@ -49,7 +49,7 @@ void func_8006C640(void)
     }
     else
     {
-      d = gSplitBaseTimes[idx] - g_split_times[idx].item[slot_i].x;
+      d = gSplitBaseTimes[idx] - gSplitTimes[idx].item[slot_i].x;
       if (d >= 0)
       {
         if (d >= 0x4000)
@@ -72,4 +72,3 @@ void func_8006C640(void)
   }
 
 }
-

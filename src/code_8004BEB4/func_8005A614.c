@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
@@ -13,13 +13,12 @@ typedef s32 M2C_UNK32;
 #define M2C_CARRY 0
 #define M2C_OVERFLOW(a) (0)
 #endif
-void *select_get_entry(u32);                              /* extern */
+void *selectGetEntry(u32);                              /* extern */
 
-/* Reads two u16 fields (+0xA, +0xC) from the select entry at index. */ void func_8005A614(s32 index, u16 *out_a, u16 *out_b) {
+/* Reads two u16 fields (+0xA, +0xC) from the select entry at index. */ void select_read_entry_fields(s32 index, u16 *out_a, u16 *out_b) {
     void *entry;
 
-    entry = select_get_entry(index);
+    entry = selectGetEntry(index);
     *out_a = M2C_FIELD(entry, u16 *, 0xA);
     *out_b = M2C_FIELD(entry, u16 *, 0xC);
 }
-

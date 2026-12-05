@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u32 w0;
     u32 w1;
@@ -40,7 +40,7 @@ typedef struct {
     s32 motion;
 } ALEnvMixer;
 extern s32 osVirtualToPhysical(void *);
-extern void func_800914E0(void *, void *, s32);
+extern void emptyAssertHook(void *, void *, s32);
 extern s16 _getRate(f64, f64, s32, u16 *);
 extern s16 D_800A38A0[];
 extern u8 D_800A7070[];
@@ -70,7 +70,7 @@ extern u8 D_800A7074[];
  * copy the frame's samples to the output buffers. On the first frame it also
  * ramps both channel volumes towards their targets. Advances *inp and the
  * sample counter by outCount samples, and returns the next command slot. */
-Acmd *func_80092BD0(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *cmdList)
+Acmd *_pullSubFrame(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *cmdList)
 {
     Acmd *cmd = cmdList;
     ALEnvMixer *env = (ALEnvMixer *)filter;
@@ -80,7 +80,7 @@ Acmd *func_80092BD0(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleO
         return cmd;
     }
     if (!source) {
-        func_800914E0(D_800A7070, D_800A7074, 0x16F);
+        emptyAssertHook(D_800A7070, D_800A7074, 0x16F);
     }
     cmd = (*source->handler)(source, inp, outCount, sampleOffset, cmdList);
 
@@ -104,4 +104,3 @@ Acmd *func_80092BD0(void *filter, s16 *inp, s16 *outp, s32 outCount, s32 sampleO
     env->delta += outCount;
     return cmd;
 }
-

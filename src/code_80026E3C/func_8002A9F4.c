@@ -1,3 +1,9 @@
 #include "common.h"
 
-char *func_8002A9F4(char *arg0, char *arg1) { while ((*arg0 != 0x5D) & (arg0 < arg1)) { arg0++; } return arg0; }
+/* Returns the first ']' at or after start, or end if none is found before end. */
+char *str_find_close_bracket(char *start, char *end) {
+    while ((*start != 0x5D) & (start < end)) {
+        start++;
+    }
+    return start;
+}

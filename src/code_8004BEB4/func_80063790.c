@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Record {
     s32 w[5];
     u16 count;
@@ -26,24 +26,24 @@ extern s32 *gStreamList;
 extern Disp *gSelectBuffer;
 extern f64 D_800A5698;
 extern s32 D_800D05D8;
-extern Record *gSlotTableB;
-extern void func_8005937C(u8, u16);
+extern Record *gRoomTable;
+extern void selectSetupEntry(u8, u16);
 extern void select_arm_if_clear(void);
-extern void func_80061740(Record);
+extern void loadStreamEntryTable(Record);
 #ifdef PORT
-extern void func_8006185C(void *, s32);
+extern void drawMenuItemBox(void *, s32);
 #else
-extern void func_8006185C(s32, s32);
+extern void drawMenuItemBox(s32, s32);
 #endif
 extern void menu_draw_text_objs(Record, s32);
-extern void func_80062E68(void);
-extern void func_8004D08C(s32, u8, s16, s16, f32, f32, u8, u8);
-void *select_get_entry(u32);
+extern void drawRecordTimeTable(void);
+extern void drawStreamItemBar(s32, u8, s16, s16, f32, f32, u8, u8);
+void *selectGetEntry(u32);
 
 /* Selects the record shown by the current menu item, updates the selection
  * state, and draws one colour bar per record field. Bars for fields that are
  * not yet unlocked (bit clear in D_800C352C[sel]) are drawn dimmed. */
-void func_80063790(void)
+void select_update_record_bars(void)
 {
     VRMenuItem *item;
     s32 recIdx;
@@ -58,27 +58,27 @@ void func_80063790(void)
     recIdx = item->value - item->pad00[13];
     if (!gSelectState[0x245]) {
         *(u16 *)((u8 *)gRecords + 0x20) = recIdx;
-        func_8005937C(item->value, gSlotTableB[recIdx].count);
+        selectSetupEntry(item->value, gRoomTable[recIdx].count);
         if (recIdx != D_800B3DA0) {
             if (*gStreamList) {
                 select_arm_if_clear();
             }
             if (!gSelectState[0x2BE]) {
-                func_80061740(gSlotTableB[recIdx]);
+                loadStreamEntryTable(gRoomTable[recIdx]);
                 D_800B3DA0 = recIdx;
             }
         }
         gRecords->h22 = 0;
     } else {
 #ifdef PORT
-        func_8006185C(select_get_entry((u16)(gRecords->sel)), 0);
+        drawMenuItemBox(selectGetEntry((u16)(gRecords->sel)), 0);
 #else
-        func_8006185C((s32)select_get_entry((u16)(gRecords->sel)), 0);
+        drawMenuItemBox((s32)selectGetEntry((u16)(gRecords->sel)), 0);
 #endif
     }
-    record = gSlotTableB[gRecords->sel];
+    record = gRoomTable[gRecords->sel];
     if (gLeague->count == 1 && gSelectState[0x245]) {
-        func_80062E68();
+        drawRecordTimeTable();
     }
     menu_draw_text_objs(record, 1);
     if (!gSelectState[0x24D] && !gSelectState[0x2BE]) {
@@ -93,10 +93,10 @@ void func_80063790(void)
                 } else {
                     alpha = 130;
                 }
-                func_8004D08C(D_800D05D8, field, gSelectBuffer->x, gSelectBuffer->y + field * gSelectBuffer->step,
+                drawStreamItemBar(D_800D05D8, field, gSelectBuffer->x, gSelectBuffer->y + field * gSelectBuffer->step,
                               gSelectBuffer->f - barWidth, gSelectBuffer->f, record.colors[field], alpha);
             } else {
-                func_8004D08C(D_800D05D8, field, gSelectBuffer->x, gSelectBuffer->y + field * gSelectBuffer->step,
+                drawStreamItemBar(D_800D05D8, field, gSelectBuffer->x, gSelectBuffer->y + field * gSelectBuffer->step,
                               gSelectBuffer->f - barWidth, gSelectBuffer->f, record.colors[field], 255);
             }
         }

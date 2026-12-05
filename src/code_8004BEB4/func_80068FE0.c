@@ -1,12 +1,12 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
-s32 getTexturePack(s32, s32);void *select_get_entry(u32);void *textObjGet(u32);
+#include "common.h"
+
+s32 getTexturePack(s32, s32);void *selectGetEntry(u32);void *textObjGet(u32);
 s32 slotSetSelected(s32, s32);
-s32 resolve_path(void *);
-s32 record_set_byte9(void *, s32, s32);
+s32 resolvePath(void *);
+s32 recordSetByte9(void *, s32, s32);
 extern void *gSelectState;
 extern s32 D_800A1658[];
-extern s8 D_800A167C[];
+extern s8 sHudSlotTileIndex[];
 extern s8 D_800A1684[];
 extern s32 D_800A57A4;
 extern char gOrderState[];
@@ -16,8 +16,8 @@ extern void *gRecords;
 /* Builds the record-select screen: sets the label x position from the
  * select state, shows or hides the league highlight, loads the 9 entries of
  * D_800A1658 into the table at gOrderState+0x87F8, and copies the 8 nibbles of
- * the selected record's 0x68 bit field into D_800A167C and D_800A1684. */
-void func_80068FE0(void)
+ * the selected record's 0x68 bit field into sHudSlotTileIndex and D_800A1684. */
+void menu_setup_record_view(void)
 {
   void *label;
   s16 label_x;
@@ -39,8 +39,8 @@ void func_80068FE0(void)
   rec = ((char *) gRecords) + (sel * 0x28);
   if (((*(((u8 *) rec) + 0x48)) & 0x10) != 0)
   {
-    record_set_byte9(gLeague, 0x17, 0);
-    highlight = select_get_entry(6);
+    recordSetByte9(gLeague, 0x17, 0);
+    highlight = selectGetEntry(6);
     *(((s8 *) highlight) + 0xF) = 0x50;
     *(((s8 *) highlight) + 0x10) = 0x50;
     *(((s8 *) highlight) + 0x11) = 0x50;
@@ -51,7 +51,7 @@ void func_80068FE0(void)
     slotSetSelected(0x19, 0);
   }
   i = 0;
-  resolve_path(&D_800A57A4);
+  resolvePath(&D_800A57A4);
   do
   {
     slot = i & 0xFF;
@@ -71,7 +71,7 @@ void func_80068FE0(void)
     piece = (sel = pieces & 0xF);
     k = i & 0xFF;
     i += 1;
-    D_800A167C[k] = (s8) piece;
+    sHudSlotTileIndex[k] = (s8) piece;
     D_800A1684[k] = (s8) piece;
     pieces >>= 4;
   }

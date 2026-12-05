@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern M2C_UNK D_800A73E0;
+extern M2C_UNK gGameState;
 
-void func_800153F0(s32 arg0) {
-    M2C_FIELD(&D_800A73E0, s32 *, 0x6BF8) = (s32) (M2C_FIELD(&D_800A73E0, s32 *, 0x6BF8) | arg0);
+/* ORs the given bit flags into the game-state flag word at offset 0x6BF8. */ void game_flags_set(s32 arg0) {
+    M2C_FIELD(&gGameState, s32 *, 0x6BF8) = (s32) (M2C_FIELD(&gGameState, s32 *, 0x6BF8) | arg0);
 }

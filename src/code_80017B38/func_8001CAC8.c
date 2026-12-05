@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80022E24(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8002B970(s32, s32);                    /* extern */
-extern s32 D_800B0C20;
+M2C_UNK objSetFlagSlot(s32, M2C_UNK);                /* extern */
+M2C_UNK fillObjectRecordBlocks(s32, s32);                    /* extern */
+extern s32 gMainObj;
 
-void func_8001CAC8(s32 arg0) {
-    func_80022E24(D_800B0C20, 6);
-    func_8002B970(arg0, D_800B0C20);
+/* Sets flag slot 6 on the main object, then fills the object record blocks for record. */ /* Sets flag slot 6 on the main object, then runs fillObjectRecordBlocks on the record against it. */ void markMainObjAndFillRecords(s32 record) {
+    objSetFlagSlot(gMainObj, 6);
+    fillObjectRecordBlocks(record, gMainObj);
 }

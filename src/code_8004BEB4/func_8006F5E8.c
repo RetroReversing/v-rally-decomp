@@ -18,27 +18,47 @@ extern unsigned char D_800C72CE;
 extern unsigned char D_800C72CF;
 
 
-extern char D_800C02AE[];
+extern char stream_state[];
 
-void *func_8006F5E8(void) {
-    s32 var_v1;
-    void *var_a0;
-    void *var_v0;
+/* Checks the stream header signature bytes D_800C72CD..CF ('D', 'E', then a byte XOR 0x1D == 0); returns the result or NULL on mismatch. */ void *stream_header_is_valid(void) {
+    s32 expected;
+    void *sigByte;
+    void *result;
 
-    var_a0 = D_800C02AE + 0x701F;
-    var_a0 = (void *) D_800C72CD;
-    var_v1 = 0x44;
-    var_v0 = NULL;
-    if (var_a0 == (void *)0x44) {
-        var_a0 = D_800C02AE + 0x7020;
-        var_a0 = (void *) D_800C72CE;
-        var_v1 = 0x45;
-        if (var_a0 == (void *)0x45) {
-            var_v0 = D_800C02AE + 0x7021;
-            var_v0 = (void *) D_800C72CF;
-            var_v0 = (void *) ((s32) var_v0 ^ 0x1D);
-            var_v0 = (void *) (var_v0 == NULL);
+    sigByte = stream_state + 0x701F;
+#ifdef PORT
+    sigByte = (void *)(uintptr_t) D_800C72CD;
+#else
+    sigByte = (void *) D_800C72CD;
+#endif
+    expected = 0x44;
+    result = NULL;
+    if (sigByte == (void *)0x44) {
+        sigByte = stream_state + 0x7020;
+#ifdef PORT
+        sigByte = (void *)(uintptr_t) D_800C72CE;
+#else
+        sigByte = (void *) D_800C72CE;
+#endif
+        expected = 0x45;
+        if (sigByte == (void *)0x45) {
+            result = stream_state + 0x7021;
+#ifdef PORT
+            result = (void *)(uintptr_t) D_800C72CF;
+#else
+            result = (void *) D_800C72CF;
+#endif
+#ifdef PORT
+            result = (void *) ((uintptr_t) result ^ 0x1D);
+#else
+            result = (void *) ((s32) result ^ 0x1D);
+#endif
+#ifdef PORT
+            result = (void *)(uintptr_t) (result == NULL);
+#else
+            result = (void *) (result == NULL);
+#endif
         }
     }
-    return var_v0;
+    return result;
 }

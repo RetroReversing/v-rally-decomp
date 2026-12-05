@@ -1,46 +1,49 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-s32 func_8001B730();
-s32 func_80097E30();
-s32 func_80098290();
-void *func_80015E94(void *arg0, void *arg1)
+s32 upcaseStringInPlace();
+s32 memset();
+s32 strCpy();
+
+/* Looks up an entry by a 4-character key and its second word, scanning the 56-byte entries that follow the header at offset 60; returns the match or NULL. */
+void *findTableEntryByName(void *table, void *name)
 {
-  s32 sp10[3];
-  s32 off;
-  s32 i;
+  s32 keyWords[3];
+  s32 entryOff;
+  s32 visited;
   s32 n;
-  s32 test;
+  s32 done;
   s32 key;
-  s32 *p;
+  s32 *keyWord2;
   void *entry;
   s32 count;
-  func_8001B730(arg1);
-  func_80097E30(sp10, 0, 12);
-  func_80098290(sp10, arg1);
-  i = 0;
-  count = *((u16 *) (((u8 *) arg0) + 32));
-  p = &sp10[1];
-  if (count >= i)
+
+  upcaseStringInPlace(name);
+  memset(keyWords, 0, 12);
+  strCpy(keyWords, name);
+  visited = 0;
+  count = *((u16 *) (((u8 *) table) + 32));
+  keyWord2 = &keyWords[1];
+  if (count >= visited)
   {
-    key = sp10[0];
+    key = keyWords[0];
     n = count;
-    off = 60;
+    entryOff = 60;
     do
     {
-      entry = (char *) ((u8 *) arg0);
-      entry += off;
-      i++;
+      entry = (char *) ((u8 *) table);
+      entry += entryOff;
+      visited++;
       if ((*((s32 *) entry)) == key)
       {
-        if ((*((s32 *) (((u8 *) entry) + 4))) == (*p))
+        if ((*((s32 *) (((u8 *) entry) + 4))) == (*keyWord2))
         {
           return entry;
         }
       }
-      test = n < i;
-      off += 56;
+      done = n < visited;
+      entryOff += 56;
     }
-    while (!test);
+    while (!done);
   }
   return NULL;
 }

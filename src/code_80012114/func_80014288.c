@@ -1,29 +1,55 @@
 #include "common.h"
 
 u64 osGetTime();
-u64 func_8009A2B0(u64,u64);
+u64 __udivdi3(u64,u64);
 extern s32 (*D_8009BB18)();
-extern char *D_800C7304;
+extern char *gTimingSampleState;
 static inline char *inline_fn(char *arg0){return arg0;}
-void func_80014288(void)
+
+/* Per-frame timing sample: calls the frame hook, then while fewer than 8 samples are stored, records
+ * the current time (osGetTime ticks scaled by 64 and divided by 3000) and the elapsed time since the
+ * last sample. Samples are 8-byte records after a 4-byte count. */
+void timingSampleFrame(void)
 {
-char *s1;u32 s0;char *new_var2;u64 ret;u32 new_var3,new_var;
-D_8009BB18();
-if(*(u32*)D_800C7304<8){
-ret=osGetTime();
-s1=D_800C7304;
-new_var3=*(u32*)s1;
-s0=new_var3;
-*(u32*)s1=s0+1;
-s0=(u32)inline_fn(s1+s0*8);
-ret=func_8009A2B0(ret<<6,0xBB8);
-new_var2=(char*)s0+0x50;
-*(u64*)new_var2=ret-*(u64*)(s1+8);
-ret=osGetTime();
-s1=D_800C7304;
-new_var=*(u32*)s1;
-s0=new_var;
-s0=(u32)(s1+s0*((unsigned long long)8));
-ret=func_8009A2B0(ret<<6,0xBB8);
-*(u64*)((char*)s0+0x10)=ret-*(u64*)(s1+8);
-}}
+    char *sampleBuf;
+    u32 sampleOff;
+    char *sampleRec;
+    u64 ticks;
+    u32 sampleCount, sampleCount2;
+
+    D_8009BB18();
+    if (*(u32 *)gTimingSampleState < 8) {
+        ticks = osGetTime();
+        sampleBuf = gTimingSampleState;
+        sampleCount = *(u32 *)sampleBuf;
+        sampleOff = sampleCount;
+        *(u32 *)sampleBuf = sampleOff + 1;
+#ifdef PORT
+        sampleRec = inline_fn(sampleBuf + sampleOff * 8);
+#else
+        sampleOff = (u32)inline_fn(sampleBuf + sampleOff * 8);
+#endif
+        ticks = __udivdi3(ticks << 6, 0xBB8);
+#ifdef PORT
+        sampleRec = sampleRec + 0x50;
+#else
+        sampleRec = (char *)sampleOff + 0x50;
+#endif
+        *(u64 *)sampleRec = ticks - *(u64 *)(sampleBuf + 8);
+        ticks = osGetTime();
+        sampleBuf = gTimingSampleState;
+        sampleCount2 = *(u32 *)sampleBuf;
+        sampleOff = sampleCount2;
+#ifdef PORT
+        sampleRec = sampleBuf + sampleOff * 8;
+#else
+        sampleOff = (u32)(sampleBuf + sampleOff * ((unsigned long long)8));
+#endif
+        ticks = __udivdi3(ticks << 6, 0xBB8);
+#ifdef PORT
+        *(u64 *)(sampleRec + 0x10) = ticks - *(u64 *)(sampleBuf + 8);
+#else
+        *(u64 *)((char *)sampleOff + 0x10) = ticks - *(u64 *)(sampleBuf + 8);
+#endif
+    }
+}

@@ -1,3 +1,13 @@
 #include "common.h"
 
-void func_8001B764(unsigned char *arg0) { unsigned int c; while ((c = *arg0) != 0) { if (c - 0x41 < 0x1A) { *arg0 = c + 0x20; } arg0++; } }
+/* Lower-cases the ASCII letters of the NUL-terminated string in place. */
+void strToLower(unsigned char *str) {
+    unsigned int ch;
+
+    while ((ch = *str) != 0) {
+        if (ch - 0x41 < 0x1A) {
+            *str = ch + 0x20;
+        }
+        str++;
+    }
+}

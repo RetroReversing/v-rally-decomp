@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define _SHIFTL(v, s, w) ((u32)(((u32)(v) & ((1 << (w)) - 1)) << (s)))
 #define MAX(a, b) ((a) > (b) ? (a) : (b))
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
@@ -29,19 +29,19 @@ typedef struct {
   f32 sx;
   f32 sy;
 } Font;
-extern s32 gSelectStep;
+extern s32 gSelectStepMode;
 extern u32 font_dl_mode1[];
 extern u32 font_dl_mode0[];
 extern f64 D_800A3F10;
 extern f64 D_800A3F18;
-s32 dl_reserve_vertices(GfxCtx *, s32);
+s32 dlReserveVertices(GfxCtx *, s32);
 void gfx_set_quad_pos(GfxCtx *, s32, s16, s16, s32, s16, s16, s32, s16, s16, s32, s16, s16, s32);
 void gfx_set_quad_uv(GfxCtx *, s32, u16, u16, u16, u16, u16, u16, u16, u16);
 s32 str_len(u8 *);
 s32 osVirtualToPhysical(void *);
 
 /* Draws a string as textured glyph quads into the display list (with a shadow pass per mode) and returns the pixel width of the text. */
-u16 func_8000C244(Font *font, GfxCtx *ctx, u32 x0, u32 y0, u8 *str, u8 mode)
+u16 font_draw_text(Font *font, GfxCtx *ctx, u32 x0, u32 y0, u8 *str, u8 mode)
 {
   s32 prev_adv;
   s32 pen_x;
@@ -108,14 +108,14 @@ u16 func_8000C244(Font *font, GfxCtx *ctx, u32 x0, u32 y0, u8 *str, u8 mode)
         {
           baseline_bias = font->glyphs[code].yoff * font->sy;
           first_glyph = 0;
-          if (gSelectStep == 3 && (code == 3 || code == 4 || code == 6))
+          if (gSelectStepMode == 3 && (code == 3 || code == 4 || code == 6))
           {
             baseline_bias = baseline_bias - (font->sy * 3.0f - D_800A3F10);
           }
         }
         glyph_y = baseline_bias - (font->glyphs[code].yoff * font->sy + D_800A3F18) + (f64) y0;
         pen_x += font->glyphs[code].xoff + prev_adv - shadow_px;
-        vtx0 = ((u16 (*)(GfxCtx *, s32))dl_reserve_vertices)(ctx, 4);
+        vtx0 = ((u16 (*)(GfxCtx *, s32))dlReserveVertices)(ctx, 4);
         glyph_x = pen_x;
         gfx_set_quad_pos(ctx, vtx0, pen_x, (f32) glyph_y + font->glyphs[code].h * font->sy, 0,
                       glyph_x + font->glyphs[code].w * font->sx, (f32) glyph_y + font->glyphs[code].h * font->sy, 0,
@@ -138,4 +138,3 @@ u16 func_8000C244(Font *font, GfxCtx *ctx, u32 x0, u32 y0, u8 *str, u8 mode)
   return pen_x - x0 - font->spacing;
   }
 }
-

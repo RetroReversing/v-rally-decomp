@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 gOrderState[];
 extern u8 stream_state[];
 extern u8 D_800A4FE4[];
@@ -7,8 +7,8 @@ extern u8 *gCarEntryTable;
 extern u8 *gRecords;
 s32 flag_test_bit0(void *);
 void initRaceSession(void);
-void resolve_path(void *);
-void *func_80081664(s32, s32);
+void resolvePath(void *);
+void *streamLoadEntryFlush(s32, s32);
 void *poolAlloc(s32, u32);
 void heapFreeBlock(void *);
 typedef struct 
@@ -103,18 +103,18 @@ static inline static void copyfinal4(void *source, void *destination, u32 bytes)
   }
 }
 
-/* Loads the saved game/track state from file 'arg0': copies the 0x118-byte
- * header to the state block at gCarEntryTable, then the entry bodies (sizes
- * rounded up to 4) into their allocations, then the 0xF4-byte record at
- * gRecords with overlap-safe copies, and finally sets the state flags. */
-void func_80050FC4(s32 arg0)
+/* Loads the saved race state from file `fileIdx`: copies the 0x118-byte header to the
+ * entry table at gCarEntryTable, then the entry bodies (sizes rounded up to 4) into
+ * their allocations, then the 0xF4-byte record at gRecords with overlap-safe copies,
+ * and finally sets the state flags. */
+void loadRaceState(s32 fileIdx)
 {
   u8 *hdr;
   u8 *file;
-  u8 *data;
+  u8 *cursor;
   Entry4 *ent;
   u8 i;
-  u8 count;
+  u8 entryCount;
   void *state = gOrderState + 0x7320;
   if (!flag_test_bit0(state))
   {
@@ -123,46 +123,46 @@ void func_80050FC4(s32 arg0)
   if (flag_test_bit0(state))
   {
     hdr = gCarEntryTable;
-    resolve_path(D_800A4FE4);
-    file = func_80081664(1, arg0);
-    data = file;
+    resolvePath(D_800A4FE4);
+    file = streamLoadEntryFlush(1, fileIdx);
+    cursor = file;
     __builtin_memcpy(hdr, file, 0x118);
-    count = hdr[0x111];
-    data += 0x118;
-    for (i = 0; i < count; i++)
+    entryCount = hdr[0x111];
+    cursor += 0x118;
+    for (i = 0; i < entryCount; i++)
     {
       ent = (Entry4 *) (hdr + (i * 0x44));
       ent->p4 = poolAlloc(1, (ent->size4 + 3) & (~3));
-      copy4(ent->p4, data, (ent->size4 + 3) & (~3));
+      copy4(ent->p4, cursor, (ent->size4 + 3) & (~3));
       ent->mode = 4;
       ent->zero = 0;
       ent->flags = (ent->flags & 0xfbff) | 0x200;
-      data += (ent->size4 + 3) & (~3);
+      cursor += (ent->size4 + 3) & (~3);
     }
 
-    for (i = 0; i < count; i++)
+    for (i = 0; i < entryCount; i++)
     {
       ent = (Entry4 *) (hdr + (i * 0x44));
       ent->p0 = poolAlloc(1, (ent->size0 + 3) & (~3));
-      copy4(ent->p0, data, (ent->size0 + 3) & (~3));
-      data += (ent->size0 + 3) & (~3);
+      copy4(ent->p0, cursor, (ent->size0 + 3) & (~3));
+      cursor += (ent->size0 + 3) & (~3);
     }
 
     *((Block4 *) (stream_state + 0x7f66)) = *((Block4 *) gRecords);
     {
 #ifdef PORT
       unsigned long dest = (unsigned long) gRecords;
-      unsigned long end = ((unsigned long) data) + 0xf4;
+      unsigned long end = ((unsigned long) cursor) + 0xf4;
 #else
       u32 dest = (u32) gRecords;
-      u32 end = ((u32) data) + 0xf4;
+      u32 end = ((u32) cursor) + 0xf4;
 #endif
       u32 *src, *dst;
       s32 n;
 #ifdef PORT
-      if ((dest < end) & (((unsigned long) data) < dest))
+      if ((dest < end) & (((unsigned long) cursor) < dest))
 #else
-      if ((dest < end) & (((u32) data) < dest))
+      if ((dest < end) & (((u32) cursor) < dest))
 #endif
       {
         src = (u32 *) end;
@@ -178,7 +178,7 @@ void func_80050FC4(s32 arg0)
       }
       else
       {
-        src = (u32 *) data;
+        src = (u32 *) cursor;
         dst = (u32 *) dest;
         n = 61;
         do
@@ -204,4 +204,3 @@ void func_80050FC4(s32 arg0)
     }
   }
 }
-

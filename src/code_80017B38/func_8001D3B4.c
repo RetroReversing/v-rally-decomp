@@ -1,23 +1,10 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern s32 gOrderState;
 
-extern M2C_UNK D_800AE850;
-
-void func_8001D3B4(void *arg0) {
-    if (M2C_FIELD(&D_800AE850, void **, 0x8A28) != NULL) {
-        M2C_FIELD(M2C_FIELD(&D_800AE850, void **, 0x8A28), s16 *, 0x7A) = (s16) M2C_FIELD(arg0, s32 *, 0x90);
+/* Copies the 16-bit value at +0x90 of src into the +0x7A field of the current order object, if one is set. */
+void order_sync_obj_param(void *src) {
+    if (*(void **)((s8 *)&gOrderState + 0x8A28) != NULL) {
+        *(s16 *)((s8 *)*(void **)((s8 *)&gOrderState + 0x8A28) + 0x7A) = (s16)*(s32 *)((s8 *)src + 0x90);
     }
 }

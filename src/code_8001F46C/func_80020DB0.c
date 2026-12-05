@@ -1,33 +1,22 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern u8 stream_state[];
 
-extern M2C_UNK D_800C02AE;
+/* Advances the frame counter at +4 of the record that ctx+0x6C points to. While the stream
+ * state byte is 3, a counter that sits on a multiple of 3 is nudged up by one more. */
+void timedNodeTickFrame(void *ctx)
+{
+    s32 frameCount;
+    u8 *rec;
+    u8 *rec2;
 
-void func_80020DB0(void *arg0) {
-    s32 temp_a1;
-    void *temp_a0;
-    void *temp_v1;
-
-    temp_v1 = M2C_FIELD(arg0, void **, 0x6C);
-    M2C_FIELD(temp_v1, s32 *, 4) = (s32) (M2C_FIELD(temp_v1, s32 *, 4) + 1);
-    if (M2C_FIELD(&D_800C02AE, u8 *, 0x7681) == 3) {
-        temp_a0 = M2C_FIELD(arg0, void **, 0x6C);
-        temp_a1 = M2C_FIELD(temp_a0, s32 *, 4);
-        if (temp_a1 == ((M2C_FIELD(temp_a0, s32 *, 4) / 3) * 3)) {
-            M2C_FIELD(temp_a0, s32 *, 4) = (s32) (temp_a1 + 1);
+    rec = *(u8 **)((u8 *)ctx + 0x6C);
+    *(s32 *)(rec + 4) = *(s32 *)(rec + 4) + 1;
+    if (stream_state[0x7681] == 3) {
+        rec2 = *(u8 **)((u8 *)ctx + 0x6C);
+        frameCount = *(s32 *)(rec2 + 4);
+        if (frameCount == (*(s32 *)(rec2 + 4) / 3) * 3) {
+            *(s32 *)(rec2 + 4) = frameCount + 1;
         }
     }
 }

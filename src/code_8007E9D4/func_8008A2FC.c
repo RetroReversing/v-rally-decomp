@@ -1,3 +1,3 @@
 #include "common.h"
 
-void func_8008A2FC(char *arg0, int arg1, int arg2) { unsigned int i = arg1 & 0xFFFF; int *p = *(int **)(arg0 + 0x10); p[i * 5] = arg2; }
+/* Stores value into word 0 of 5-word entry entryIndex of the table at owner+0x10. */ /* Stores value into word 0 of 5-word entry `index` of the table at obj->0x10. */ void tableSetEntryWord0(char *owner, int entryIndex, int value) { unsigned int entryNo = entryIndex & 0xFFFF; int *entryTable = *(int **)(owner + 0x10); entryTable[entryNo * 5] = value; }

@@ -1,3 +1,6 @@
 #include "common.h"
 
-unsigned char *func_80087BBC(char *arg0, unsigned char *arg1) { unsigned int hi = *arg1++; unsigned int lo = *arg1; *(short *)(arg0 + 0xAC) = 0; *(short *)(arg0 + 0xAA) = lo | (hi << 8); return arg1 + 1; }
+/* Reads a big-endian u16 from the stream into obj+0xAA, clears obj+0xAC, and returns the stream past the two bytes. */ /* identical to func_8008D4DC in V-RALLY (matched), with its names changed by decompdecomp */
+/* identical to read_be16_field_aa in V-RALLY (matched), with its names changed by decompdecomp */
+
+unsigned char *read_be16_field_aa(char *obj, unsigned char *src) { unsigned int b0 = *src++; unsigned int b1 = *src; *(short *)(obj + 0xAC) = 0; *(short *)(obj + 0xAA) = b1 | (b0 << 8); return src + 1; }

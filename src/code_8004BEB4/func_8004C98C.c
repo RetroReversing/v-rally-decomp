@@ -1,12 +1,12 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 void *view_get_ctx_id();
 s32 gfx_round_vtx_pos(void *);
 s32 vertex_record_set_xy(void *, s32, s16, s16);
 u16 gfx_add_quad_tris(void *);
 s32 gfx_set_quad_colors(void *, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_80008770(void *, void *, u8, u16 *);
-s32 func_80008C58(void *, s32, u16, s32);
+s32 spriteAppendRectDl(void *, void *, u8, u16 *);
+s32 setEntryPosition(void *, s32, u16, s32);
 extern s32 D_800A11B8;
 typedef struct { u16 x; s16 y; u16 w; u16 h; } Rect8;
 
@@ -15,7 +15,7 @@ typedef struct { u16 x; s16 y; u16 w; u16 h; } Rect8;
  * textured quad at the position from `bounds`, and its two colours step from
  * the top pair (col_a, col_b) towards the bottom pair (col_c, col_d). With
  * `split` set the bar is drawn as two halves. Uses the display list of `ctx`. */
-void func_8004C98C(void *ctx, void *bar, void *bounds, u8 tex, u8 col_a, u8 col_b, u8 col_c, u8 col_d, u8 split)
+void draw_shaded_bar(void *ctx, void *bar, void *bounds, u8 tex, u8 col_a, u8 col_b, u8 col_c, u8 col_d, u8 split)
 {
   Rect8 rect;
   u8 c0, c1, c2, c3;
@@ -60,7 +60,7 @@ void func_8004C98C(void *ctx, void *bar, void *bounds, u8 tex, u8 col_a, u8 col_
       c2 = col_c;
       c3 = col_d;
     }
-    func_80008770(g, bar, tex, &rect.x);
+    spriteAppendRectDl(g, bar, tex, &rect.x);
     v = gfx_add_quad_tris(g) & 0xFFFF;
     y0 = (f32)i * scale;
     v0 = v & 0xFFFF;
@@ -72,13 +72,12 @@ void func_8004C98C(void *ctx, void *bar, void *bounds, u8 tex, u8 col_a, u8 col_
     v3 = (u16)(v + 3);
     vertex_record_set_xy(g, v3, *(s16 *)((char *)bounds + 0), (s16)(s32)((f32)*(s16 *)((char *)bounds + 2) + (f32)((s16)rect.h + i) * scale));
     gfx_set_quad_colors(g, v0, 0xFF, 0xFF, 0xFF, c0, 0xFF, 0xFF, 0xFF, c1, 0xFF, 0xFF, 0xFF, c2, 0xFF, 0xFF, 0xFF, c3);
-    func_80008C58(g, v0, rect.x, 0);
-    func_80008C58(g, v1, rect.w - 1, 0);
-    func_80008C58(g, v2, rect.w - 1, (rect.h - 1) & 0xFFFF);
-    func_80008C58(g, v3, rect.x, (rect.h - 1) & 0xFFFF);
+    setEntryPosition(g, v0, rect.x, 0);
+    setEntryPosition(g, v1, rect.w - 1, 0);
+    setEntryPosition(g, v2, rect.w - 1, (rect.h - 1) & 0xFFFF);
+    setEntryPosition(g, v3, rect.x, (rect.h - 1) & 0xFFFF);
     c0 = c3;
     c1 = c2;
   }
   gfx_round_vtx_pos(g);
 }
-

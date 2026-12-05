@@ -1,4 +1,4 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
 typedef struct 
 {
@@ -9,42 +9,46 @@ typedef struct
   u16 nb;
   u16 pad1;
 } Lists;
-void func_80056BA8(void *, u16 **, u16 *);
-static inline int inline_fn(u16 arg0, int arg1)
+void objGetTypedBlock(void *, u16 **, u16 *);
+static inline int greater_than(u16 a, int b)
 {
-  return arg0 > arg1;
+  return a > b;
 }
 
-s32 func_80056BEC(void *arg0, s32 arg1)
+/* Counts how many entries of list A (pa, na) also appear in list B (pb, nb).
+   Both lists are fetched from their objects by objGetTypedBlock. */
+#ifdef PORT
+s32 count_shared_entries(void *objA, void *objB)
 {
   Lists l;
   s32 pad[2];
-  u16 *new_var;
+  u16 *nbPtr;
   s32 i;
   s32 j;
   u16 na;
-  u16 *new_var2;
+  u16 *listA;
   u16 cur;
   u16 nbr;
-  new_var = &l.nb;
+  s32 count;
+  nbPtr = &l.nb;
   (void) (&pad);
-  func_80056BA8(arg0, &l.pa, &l.na);
-  func_80056BA8((void *) arg1, &l.pb, new_var);
+  objGetTypedBlock(objA, &l.pa, &l.na);
+  objGetTypedBlock(objB, &l.pb, nbPtr);
   na = l.na;
   i = 0;
-  arg1 = 0;
-  if (inline_fn(na, 0))
+  count = 0;
+  if (greater_than(na, 0))
   {
     do
     {
       j = 0;
       if (l.nb & 0xFFFF)
       {
-        cur = (new_var2 = l.pa)[i];
+        cur = (listA = l.pa)[i];
         nbr = l.nb;
         do
         {
-          arg1 += cur == l.pb[j];
+          count += cur == l.pb[j];
           j++;
         }
         while (j < nbr);
@@ -53,5 +57,47 @@ s32 func_80056BEC(void *arg0, s32 arg1)
     }
     while (i < na);
   }
-  return arg1;
+  return count;
 }
+#else
+s32 count_shared_entries(void *objA, s32 objB)
+{
+  Lists l;
+  s32 pad[2];
+  u16 *nbPtr;
+  s32 i;
+  s32 j;
+  u16 na;
+  u16 *listA;
+  u16 cur;
+  u16 nbr;
+  nbPtr = &l.nb;
+  (void) (&pad);
+  objGetTypedBlock(objA, &l.pa, &l.na);
+  objGetTypedBlock((void *) objB, &l.pb, nbPtr);
+  na = l.na;
+  i = 0;
+  objB = 0;
+  if (greater_than(na, 0))
+  {
+    do
+    {
+      j = 0;
+      if (l.nb & 0xFFFF)
+      {
+        cur = (listA = l.pa)[i];
+        nbr = l.nb;
+        do
+        {
+          objB += cur == l.pb[j];
+          j++;
+        }
+        while (j < nbr);
+      }
+      i++;
+    }
+    while (i < na);
+  }
+  return objB;
+}
+#endif

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 *gRecords;
 extern char gRecordTier[];
 extern char stream_state[];
@@ -14,7 +14,7 @@ extern char stream_state[];
 /* Unpacks packed record idx from the table at stream_state + 0x6E26 into gRecords[idx]:
  * a 32-bit word and several bit fields are split out, and three colour digits are
  * stored as 0x41-based letters. */
-void func_8006EE3C(u8 idx)
+void unpackRecord(u8 idx)
 {
   s32 temp_a0;
   s32 temp_a3;
@@ -78,4 +78,3 @@ void func_8006EE3C(u8 idx)
   ENT_S8(gRecords + temp_a3, 0x5E) = (s8) (((u32) (temp_a2_2 & 0x30)) >> 4);
   ENT_S8(gRecords + temp_a3, 0x5F) = (s8) (temp_a2_2 >> 6);
 }
-

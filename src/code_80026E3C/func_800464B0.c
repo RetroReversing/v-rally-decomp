@@ -1,21 +1,25 @@
 #include "common.h"
 
 extern unsigned char D_800ADFE1;
-extern unsigned char D_800ADFE0;
-extern int D_800ADFE8;
-extern char D_800A73E0[];
-extern char D_800C02AE[];
-s32 func_800464B0(void *arg0)
+extern unsigned char gCurCount;
+extern int gLastCheckpoint;
+extern char gGameState[];
+extern char stream_state[];
+
+/* Returns 1 unless the stream at obj has finished its last block and stream_state's
+   entry reports idle (its 16-bit field at +0x1E is zero); the flag is then 0 or 1. */
+/* Returns 1 (busy) unless the stream at obj has finished its last block and stream_state's entry reports idle (its 16-bit field at +0x1E is zero). Returns 0 when idle. */ s32 streamIsBusy(void *obj)
 {
-  s16 temp_v1;
-  s16 *new_var2;
-  s32 var_a2;
-  char *new_var;
-  new_var2 = &(*((s16 *) (((char *) (*((void **) (((char *) (*((void **) (((char *) arg0) + 0x8C)))) + 0x28)))) + 8)));
-  var_a2 = 1;
-  if ((((D_800ADFE1 != 0) && ((*(*((s32 **) (((char *) arg0) + 0x70)))) == (D_800ADFE0 - 1))) && (((temp_v1 = *new_var2, (((u32) temp_v1) < ((u32) (D_800ADFE8 - 1))) == 0)) || (temp_v1 <= 0))) && (!((*((s32 *) (((char *) arg0) + 0x14))) & 0x100)))
+  s16 countVal;
+  s16 *countPtr;
+  s32 busy;
+  char *idleState;
+
+  countPtr = &(*((s16 *) (((char *) (*((void **) (((char *) (*((void **) (((char *) obj) + 0x8C)))) + 0x28)))) + 8)));
+  busy = 1;
+  if ((((D_800ADFE1 != 0) && ((*(*((s32 **) (((char *) obj) + 0x70)))) == (gCurCount - 1))) && (((countVal = *countPtr, (((u32) countVal) < ((u32) (gLastCheckpoint - 1))) == 0)) || (countVal <= 0))) && (!((*((s32 *) (((char *) obj) + 0x14))) & 0x100)))
   {
-    var_a2 = (*((u16 *) (((char *) (*((void **) (new_var = D_800C02AE + 0x32F2)))) + 0x1E))) == 0;
+    busy = (*((u16 *) (((char *) (*((void **) (idleState = stream_state + 0x32F2)))) + 0x1E))) == 0;
   }
-  return var_a2;
+  return busy;
 }

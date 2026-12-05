@@ -1,10 +1,13 @@
 #include "common.h"
 
-void func_8001A2E0(void *);
-void func_8007EE9C(s32);
+void objFreeTableBlocks(void *);
+void heapFreeBlock(s32);
 extern u8 D_8009BBBC;
 
-void func_80018F64(u8 *arg0) {
+/* Releases the objects in the list at arg0 + 0x14, last entry first. Each object's parts
+ * are released through objFreeTableBlocks, then its block at +0x38 is freed and cleared. Does
+ * nothing unless D_8009BBBC is 1 or the list is missing. */
+void releaseNodeObjects(u8 *arg0) {
     s32 i;
     u8 *obj;
     s32 val;
@@ -15,11 +18,11 @@ void func_80018F64(u8 *arg0) {
             if (i >= 0) {
                 do {
                     obj = *(u8 **)(*(u8 **)(*(u8 **)(arg0 + 0x14) + 0x2C) + 0 + i * 8);
-                    func_8001A2E0(obj);
+                    objFreeTableBlocks(obj);
                     val = *(s32 *)(obj + 0x38);
                     i--;
                     if (val != 0) {
-                        func_8007EE9C(val);
+                        heapFreeBlock(val);
                         *(s32 *)(obj + 0x38) = 0;
                     }
                 } while (i >= 0);

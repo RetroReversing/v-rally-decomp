@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Car40 { u8 pad0[0x10]; u16 flags; u8 pad12[2]; u16 cls; u8 pad16[0x2C4 - 0x16]; } Car40;
 typedef struct Pl40 { u8 name[4]; u8 pad[6]; u16 car; u8 pad2[0x28 - 0xC]; } Pl40;
 typedef struct Race40 {
@@ -23,49 +23,49 @@ void format_to_buffer(s32 *, char *, char *, s32);
  * filled by a random car of the required class that no earlier slot has
  * taken and that is not flagged in the car database. The chosen car
  * indices are then copied back into the player records. */
-void func_800407D0(void)
+void raceAssignCars(void)
 {
   s32 classes[4];
-  s32 name_buf[2];
-  u32 ncars;
+  s32 nameBuf[2];
+  u32 numCars;
   u32 nplayers;
   u16 i;
   u32 k;
   u32 slot;
-  u16 *car_ids;
-  Db40 *db_root;
-  Car40 *cars_db;
-  s32 *cls_next;
-  s32 *cls_cur;
+  u16 *carIds;
+  Db40 *carDb;
+  Car40 *cars;
+  s32 *clsNext;
+  s32 *clsCur;
   s32 picked;
   u32 car;
   s32 unique;
 
-  ncars = gTexPackCount;
+  numCars = gTexPackCount;
   nplayers = gRecords->nplayers;
-  car_ids = gRecords->car;
-  db_root = &D_800D05E0;
+  carIds = gRecords->car;
+  carDb = &D_800D05E0;
   rand_seed(osGetTime());
-  if (ncars == 0)
+  if (numCars == 0)
     return;
   for (i = 0; i < nplayers; i++)
   {
-    car_ids[i] = gRecords->pl[gRecords->slot[i]].car;
+    carIds[i] = gRecords->pl[gRecords->slot[i]].car;
     if (gRecords->pl[gRecords->slot[i]].name[0] == 0)
     {
-      format_to_buffer(name_buf, D_800A4C20, D_800A4C28, i + 1);
-      *(s32 *) gRecords->pl[gRecords->slot[i]].name = name_buf[0];
+      format_to_buffer(nameBuf, D_800A4C20, D_800A4C28, i + 1);
+      *(s32 *) gRecords->pl[gRecords->slot[i]].name = nameBuf[0];
     }
   }
   if (gRecords->flag == 0)
     return;
-  cars_db = db_root->cars;
+  cars = carDb->cars;
   for (i = 0; i < nplayers; i++)
-    classes[i] = cars_db[gRecords->pl[gRecords->slot[i]].car].cls;
+    classes[i] = cars[gRecords->pl[gRecords->slot[i]].car].cls;
   i = nplayers;
   if (i < 4)
   {
-    cls_next = classes;
+    clsNext = classes;
     do
     {
       switch (gRecords->nplayers)
@@ -74,20 +74,20 @@ void func_800407D0(void)
           if (classes[0] == 2)
             classes[0] = 0;
           picked = 0;
-          cls_cur = cls_next;
+          clsCur = clsNext;
           slot = i;
           do
           {
-            car = rand_next15() % ncars;
+            car = rand_next15() % numCars;
             unique = 1;
-            if (cars_db[car].cls == *cls_cur)
+            if (cars[car].cls == *clsCur)
             {
               u32 lim = slot;
               for (k = 0; k < lim; k++)
-                unique &= -(car_ids[k] != car);
-              if (unique && !(cars_db[car].flags & 8))
+                unique &= -(carIds[k] != car);
+              if (unique && !(cars[car].flags & 8))
               {
-                car_ids[slot] = car;
+                carIds[slot] = car;
                 picked = 1;
                 record_slot_init(gRecords->slot[slot], car & 0xFF);
               }
@@ -104,19 +104,19 @@ void func_800407D0(void)
           slot = i;
           do
           {
-            car = rand_next15() % ncars;
+            car = rand_next15() % numCars;
             unique = 1;
-            if (cars_db[car].cls == *cls_next)
+            if (cars[car].cls == *clsNext)
             {
               u32 lim = slot;
               for (k = 0; k < lim; k++)
-                unique &= -(car_ids[k] != car);
-              if (unique && !(cars_db[car].flags & 8))
+                unique &= -(carIds[k] != car);
+              if (unique && !(cars[car].flags & 8))
               {
                 picked = 1;
-                car_ids[slot] = car;
+                carIds[slot] = car;
                 record_slot_init(gRecords->slot[slot], car & 0xFF);
-                cls_next++;
+                clsNext++;
               }
             }
           }
@@ -132,4 +132,3 @@ void func_800407D0(void)
   for (i = 0; i < 4; i++)
     gRecords->pl[gRecords->slot[i]].car = gRecords->car[i];
 }
-

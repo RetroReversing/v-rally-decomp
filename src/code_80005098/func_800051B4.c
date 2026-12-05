@@ -1,8 +1,8 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u16 x, y, w, h; } Rect8;
 
-/* Object created by func_800051B4: two rects (r0 current, r1 saved), handles
+/* Object created by createRectTracker: two rects (r0 current, r1 saved), handles
  * h20/h24, a 4-word array at p1C and float tuning values. */
 typedef struct {
   Rect8 r0;
@@ -23,42 +23,42 @@ typedef struct {
   f32 f44;
 } Obj51B4;
 
-s32 func_800056F4(void *, s32);
-s32 func_80005744(void *);
-s32 func_80005CB8(s32, s32, s32, s32, s32);
+s32 setObjField14(void *, s32);
+s32 hookNoopEmpty(void *);
+s32 objCreate(s32, s32, s32, s32, s32);
 s32 streamFreeObject(s32);
 void *poolAlloc(s32, s32);
-s32 *func_8007ED48(s32, s32, s32);
+s32 *heapAllocVariadic(s32, s32, s32);
 s32 heapFreeBlock(void *);
 extern f32 D_8009BB94;
 extern f32 D_8009BB98;
 extern f32 D_8009BB9C;
 extern f32 D_8009BBA0;
 
-/* Allocates and sets up an Obj51B4 from rect. arg2 != 0 acquires one handle
- * (two when flags & 2) through func_80005CB8; on any failure the handles and
+/* Allocates and sets up an Obj51B4 from rect. objArgA != 0 acquires one handle
+ * (two when flags & 2) through objCreate; on any failure the handles and
  * the object are released. Returns the object, or NULL. */
-Obj51B4 *func_800051B4(Rect8 *rect, u16 id, s32 arg2, s32 arg3, u16 flags)
+Obj51B4 *createRectTracker(Rect8 *rect, u16 id, s32 objArgA, s32 objArgB, u16 flags)
 {
   Obj51B4 *obj;
   Obj51B4 *ret = NULL;
-  s32 h1, h2;
+  s32 handle1, handle2;
   s32 *p;
   s32 i;
 
   obj = poolAlloc(6, sizeof(Obj51B4));
   if (obj != NULL) {
-    if (arg2 != 0) {
-      h1 = func_80005CB8(id, arg2, arg3, 1, 6);
-      if (h1 != 0) {
-        obj->h20 = h1;
+    if (objArgA != 0) {
+      handle1 = objCreate(id, objArgA, objArgB, 1, 6);
+      if (handle1 != 0) {
+        obj->h20 = handle1;
         if (flags & 2) {
-          h2 = func_80005CB8(id, arg2, arg3, 1, 6);
-          if (h2 != 0) {
-            obj->h24 = h2;
+          handle2 = objCreate(id, objArgA, objArgB, 1, 6);
+          if (handle2 != 0) {
+            obj->h24 = handle2;
             ret = obj;
           } else {
-            streamFreeObject(h1);
+            streamFreeObject(handle1);
             heapFreeBlock(obj);
           }
         } else {
@@ -75,7 +75,7 @@ Obj51B4 *func_800051B4(Rect8 *rect, u16 id, s32 arg2, s32 arg3, u16 flags)
     }
   }
   if (ret != NULL) {
-    p = func_8007ED48(1, 0x10, 8);
+    p = heapAllocVariadic(1, 0x10, 8);
     obj->p1C = p;
     i = 4;
     do {
@@ -91,7 +91,7 @@ Obj51B4 *func_800051B4(Rect8 *rect, u16 id, s32 arg2, s32 arg3, u16 flags)
     }
     obj->f34 = (s16)rect->w;
     obj->f34 = (s16)rect->h;
-    func_80005744(ret);
+    hookNoopEmpty(ret);
     obj->f3C = 150.0f;
     obj->f40 = 20000.0f;
     D_8009BB94 = 150.0f;
@@ -100,7 +100,7 @@ Obj51B4 *func_800051B4(Rect8 *rect, u16 id, s32 arg2, s32 arg3, u16 flags)
     D_8009BBA0 = 8000.0f;
     obj->f44 = 4096.0f;
     *(s16 *)((char *)obj + 0x32) = 0x10;
-    func_800056F4(ret, 1);
+    setObjField14(ret, 1);
     obj->flags28 = flags;
     obj->b10 = 0;
     obj->b11 = 0;
@@ -110,4 +110,3 @@ Obj51B4 *func_800051B4(Rect8 *rect, u16 id, s32 arg2, s32 arg3, u16 flags)
   }
   return ret;
 }
-

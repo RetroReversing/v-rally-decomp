@@ -1,4 +1,16 @@
 #include "common.h"
 
-extern char *D_800C35A0; void func_800592F4(int a, int b);
-int func_8005F258(int arg0) { char *p = D_800C35A0; unsigned short n = *(unsigned short *)(p + 0x16); if (n) { n--; *(unsigned short *)(p + 0x16) = n; func_800592F4(arg0, n); } return 0; }
+extern char *gRecords;
+void slotSetSelected(int slot, int index);
+
+/* If the count at gRecords+0x16 is nonzero, decrements it and selects the new last index for slot. */
+/* If the record count at +0x16 is nonzero, decrements it and selects the new last index for the given slot. */ int decrementSlotSelection(int slot) {
+    char *recordsBase = gRecords;
+    unsigned short lastIndex = *(unsigned short *)(recordsBase + 0x16);
+    if (lastIndex) {
+        lastIndex--;
+        *(unsigned short *)(recordsBase + 0x16) = lastIndex;
+        slotSetSelected(slot, lastIndex);
+    }
+    return 0;
+}

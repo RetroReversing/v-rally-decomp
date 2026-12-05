@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern M2C_UNK D_800AE850;
+extern M2C_UNK gOrderState;
 
-void func_800490D4(void) {
-    void *temp_v1;
+/* Sets bit 0 of the flags word at offset 0x84 of the order object held in gOrderState. */ void order_set_ready_flag(void) {
+    void *order_obj;
 
-    temp_v1 = *M2C_FIELD(&D_800AE850, void ***, 0x6D94);
-    M2C_FIELD(temp_v1, s32 *, 0x84) = (s32) (M2C_FIELD(temp_v1, s32 *, 0x84) | 1);
+    order_obj = *M2C_FIELD(&gOrderState, void ***, 0x6D94);
+    M2C_FIELD(order_obj, s32 *, 0x84) = (s32) (M2C_FIELD(order_obj, s32 *, 0x84) | 1);
 }

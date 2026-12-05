@@ -1,27 +1,26 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
-void func_800308B8(void *);
-void func_8004F27C(void *);
-void heapFreeBlock(s32);
-typedef struct { u8 pad[0x74]; s32 heapBlock; u8 pad78[0x94 - 0x78]; } Item18900;
-typedef struct { Item18900 *items; u16 count; } List18900;
+#include "common.h"
 
-/* Releases every item in the list at owner->+0x44: frees each item's heap block, then runs
- * the two per-item cleanup functions. */
-void func_80018900(void *owner)
+void itemFreeSubBlocks(void *);
+void freeIdleItemBlocks(void *);
+void heapFreeBlock(s32);
+typedef struct { u8 pad[0x74]; s32 heapBlock; u8 pad78[0x94 - 0x78]; } ItemEntry;
+typedef struct { ItemEntry *items; u16 count; } ItemList;
+
+/* Frees every item in the item list stored at owner->+0x44: each item's heap block,
+ * then its two cleanup callbacks. */
+void itemListFreeAll(void *owner)
 {
-  List18900 *list = (List18900 *)(*(char **)((char *)owner + 8) + 0x44);
+  ItemList *list = (ItemList *)(*(char **)((char *)owner + 8) + 0x44);
   s32 i;
-  Item18900 *items;
+  ItemEntry *items;
   if (list->count != 0)
   {
     items = list->items;
     for (i = 0; i < list->count; i++)
     {
       heapFreeBlock(items[i].heapBlock);
-      func_8004F27C(&items[i]);
-      func_800308B8(&items[i]);
+      freeIdleItemBlocks(&items[i]);
+      itemFreeSubBlocks(&items[i]);
     }
   }
 }
-

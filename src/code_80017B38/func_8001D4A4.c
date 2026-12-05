@@ -1,23 +1,11 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern u8 gOrderState[];
 
-extern M2C_UNK D_800AE850;
-
-void func_8001D4A4(void) {
-    if (M2C_FIELD(&D_800AE850, void **, 0x18) != NULL) {
-        M2C_FIELD(M2C_FIELD(&D_800AE850, void **, 0x18), s32 *, 0xC) = (s32) (M2C_FIELD(M2C_FIELD(&D_800AE850, void **, 0x18), s32 *, 0xC) & ~4);
+/* Clears flag bit 0x4 in the flags word (+0xC) of the current order's object, when there is one. */
+void order_clear_current_flag4(void) {
+    u8 *obj = *(u8 **)(gOrderState + 0x18);
+    if (obj != NULL) {
+        *(s32 *)(obj + 0xC) &= ~4;
     }
 }

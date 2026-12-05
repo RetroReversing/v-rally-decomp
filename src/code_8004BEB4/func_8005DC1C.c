@@ -14,9 +14,9 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005A338(M2C_UNK, M2C_UNK);            /* extern */
+M2C_UNK select_reset_text_default(M2C_UNK, M2C_UNK);            /* extern */
 
-s32 func_8005DC1C(void) {
-    func_8005A338(0, 0);
+/* Resets the select text to its default entry, then returns 0. */ s32 select_reset_text_state(void) {
+    select_reset_text_default(0, 0);
     return 0;
 }

@@ -1,6 +1,5 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,6 +13,7 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_80006060(void *arg0) {
-    return M2C_FIELD(arg0, s32 *, 0x70) + (M2C_FIELD(arg0, u16 *, 0x7A) * 0x10);
+/* Returns a running time value for a gfx context: a 32-bit base at +0x70 plus a 16-bit counter at +0x7A scaled by 16. */
+s32 gfxCtxTimeValue(void *gfxCtx) {
+    return M2C_FIELD(gfxCtx, s32 *, 0x70) + (M2C_FIELD(gfxCtx, u16 *, 0x7A) * 0x10);
 }

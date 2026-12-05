@@ -1,30 +1,33 @@
 #include "common.h"
 
-extern char *D_800A1234;
-extern char *D_800A1238;
-extern char D_800C02AE[];
+extern char *gCarEntryTable;
+extern char *gSlotTable;
+extern char stream_state[];
 
-void func_80050AB8(s32 arg0)
+/* Resets the two per-slot tables (0x44-byte entries) at index 0x114; then resets slot
+   `index` in the car table, and in the slot table too when the stream state is 1
+   (also clearing the 0x0400 flag there and setting its state to 4). */
+/* Resets the per-slot and per-car table entries at index 0x114, then resets entryIndex in the car table, and in the slot table too when the stream state is 1 (also clearing its 0x0400 flag and setting its state to 4). */ void slotResetEntryPair(s32 entryIndex)
 {
-    u8 var_v0;
-    u8 var_v1;
-    char *temp_a1;
-    char *temp_a2;
+    u8 carIndex;
+    u8 slotIndex;
+    char *slotEntry;
+    char *carTable;
 
-    temp_a1 = D_800A1238;
-    temp_a2 = D_800A1234;
-    temp_a1[0x114] = 0;
-    temp_a2[0x114] = 0;
-    var_v0 = arg0;
-    if (*((u16 *) (*((char **) (D_800C02AE + 0x32F2)) + 0x1A)) == 1) {
-        var_v1 = arg0;
-        temp_a1 = temp_a1 + (var_v1 * 0x44);
-        *((u16 *) (temp_a1 + 0xA)) = 4;
-        *((u16 *) (temp_a1 + 0xC)) = 0;
-        *((u16 *) (temp_a1 + 0x8)) &= 0xFBFF;
-        var_v0 = arg0;
+    slotEntry = gSlotTable;
+    carTable = gCarEntryTable;
+    slotEntry[0x114] = 0;
+    carTable[0x114] = 0;
+    carIndex = entryIndex;
+    if (*((u16 *) (*((char **) (stream_state + 0x32F2)) + 0x1A)) == 1) {
+        slotIndex = entryIndex;
+        slotEntry = slotEntry + (slotIndex * 0x44);
+        *((u16 *) (slotEntry + 0xA)) = 4;
+        *((u16 *) (slotEntry + 0xC)) = 0;
+        *((u16 *) (slotEntry + 0x8)) &= 0xFBFF;
+        carIndex = entryIndex;
     }
-    temp_a1 = temp_a2 + (var_v0 * 0x44);
-    *((u16 *) (temp_a1 + 0xC)) = 0;
-    *((u16 *) (temp_a1 + 0xA)) = 1;
+    slotEntry = carTable + (carIndex * 0x44);
+    *((u16 *) (slotEntry + 0xC)) = 0;
+    *((u16 *) (slotEntry + 0xA)) = 1;
 }

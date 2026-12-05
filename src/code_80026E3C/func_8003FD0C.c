@@ -1,7 +1,7 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 *gRecords;
-extern struct O *g_camera;
+extern struct O *gCamera;
 typedef struct R
 {
   u8 pad[8];
@@ -16,49 +16,48 @@ typedef struct O
   R *r;
 } O;
 extern u8 stream_state[];
-O *find_object_by_id();
+O *findObjectById();
 void gfx_draw_fill_rect();
 
-/* Draws the viewport divider bar while the record state at gRecords+14 is 2. arg0 picks
+/* Draws the viewport divider bar while the record state at gRecords+14 is 2. viewIndex picks
  * the view (0 uses view 5, otherwise view 6). If bit 0 of the flags at gRecords+18 is
  * set, it draws a horizontal bar across the middle of the view, with an end cap at the
  * right. Otherwise it draws a vertical bar at the view's centre. */
-void func_8003FD0C(s32 arg0)
+void drawViewportDivider(s32 viewIndex)
 {
   s16 bar[4];
-  u8 bar_color[4];
-  bar_color[0] = 0;
-  bar_color[1] = 0;
-  bar_color[2] = 0;
-  bar_color[3] = 255;
+  u8 barColor[4];
+  barColor[0] = 0;
+  barColor[1] = 0;
+  barColor[2] = 0;
+  barColor[3] = 255;
   if (*(u16 *)(gRecords + 14) == 2)
   {
-    if (!(arg0 & 0xFF))
-      g_camera = find_object_by_id(5);
+    if (!(viewIndex & 0xFF))
+      gCamera = findObjectById(5);
     else
-      g_camera = find_object_by_id(6);
+      gCamera = findObjectById(6);
     if (*(u16 *)(gRecords + 18) & 1)
     {
-      bar[0] = g_camera->r->x + 32;
-      bar[1] = g_camera->r->y + (s16)g_camera->r->h / 2 - 1;
-      bar[2] = g_camera->r->w - 32;
-      bar[3] = g_camera->r->y + (s16)g_camera->r->h / 2 + 1;
-      g_camera = find_object_by_id(5);
-      gfx_draw_fill_rect(g_camera->r, bar, bar_color);
-      bar[0] = g_camera->r->x + g_camera->r->w - 32;
-      bar[1] = g_camera->r->y;
-      bar[2] = g_camera->r->x + g_camera->r->w - 16;
-      bar[3] = g_camera->r->h;
-      gfx_draw_fill_rect(g_camera->r, bar, bar_color);
+      bar[0] = gCamera->r->x + 32;
+      bar[1] = gCamera->r->y + (s16)gCamera->r->h / 2 - 1;
+      bar[2] = gCamera->r->w - 32;
+      bar[3] = gCamera->r->y + (s16)gCamera->r->h / 2 + 1;
+      gCamera = findObjectById(5);
+      gfx_draw_fill_rect(gCamera->r, bar, barColor);
+      bar[0] = gCamera->r->x + gCamera->r->w - 32;
+      bar[1] = gCamera->r->y;
+      bar[2] = gCamera->r->x + gCamera->r->w - 16;
+      bar[3] = gCamera->r->h;
+      gfx_draw_fill_rect(gCamera->r, bar, barColor);
     }
     else
     {
-      bar[0] = g_camera->r->x + (s16)g_camera->r->w / 2 - 1;
-      bar[1] = g_camera->r->y;
-      bar[2] = g_camera->r->x + (s16)g_camera->r->w / 2 + 1;
-      bar[3] = g_camera->r->h;
-      gfx_draw_fill_rect(g_camera->r, bar, bar_color);
+      bar[0] = gCamera->r->x + (s16)gCamera->r->w / 2 - 1;
+      bar[1] = gCamera->r->y;
+      bar[2] = gCamera->r->x + (s16)gCamera->r->w / 2 + 1;
+      bar[3] = gCamera->r->h;
+      gfx_draw_fill_rect(gCamera->r, bar, barColor);
     }
   }
 }
-

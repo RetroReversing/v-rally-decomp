@@ -1,4 +1,15 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-extern unsigned char D_800B0004, D_800B0005, D_800B0006; extern char D_800AE850[];
-void func_8001F488(char *arg0) { *(unsigned char *)(D_800AE850 + 0x18B4) = *(int *)(arg0 + 0x90); { int v = *(int *)(arg0 + 0xDC); *(unsigned char *)(D_800AE850 + 0x18B6) = 0xFF; *(unsigned char *)(D_800AE850 + 0x18B5) = v; } }
+extern char gOrderState[];
+
+/* Copies order fields from src (+0x90 and +0xDC) into gOrderState and marks the third byte 0xFF. */
+void copyOrderStateFields(char *src) {
+    *(u8 *)(gOrderState + 0x18B4) = *(s32 *)(src + 0x90);
+    {
+        s32 field;
+
+        field = *(s32 *)(src + 0xDC);
+        *(u8 *)(gOrderState + 0x18B6) = 0xFF;
+        *(u8 *)(gOrderState + 0x18B5) = field;
+    }
+}

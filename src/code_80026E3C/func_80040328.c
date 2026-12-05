@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Node Node;
 typedef struct Asset Asset;
 typedef struct Root Root;
@@ -76,18 +76,18 @@ typedef struct
 } RecordsBlock;
 
 extern RecordsBlock *gRecords;
-extern Camera *g_camera;
+extern Camera *gCamera;
 extern s32 D_8009FEDC;
 extern f64 D_800A4C10;
 extern Root *D_800B65F8;
-extern void *find_object_by_id(s32);
-extern void func_8000A5EC(void *, void *, s32, s32, s32, s32, s32);
-extern void func_8004CEB4(s32, void *, s16 *, s32, s32, s32, s32, s32, s32);
+extern void *findObjectById(s32);
+extern void setupTextureObj(void *, void *, s32, s32, s32, s32, s32);
+extern void viewDrawShadedBarCmd(s32, void *, s16 *, s32, s32, s32, s32, s32, s32);
 
 /* Draws the object list: for each active node, sets its frame history, runs
  * its callback under the frame's camera, then either emits a sprite (flag
  * 0x80) or calls its draw routine with the camera's gfx context. */
-void func_80040328(Root *root)
+void draw_object_list(Root *root)
 {
   u8 count;
   s32 index;
@@ -104,7 +104,7 @@ void func_80040328(Root *root)
     return;
   }
   node = root->head;
-  saved = g_camera;
+  saved = gCamera;
   D_800B65F8 = root;
   if (node == NULL)
   {
@@ -119,15 +119,15 @@ void func_80040328(Root *root)
     {
       if (node->callback != NULL)
       {
-        g_camera = find_object_by_id(index + 1);
+        gCamera = findObjectById(index + 1);
         node->callback(node);
       }
       *((u16 *)(((u8 *)node) + (D_8009FEDC * 2) + 0x7C)) = *((u16 *)(((u8 *)node) + 0x7A));
-      g_camera = saved;
+      gCamera = saved;
       if (!(node->flags & 4))
       {
         void *spriteData = ((u8 *)node) + 0x10;
-        func_8000A5EC(spriteData, ((void **)node->asset->frameTable)[node->frame], 0, node->arg, node->posX, node->posY, 0);
+        setupTextureObj(spriteData, ((void **)node->asset->frameTable)[node->frame], 0, node->arg, node->posX, node->posY, 0);
         node->outW = node->val98;
         node->outH = node->val9a;
         if (node->flags & 0x80)
@@ -137,7 +137,7 @@ void func_80040328(Root *root)
           rect[2] = ((((SpriteFrame *)((void **)node->asset->frameTable)[node->frame])->w) * (*((s16 *)(((u8 *)node) + 0x98)))) * scale;
           rect[3] = ((((SpriteFrame *)((void **)node->asset->frameTable)[node->frame])->h) * (*((s16 *)(((u8 *)node) + 0x9a)))) * scale;
           gfx = saved->gfxCtx;
-          func_8004CEB4(gfx, ((void **)node->asset->frameTable)[node->frame], rect, 0, node->color[0], node->color[1], node->color[2], node->color[3], 0);
+          viewDrawShadedBarCmd(gfx, ((void **)node->asset->frameTable)[node->frame], rect, 0, node->color[0], node->color[1], node->color[2], node->color[3], 0);
         }
         else
         {
@@ -149,4 +149,3 @@ void func_80040328(Root *root)
   }
   while (node != NULL);
 }
-

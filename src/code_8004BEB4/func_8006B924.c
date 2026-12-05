@@ -1,26 +1,29 @@
 #include "common.h"
 
-extern char D_800C02AE[];
+extern char stream_state[];
 
-s32 func_8006B924(u8 *arg0) {
-    s8 sp[3];
-    u8 i;
-    s32 c0;
-    s32 c1;
-    s32 c2;
-    s32 idx;
+/* Searches the four 14-byte name entries for the initials at query[6..8]. Each letter is
+ * a 5-bit value stored as 'A' + n. Returns the matching entry index, or 5 when nothing
+ * matches or the search flag query[0xC] is clear. */
+/* Searches the four 14-byte record entries in stream_state for the three initials in query[6..8] and returns the matching entry index, or 5 if none match. */ s32 findRecordByInitials(u8 *query) {
+    s8 letters[3];
+    u8 entryIndex;
+    s32 letter0;
+    s32 letter1;
+    s32 letter2;
+    s32 entryOffset;
 
-    if (arg0[0xC] != 0) {
-        for (i = 0; i < 4; i++) {
-            idx = i * 14;
-            c0 = ((*(u16 *)(D_800C02AE + 0x6E26 + idx) >> 10) & 0x1F) + 0x41;
-            sp[0] = c0;
-            c1 = ((*(u16 *)(D_800C02AE + 0x6E26 + idx) >> 5) & 0x1F) + 0x41;
-            sp[1] = c1;
-            c2 = (D_800C02AE[0x6E27 + idx] & 0x1F) + 0x41;
-            sp[2] = c2;
-            if (c0 == arg0[6] && c1 == arg0[7] && c2 == arg0[8]) {
-                return i;
+    if (query[0xC] != 0) {
+        for (entryIndex = 0; entryIndex < 4; entryIndex++) {
+            entryOffset = entryIndex * 14;
+            letter0 = ((*(u16 *)(stream_state + 0x6E26 + entryOffset) >> 10) & 0x1F) + 0x41;
+            letters[0] = letter0;
+            letter1 = ((*(u16 *)(stream_state + 0x6E26 + entryOffset) >> 5) & 0x1F) + 0x41;
+            letters[1] = letter1;
+            letter2 = (stream_state[0x6E27 + entryOffset] & 0x1F) + 0x41;
+            letters[2] = letter2;
+            if (letter0 == query[6] && letter1 == query[7] && letter2 == query[8]) {
+                return entryIndex;
             }
         }
     }

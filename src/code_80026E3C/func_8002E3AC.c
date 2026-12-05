@@ -1,6 +1,8 @@
 #include "common.h"
 
-void *func_8002E3AC(void *arg0, void *arg1, void *arg2)
+/* Multiplies a 3x3 matrix by a 3-vector in 4.12 fixed point and stores the
+ * three results, clamped to s16, into dst. Returns dst. */
+void *mat3_mul_vec3(void *mat, void *vec, void *dst)
 {
     s16 *m;
     s16 *v;
@@ -8,8 +10,8 @@ void *func_8002E3AC(void *arg0, void *arg1, void *arg2)
     s32 sum;
     s32 t;
 
-    m = arg0;
-    v = arg1;
+    m = mat;
+    v = vec;
 
     sum = m[0] * v[0] + m[1] * v[1] + m[2] * v[2];
     t = sum;
@@ -53,8 +55,8 @@ void *func_8002E3AC(void *arg0, void *arg1, void *arg2)
     }
     out[2] = sum;
 
-    ((s16 *) arg2)[0] = out[0];
-    ((s16 *) arg2)[1] = out[1];
-    ((s16 *) arg2)[2] = out[2];
-    return arg2;
+    ((s16 *) dst)[0] = out[0];
+    ((s16 *) dst)[1] = out[1];
+    ((s16 *) dst)[2] = out[2];
+    return dst;
 }

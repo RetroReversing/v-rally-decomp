@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8001B880();                            /* extern */
+M2C_UNK order_handle_pending_flag();                            /* extern */
 
-void func_8001BC88(void) {
-    func_8001B880();
+/* Per-tick order state update; forwards to order_handle_pending_flag. */ void order_state_update(void) {
+    order_handle_pending_flag();
 }

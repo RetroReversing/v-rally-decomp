@@ -1,4 +1,8 @@
 #include "common.h"
 
-void func_800808DC(int a, int b, int c, int d, int e);
-void func_80080F68(int a, int b) { func_800808DC(a, b, 64, 0x14, 1072); }
+void *heap_alloc_granule(void *heap, s32 size, s32 align, s32 shift, s32 mask);
+
+/* Allocate a 64-byte aligned block from heap with shift 0x14 and mask 0x430 */
+/* Allocates a 64-byte aligned block from the heap using the fixed shift and mask used by this allocator. */ void heapAllocGranule64(void *heap, s32 size) {
+    heap_alloc_granule(heap, size, 0x40, 0x14, 0x430);
+}

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u32 w0; u32 w1; } Gfx;
 typedef struct { char pad[20]; Gfx *dl; } Draw;
 typedef struct { char pad[4]; u16 format; u16 width; u16 height; char padA[6]; void **palettes; void **images; } Tex;
@@ -15,7 +15,7 @@ u32 osVirtualToPhysical(void *);
 /* Builds the RDP texture-load and tile setup commands for texture t (frame idx) into the
  * display list. The command set depends on the texture format: 0x10 is 4bpp-style, 0x100
  * is 8bpp-style, 0xA0 is 16bpp. Always returns 0. */
-s32 func_800075BC(Draw *list, Tex *t, u8 idx)
+s32 texture_build_dl(Draw *list, Tex *t, u8 idx)
 {
     Draw *d = list;
     GFX_CMD(d, 0xD7000002, 0x80008000);
@@ -68,4 +68,3 @@ s32 func_800075BC(Draw *list, Tex *t, u8 idx)
     }
     return 0;
 }
-

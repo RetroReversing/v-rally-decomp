@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define H(p,o) (*(s16 *)((u8*)(p)+(o)))
 #define U(p,o) (*(u16 *)((u8*)(p)+(o)))
 #define A(p,o) (*(u8 **)((u8*)(p)+(o)))
@@ -13,22 +13,22 @@ extern u8 *gRecords;
 extern u8 D_800A161C[];
 extern u8 D_800A1620;
 extern s32 D_800AFA58;
-extern Blob *gSlotTableB[];
-extern void select_clear_slots(void);
-extern void func_8005BB5C(void);
-extern void func_80065860(void);
-extern void func_80065C04(void);
-extern void func_80062304(void *, s16);
-extern void func_8005937C(s32, u16);
-extern void record_set_byte9(void *, u16, s32);
+extern Blob *gRoomTable[];
+extern void clearSelectSlots(void);
+extern void loadMenuSlotTextures(void);
+extern void updateSelectedMenuEntry(void);
+extern void selectConfirmEntry(void);
+extern void copyCurrentRecordFields(void *, s16);
+extern void selectSetupEntry(s32, u16);
+extern void recordSetByte9(void *, u16, s32);
 extern void league_set_hook(void *, u16, s32, void *);
-void *select_get_entry(u32);
-extern void func_80061740(Blob);
+void *selectGetEntry(u32);
+extern void loadStreamEntryTable(Blob);
 
 /* Season setup for the league screen: resets the record and state blocks, sets
  * up the four league slots (mode 2 uses the second bank of slots), and installs
  * the per-slot callback. Then loads the track blob chosen in the state block. */
-void func_8006556C(void)
+void league_season_setup(void)
 {
   Blob blob;
   s32 i;
@@ -37,8 +37,8 @@ void func_8006556C(void)
   s16 leagueMode;
   u8 *p;
   u8 *q;
-  select_clear_slots();
-  func_8005BB5C();
+  clearSelectSlots();
+  loadMenuSlotTextures();
   {
     u8 *records = gRecords;
     u8 *state = gSelectState;
@@ -56,7 +56,7 @@ void func_8006556C(void)
     {
       u8 *entry = A(league, 0x10);
       entry[(leagueMode * 20) + 0xE] = 4 + gRecords[0x21];
-      func_80062304(entry, leagueMode);
+      copyCurrentRecordFields(entry, leagueMode);
     }
   }
   i = 0;
@@ -66,17 +66,17 @@ void func_8006556C(void)
   {
     if (H(gLeague, 2) == 2)
     {
-      func_8005937C(i + 9, U(gSlotTableB[D_800A161C[i + 4]], 0x14));
+      selectSetupEntry(i + 9, U(gRoomTable[D_800A161C[i + 4]], 0x14));
     }
     else
     {
-      func_8005937C(i + 4, U(gSlotTableB[D_800A161C[i + 4]], 0x14));
+      selectSetupEntry(i + 4, U(gRoomTable[D_800A161C[i + 4]], 0x14));
     }
     if ((i != 0) && ((U(gRecords, 0x2a) & (0x1000 << (i - 1))) != (0x1000 << (i - 1))))
     {
-      record_set_byte9(gLeague, i + 9, 0);
-      record_set_byte9(gLeague, i + 4, 0);
-      p = select_get_entry(i);
+      recordSetByte9(gLeague, i + 9, 0);
+      recordSetByte9(gLeague, i + 4, 0);
+      p = selectGetEntry(i);
       if (i != 3)
       {
         p[0xf] = 80;
@@ -95,15 +95,14 @@ void func_8006556C(void)
         while ((--k) >= 0);
       }
     }
-    league_set_hook(gLeague, (H(gLeague, 2) == 2) ? (i + 9) : (i + 4), 16, func_80065C04);
+    league_set_hook(gLeague, (H(gLeague, 2) == 2) ? (i + 9) : (i + 4), 16, selectConfirmEntry);
     i++;
   }
   while (i < 4);
   if (H(gLeague, 2) == 1)
   {
-    *((void **) (gSelectState + 0x28c)) = func_80065860;
+    *((void **) (gSelectState + 0x28c)) = updateSelectedMenuEntry;
   }
-  blob = *gSlotTableB[gSelectState[0x23c]];
-  func_80061740(blob);
+  blob = *gRoomTable[gSelectState[0x23c]];
+  loadStreamEntryTable(blob);
 }
-

@@ -1,8 +1,38 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-extern s32 func_8006786C(s32, s32); extern s32 func_80098180(u8 *, u8 *); extern s32 D_8009D540; extern u8 *D_800A1468; extern u8 *D_800C35A0; extern s16 *D_800C3508; extern s16 D_800C6F12;
-s32 func_800676A0(void){u8 *p=D_800A1468+0x280; u8 i; if(*(s8*)p>0){ p[1]++; if((s8)p[1]==0x1a) p[1]=0; } else if(*(s8*)p<0){ p[1]--; if((s8)p[1]<0) p[1]=0x19; }
-p[0]=0; (p+p[2])[3]=p[1]+0x41;
-if(p[2]==2){ i=0; do{ if(func_80098180(D_800C35A0+(((((i<<2)+i))<<3)+0x44),p+3)==0) break; i++; }while(i<4);
-if(i==4){ D_800C3508[1]=0; func_8006786C(0,0);} else D_800C6F12=D_8009D540*2; return 0;}
-p[2]++; return 0;}
+extern s32 selectOpenRecordSlot(s32, s32); extern s32 strCmp(u8 *, u8 *); extern s32 gRecordTimeScale; extern u8 *gSelectState; extern u8 *gRecords; extern s16 *gLeague; extern s16 D_800C6F12;
+
+/* Name-entry letter picker: the stick moves the current letter (A-Z, wrapping),
+   which is written at offset 3 of the entry. Once two letters are set, checks
+   the name against the four league records; a match leaves the entry for a
+   retry, no match clears league slot 1 and resets the league. */
+/* Name-entry letter picker: the stick moves the current letter (A-Z, wrapping), written at offset 3 of the entry. Once two letters are set, checks the name against the four league records; a match leaves the entry for a retry, no match clears league slot 1 and resets the league. */ s32 updateNameEntryLetter(void)
+{
+    u8 *nameEntry = gSelectState + 0x280;
+    u8 recIdx;
+    if (*(s8 *)nameEntry > 0) {
+        nameEntry[1]++;
+        if ((s8)nameEntry[1] == 0x1a) nameEntry[1] = 0;
+    } else if (*(s8 *)nameEntry < 0) {
+        nameEntry[1]--;
+        if ((s8)nameEntry[1] < 0) nameEntry[1] = 0x19;
+    }
+    nameEntry[0] = 0;
+    (nameEntry + nameEntry[2])[3] = nameEntry[1] + 0x41;
+    if (nameEntry[2] == 2) {
+        recIdx = 0;
+        do {
+            if (strCmp(gRecords + (((((recIdx << 2) + recIdx)) << 3) + 0x44), nameEntry + 3) == 0) break;
+            recIdx++;
+        } while (recIdx < 4);
+        if (recIdx == 4) {
+            gLeague[1] = 0;
+            selectOpenRecordSlot(0, 0);
+        } else {
+            D_800C6F12 = gRecordTimeScale * 2;
+        }
+        return 0;
+    }
+    nameEntry[2]++;
+    return 0;
+}

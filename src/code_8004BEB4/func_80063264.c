@@ -1,58 +1,61 @@
-#include "snapshot31_verified.h"
+#include "common.h"
 
-extern char D_800C02AE[];
-#define D_800D0634 (*(s32 *)(D_800C02AE + 0x10386))
-#define D_800D061E (*(u16 *)(D_800C02AE + 0x10370))
-static inline static static int inline_fn(s32 arg0)
+extern char stream_state[];
+#define gStreamGroups (*(char **)(stream_state + 0x10386))
+#define gStreamGroupCount (*(u16 *)(stream_state + 0x10370))
+static inline int groupIdxInRange(s32 groupIdx)
 {
-  return ((u32) (arg0 & 0xFF)) < ((u16) D_800D061E);
+  return ((u32) (groupIdx & 0xFF)) < ((u16) gStreamGroupCount);
 }
 
-static inline static int inline_fn2(s32 arg0, s32 arg1)
+static inline int slotInGroup(s32 slot, char *group)
 {
-  return ((u32) (arg0 & 0xFF)) < ((u16) (*((u16 *) (arg1 + 0x14))));
+  return ((u32) (slot & 0xFF)) < ((u16) (*((u16 *) (group + 0x14))));
 }
 
-void func_80063264(s32 arg0)
+/* Walks the stream groups (0x2C4 bytes each, slot count at +0x14) and, in the first group
+ * that has a slot whose tag byte at +0x37 equals `tag`, sets that slot's bit in the group
+ * mask table at stream_state+0x327E. Stops after the first match. */
+void markStreamSlotsByTag(s32 tag)
 {
-  s32 temp_a1;
-  u32 temp_a3;
-  s32 var_a2;
-  int new_var;
-  u16 var_t1;
-  s32 var_t2;
-  s32 var_t3;
-  char *var_t0;
-  var_t1 = 1;
-  var_t3 = D_800D0634;
-  var_t2 = 0;
-  var_t0 = (char *)var_t3 + 0x14;
-  if (D_800D061E != 0)
+  s32 slot_no;
+  s32 slot_no_byte;
+  s32 zero;
+  u32 group_no_byte;
+  u16 searching;
+  s32 group_no;
+  char *group_base;
+  char *group_ptr;
+
+  searching = 1;
+  group_base = gStreamGroups;
+  group_no = 0;
+  group_ptr = (char *)group_base + 0x14;
+  if (gStreamGroupCount != 0)
   {
-    new_var = 0;
-    ;
+    zero = 0;
     do
     {
-      var_a2 = 0;
-      if ((((u32) new_var) < ((u16) (*((u16 *) (var_t3 + 0x14))))) && var_t1)
+      slot_no = 0;
+      if ((((u32) zero) < ((u16) (*((u16 *) (group_base + 0x14))))) && searching)
       {
-        temp_a3 = var_t2 & 0xFF;
+        group_no_byte = group_no & 0xFF;
         do
         {
-          temp_a1 = var_a2 & 0xFF;
-          if ((*((u8 *) (((char *) (var_t3 + (temp_a1 << 6))) + 0x37))) == (arg0 & 0xFFFF))
+          slot_no_byte = slot_no & 0xFF;
+          if ((*((u8 *) (((char *) (group_base + (slot_no_byte << 6))) + 0x37))) == (tag & 0xFFFF))
           {
-            var_t1 = 0;
-            *((D_800C02AE + 0x327E) + temp_a3) = (*((D_800C02AE + 0x327E) + temp_a3)) | (1 << temp_a1);
+            searching = 0;
+            *((stream_state + 0x327E) + group_no_byte) = (*((stream_state + 0x327E) + group_no_byte)) | (1 << slot_no_byte);
           }
-          var_a2 += 1;
+          slot_no += 1;
         }
-        while (var_t1 & inline_fn2(var_a2, var_t3));
+        while (searching & slotInGroup(slot_no, group_base));
       }
-      var_t0 += 0x2C4;
-      var_t3 += 0x2C4;
-      var_t2 += 1;
+      group_ptr += 0x2C4;
+      group_base += 0x2C4;
+      group_no += 1;
     }
-    while (var_t1 & inline_fn(var_t2));
+    while (searching & groupIdxInRange(group_no));
   }
 }

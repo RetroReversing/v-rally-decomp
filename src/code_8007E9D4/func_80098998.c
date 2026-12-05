@@ -1,43 +1,52 @@
 #include "common.h"
 
-s32 func_80098998(s8 *arg0, s32 arg1, s32 arg2)
+/* Rounds the decimal digit string buf to len digits. The digit at buf[len] decides it: below
+   '5' the string is cut there and value is returned. Otherwise the last kept digit is
+   incremented, carrying leftwards through any '9's. If every digit carries, the string
+   becomes "10" and value + 1 is returned. */
+/* Rounds the decimal digit string digits to keepDigits digits. The digit at digits[keepDigits] decides it: below '5' the string is cut there and intPart is returned. Otherwise the last kept digit is incremented, carrying leftwards through any '9's. If every digit carries, the string becomes "10" and intPart + 1 is returned. */ s32 roundDigitString(s8 *digits, s32 intPart, s32 keepDigits)
 {
-  s8 *p;
-  s8 *q;
-  s32 n;
-  s8 c;
-  p = arg0 + arg2;
-  if ((*p) < 0x35)
+  s8 *cut;
+  s8 *cutTail;
+  s32 idx;
+  s8 digit;
+  cut = digits + keepDigits;
+  if ((*cut) < 0x35)
   {
-    *p = 0;
-    return arg1;
+    *cut = 0;
+    return intPart;
   }
-  if (c)
+  if (digit)
   {
-    q = p;
-    n = arg2 - 1;
-    *q = 0;
+    cutTail = cut;
+    idx = keepDigits - 1;
+    *cutTail = 0;
   }
   else
   {
-    q = p;
-    n = arg2 - 1;
-    *q = 0;
+    cutTail = cut;
+    idx = keepDigits - 1;
+    *cutTail = 0;
   }
-  if (n < 0)
+  if (idx < 0)
   {
     goto end;
   }
   do
   {
-    p--;
-    c = *p;
-    if (c != 0x39)
+    cut--;
+    digit = *cut;
+    if (digit != 0x39)
     {
-      *p = c + 1;
-      return arg1;
+      *cut = digit + 1;
+      return intPart;
     }
-    *p = 0x30;
- n--; } while (n >= 0); end: *p = 0x31; q[0] = 0x30; q[1] = 0;
-  return arg1 + 1;
+    *cut = 0x30;
+    idx--;
+  } while (idx >= 0);
+end:
+  *cut = 0x31;
+  cutTail[0] = 0x30;
+  cutTail[1] = 0;
+  return intPart + 1;
 }

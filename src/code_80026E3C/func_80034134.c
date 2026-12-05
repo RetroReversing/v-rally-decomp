@@ -1,10 +1,10 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { s16 x, y, z, pad; } SVec;
 typedef struct { s32 x, y, z, pad; } LVec;
-s32 func_8001FEDC();
+s32 getObjectSpeed();
 s32 int_sqrt();
-s32 func_8002E778();
+s32 vec3Square();
 extern char gOrderState[];
 
 typedef struct Car {
@@ -44,70 +44,69 @@ typedef struct {
  * are on our team or ahead of us on score. For each one it records team, score, rank and gap, then
  * sorts it into the left or right side list based on the cross products of the two cars' body
  * corners. */
-void func_80034134(Out *out, Car *me)
+void collectNearbyCars(Out *out, Car *me)
 {
-    SVec mineFront, mineSide, theirFront, theirSide;
-    LVec v;
-    Car *car;
+    SVec myFront, mySide, otherFront, otherSide;
+    LVec gapVec;
+    Car *other;
     s32 myRank;
     s32 myScore;
     char *myTeam;
-    s32 i;
-    s32 cross1, cross2, dot;
+    s32 idx;
+    s32 frontCross, sideCross, frontDot;
 
-    car = **(Car ***)(gOrderState + 0x73F0);
+    other = **(Car ***)(gOrderState + 0x73F0);
     myRank = FIELD_S32(me->info, 0x17C);
     myScore = FIELD_S32(me->info, 0x14);
-    i = 0;
+    idx = 0;
     myTeam = *me->team;
     out->nLeft = 0;
     out->nRight = 0;
     out->count = 0;
-    while (car != NULL) {
-        if (car != me) {
-            out->team[i] = *car->team;
-            out->score[i] = FIELD_S32(car->info, 0x14);
-            out->ref28[i] = FIELD_S32(car->info, 0x28);
-            out->ref30[i] = FIELD_S32(car->info, 0x30);
-            if (out->team[i] == myTeam || out->team[i] == FIELD_PTR(myTeam, 0x5C)) {
-            mineFront.x = FIELD_S32(me->body, 0x2B8) - FIELD_S32(me->body, 0x2CC);
-            mineFront.z = FIELD_S32(me->body, 0x2C0) - FIELD_S32(me->body, 0x2D4);
-            mineSide.x = FIELD_S32(me->body, 0x240) - FIELD_S32(me->body, 0x254);
-            mineSide.z = FIELD_S32(me->body, 0x248) - FIELD_S32(me->body, 0x25C);
-            theirFront.x = FIELD_S32(car->body, 0x254) - FIELD_S32(me->body, 0x2CC);
-            theirFront.z = FIELD_S32(car->body, 0x25C) - FIELD_S32(me->body, 0x2D4);
-            theirSide.x = FIELD_S32(car->body, 0x2CC) - FIELD_S32(me->body, 0x254);
-            theirSide.z = FIELD_S32(car->body, 0x2D4) - FIELD_S32(me->body, 0x25C);
-            cross1 = mineFront.x * theirFront.z - mineFront.z * theirFront.x;
-            cross2 = mineSide.x * theirSide.z - mineSide.z * theirSide.x;
-            dot = mineFront.x * theirFront.x + mineFront.z * theirFront.z;
-            if (out->ref28[i] >= myScore || out->team[i] == FIELD_PTR(myTeam, 0x5C)) {
-            out->progress[i] = func_8001FEDC(car);
-            out->rank[i] = FIELD_S32(car->info, 0x17C);
-            out->car[i] = car;
-            v.x = FIELD_S32(me->pos, 0xC) - FIELD_S32(car->pos, 0xC);
-            v.z = FIELD_S32(me->pos, 0x14) - FIELD_S32(car->pos, 0x14);
-            func_8002E778(&v, &v);
-            out->gap[i] = int_sqrt(v.x + v.z);
-            if (((cross1 < 0) & (cross2 < 0)) && out->rank[i] < myRank + 20 && myRank - 20 < out->rank[i]) {
-                out->leftIdx[out->nLeft] = i;
-                out->nLeft++;
-            }
-            if (((0 < cross1) & (cross2 < 0)) && out->rank[i] < myRank + 25 && myRank - 25 < out->rank[i]) {
-                out->rightIdx[out->nRight] = i;
-                if (dot < 0) {
-                    out->rightDir[out->nRight] = 0;
-                } else {
-                    out->rightDir[out->nRight] = 1;
+    while (other != NULL) {
+        if (other != me) {
+            out->team[idx] = *other->team;
+            out->score[idx] = FIELD_S32(other->info, 0x14);
+            out->ref28[idx] = FIELD_S32(other->info, 0x28);
+            out->ref30[idx] = FIELD_S32(other->info, 0x30);
+            if (out->team[idx] == myTeam || out->team[idx] == FIELD_PTR(myTeam, 0x5C)) {
+                myFront.x = FIELD_S32(me->body, 0x2B8) - FIELD_S32(me->body, 0x2CC);
+                myFront.z = FIELD_S32(me->body, 0x2C0) - FIELD_S32(me->body, 0x2D4);
+                mySide.x = FIELD_S32(me->body, 0x240) - FIELD_S32(me->body, 0x254);
+                mySide.z = FIELD_S32(me->body, 0x248) - FIELD_S32(me->body, 0x25C);
+                otherFront.x = FIELD_S32(other->body, 0x254) - FIELD_S32(me->body, 0x2CC);
+                otherFront.z = FIELD_S32(other->body, 0x25C) - FIELD_S32(me->body, 0x2D4);
+                otherSide.x = FIELD_S32(other->body, 0x2CC) - FIELD_S32(me->body, 0x254);
+                otherSide.z = FIELD_S32(other->body, 0x2D4) - FIELD_S32(me->body, 0x25C);
+                frontCross = myFront.x * otherFront.z - myFront.z * otherFront.x;
+                sideCross = mySide.x * otherSide.z - mySide.z * otherSide.x;
+                frontDot = myFront.x * otherFront.x + myFront.z * otherFront.z;
+                if (out->ref28[idx] >= myScore || out->team[idx] == FIELD_PTR(myTeam, 0x5C)) {
+                    out->progress[idx] = getObjectSpeed(other);
+                    out->rank[idx] = FIELD_S32(other->info, 0x17C);
+                    out->car[idx] = other;
+                    gapVec.x = FIELD_S32(me->pos, 0xC) - FIELD_S32(other->pos, 0xC);
+                    gapVec.z = FIELD_S32(me->pos, 0x14) - FIELD_S32(other->pos, 0x14);
+                    vec3Square(&gapVec, &gapVec);
+                    out->gap[idx] = int_sqrt(gapVec.x + gapVec.z);
+                    if (((frontCross < 0) & (sideCross < 0)) && out->rank[idx] < myRank + 20 && myRank - 20 < out->rank[idx]) {
+                        out->leftIdx[out->nLeft] = idx;
+                        out->nLeft++;
+                    }
+                    if (((0 < frontCross) & (sideCross < 0)) && out->rank[idx] < myRank + 25 && myRank - 25 < out->rank[idx]) {
+                        out->rightIdx[out->nRight] = idx;
+                        if (frontDot < 0) {
+                            out->rightDir[out->nRight] = 0;
+                        } else {
+                            out->rightDir[out->nRight] = 1;
+                        }
+                        out->nRight++;
+                    }
+                    idx++;
+                    out->count++;
                 }
-                out->nRight++;
-            }
-            i++;
-            out->count++;
-            }
             }
         }
-        car = car->next;
+        other = other->next;
     }
 }
-

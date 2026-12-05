@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u8 data[5][0x2A];
     s16 vals[5];
@@ -16,29 +16,28 @@ typedef struct {
 extern Mgr *gRaceCtx;
 void memset(void *, s32, s32);
 void strCpy(void *, void *);
-s32 font_text_width(void *, void *, u8, f32, u8);
+s32 fontTextWidth(void *, void *, u8, f32, u8);
 
 /* Clears the value slots of the four records, then fills each of the `count` entries of every
- * record: decodes the entry into a scratch buffer and stores font_text_width's result in vals. */
-void func_80049F18(void)
+ * record: decodes the entry into a scratch buffer and stores fontTextWidth's result in vals. */
+/* Clears the value slots of the four records, then stores the pixel width of each text entry in vals. */ void raceRecordsMeasureWidths(void)
 {
-    u8 scratch[0x2A];
-    u8 i;
-    u8 j;
-    Mgr *m;
-    s16 v;
+    u8 textBuf[0x2A];
+    u8 recIdx;
+    u8 entryIdx;
+    Mgr *unusedMgr;
+    s16 unusedWidth;
 
-    memset(scratch, 0, 0x2A);
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < 5; j++) {
-            gRaceCtx->recs[i].vals[j] = 0;
+    memset(textBuf, 0, 0x2A);
+    for (recIdx = 0; recIdx < 4; recIdx++) {
+        for (entryIdx = 0; entryIdx < 5; entryIdx++) {
+            gRaceCtx->recs[recIdx].vals[entryIdx] = 0;
         }
     }
-    for (i = 0; i < 4; i++) {
-        for (j = 0; j < gRaceCtx->recs[i].count; j++) {
-            strCpy(scratch, gRaceCtx->recs[i].data[j]);
-            gRaceCtx->recs[i].vals[j] = font_text_width((void *)(gRaceCtx->pad0 + 4), (void *)(scratch), (u8)(1), (f32)(gRaceCtx->x3A4), (u8)(0));
+    for (recIdx = 0; recIdx < 4; recIdx++) {
+        for (entryIdx = 0; entryIdx < gRaceCtx->recs[recIdx].count; entryIdx++) {
+            strCpy(textBuf, gRaceCtx->recs[recIdx].data[entryIdx]);
+            gRaceCtx->recs[recIdx].vals[entryIdx] = fontTextWidth((void *)(gRaceCtx->pad0 + 4), (void *)(textBuf), (u8)(1), (f32)(gRaceCtx->x3A4), (u8)(0));
         }
     }
 }
-

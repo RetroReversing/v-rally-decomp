@@ -1,30 +1,38 @@
 #include "common.h"
 
-void func_80005E3C(s32);
-void func_8007EE9C(s32);
-extern char D_800AE850[];
+void streamFreeObject(s32);
+void heapFreeBlock(s32);
+extern char gOrderState[];
 
-void func_80016870(char *arg0)
+/* Frees a stream table: the object behind each entry, the entry array, and the
+ * table's own block. Also clears the counter at gOrderState + 0x82AC. */
+void stream_free_table(char *table)
 {
   char pad[8];
-  char *s2;
-  s32 n;
+  char *base;
+  s32 count;
   s32 i;
-  char *s0;
+  char *slot;
 
-  s2 = arg0;
-  n = *(u16 *)(*(char **)(s2 + 8) + 0x30);
-  *(s32 *)(D_800AE850 + 0x82AC) = 0;
+  base = table;
+  count = *(u16 *)(*(char **)(base + 8) + 0x30);
+  *(s32 *)(gOrderState + 0x82AC) = 0;
   i = 0;
-  if (n != 0) {
+  if (count != 0) {
     do {
-      s0 = (char *)(i * 4);
-      func_80005E3C(*(s32 *)(*(s32 *)((s32)s0 + *(s32 *)(s2 + 0x10)) + 0x90));
+#ifdef PORT
+      streamFreeObject(*(s32 *)(*(char **)(*(char **)(base + 0x10) + i * 4) + 0x90));
       i++;
-      s0 = s0 + *(s32 *)(s2 + 0x10);
-      func_8007EE9C(*(s32 *)s0);
-    } while (i < n);
+      heapFreeBlock(*(s32 *)(*(char **)(base + 0x10) + (i - 1) * 4));
+#else
+      slot = (char *)(i * 4);
+      streamFreeObject(*(s32 *)(*(s32 *)((s32)slot + *(s32 *)(base + 0x10)) + 0x90));
+      i++;
+      slot = slot + *(s32 *)(base + 0x10);
+      heapFreeBlock(*(s32 *)slot);
+#endif
+    } while (i < count);
   }
-  func_8007EE9C(*(s32 *)(s2 + 0x10));
-  func_8007EE9C(*(s32 *)(*(char **)(s2 + 8) + 0x24));
+  heapFreeBlock(*(s32 *)(base + 0x10));
+  heapFreeBlock(*(s32 *)(*(char **)(base + 8) + 0x24));
 }

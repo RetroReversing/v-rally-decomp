@@ -2,27 +2,29 @@
 
 s32 __osMotorAccess();
 s32 osMotorInit();
-extern s32 D_800A1B70;
-extern char D_800AE850[];
-static inline int inline_fn(s32 arg0)
+extern s32 gControllerInputContext;
+extern char gOrderState[];
+static inline int contPfsOffset(s32 channel)
 {
-  return (arg0 * 0x68) + 0x18C;
+  return (channel * 0x68) + 0x18C;
 }
 
-void func_800863B0(s32 arg0, s32 arg1)
+/* Resets the motor pak on one controller channel: when doInitFirst is set it inits
+ * the pak once up front, then inits it and switches the motor off three times. */
+void motor_pak_reset(s32 channel, s32 doInitFirst)
 {
-  s32 temp_s0;
-  void *temp_s1;
-  if (arg1 & 0xFF)
+  s32 pfsOffset;
+  void *msgQueue;
+  if (doInitFirst & 0xFF)
   {
-    osMotorInit(D_800AE850 + 0x5A38, D_800A1B70 + inline_fn(arg0), arg0);
+    osMotorInit(gOrderState + 0x5A38, gControllerInputContext + contPfsOffset(channel), channel);
   }
-  temp_s1 = D_800AE850 + 0x5A38;
-  temp_s0 = inline_fn(arg0);
-  osMotorInit(temp_s1, D_800A1B70 + temp_s0, arg0);
-  __osMotorAccess(D_800A1B70 + temp_s0, 0);
-  osMotorInit(temp_s1, D_800A1B70 + temp_s0, arg0);
-  __osMotorAccess(D_800A1B70 + temp_s0, 0);
-  osMotorInit(temp_s1, D_800A1B70 + temp_s0, arg0);
-  __osMotorAccess(D_800A1B70 + temp_s0, 0);
+  msgQueue = gOrderState + 0x5A38;
+  pfsOffset = contPfsOffset(channel);
+  osMotorInit(msgQueue, gControllerInputContext + pfsOffset, channel);
+  __osMotorAccess(gControllerInputContext + pfsOffset, 0);
+  osMotorInit(msgQueue, gControllerInputContext + pfsOffset, channel);
+  __osMotorAccess(gControllerInputContext + pfsOffset, 0);
+  osMotorInit(msgQueue, gControllerInputContext + pfsOffset, channel);
+  __osMotorAccess(gControllerInputContext + pfsOffset, 0);
 }

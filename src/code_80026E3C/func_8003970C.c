@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef void (*SpriteHook)(void *);
 typedef struct Pos
 {
@@ -44,15 +44,15 @@ typedef struct Game
 } Game;
 extern Game *gRecords;
 extern Obj *D_800C7F84;
-extern void func_8003BA9C(void *);
+extern void setHudIconPosFromLink(void *);
 extern s32 getTexturePack(s32, s32);
-void *sprite_create(void *, s16, s16, s32, SpriteHook, s32);
-extern Obj *find_object_by_id(s32);
+void *spriteCreate(void *, s16, s16, s32, SpriteHook, s32);
+extern Obj *findObjectById(s32);
 
 /* Adds the position icons for the cars in the race order to the HUD list.
  * Mode 1 shows the player's marker; mode 2 shows a marker and label for each
  * of the top three cars that are still racing. */
-void func_8003970C(void *hud_list, s32 text_base, s32 layer)
+void hud_spawn_position_icons(void *hud_list, s32 text_base, s32 layer)
 {
   Obj *obj;
   Pos *pos;
@@ -76,14 +76,14 @@ void func_8003970C(void *hud_list, s32 text_base, s32 layer)
       {
         return;
       }
-      D_800C7F84 = find_object_by_id(1);
+      D_800C7F84 = findObjectById(1);
       base_x = D_800C7F84->pos->xC;
       base_y = D_800C7F84->pos->x8;
       row_y = base_y - 0x10;
-      w = ((Widget *)sprite_create(hud_list, base_x - 0x32, row_y, (u16)(layer), func_8003BA9C, 0));
+      w = ((Widget *)spriteCreate(hud_list, base_x - 0x32, row_y, (u16)(layer), setHudIconPosFromLink, 0));
       w->text = getTexturePack(text_base + 0x4C, 0);
       w->obj = D_800C7F84;
-      w = ((Widget *)sprite_create(hud_list, base_x - 0x46, base_y - 0x20, (u16)(layer), (SpriteHook)(0), 0));
+      w = ((Widget *)spriteCreate(hud_list, base_x - 0x46, base_y - 0x20, (u16)(layer), (SpriteHook)(0), 0));
       w->text = getTexturePack(text_base + 0x4C, 0);
       w->kind = 2;
       break;
@@ -93,7 +93,7 @@ void func_8003970C(void *hud_list, s32 text_base, s32 layer)
       {
         if (gRecords->slots[gRecords->order[i]].flags & 2)
         {
-          obj = find_object_by_id(i * 2 - 1);
+          obj = findObjectById(i * 2 - 1);
           pos = obj->pos;
           D_800C7F84 = obj;
           dx = 0;
@@ -106,11 +106,11 @@ void func_8003970C(void *hud_list, s32 text_base, s32 layer)
             base_x = pos->xC - 0x20;
             dx = (obj->type == 1) ? (0x14) : (0);
           }
-          w = ((Widget *)sprite_create(hud_list, ((marker_x + base_x) - 0x1A) + dx, (marker_y + row_y) - 0xA, (u16)(layer), func_8003BA9C, 0));
+          w = ((Widget *)spriteCreate(hud_list, ((marker_x + base_x) - 0x1A) + dx, (marker_y + row_y) - 0xA, (u16)(layer), setHudIconPosFromLink, 0));
           w->text = getTexturePack(text_base + 0x4C, 0);
           w->kind = 4;
           w->obj = D_800C7F84;
-          w = ((Widget *)sprite_create(hud_list, ((marker_x + base_x) - 0x28) + dx, (row_y = marker_y + row_y) - 0x15, (u16)(layer), (SpriteHook)(0), 0));
+          w = ((Widget *)spriteCreate(hud_list, ((marker_x + base_x) - 0x28) + dx, (row_y = marker_y + row_y) - 0x15, (u16)(layer), (SpriteHook)(0), 0));
           w->text = getTexturePack(text_base + 0x4C, 0);
           w->kind = 3;
         }
@@ -118,4 +118,3 @@ void func_8003970C(void *hud_list, s32 text_base, s32 layer)
       break;
   }
 }
-

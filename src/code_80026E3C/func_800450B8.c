@@ -1,13 +1,13 @@
-#include "decompdecomp_sync_dbba70193bdbe4bf36bd.h"
-#line 1 "func.c"
+#include "common_local_source_894.h"
+
 extern char *gRecords;
 extern s32 gRecordTimeScale;
-char *func_80041564(void);
+char *getRaceDataOffset(void);
 
 /* Refreshes the per-car time estimates for the ranking and sorts the time table
  * with an exchange sort that moves the car-index table alongside. Mode 1 sorts
  * seven entries; mode 2 sorts four. */
-void func_800450B8(void *arg0)
+void car_update_ranking(void *arg0)
 {
   s32 mode;
   u8 swapped;
@@ -47,7 +47,7 @@ void func_800450B8(void *arg0)
   ctx = *((void **) (((u8 *) arg0) + 0x6C));
   carIds = *((s32 **) (((u8 *) ctx) + 0x28));
   carIds += 6;
-  recBase = func_80041564();
+  recBase = getRaceDataOffset();
   cfg = gRecords;
   if (((*((u16 *) (cfg + 0x2C))) & 0x4000) && ((*((u16 *) (cfg + 0x1E))) == 0))
   {
@@ -119,7 +119,7 @@ void func_800450B8(void *arg0)
   {
     carIds = *((s32 **) (((u8 *) ctx) + 0x28));
     carIds += 3;
-    recBase = func_80041564();
+    recBase = getRaceDataOffset();
     cfg = gRecords;
     if (((*((u16 *) (cfg + 0x2C))) & 0x4000) && ((*((u16 *) (cfg + 0x1E))) == 0))
     {
@@ -185,4 +185,3 @@ void func_800450B8(void *arg0)
   done:
   return;
 }
-

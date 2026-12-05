@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #ifdef PORT
 typedef struct { uintptr_t w0, w1; } Gfx;
 #else
@@ -34,13 +34,13 @@ Gfx *gfx_get_dl(DLBuf *);
 void gfx_set_dl(DLBuf *, Gfx *);
 void *mtx_pool_alloc(void);
 void guMtxIdentF(f32 (*)[4]);
-void obj_mtx_visible(void *, void *, f32 (*)[4]);
+void objBuildWorldMatrix(void *, void *, f32 (*)[4]);
 void gfx_push_mtx(DLBuf *, void *);
 void texture_build_dl(DLBuf *, Tex *, s32);
-void func_80019C90(DLBuf *, void *, Draw *, u16, u16);
+void spriteBuildDl(DLBuf *, void *, Draw *, u16, u16);
 extern char D_8009EAB0[];
-extern Config *g_ent_list;
-extern Camera *g_camera;
+extern Config *gEntList;
+extern Camera *gCamera;
 extern u16 D_800ADFC6[3];
 extern const f64 D_800A4A50;
 extern const f64 D_800A4A58;
@@ -55,96 +55,95 @@ extern s32 D_800AFA8C;
  * clamped to 255) according to the config mode. Then, if the object is within
  * range of the camera, its transform is loaded once, and each active entry is
  * drawn with its texture and size. */
-void func_8002EE00(Obj *obj, Entry *e, s32 count, DLBuf *buf, s32 arg4, u8 twice)
+void objDrawSpriteEntries(Obj *obj, Entry *entry, s32 count, DLBuf *drawBuf, s32 arg4, u8 twice)
 {
-    f32 mf[4][4];
+    f32 objMtx[4][4];
     Draw draw;
     Gfx *dl;
-    Gfx *p;
-    void *m;
-    u8 done;
-    u8 started;
-    s32 r, g, b;
-    u32 c;
-    s32 d;
-    s32 dy, dz;
-    f32 x;
+    Gfx *packet;
+    void *mtxSlot;
+    u8 mtxLoaded;
+    u8 dlOpened;
+    s32 tintR, tintG, tintB;
+    u32 tintWord;
+    s32 tintHi;
+    s32 unusedDy, unusedDz;
+    f32 objX;
 
-    done = 0;
-    started = 0;
+    mtxLoaded = 0;
+    dlOpened = 0;
     if (twice) {
         count = (u32)count >> 1;
     }
     while (count--) {
-        if (e->active != 0) {
-            if (!started) {
-                dl = gfx_get_dl(buf);
-                started = 1;
+        if (entry->active != 0) {
+            if (!dlOpened) {
+                dl = gfx_get_dl(drawBuf);
+                dlOpened = 1;
                 #ifdef PORT
                 GCMD(dl++, 0xDE000000, (uintptr_t)D_8009EAB0);
 #else
                 GCMD(dl++, 0xDE000000, (u32)D_8009EAB0);
 #endif
-                switch (g_ent_list->mode) {
+                switch (gEntList->mode) {
                 case 2:
                     GCMD(dl++, 0xFA000000, -1);
                     GCMD(dl++, 0xFB000000,
-                         (((u32)({ r = D_800ADFC6[0] * 2; if (r >= 256) r = 255; r; }) & 0xFF) << 24) |
-                         (((u32)({ g = D_800ADFC6[1] * 2; if (g >= 256) g = 255; g; }) & 0xFF) << 16) |
-                         (((u32)({ b = D_800ADFC6[2] * 2; if (b >= 256) b = 255; b; }) & 0xFF) << 8) |
-                         ((u32)e->alpha & 0xFF));
+                         (((u32)({ tintR = D_800ADFC6[0] * 2; if (tintR >= 256) tintR = 255; tintR; }) & 0xFF) << 24) |
+                         (((u32)({ tintG = D_800ADFC6[1] * 2; if (tintG >= 256) tintG = 255; tintG; }) & 0xFF) << 16) |
+                         (((u32)({ tintB = D_800ADFC6[2] * 2; if (tintB >= 256) tintB = 255; tintB; }) & 0xFF) << 8) |
+                         ((u32)entry->alpha & 0xFF));
                     break;
                 case 1:
                     GCMD(dl++, 0xFA000000, -1);
-                    p = dl++;
-                    p->w0 = 0xFB000000;
-                    r = D_800ADFC6[0] * 2;
-                    if (r >= 256) r = 255;
-                    d = r << 24;
-                    g = D_800ADFC6[1] * 2;
-                    if (g >= 256) g = 255;
-                    c = d | ((g & 0xFF) << 16);
-                    b = D_800ADFC6[2] * 2;
-                    if (b >= 256) b = 255;
-                    p->w1 = c | ((b & 0xFF) << 8) | e->alpha;
+                    packet = dl++;
+                    packet->w0 = 0xFB000000;
+                    tintR = D_800ADFC6[0] * 2;
+                    if (tintR >= 256) tintR = 255;
+                    tintHi = tintR << 24;
+                    tintG = D_800ADFC6[1] * 2;
+                    if (tintG >= 256) tintG = 255;
+                    tintWord = tintHi | ((tintG & 0xFF) << 16);
+                    tintB = D_800ADFC6[2] * 2;
+                    if (tintB >= 256) tintB = 255;
+                    packet->w1 = tintWord | ((tintB & 0xFF) << 8) | entry->alpha;
                 default:
-                    GCMD(dl++, 0xFB000000, e->alpha | 0xFFFFFF00);
+                    GCMD(dl++, 0xFB000000, entry->alpha | 0xFFFFFF00);
                     GCMD(dl++, 0xFA000000, -1);
                     break;
                 }
-                gfx_set_dl(buf, dl);
+                gfx_set_dl(drawBuf, dl);
             }
-            if (!done) {
-                done = 1;
-                m = mtx_pool_alloc();
-                guMtxIdentF(mf);
-                x = obj->pos->x;
-                if (!(abs((s32)(x - g_camera->x)) < D_800A4A50)) return;
-                if (!(abs((s32)((f32)obj->pos->y - g_camera->y)) < D_800A4A58)) return;
-                if (!(abs((s32)((f32)obj->pos->z - g_camera->z)) < D_800A4A50)) return;
-                mf[3][0] = x;
-                mf[3][1] = obj->pos->y;
-                mf[3][2] = obj->pos->z;
-                obj_mtx_visible(m, g_camera->mtx, mf);
-                gfx_push_mtx(buf, m);
+            if (!mtxLoaded) {
+                mtxLoaded = 1;
+                mtxSlot = mtx_pool_alloc();
+                guMtxIdentF(objMtx);
+                objX = obj->pos->x;
+                if (!(abs((s32)(objX - gCamera->x)) < D_800A4A50)) return;
+                if (!(abs((s32)((f32)obj->pos->y - gCamera->y)) < D_800A4A58)) return;
+                if (!(abs((s32)((f32)obj->pos->z - gCamera->z)) < D_800A4A50)) return;
+                objMtx[3][0] = objX;
+                objMtx[3][1] = obj->pos->y;
+                objMtx[3][2] = obj->pos->z;
+                objBuildWorldMatrix(mtxSlot, gCamera->mtx, objMtx);
+                gfx_push_mtx(drawBuf, mtxSlot);
             }
-            if (done == 1) {
+            if (mtxLoaded == 1) {
                 D_800AFA8C++;
-                texture_build_dl(buf, e->model->tex[e->texIdx], 0);
+                texture_build_dl(drawBuf, entry->model->tex[entry->texIdx], 0);
                 draw.a = 3;
                 draw.b = 0;
-                draw.c = e->size * 2;
-                draw.d = e->size * 2;
-                draw.e = e->c4;
-                draw.f = e->c6;
-                draw.g = e->c8;
-                func_80019C90(buf, g_camera->mtx, &draw, e->model->tex[0]->w, e->model->tex[0]->h);
+                draw.c = entry->size * 2;
+                draw.d = entry->size * 2;
+                draw.e = entry->c4;
+                draw.f = entry->c6;
+                draw.g = entry->c8;
+                spriteBuildDl(drawBuf, gCamera->mtx, &draw, entry->model->tex[0]->w, entry->model->tex[0]->h);
             }
         }
-        e++;
+        entry++;
         if (twice) {
-            e++;
+            entry++;
         }
     }
 }
-

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct RaceRecords {
     u8 pad0[0xE];
     u16 slotCount;
@@ -24,22 +24,22 @@ extern CarNode **gCarList;
 extern RaceRecords *gRecords;
 extern s32 gPadFlags;
 extern char D_800A4DF4[];
-extern void *g_camera;
+extern void *gCamera;
 
 s32 view_gfx_setup();
 void *list_find_node(void **, u8 *);
-s32 func_8002FE78();
-void *find_object_by_id();
-s32 func_80042DE0();
-s32 func_800528A4();
-s32 func_80073708();
+s32 controllerUpdatePortSlots();
+void *findObjectById();
+s32 raceRebuildSlotWeights();
+s32 raceUpdateLapRecord();
+s32 computeRaceResults();
 s32 results_table_fill();
-s32 func_80076E7C();
+s32 raceObjSetupOnce();
 
 /* Resets the race at start: sets up the camera and its tables for the current
  * record set, runs the mode-specific setup, then moves every car's state to the
  * start-of-race phase (4 when the race state is 2, otherwise 8). */
-void func_80042F40(void)
+void race_reset(void)
 {
     s32 temp_v1;
     s32 mode;
@@ -52,28 +52,28 @@ void func_80042F40(void)
     CarNode *var_v1;
     CarState *temp_a1;
 
-    func_8002FE78();
+    controllerUpdatePortSlots();
     temp_a0 = gRecords->slotCount;
     gPadFlags |= 1;
-    temp_v0 = find_object_by_id((temp_a0 * 2) | 1);
-    g_camera = temp_v0;
+    temp_v0 = findObjectById((temp_a0 * 2) | 1);
+    gCamera = temp_v0;
     node = *(void **)((char *) list_find_node((void **)((char *) temp_v0 + 0x28), (u8 *) D_800A4DF4) + 0x10);
     config = gRecords;
     *(s32 *)((char *) node + 8) = 1;
-    temp_v0_2 = find_object_by_id((config->slotCount * 2) + 2);
+    temp_v0_2 = findObjectById((config->slotCount * 2) + 2);
     temp_a0 = *(s32 *)((char *) temp_v0_2 + 0x178);
-    g_camera = temp_v0_2;
+    gCamera = temp_v0_2;
     view_gfx_setup(temp_a0);
     temp_v1 = gRecords->mode;
     switch (temp_v1) {
     case 0: results_table_fill(); break;
-    case 1: case 2: case 3: case 4: func_80042DE0(); goto mode_join;
-    case 5: func_80042DE0(); func_800528A4();
-mode_join: func_80073708(); break;
+    case 1: case 2: case 3: case 4: raceRebuildSlotWeights(); goto mode_join;
+    case 5: raceRebuildSlotWeights(); raceUpdateLapRecord();
+mode_join: computeRaceResults(); break;
     }
-    temp_v0_3 = find_object_by_id((gRecords->slotCount * 2) + 2);
-    g_camera = temp_v0_3;
-    func_80076E7C(temp_v0_3);
+    temp_v0_3 = findObjectById((gRecords->slotCount * 2) + 2);
+    gCamera = temp_v0_3;
+    raceObjSetupOnce(temp_v0_3);
     var_v1 = *gCarList;
     gPadFlags |= 0xA00;
     if (var_v1 != NULL) {
@@ -102,4 +102,3 @@ mode_join: func_80073708(); break;
         } while (var_v1 != NULL);
     }
 }
-

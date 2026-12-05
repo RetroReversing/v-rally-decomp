@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   s16 x;
@@ -41,15 +41,15 @@ typedef struct Car
   u16 count;
   u16 stride8A;
 } Car;
-extern void func_8002FFA4(void *, s32, s16, void *);
-extern s32 func_8003035C(void *, s32, void *);
+extern void raceInterpRoutePoint(void *, s32, s16, void *);
+extern s32 trackRowPosition(void *, s32, void *);
 
 /* For each car that is chasing a target (both flagged 0x800), rewrites the
  * node positions at both ends of the target's path: the last few nodes ease
  * from the target's point toward the far end, and the first nodes ease from
  * the start point toward the near end. Walks the car ring once, stopping
  * back at arg0 or at a NULL link. */
-void func_80032AE4(Car *arg0)
+void car_fix_path_ends(Car *arg0)
 {
   Vec3s from;
   Vec3s to;
@@ -124,8 +124,8 @@ void func_80032AE4(Car *arg0)
       s32 n = (i * 2) + 1;
       start = t->count - n;
     }
-    func_8002FFA4(t, start, v, &from);
-    func_8002FFA4(t, t->count - 1, far, &to);
+    raceInterpRoutePoint(t, start, v, &from);
+    raceInterpRoutePoint(t, t->count - 1, far, &to);
     for (i = start; i <= (t->count - 1); i++)
     {
       __repair_phase_v = start + 1;
@@ -141,11 +141,11 @@ void func_80032AE4(Car *arg0)
       t->info->nodes[i].pos.x = pt.x;
       t->info->nodes[i].pos.y = pt.y;
       t->info->nodes[i].pos.z = pt.z;
-      t->info->nodes[i].val = (s16) func_8003035C(t, i, &pt);
+      t->info->nodes[i].val = (s16) trackRowPosition(t, i, &pt);
     }
 
     to = from;
-    func_8002FFA4(t, 0, near, &from);
+    raceInterpRoutePoint(t, 0, near, &from);
     for (i = 0; i <= start; i++)
     {
       pt.x = to.x - from.x;
@@ -160,7 +160,7 @@ void func_80032AE4(Car *arg0)
       t->info->nodes[i].pos.x = pt.x;
       t->info->nodes[i].pos.y = pt.y;
       t->info->nodes[i].pos.z = pt.z;
-      t->info->nodes[i].val = (s16) func_8003035C(t, i, &pt);
+      t->info->nodes[i].val = (s16) trackRowPosition(t, i, &pt);
     }
 
     next:
@@ -169,4 +169,3 @@ void func_80032AE4(Car *arg0)
   }
   while ((car != arg0) && (car != NULL));
 }
-

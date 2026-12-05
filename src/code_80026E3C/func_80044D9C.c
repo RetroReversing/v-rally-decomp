@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
 
 typedef struct Cursor { s16 marker; u16 position; } Cursor;
@@ -8,7 +8,7 @@ extern int D_800AE44C;
 extern float gSpeedAccum;
 
 s32 MapTypeCode();
-s32 func_80038A8C();
+s32 queueVoiceRecordWithLevel();
 s32 start_track_voices();
 s32 voicesSetIdleParams();
 s32 voicesSetIdleValue();
@@ -22,7 +22,7 @@ extern char stream_state[];
  * The car is ranked among the others by its progress counter; if it leads the
  * rest it bumps its position, and when it is the last car across the finish
  * it raises the end-of-race sound and clears the pending sound flags. */
-void func_80044D9C(void *src, s32 arg1, void *car) {
+void car_race_position_update(void *src, s32 arg1, void *car) {
     s32 temp_a0_3;
     s32 temp_a0_4;
     s32 temp_a0_5;
@@ -125,7 +125,7 @@ block_27:
                     if (M2C_FIELD(*(void * *)((char *)var_s1 + 0x48), s32 *, 0) < 4) {
                         voicesSetIdleParams(1);
                         gRaceFlags &= ~0x10;
-                        func_80038A8C(0x14);
+                        queueVoiceRecordWithLevel(0x14);
                         start_track_voices(stream_state + 0x6C6A);
                         voicesSetIdleValue((s32) (gSpeedAccum * 80.0f));
                     }
@@ -134,4 +134,3 @@ block_27:
         }
     }
 }
-

@@ -1,22 +1,6 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
-
-void func_80033348(void *arg0) {
-    M2C_FIELD(M2C_FIELD(arg0, void **, 0x78), s8 *, 0x15) = 0;
-    M2C_FIELD(M2C_FIELD(arg0, void **, 0x78), s8 *, 0x16) = 0;
-    M2C_FIELD(M2C_FIELD(arg0, void **, 0x78), s8 *, 0x14) = 0x32;
-    M2C_FIELD(M2C_FIELD(arg0, void **, 0x78), s8 *, 0x17) = 0x32;
-}
+typedef struct CarPathState { u8 pad00[4]; s16 x, y; u8 pad08[0xC]; u8 timer14, timer15, timer16, timer17; } CarPathState;
+typedef struct CarRecord { u8 pad00[0x78]; CarPathState *path; } CarRecord;
+/* Resets the path timers of a car on an in-track path point: bytes 0x15/0x16 go to zero, 0x14/0x17 to 50. */
+void car_reset_path_timers(void *car) { ((CarRecord *)car)->path->timer15 = 0; ((CarRecord *)car)->path->timer16 = 0; ((CarRecord *)car)->path->timer14 = 0x32; ((CarRecord *)car)->path->timer17 = 0x32; }

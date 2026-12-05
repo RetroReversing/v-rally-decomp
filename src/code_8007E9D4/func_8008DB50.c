@@ -1,24 +1,31 @@
 #include "common.h"
 
-extern char D_800A6F90[];
-extern char D_800A6F94[];
+extern char si_assert_fn[];
+extern char si_assert_file[];
 
-void func_800914E0(char *, char *, s32);
-s32 func_80095940(void);
+void emptyAssertHook(char *, char *, s32);
+s32 si_busy(void);
 
-s32 func_8008DB50(s32 arg0, s32 *arg1) {
+/* Reads one 32-bit word from a physical address through the uncached segment, once the
+ * serial interface is idle. Returns 0 and stores the word in *out, or -1 if the SI is busy.
+ * The address must be word aligned and out must not be NULL (checked with the assert calls). */
+s32 si_read_word(s32 addr, s32 *out) {
     s32 val;
 
-    if (arg0 & 3) {
-        func_800914E0(D_800A6F90, D_800A6F94, 0x33);
+    if (addr & 3) {
+        emptyAssertHook(si_assert_fn, si_assert_file, 0x33);
     }
-    if (arg1 == NULL) {
-        func_800914E0(D_800A6F90, D_800A6F94, 0x34);
+    if (out == NULL) {
+        emptyAssertHook(si_assert_fn, si_assert_file, 0x34);
     }
-    if (func_80095940() != 0) {
+    if (si_busy() != 0) {
         return -1;
     }
-    val = *(s32 *)(arg0 | 0xA0000000);
-    *arg1 = val;
+#ifdef PORT
+    val = *(s32 *)(uintptr_t)(u32)(addr | 0xA0000000);
+#else
+    val = *(s32 *)(addr | 0xA0000000);
+#endif
+    *out = val;
     return 0;
 }

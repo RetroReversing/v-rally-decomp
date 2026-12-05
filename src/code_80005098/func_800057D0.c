@@ -1,26 +1,15 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 streamFreeObject(void *obj);
+s32 heapFreeBlock(void *block);
 
-M2C_UNK func_80005E3C(s32);                         /* extern */
-M2C_UNK func_8007EE9C(s32);                         /* extern */
-
-void func_800057D0(void *arg0) {
-    func_80005E3C(M2C_FIELD(arg0, s32 *, 0x20));
-    M2C_FIELD(arg0, s32 *, 0x20) = 0;
-    func_80005E3C(M2C_FIELD(arg0, s32 *, 0x24));
-    M2C_FIELD(arg0, s32 *, 0x24) = 0;
-    func_8007EE9C(M2C_FIELD(arg0, s32 *, 0x1C));
+/* Frees the two stream objects (owner +0x20, +0x24) and the heap block (owner +0x1C)
+ * held by an owner struct, clearing the stream object pointers. */
+void streamFreeHandles(void *owner)
+{
+    streamFreeObject(*(void **)((char *)owner + 0x20));
+    *(void **)((char *)owner + 0x20) = NULL;
+    streamFreeObject(*(void **)((char *)owner + 0x24));
+    *(void **)((char *)owner + 0x24) = NULL;
+    heapFreeBlock(*(void **)((char *)owner + 0x1C));
 }

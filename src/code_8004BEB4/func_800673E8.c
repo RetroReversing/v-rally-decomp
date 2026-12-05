@@ -1,27 +1,30 @@
 #include "common.h"
 
-extern int D_800C35A0;
-s32 func_800592F4();
-extern void *D_800A1468;
-extern char D_800C02AE[];
-s32 func_800673E8(void)
+extern char *gRecords;
+void slotSetSelected(s32 slot, s32 index);
+extern void *gSelectState;
+
+/* Toggles bit 3 of the flags byte (+0x48) of the currently selected record (0x28 bytes each),
+ * then re-selects slot 0x1F with the new value of that bit. */
+s32 select_toggle_record_flag(void)
 {
-  u8 temp_v1;
-  u8 var_v0;
-  char *new_var;
-  void *temp_a0;
-  temp_a0 = D_800C35A0 + ((*((s8 *) (((char *) D_800A1468) + 0x22A))) * 0x28);
-  temp_v1 = *((u8 *) (((char *) temp_a0) + 0x48));
-  if (temp_v1 & 8)
+  u8 flags;
+  u8 newFlags;
+  char *rec;
+  void *record;
+
+  record = gRecords + ((*((s8 *) (((char *) gSelectState) + 0x22A))) * 0x28);
+  flags = *((u8 *) (((char *) record) + 0x48));
+  if (flags & 8)
   {
-    var_v0 = temp_v1 & 0xF7;
+    newFlags = flags & 0xF7;
   }
   else
   {
-    var_v0 = temp_v1 | 8;
+    newFlags = flags | 8;
   }
-  *((u8 *) (((char *) temp_a0) + 0x48)) = var_v0;
-  new_var = ((char *) (D_800C35A0 + ((*((s8 *) (((char *) D_800A1468) + 0x22A))) * 0x28))) + 0x48;
-  func_800592F4(0x1F, (((u8) (*((u8 *) new_var))) >> 3) & 1);
+  *((u8 *) (((char *) record) + 0x48)) = newFlags;
+  rec = ((char *) (gRecords + ((*((s8 *) (((char *) gSelectState) + 0x22A))) * 0x28))) + 0x48;
+  slotSetSelected(0x1F, (((u8) (*((u8 *) rec))) >> 3) & 1);
   return 0;
 }

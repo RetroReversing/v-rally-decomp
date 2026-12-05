@@ -1,41 +1,26 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern int gRandomState;
 
+/* Advances the random state by eight steps of a shift register: each step shifts left
+ * and sets the low bit when the top bits match one of the two feedback patterns. Returns
+ * arg0 scaled by the new state as a fraction of 2^32. */
+s32 rand_scaled(s32 arg0) {
+    s32 shifted;
+    s32 masked;
+    s32 feedback;
+    s32 i;
 
-
-extern int D_800B65E8;
-
-
-extern char D_800AE850[];
-
-s32 func_8008949C(s32 arg0) {
-    s32 temp_a1;
-    s32 temp_v0;
-    s32 temp_v1;
-    s32 var_a2;
-
-    var_a2 = 0;
+    i = 0;
     do {
-        temp_a1 = D_800B65E8 * 2;
-        temp_v0 = D_800B65E8 & 0x48000000;
-        temp_v1 = (temp_v0 == 0x48000000) | (temp_v0 == 0x08000000);
-        D_800B65E8 = temp_a1;
-        var_a2 += 1;
-        if (temp_v1 != 0) {
-            D_800B65E8 = (s32) (temp_a1 | 1);
+        shifted = gRandomState * 2;
+        masked = gRandomState & 0x48000000;
+        feedback = (masked == 0x48000000) | (masked == 0x08000000);
+        gRandomState = shifted;
+        i += 1;
+        if (feedback != 0) {
+            gRandomState = (s32) (shifted | 1);
         }
-    } while (var_a2 < 8);
-    return (s32) ((f32) arg0 * ((f32) D_800B65E8 * 0.000015258789f * 0.000015258789f));
+    } while (i < 8);
+    return (s32) ((f32) arg0 * ((f32) gRandomState * 0.000015258789f * 0.000015258789f));
 }

@@ -1,11 +1,11 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* Field accessors: W = s32 at byte offset, P = pointer at offset, H = u16 at offset. */
 #define W(p,o) (*(s32*)((u8*)(p)+(o)))
 #define P(p,o) (*(u8**)((u8*)(p)+(o)))
 #define H(p,o) (*(u16*)((u8*)(p)+(o)))
 extern void vec3_normalize_fixed(s32 *, s32 *);
-extern void func_8002E530(void *, void *, void *);
+extern void transformVecByMat3(void *, void *, void *);
 extern void mat3_copy_transposed(void *, void *);
 typedef struct 
 {
@@ -17,7 +17,7 @@ typedef struct
  * for the ring edges (idx 4, 5, 10, 11) stores the point in the car's slots.
  * When the point is below the track (d[1] <= 0) a 48-byte record is appended
  * to the car's edge list at obj+0x8c. */
-void func_8002A4C4(u8 *obj, s16 *point, s32 idx, s32 edge)
+void track_edge_add_point(u8 *obj, s16 *point, s32 idx, s32 edge)
 {
   s32 first = 0;
   s32 second = 0;
@@ -109,7 +109,7 @@ void func_8002A4C4(u8 *obj, s16 *point, s32 idx, s32 edge)
   rel[0] = point[0] - ((u16 *) P(seg, 0x54))[first * 3];
   rel[1] = point[1] - ((u16 *) P(seg, 0x54))[(first * 3) + 1];
   rel[2] = point[2] - ((u16 *) P(seg, 0x54))[(first * 3) + 2];
-  func_8002E530(&mat, rel, delta);
+  transformVecByMat3(&mat, rel, delta);
   mat3_copy_transposed(&mat, &inv);
   mat.m = inv;
   if ((off = delta[1] << 4) > 0)
@@ -141,4 +141,3 @@ L8C0:
     W(P(obj, 0x8c), (n * 20) + 0xb8) = point[2];
   }
 }
-

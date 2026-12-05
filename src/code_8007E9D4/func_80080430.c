@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_80080430(void *arg0) {
-    M2C_FIELD(arg0, s32 *, 0) = 0;
-    M2C_FIELD(arg0, s32 *, 4) = 0;
-    M2C_FIELD(arg0, s32 *, 8) = 0;
+/* Zeroes the three link words at the start of a pool node. */ void pool_node_clear(void *node) {
+    M2C_FIELD(node, s32 *, 0) = 0;
+    M2C_FIELD(node, s32 *, 4) = 0;
+    M2C_FIELD(node, s32 *, 8) = 0;
 }

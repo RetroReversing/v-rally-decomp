@@ -1,33 +1,36 @@
 #include "common.h"
 
-s32 func_80010EC8();
-s32 func_80010F3C();
-s32 func_80085374();
-s32 func_800855F8();
-extern s32 D_8009D538;
+s32 getPressedButtonValue();
+s32 advanceStreamFrame();
+s32 setStreamPaused();
+s32 inputClearPressedButtons();
+extern s32 gPadFlags;
 
-void func_80010F90(s32 arg0, void *arg1) {
-    s32 var_s1;
+/* Per-frame pause input for one stream. Unless gPadFlags has 0x800 set, reads the player slot
+ * stored in the record at obj+0x48 and gets that player's pressed-button value. Bit 0x400 acks
+ * the pause and advances the stream frame; bit 0x800 sets or clears the stream's paused flag. */
+void updatePlayerPauseInput(s32 stream, void *obj) {
+    s32 playerSlot;
+    s32 buttons;
     s32 var_v0;
-    s32 temp_a0;
 
-    if (!(D_8009D538 & 0x800)) {
-        temp_a0 = *(s32 *)(*(u8 **)((u8 *)arg1 + 0x48));
-        var_s1 = 0;
-        if (temp_a0 < 4) {
-            var_s1 = func_80085374(temp_a0 & 0xff);
+    if (!(gPadFlags & 0x800)) {
+        playerSlot = *(s32 *)(*(u8 **)((u8 *)obj + 0x48));
+        buttons = 0;
+        if (playerSlot < 4) {
+            buttons = getPressedButtonValue(playerSlot & 0xff);
         }
-        if (var_s1 & 0x400) {
-            func_800855F8(*(u8 *)(*(u8 **)((u8 *)arg1 + 0x48) + 3), 0x400);
-            func_800855F8(*(u8 *)(*(u8 **)((u8 *)arg1 + 0x48) + 3), 0x800);
-            func_80010EC8(arg0, arg1);
-            func_80010F3C(arg0, 0);
+        if (buttons & 0x400) {
+            inputClearPressedButtons(*(u8 *)(*(u8 **)((u8 *)obj + 0x48) + 3), 0x400);
+            inputClearPressedButtons(*(u8 *)(*(u8 **)((u8 *)obj + 0x48) + 3), 0x800);
+            advanceStreamFrame(stream, obj);
+            setStreamPaused(stream, 0);
         }
-        var_v0 = var_s1 & 0x800;
+        var_v0 = buttons & 0x800;
         if (var_v0 != 0) {
-            func_80010F3C(arg0, 1);
+            setStreamPaused(stream, 1);
         } else {
-            func_80010F3C(arg0, 0);
+            setStreamPaused(stream, 0);
         }
     }
 }

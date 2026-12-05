@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct ChRec
 {
   char pad0[0x14];
@@ -24,16 +24,16 @@ typedef struct ChTable
   u32 total[4];
 } ChTable;
 extern ChCfg *gRecords;
-extern ChRec *D_800D0648;
+extern ChRec *gEventRecs;
 extern ChTable gDecodeBlk;
-extern u8 D_800C81FC;
+extern u8 gLeaderFlag;
 
 /* At the end of a race (mode 5): for the current event (cfg->idx), sums each of
  * four drivers' lap times into sums[][] and total[], ranks the drivers by that
  * sum, stores the rank, and adds championship points (4/2/1/0 for ranks 0..3).
- * D_800C81FC is set to 1 for the leading driver when their slot is below cfg->count,
+ * gLeaderFlag is set to 1 for the leading driver when their slot is below cfg->count,
  * otherwise 0. */
-void func_800529F0(void)
+void addChampionshipPoints(void)
 {
   ChCfg *cfg;
   ChRec *rec;
@@ -44,14 +44,14 @@ void func_800529F0(void)
   u32 m;
   u32 rank;
   u32 pts;
-  u8 *new_var;
+  u8 *flagVar;
   u8 *flag;
   if (gRecords->mode == 5)
   {
     cfg = gRecords;
-    rec = &D_800D0648[cfg->idx];
+    rec = &gEventRecs[cfg->idx];
     t = &gDecodeBlk;
-    new_var = &D_800C81FC;
+    flagVar = &gLeaderFlag;
     for (i = 0; i < 4; i++)
     {
       u32 s;
@@ -86,7 +86,7 @@ void func_800529F0(void)
       one = 1;
       two = 2;
       three = 3;
-      flag = new_var;
+      flag = flagVar;
       rank = 0;
       for (j = 0; j < 4; j++)
       {
@@ -122,4 +122,3 @@ rank_done:
 
   }
 }
-

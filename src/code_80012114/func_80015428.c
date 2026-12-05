@@ -1,17 +1,19 @@
 #include "common.h"
 
-extern int D_800B56EC;
-void func_80015428(int *arg0, int arg1) {
+extern int g_pos_bias;
+
+/* Adds g_pos_bias to each of the first count ints in values. */
+/* Adds the global position bias g_pos_bias to each of the first count ints in values. */ void addPosBiasToInts(int *values, int count) {
     int i;
     int pad[2];
 
     i = 0;
-    if (arg1 > 0) {
+    if (count > 0) {
         do {
-            *arg0 += D_800B56EC;
-            arg0++;
+            *values += g_pos_bias;
+            values++;
             i++;
-        } while (i < arg1);
+        } while (i < count);
     }
     (void)&pad;
 }

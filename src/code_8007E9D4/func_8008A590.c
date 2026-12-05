@@ -1,3 +1,4 @@
 #include "common.h"
 
-unsigned int func_8008A590(void) { return *(volatile unsigned int *)0xA4500004; }
+/* Reads the AI_LEN register: the number of audio bytes left in the DMA buffer. */
+u32 ai_get_len(void) { return *(vu32 *)0xA4500004; }

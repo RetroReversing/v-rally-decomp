@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     s32 points;
     u8 tagA;
@@ -21,7 +21,7 @@ extern void sort_split_times(void *);
  * point tables (up to three slots each). If the driver scored in both tables
  * and their total is not already in the third table, it is written into the
  * third table's slot 3 and that table is re-sorted. */
-void func_8005508C(void)
+void hiscore_update_season_standings(void)
 {
 char *rankAddr;
 
@@ -87,4 +87,3 @@ rankAddr = (char *)(gRecords + driver * 40 + 0x4E);
         }
     }
 }
-

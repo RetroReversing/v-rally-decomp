@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u16 type;
     u8 status;
@@ -33,34 +33,33 @@ s32 osPfsInitPak(void *queue, void *pfs, s32 channel);
 
 /* Sets up the rumble/memory pak state for one controller port. A port that is connected
  * and reports a pak gets state 1 (rumble pak), 2 (memory pak) or 3 (no usable pak). */
-void func_80086138(s32 port, u8 mask) {
-    u8 pattern = 0;
-    PakCtx *c = gControllerInputContext;
-    void *queue;
+void contInitPakForPort(s32 port, u8 connectedMask) {
+    u8 plugMask = 0;
+    PakCtx *pak = gControllerInputContext;
+    void *pfsQueue;
 
-    c->rmb[port].state = 0;
-    if (!((mask >> port) & 1))
+    pak->rmb[port].state = 0;
+    if (!((connectedMask >> port) & 1))
         return;
-    c->list[c->count] = &c->rmb[port];
-    c->rmb[port].port = port;
-    if (!(c->stat[port].type & 4))
+    pak->list[pak->count] = &pak->rmb[port];
+    pak->rmb[port].port = port;
+    if (!(pak->stat[port].type & 4))
         return;
-    if (!(c->stat[port].status & 1))
+    if (!(pak->stat[port].status & 1))
         return;
-    queue = gOrderState + 0x5A38;
-    osPfsIsPlug(queue, &pattern);
-    if (!((pattern >> port) & 1))
+    pfsQueue = gOrderState + 0x5A38;
+    osPfsIsPlug(pfsQueue, &plugMask);
+    if (!((plugMask >> port) & 1))
         return;
-    if (osMotorInit(queue, gControllerInputContext->pfs[port], port) == 0) {
+    if (osMotorInit(pfsQueue, gControllerInputContext->pfs[port], port) == 0) {
         motor_pak_reset(port, 0);
         gControllerInputContext->rmb[port].state = 1;
         gControllerInputContext->rmb[port].unk8 = 0;
         return;
     }
-    if (osPfsInitPak(queue, gControllerInputContext->pfs[port], port) == 0) {
+    if (osPfsInitPak(pfsQueue, gControllerInputContext->pfs[port], port) == 0) {
         gControllerInputContext->rmb[port].state = 2;
         return;
     }
     gControllerInputContext->rmb[port].state = 3;
 }
-

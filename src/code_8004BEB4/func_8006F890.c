@@ -1,4 +1,15 @@
 #include "common.h"
 
 extern unsigned int D_800A58C8[];
-unsigned int func_8006F890(unsigned char *arg0, int arg1) { unsigned int c = 0xFFFFFFFF; while (arg1--) { c = D_800A58C8[(*arg0++ ^ c) & 0xFF] ^ (c >> 8); } return c; }
+
+/* Standard CRC-32 (reflected polynomial, table-driven) over len bytes of data,
+ * starting from 0xFFFFFFFF. The caller inverts the result if needed. */
+unsigned int crc32_compute(unsigned char *data, int len)
+{
+    unsigned int crc = 0xFFFFFFFF;
+
+    while (len--) {
+        crc = D_800A58C8[(*data++ ^ crc) & 0xFF] ^ (crc >> 8);
+    }
+    return crc;
+}

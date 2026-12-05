@@ -1,13 +1,26 @@
 #include "common.h"
 
-struct M { int m[16]; };
-void func_8001C2C0(char *a, char *b, char *c);
-void func_8000E350(char *arg0) {
-    if (*(char **)(arg0 + 4) != 0) {
-        func_8000E350(*(char **)(arg0 + 4));
-        func_8001C2C0(*(char **)(arg0 + 4) + 0x48, arg0 + 8, arg0 + 0x48);
-    } else if (*(int *)arg0 != 0) {
-        *(int *)arg0 = 0;
-        *(struct M *)(arg0 + 0x48) = *(struct M *)(arg0 + 8);
+/* Transform node: +0 dirty flag, +4 parent, +8 local matrix, +0x48 world matrix. */
+typedef struct Mat4 { s32 m[16]; } Mat4;
+
+typedef struct Transform {
+    s32 dirty;
+    struct Transform *parent;
+    Mat4 local;
+    Mat4 world;
+} Transform;
+
+void mtxConcat(char *a, char *b, char *c);
+
+/* Recomputes the world matrix: a node with a parent first refreshes the parent, then
+ * multiplies the parent's world matrix by the local matrix. A root node just copies its
+ * local matrix into the world matrix when dirty. */
+void transform_update_world(Transform *node) {
+    if (node->parent != 0) {
+        transform_update_world(node->parent);
+        mtxConcat((char *)node->parent->world.m, (char *)node->local.m, (char *)node->world.m);
+    } else if (node->dirty != 0) {
+        node->dirty = 0;
+        node->world = node->local;
     }
 }

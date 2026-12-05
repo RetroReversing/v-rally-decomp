@@ -1,63 +1,62 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
-extern u8 *D_800C339C;
+#include "common.h"
+
+extern u8 *gOutPos;
 extern u8 *memcpy(u8 *, u8 *, s32);
 
-/* Appends len bytes from src to the output position D_800C339C and advances it. Copies
+/* Appends len bytes from src to the output position gOutPos and advances it. Copies
    whole words first (in reverse when the source and destination overlap), then the
    0-3 leftover bytes through memcpy. */
-s32 func_800821A4(u8 *src, u32 len)
+/* Appends len bytes from src to the output position gOutPos and advances it; copies whole words first (backwards when the regions overlap), then the 0-3 leftover bytes through memcpy. */ s32 appendOutputBytes(u8 *src, u32 len)
 {
-    u32 words;
-    u8 **outPos;
+    u32 wordCount;
+    u8 **outPosPtr;
     if (len == 0)
     {
         return 0;
     }
     if (src)
     {
-        words = len >> 2;
+        wordCount = len >> 2;
     }
     else
     {
-        words = len >> 2;
+        wordCount = len >> 2;
     }
     {
-        u8 *dst = D_800C339C;
-        u32 bytes = words << 2;
-        u8 *s = src + bytes;
-        u32 cnt;
+        u8 *dst = gOutPos;
+        u32 byteCount = wordCount << 2;
+        u8 *s = src + byteCount;
+        u32 copyCount;
         if ((dst < s) & (src < dst))
         {
-            cnt = bytes >> 2;
-            dst += bytes;
-            while (cnt)
+            copyCount = byteCount >> 2;
+            dst += byteCount;
+            while (copyCount)
             {
                 s -= 4;
                 dst -= 4;
                 *((u32 *) dst) = *((u32 *) s);
-                cnt--;
+                copyCount--;
             }
 
         }
         else
         {
-            cnt = bytes >> 2;
+            copyCount = byteCount >> 2;
             s = src;
-            while (cnt)
+            while (copyCount)
             {
                 *((u32 *) dst) = *((u32 *) s);
                 s += 4;
                 dst += 4;
-                cnt--;
+                copyCount--;
             }
 
         }
     }
-    outPos = &D_800C339C;
-    *outPos += words << 2;
-    memcpy(D_800C339C, src + (words << 2), len & 3);
-    *outPos += (len & 3) << 2;
+    outPosPtr = &gOutPos;
+    *outPosPtr += wordCount << 2;
+    memcpy(gOutPos, src + (wordCount << 2), len & 3);
+    *outPosPtr += (len & 3) << 2;
     return 0;
 }
-

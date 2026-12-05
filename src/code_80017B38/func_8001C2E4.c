@@ -1,3 +1,19 @@
-#include "snapshot31_manual_verified.h"
+#include "common.h"
 
-f32 func_8001C2E4(f32 *a,f32 *b) {f32 x,t,y,z,q; x=a[0]; y=a[1];z=a[2];t = (x*x+y*y); t+=z*z; z=__builtin_sqrtf(t);if(z==0.0f)z=1.0f;t=x/z;b[0]=t;q=z;b[1]=a[1]/q;b[2]=a[2]/z;return z;}
+/* Normalizes the 3-vector at src into dst and returns its length. A zero-length input uses a divisor of 1, so dst gets the input unchanged. */
+f32 vec3Normalize(f32 *src, f32 *dst) {
+    f32 x, len, y, z, q;
+    x = src[0];
+    y = src[1];
+    z = src[2];
+    len = (x * x + y * y);
+    len += z * z;
+    z = __builtin_sqrtf(len);
+    if (z == 0.0f) z = 1.0f;
+    len = x / z;
+    dst[0] = len;
+    q = z;
+    dst[1] = src[1] / q;
+    dst[2] = src[2] / z;
+    return z;
+}

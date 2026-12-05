@@ -14,14 +14,14 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005A388();                            /* extern */
-extern void *D_800A1468;
-extern M2C_UNK func_800635A0;
-extern M2C_UNK func_80063790;
+M2C_UNK select_copy_entry_label();                            /* extern */
+extern void *gSelectState;
+extern M2C_UNK InitRaceHud;
+extern M2C_UNK select_update_record_bars;
 
-s32 func_80063224(void) {
-    func_8005A388();
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_800635A0;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_80063790;
+/* Runs select_copy_entry_label, then installs InitRaceHud and select_update_record_bars in the select state's callback slots (+0x288, +0x28C). */ s32 select_install_callbacks(void) {
+    select_copy_entry_label();
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x288) = &InitRaceHud;
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x28C) = &select_update_record_bars;
     return 0;
 }

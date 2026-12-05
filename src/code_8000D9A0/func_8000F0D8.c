@@ -1,21 +1,23 @@
 #include "common.h"
 
-s32 func_800056FC();
-void *func_80006008();
-s32 func_80006014();
+s32 view_get_ctx_id();
+void *gfx_get_dl();
+s32 gfx_set_dl();
 
-void func_8000F0D8(s32 arg0, s16 *arg1)
+/* Appends an F3D G_SETSCISSOR command to the view's display list. rect holds
+   ulx, uly, lrx, lry in pixels; each is stored as 10.2 fixed point (x4). */
+void gfxSetScissor(s32 view, s16 *rect)
 {
-    s32 temp_s1;
-    s32 *temp_v0;
-    s32 temp_v1;
-    s32 temp_a0;
+    s32 ctx;
+    s32 *dl;
+    s32 w0;
+    s32 w1;
 
-    temp_s1 = func_800056FC(arg0);
-    temp_v0 = func_80006008(temp_s1);
-    temp_v1 = (((s32)(arg1[0] * 4.0f)) & 0xFFF) << 12;
-    temp_a0 = (((s32)(arg1[1] * 4.0f)) & 0xFFF) | 0xED000000;
-    temp_v0[0] = temp_v1 | temp_a0;
-    temp_v0[1] = ((((s32)(arg1[2] * 4.0f)) & 0xFFF) << 12) | (((s32)(arg1[3] * 4.0f)) & 0xFFF);
-    func_80006014(temp_s1, temp_v0 + 2);
+    ctx = view_get_ctx_id(view);
+    dl = gfx_get_dl(ctx);
+    w0 = (((s32)(rect[0] * 4.0f)) & 0xFFF) << 12;
+    w1 = (((s32)(rect[1] * 4.0f)) & 0xFFF) | 0xED000000;
+    dl[0] = w0 | w1;
+    dl[1] = ((((s32)(rect[2] * 4.0f)) & 0xFFF) << 12) | (((s32)(rect[3] * 4.0f)) & 0xFFF);
+    gfx_set_dl(ctx, dl + 2);
 }

@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_800180FC();                            /* extern */
+M2C_UNK track_segments_setup();                            /* extern */
 
-void func_800188E4(void) {
-    func_800180FC();
+/* Entry point with no arguments of its own; tail-forwards to track_segments_setup. */ void track_segments_setup_entry(void) {
+    track_segments_setup();
 }

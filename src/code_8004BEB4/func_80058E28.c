@@ -1,17 +1,17 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Cfg
 {
   u8 pad[0x22B];
   s8 ctrl;
 } Cfg;
 extern Cfg *gSelectState;
-extern u32 D_800A14A8;
-extern u16 D_800A14AC;
-extern u8 D_800A14AE;
+extern u32 gMenuHeldBits;
+extern u16 gMenuHoldFrames;
+extern u8 gMenuRepeating;
 extern u32 gRecordTimeScale;
-extern u8 D_800B65A0;
-extern u8 D_800B5C6C;
+extern u8 gPadCount;
+extern u8 gLastInputPad;
 extern s8 input_get_stick_axis(u8, s32);
 extern s32 input_get_buttons(u8);
 
@@ -19,16 +19,16 @@ extern s32 input_get_buttons(u8);
  * return value (1=left, 2=right, 4=up, 8=down, 0x10/0x20/0x80 buttons). Stick
  * direction is used when the stick is past its dead zone. A held direction only
  * repeats after a delay, and the repeat rate is taken from gRecordTimeScale. */
-s32 func_80058E28(void)
+/* Turns the selected pad's stick and buttons into the menu input bits in the return value (1=left, 2=right, 4=up, 8=down, 0x10/0x20/0x80 buttons). Stick direction is used when the stick is past its dead zone. A held direction only repeats after a delay, and the repeat rate is taken from gRecordTimeScale. */ s32 readMenuInput(void)
 {
   u8 pad[8];
   s32 ctrlIdx;
   s32 stickBits;
   s32 result;
-  s32 pos;
+  s32 anyPadSelected;
   s8 ctrl;
   s32 buttons;
-  s32 pressed;
+  s32 pressedBits;
   s32 tmp;
   s8 i;
   s32 stickX;
@@ -41,12 +41,12 @@ s32 func_80058E28(void)
   i = 0;
   result = i;
   ctrl = ctrlIdx;
-  pos = ctrlIdx >= 0;
+  anyPadSelected = ctrlIdx >= 0;
   loop1:
-  tmp = D_800B65A0;
+  tmp = gPadCount;
   if ((tmp = i < tmp))
   {
-    if ((pos & (pressed = ctrlIdx == i)) || (ctrlIdx < 0))
+    if ((anyPadSelected & (pressedBits = ctrlIdx == i)) || (ctrlIdx < 0))
     {
       stickX = input_get_stick_axis(i, 0x10000);
       stickY = input_get_stick_axis(i, 0x20000);
@@ -80,18 +80,18 @@ s32 func_80058E28(void)
   buttons = 0;
   i = 0;
   stickX = (s8) ctrl;
-  pos = stickX >= 0;
+  anyPadSelected = stickX >= 0;
   loop2:
-  tmp = D_800B65A0;
+  tmp = gPadCount;
   if ((tmp = i < tmp))
   {
-    if ((pos & (tmp = stickX == i)) || (stickX < 0))
+    if ((anyPadSelected & (tmp = stickX == i)) || (stickX < 0))
     {
-      pressed = input_get_buttons(i);
-      buttons |= pressed;
-      if (pressed)
+      pressedBits = input_get_buttons(i);
+      buttons |= pressedBits;
+      if (pressedBits)
       {
-        D_800B5C6C = i;
+        gLastInputPad = i;
       }
     }
     i++;
@@ -116,21 +116,21 @@ s32 func_80058E28(void)
 
   if (buttons)
   {
-    if (D_800A14A8 == 0)
+    if (gMenuHeldBits == 0)
     {
-      D_800A14AC = 0;
-      D_800A14A8 = buttons;
+      gMenuHoldFrames = 0;
+      gMenuHeldBits = buttons;
     }
     else
-      if (D_800A14A8 == buttons)
+      if (gMenuHeldBits == buttons)
     {
-      holdFrames = ++D_800A14AC;
-      if (!D_800A14AE)
+      holdFrames = ++gMenuHoldFrames;
+      if (!gMenuRepeating)
       {
         if (holdFrames == ((gRecordTimeScale * 3) >> 2))
         {
-          D_800A14AE = 1;
-          D_800A14AC = 0;
+          gMenuRepeating = 1;
+          gMenuHoldFrames = 0;
         }
         else
         {
@@ -140,7 +140,7 @@ s32 func_80058E28(void)
       else
         if (holdFrames == (gRecordTimeScale / 6))
       {
-        D_800A14AC = 0;
+        gMenuHoldFrames = 0;
       }
       else
       {
@@ -149,16 +149,16 @@ s32 func_80058E28(void)
     }
     else
     {
-      D_800A14A8 = buttons;
-      D_800A14AC = 1;
-      D_800A14AE = 0;
+      gMenuHeldBits = buttons;
+      gMenuHoldFrames = 1;
+      gMenuRepeating = 0;
     }
   }
   else
   {
-    D_800A14A8 = 0;
-    D_800A14AC = 0;
-    D_800A14AE = 0;
+    gMenuHeldBits = 0;
+    gMenuHoldFrames = 0;
+    gMenuRepeating = 0;
   }
   if (buttons & 0x800)
   {
@@ -190,4 +190,3 @@ s32 func_80058E28(void)
   }
   return result;
 }
-

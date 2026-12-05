@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 static inline static static static static static static static static static static static static static static static static static s32 right_coord(u32 x)
 {
   return 0x140 - (x & 0xff);
@@ -12,12 +12,12 @@ s32 gfx_round_vtx_pos(s32);
 s32 gfx_set_quad_pos(s32, s32, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
 s32 gfx_append_quad(s32, s32);
 s32 gfx_set_quad_colors(s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-void rect_set_set_scale(s32, f32, f32, f32);
-void font_set_color(void *, s32, s32, s32, u8);
+void rectSetSetScale(s32, f32, f32, f32);
+void fontSetColor(void *, s32, s32, s32, u8);
 s32 font_draw_text(s32, s32, s32, s32, void *, s32);
-s32 font_text_width(void *, void *, u8, f32, u8);
-s32 func_8004CF7C(s32, s32, s32, s32, f32, s32, s32);
-s32 *pool_get_item(s32, u16);
+s32 fontTextWidth(void *, void *, u8, f32, u8);
+s32 drawStreamItemSprite(s32, s32, s32, s32, f32, s32, s32);
+s32 *poolGetItem(s32, u16);
 u8 select_stream_char(u8, u8, u8);
 s32 cont_port_is_connected(s32, s32);
 s32 memset(s32 *, s32, s32);
@@ -56,7 +56,7 @@ static inline s32 read_menu_field(char *base,s32 off) {return *(u16*)((base+902)
 
 static inline s32 read_option_width(s32 idx,char *base) {return *(u16*)((base+0xDC)+idx*2);}
 
-/* Draws the race HUD panel: controller port status, the framed title/menu box with per-entry text, and the stream-state rows at the bottom. */ void func_8004A0A0(void)
+/* Draws the race HUD panel: controller port status, the framed title/menu box with per-entry text, and the stream-state rows at the bottom. */ void hud_draw_race_panel(void)
 {
   char entry_str[0x30];
   char scratch_str[0x18];
@@ -207,16 +207,16 @@ static inline s32 read_option_width(s32 idx,char *base) {return *(u16*)((base+0x
     memset(&title_str, 0, 0x14);
     if ((*((u8 *) (((char *) gRaceCtx) + 0x382))) == 0)
     {
-      strCpy((menu_idx=0,&title_str), pool_get_item(*((s32 *) (stream_state + 0x807A)), 0x126));
+      strCpy((menu_idx=0,&title_str), poolGetItem(*((s32 *) (stream_state + 0x807A)), 0x126));
     }
     else
     {
-      strCpy((menu_idx=0,&title_str), pool_get_item(*((s32 *) (stream_state + 0x807A)), 0x128));
+      strCpy((menu_idx=0,&title_str), poolGetItem(*((s32 *) (stream_state + 0x807A)), 0x128));
     }
     appendString(&title_str, gRecords + (((*((u8 *) (((char *) (gRecords + (*((u8 *) (((char *) gRaceCtx) + 0x382))))) + 0x32))) * 0x28) + 0x44));
-    temp_s0_5 = font_text_width((void *)(gRaceCtx + 4), (void *)(&title_str), (u8)(1), (f32)(0.8f), (u8)(0));
-    font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
-    rect_set_set_scale(*((s32 *) (((char *) gRaceCtx) + 0x4)), 0.8f, 0.8f, 0.8f);
+    temp_s0_5 = fontTextWidth((void *)(gRaceCtx + 4), (void *)(&title_str), (u8)(1), (f32)(0.8f), (u8)(0));
+    fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+    rectSetSetScale(*((s32 *) (((char *) gRaceCtx) + 0x4)), 0.8f, 0.8f, 0.8f);
     if(temp_s0_5) {var_a1_11=(s32)(u32)ctx_id;} else {var_a1_11=ctx_id;}
     #ifdef PORT
 #else
@@ -228,7 +228,7 @@ temp_s0_6 = font_draw_text(*((s32 *) (gRaceCtx + 0x4)), var_a1_11, temp_s3, (row
 #else
 temp_s0_6 = font_draw_text(*((s32 *) (var_a0 + 0x4)), var_a1_11, temp_s3, (row_y & 0xFFFF) - 0x16, &title_str, 0);
 #endif
-    rect_set_set_scale(*((s32 *) (((char *) gRaceCtx) + 0x4)), *((f32 *) (gRaceCtx + 0x3A4)), 1.0f, 1.0f);
+    rectSetSetScale(*((s32 *) (((char *) gRaceCtx) + 0x4)), *((f32 *) (gRaceCtx + 0x3A4)), 1.0f, 1.0f);
     panel_ptr = gRaceCtx;
     new_var12 = panel_ptr + ((*((u8 *) (((char *) panel_ptr) + 0x8))) * 0xDE);
     if ((*((u8 *) (((char *) new_var12) + 0xE6))) != 0)
@@ -237,11 +237,11 @@ temp_s0_6 = font_draw_text(*((s32 *) (var_a0 + 0x4)), var_a1_11, temp_s3, (row_y
       {
         if ((menu_idx & 0xFF) == (*((u8 *) (((char *) panel_ptr) + 0x383))))
         {
-          font_set_color((*((void **) (((char *) panel_ptr) + 4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
+          fontSetColor((*((void **) (((char *) panel_ptr) + 4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
         }
         else
         {
-          font_set_color((*((void **) (((char *) panel_ptr) + 4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+          fontSetColor((*((void **) (((char *) panel_ptr) + 4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
         }
         temp_s0_7 = menu_idx & 0xFF;
         temp_a2 = gRaceCtx + (((*((u8 *) (((char *) gRaceCtx) + 0x8))) * 0xDE) + 0xA);
@@ -309,7 +309,7 @@ temp_s0_6 = font_draw_text(*((s32 *) (var_a0 + 0x4)), var_a1_11, temp_s3, (row_y
             var_a2_3 = ((((u16) temp_s0_6) + temp_s3) - (*((u16 *) (((char *) ((temp_s0_7 * 2) + gRaceCtx)) + 0x376)))) - 4;
             font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, var_a2_3, var_a3_4, entry_str, 0);
           }
-          font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+          fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
           temp_v1_2 = *((u16 *) (((char *) gRecords) + 0x1E));
           switch (temp_v1_2)
           {
@@ -320,15 +320,15 @@ temp_s0_6 = font_draw_text(*((s32 *) (var_a0 + 0x4)), var_a1_11, temp_s3, (row_y
             case 3:
 
             case 4:
-              strCpy(&entry_str, pool_get_item(*((s32 *) (stream_state + 0x807A)), 0x1B3));
+              strCpy(&entry_str, poolGetItem(*((s32 *) (stream_state + 0x807A)), 0x1B3));
               break;
 
             case 0:
-              strCpy(&entry_str, pool_get_item(*((s32 *) (stream_state + 0x807A)), 0x1B2));
+              strCpy(&entry_str, poolGetItem(*((s32 *) (stream_state + 0x807A)), 0x1B2));
               break;
 
             case 5:
-              strCpy(&entry_str, pool_get_item(*((s32 *) (stream_state + 0x807A)), 0x1B0));
+              strCpy(&entry_str, poolGetItem(*((s32 *) (stream_state + 0x807A)), 0x1B0));
               break;
 
           }
@@ -336,7 +336,7 @@ temp_s0_6 = font_draw_text(*((s32 *) (var_a0 + 0x4)), var_a1_11, temp_s3, (row_y
           appendString(&entry_str, &D_800A4EC0);
           if (!(menu_idx & 0xFF))
           {
-            var_a2_2 = (s32) (((u32) (0x140 - font_text_width((void *)(gRaceCtx + 4), (void *)(&entry_str), (u8)(1), (f32)(*((f32 *) (gRaceCtx + 0x3A4))), (u8)(0)))) >> 1);
+            var_a2_2 = (s32) (((u32) (0x140 - fontTextWidth((void *)(gRaceCtx + 4), (void *)(&entry_str), (u8)(1), (f32)(*((f32 *) (gRaceCtx + 0x3A4))), (u8)(0)))) >> 1);
             var_a3_3 = row_y & 0xFFFF;
             font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, var_a2_2, var_a3_3, entry_str, menu_idx);
             goto menu_end;
@@ -371,22 +371,22 @@ temp_s0_6 = font_draw_text(*((s32 *) (var_a0 + 0x4)), var_a1_11, temp_s3, (row_y
     {
       if ((*((u8 *) (((char *) gRaceCtx) + 0x383))) == 0)
       {
-        font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
+        fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
       }
       else
       {
-        font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+        fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
       }
-      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, pool_get_item(*((s32 *) (stream_state + 0x807A)), 0x1C5U), 0);
+      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, poolGetItem(*((s32 *) (stream_state + 0x807A)), 0x1C5U), 0);
     }
     else
       if ((*((u8 *) (gRaceCtx + 0x383))) == 0)
     {
-      func_8004CF7C(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 + 7) & 0xFFFF, 0xAE, temp_a3_2 - 2, 1.0f, 0, 0xFF);
+      drawStreamItemSprite(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 + 7) & 0xFFFF, 0xAE, temp_a3_2 - 2, 1.0f, 0, 0xFF);
     }
     else
     {
-      func_8004CF7C(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 - 1) & 0xFFFF, 0xAE, temp_a3_2 - 2, 1.0f, 0, 0xFF);
+      drawStreamItemSprite(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 - 1) & 0xFFFF, 0xAE, temp_a3_2 - 2, 1.0f, 0, 0xFF);
     }
       temp_a3_2 = row_y + new_var;
       row_y = temp_a3_2;
@@ -395,22 +395,22 @@ temp_s0_6 = font_draw_text(*((s32 *) (var_a0 + 0x4)), var_a1_11, temp_s3, (row_y
     {
       if ((*((u8 *) (((char *) gRaceCtx) + 0x383))) == 1)
       {
-        font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
+        fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
       }
       else
       {
-        font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+        fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
       }
-      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, pool_get_item(*((s32 *) (stream_state + 0x807A)), 0x1C5U), 0);
+      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, poolGetItem(*((s32 *) (stream_state + 0x807A)), 0x1C5U), 0);
     }
     else
       if ((*((u8 *) (gRaceCtx + 0x383))) == 1)
     {
-      func_8004CF7C(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 + 7) & 0xFFFF, 0xAE, (s16) (row_y - 2), 1.0f, 0, 0xFF);
+      drawStreamItemSprite(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 + 7) & 0xFFFF, 0xAE, (s16) (row_y - 2), 1.0f, 0, 0xFF);
     }
     else
     {
-      func_8004CF7C(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 - 1) & 0xFFFF, 0xAE, (s16) (row_y - 2), 1.0f, 0, 0xFF);
+      drawStreamItemSprite(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 - 1) & 0xFFFF, 0xAE, (s16) (row_y - 2), 1.0f, 0, 0xFF);
     }
       temp_a3_2 = new_var;
       temp_a3_2 = (row_y = row_y + temp_a3_2);
@@ -419,25 +419,25 @@ temp_s0_6 = font_draw_text(*((s32 *) (var_a0 + 0x4)), var_a1_11, temp_s3, (row_y
     {
       if ((*((u8 *) (((char *) gRaceCtx) + 0x383))) == 2)
       {
-        font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
+        fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
       }
       else
       {
-        font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+        fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
       }
       var_a1_9 = 0x1C5;
       block_96:
-      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, pool_get_item(*((s32 *) (stream_state + 0x807A)), var_a1_9), 0);
+      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, poolGetItem(*((s32 *) (stream_state + 0x807A)), var_a1_9), 0);
 
     }
     else
       if ((*((u8 *) (gRaceCtx + 0x383))) == 2)
     {
-      func_8004CF7C(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 + 7) & 0xFFFF, 0xAE, (s16) (row_y - 2), 1.0f, 0, 0xFF);
+      drawStreamItemSprite(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 + 7) & 0xFFFF, 0xAE, (s16) (row_y - 2), 1.0f, 0, 0xFF);
     }
     else
     {
-      func_8004CF7C(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 - 1) & 0xFFFF, 0xAE, (s16) (row_y - 2), 1.0f, 0, 0xFF);
+      drawStreamItemSprite(*((s32 *) (((char *) (*((char **) (stream_state + 0x7CD6)))) + 0x178)), (temp_fv1 - 1) & 0xFFFF, 0xAE, (s16) (row_y - 2), 1.0f, 0, 0xFF);
     }
       break;
 
@@ -447,13 +447,13 @@ temp_s0_6 = font_draw_text(*((s32 *) (var_a0 + 0x4)), var_a1_11, temp_s3, (row_y
       temp_s0_8 = *((u8 *) (((char *) (new_var3 + (temp_s1_3 & 0xFF))) + 0x54));
       if ((*((u8 *) (((char *) gRaceCtx) + 0x383))) == 0)
     {
-      font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
+      fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
     }
     else
     {
-      font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+      fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
     }
-      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, pool_get_item(*((s32 *) (stream_state + 0x807A)), read_menu_field(gRaceCtx,(((s32)(temp_s0_8 << new_var)) >> 15))), 0);
+      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, poolGetItem(*((s32 *) (stream_state + 0x807A)), read_menu_field(gRaceCtx,(((s32)(temp_s0_8 << new_var)) >> 15))), 0);
       #ifdef PORT
 #else
 var_a0 = (s32)gRecords;
@@ -477,39 +477,39 @@ temp_s0_9 = *(u16*)(var_a0 + (temp_s1_3 & 255)*2 + 0x60);
       row_y += new_var;
       if ((*((u8 *) (gRaceCtx + 0x383))) == 1)
     {
-      font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
+      fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
     }
     else
     {
-      font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+      fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
     }
-      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, pool_get_item(*((s32 *) (stream_state + 0x807A)), *((u16 *) (((char *) (gRaceCtx + short_scale(temp_s0_9))) + 0x38C))), 0);
+      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, poolGetItem(*((s32 *) (stream_state + 0x807A)), *((u16 *) (((char *) (gRaceCtx + short_scale(temp_s0_9))) + 0x38C))), 0);
       temp_s0_10 = *(new_var10 = &(*((u8 *) (((char *) ((gRecords + ((*((u8 *) (((char *) (gRecords + (*((u8 *) (((char *) gRaceCtx) + 0x382))))) + 0x32))) * 0x28)) + (temp_s1_3 & 0xFF))) + 0x5C))));
       row_y += new_var;
       if ((*((u8 *) (((char *) gRaceCtx) + 0x383))) == 2)
     {
-      font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
+      fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
     }
     else
     {
-      font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+      fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
     }
-      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, pool_get_item(*((s32 *) (stream_state + 0x807A)), *((u16 *) (((char *) (gRaceCtx + (((s32) (temp_s0_10 << new_var)) >> 0xF))) + 0x396))), 0);
+      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, poolGetItem(*((s32 *) (stream_state + 0x807A)), *((u16 *) (((char *) (gRaceCtx + (((s32) (temp_s0_10 << new_var)) >> 0xF))) + 0x396))), 0);
       new_var7 = gRecords + ((*((u8 *) (((char *) (gRecords + (*((u8 *) (((char *) gRaceCtx) + 0x382))))) + 0x32))) * 0x28);
       temp_s0_11 = *((u8 *) (((char *) (new_var7 + (temp_s1_3 & 0xFF))) + 0x58));
       row_y += new_var;
       if ((*((u8 *) (((char *) gRaceCtx) + 0x383))) == 3)
     {
-      font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
+      fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFE), (s32)(0xD5), (s32)(0x1E), (u8)(0xFF));
     }
     else
     {
-      font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+      fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
     }
       var_a1_9 = *((u16 *) (((char *) (gRaceCtx + (((s32) (temp_s0_11 << new_var)) >> 0xF))) + 0x39C));
-      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, pool_get_item(*((s32 *) (stream_state + 0x807A)), var_a1_9), 0);
+      font_draw_text(*((s32 *) (((char *) gRaceCtx) + 0x4)), ctx_id, 0xAE, row_y & 0xFFFF, poolGetItem(*((s32 *) (stream_state + 0x807A)), var_a1_9), 0);
 
   }
 
-  font_set_color((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+  fontSetColor((*((void **) (((char *) gRaceCtx) + 0x4))), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
 }

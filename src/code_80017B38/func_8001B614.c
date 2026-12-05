@@ -1,31 +1,15 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 poolAllocNode(s32, s32);
+void record_reset(s32);
+extern char stream_state[];
 
-extern int D_800C6F0C;
-extern int D_800C35A0;
+/* Allocates a 0xF4-byte record from the stream pool, stores it in stream_state, resets it and returns it. */
+s32 stream_alloc_record(void) {
+    s32 rec;
 
-
-s32 func_8001B5AC();
-s32 func_800801D0();
-extern char D_800C02AE[];
-
-s32 func_8001B614(void) {
-    s32 temp_v0;
-
-    temp_v0 = func_800801D0(D_800C6F0C, 0xF4);
-    D_800C35A0 = temp_v0;
-    func_8001B5AC(temp_v0);
-    return D_800C35A0;
+    rec = poolAllocNode(*(s32 *)(stream_state + 0x6C5E), 0xF4);
+    *(s32 *)(stream_state + 0x32F2) = rec;
+    record_reset(rec);
+    return *(s32 *)(stream_state + 0x32F2);
 }

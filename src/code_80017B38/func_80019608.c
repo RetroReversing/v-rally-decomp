@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 stream_state[];
 extern s16 gSlotArgOffsets[][17];
 extern u16 gSlotMasks[][2];
@@ -8,11 +8,11 @@ typedef struct
   u8 *data;
   u16 count;
 } SlotList;
-void func_80019314(u8 *arg0, s32 *arg1, s32 *arg2, s32 arg3);
+void objSumPartExtents(u8 *arg0, s32 *arg1, s32 *arg2, s32 arg3);
 /* Runs each slot in the list whose bit is set in `mask` and that is not disabled
    by the game flags at 0x767E (slots 3-6 and 9-11 have bits there; labels follow jtbl_800A41D0). The
    slot's data is at list->data + i * 36. */
-void func_80019608(SlotList *list, s32 *src_a, s32 *src_b, s32 arg3, s32 mask)
+void slot_update_list(SlotList *list, s32 *src_a, s32 *src_b, s32 arg3, s32 mask)
 {
   s32 i;
   s32 sel;
@@ -75,8 +75,7 @@ void func_80019608(SlotList *list, s32 *src_a, s32 *src_b, s32 arg3, s32 mask)
 
     slot_off = i * 36;
     off = gSlotArgOffsets[stream_state[0x7678]][i];
-    func_80019314(list->data + slot_off, src_a + off, src_b + off, arg3);
+    objSumPartExtents(list->data + slot_off, src_a + off, src_b + off, arg3);
   }
 
 }
-

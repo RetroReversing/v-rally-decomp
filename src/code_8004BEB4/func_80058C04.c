@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   u8 pad0[0x22C];
@@ -26,21 +26,21 @@ typedef struct
   s32 values[256];
 } VRValueBlock;
 extern VRQueueHead *gSelectState;
-extern u8 D_800A5260;
-s32 resolve_path(u8 *);
-s32 func_80081664(s32, void *);
-s32 make_rect_set(s32);
-void rect_set_set_scale(s32, f32, f32, f32);
-void rect_set_set_item_pos(s32, s32, s32);
-void font_set_color(void *, s32, s32, s32, u8);
+extern u8 sResourcePathNames;
+s32 resolvePath(u8 *);
+s32 streamLoadEntryFlush(s32, void *);
+s32 rectSetCreate(s32);
+void rectSetSetScale(s32, f32, f32, f32);
+void rectSetSetItemPos(s32, s32, s32);
+void fontSetColor(void *, s32, s32, s32, u8);
 
 /* Queues one result rect per entry of the item (three entries per group, 0xE4
  * bytes each), stores them in the current queue slot and advances the frame. */
-void func_80058C04(VRItem *item)
+void hudQueueItemRects(VRItem *item)
 {
   s32 i;
   s32 count;
-  s32 entry_off;
+  s32 entryOff;
   unsigned int a1;
   count = item->count;
   i = 0;
@@ -53,7 +53,7 @@ void func_80058C04(VRItem *item)
     }
     while (((u8) i) < limit);
   }
-  resolve_path(&D_800A5260);
+  resolvePath(&sResourcePathNames);
   i = 0;
   *((u8 *) ((((u8 *) gSelectState) + 0xD0) - (-(gSelectState->frame * 2)))) = gSelectState->current;
   *((s8 *) ((((u8 *) gSelectState) + 0xD1) - (-(gSelectState->frame * 2)))) = item->count / 3;
@@ -61,21 +61,21 @@ void func_80058C04(VRItem *item)
   {
     do
     {
-      entry_off = ((u8) i) * 0xE4;
-      a1 = entry_off + 0x4C;
-      ((VRValueBlock *) gSelectState)->values[gSelectState->current] = func_80081664(6, ((u8 *) item) + a1);
-      ((VRResultBlock *) gSelectState)->results[gSelectState->current] = make_rect_set(((VRValueBlock *) gSelectState)->values[gSelectState->current]);
-      rect_set_set_scale(((VRResultBlock *) gSelectState)->results[gSelectState->current], 1.0f, 1.0f, 1.0f);
+      entryOff = ((u8) i) * 0xE4;
+      a1 = entryOff + 0x4C;
+      ((VRValueBlock *) gSelectState)->values[gSelectState->current] = streamLoadEntryFlush(6, ((u8 *) item) + a1);
+      ((VRResultBlock *) gSelectState)->results[gSelectState->current] = rectSetCreate(((VRValueBlock *) gSelectState)->values[gSelectState->current]);
+      rectSetSetScale(((VRResultBlock *) gSelectState)->results[gSelectState->current], 1.0f, 1.0f, 1.0f);
       i++;
       #ifdef PORT
-      rect_set_set_item_pos(((VRResultBlock *) gSelectState)->results[gSelectState->current], *((s32 *) (((u8 *) item + entry_off) + 0xDC)), *((s32 *) (((u8 *) item + entry_off) + 0x128)));
+      rectSetSetItemPos(((VRResultBlock *) gSelectState)->results[gSelectState->current], *((s32 *) (((u8 *) item + entryOff) + 0xDC)), *((s32 *) (((u8 *) item + entryOff) + 0x128)));
 #else
-      rect_set_set_item_pos(((VRResultBlock *) gSelectState)->results[gSelectState->current], *((s32 *) ((entry_off + ((s32) item)) + 0xDC)), *((s32 *) ((entry_off + ((s32) item)) + 0x128)));
+      rectSetSetItemPos(((VRResultBlock *) gSelectState)->results[gSelectState->current], *((s32 *) ((entryOff + ((s32) item)) + 0xDC)), *((s32 *) ((entryOff + ((s32) item)) + 0x128)));
 #endif
       #ifdef PORT
-      font_set_color((void *)(uintptr_t)(((VRResultBlock *) gSelectState)->results[gSelectState->current]), (s32)(200), (s32)(200), (s32)(200), (u8)(255));
+      fontSetColor((void *)(uintptr_t)(((VRResultBlock *) gSelectState)->results[gSelectState->current]), (s32)(200), (s32)(200), (s32)(200), (u8)(255));
 #else
-      font_set_color((void *)(((VRResultBlock *) gSelectState)->results[gSelectState->current]), (s32)(200), (s32)(200), (s32)(200), (u8)(255));
+      fontSetColor((void *)(((VRResultBlock *) gSelectState)->results[gSelectState->current]), (s32)(200), (s32)(200), (s32)(200), (u8)(255));
 #endif
       gSelectState->current++;
     }
@@ -83,4 +83,3 @@ void func_80058C04(VRItem *item)
   }
   gSelectState->frame++;
 }
-

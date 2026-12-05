@@ -14,15 +14,16 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_8007FB34();                                /* extern */
-s32 func_80081038();                                /* extern */
+s32 stubReturnTrueReady();                                /* extern */
+s32 stubReturnTrueA();                                /* extern */
 
-s32 func_800800D0(void) {
-    s32 var_v0;
+/* Returns 1 if stubReturnTrueA() reports success and stubReturnTrueReady() is nonzero, else 0. */
+/* Returns 1 only if both readiness checks (stubReturnTrueA and stubReturnTrueReady, both stubs that return TRUE) pass. */ s32 checkAllReady(void) {
+    s32 result;
 
-    var_v0 = 0;
-    if (func_80081038() != 0) {
-        var_v0 = func_8007FB34() != 0;
+    result = 0;
+    if (stubReturnTrueA() != 0) {
+        result = stubReturnTrueReady() != 0;
     }
-    return var_v0;
+    return result;
 }

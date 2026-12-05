@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #ifdef PORT
 typedef unsigned long uintptr_t;
 typedef struct { uintptr_t w0, w1; } DLGfx;
@@ -34,14 +34,14 @@ extern s16 D_800A16B2;
 extern u8 gStreamReady;
 extern char *gSceneSlot1;
 extern char *D_800AFA64;
-extern char *g_camera;
+extern char *gCamera;
 extern int D_800B706C;
-extern int rebase_base_addr;
+extern int gRebaseWordBase;
 extern int D_8009D4E8;
 extern int *D_800C8374;
-extern char hud_ident_mtx[];
+extern char gIdentityMtx[];
 extern char D_800ADFB0[];
-char *find_object_by_id(int);
+char *findObjectById(int);
 DLGfx *gfx_get_dl(int);
 void gfx_set_dl(int, DLGfx *);
 int view_get_ctx_id(int);
@@ -57,7 +57,7 @@ void draw_object_parts(void *, s32, s32, s32, void *);
 void heap_free_stub(s32);
 /* Repositions the two cameras from the scene's keyframe table, then emits
  * the scene's display list for the main view and the HUD. */
-/* Repositions the two cameras from the scene's keyframe table, then emits the scene's display list for the main view and the HUD. */ void func_8006A438(void)
+/* Repositions the two cameras from the scene's keyframe table, then emits the scene's display list for the main view and the HUD. */ void race_render_scene(void)
 {
   DLGfx *dl;
   s32 key_index;
@@ -98,29 +98,29 @@ void heap_free_stub(s32);
     LOAD_F32(&g_sub_cam_at, 0x0) = (f32) (((s16 (*)[3]) LOAD_PTR(scene, 0x54))[key_index][0] + LOAD_S32(scene, 0x24));
     D_800A16C4 = (f32) ((((s16 (*)[3]) LOAD_PTR(scene, 0x54))[key_index][1] + LOAD_S32(scene, 0x28)) - 0x12C);
     D_800A16C8 = (f32) (((s16 (*)[3]) LOAD_PTR(scene, 0x54))[key_index][2] + LOAD_S32(scene, 0x2C));
-    main_cam_obj = find_object_by_id(3);
+    main_cam_obj = findObjectById(3);
     view_slot = LOAD_S32(main_cam_obj, 0x178);
-    g_camera = main_cam_obj;
+    gCamera = main_cam_obj;
     ctx_id = view_get_ctx_id(view_slot);
-    main_cam = find_object_by_id(3);
-    g_camera = main_cam;
+    main_cam = findObjectById(3);
+    gCamera = main_cam;
     *((Triple *) (main_cam + 0x118)) = g_main_cam_eye;
-    *((Triple *) (g_camera + 0x124)) = g_main_cam_at;
-    LOAD_S32(g_camera, 0x130) = 0;
-    LOAD_F32(g_camera, 0x134) = 100.0f;
-    LOAD_S32(g_camera, 0x138) = 0;
-    LOAD_F32(g_camera, 0x114) = 1.0f;
-    view_set_rect(LOAD_S32(g_camera, 0x178), &D_800A16AC, &g_main_cam_at);
-    sub_cam = find_object_by_id(1);
-    g_camera = sub_cam;
+    *((Triple *) (gCamera + 0x124)) = g_main_cam_at;
+    LOAD_S32(gCamera, 0x130) = 0;
+    LOAD_F32(gCamera, 0x134) = 100.0f;
+    LOAD_S32(gCamera, 0x138) = 0;
+    LOAD_F32(gCamera, 0x114) = 1.0f;
+    view_set_rect(LOAD_S32(gCamera, 0x178), &D_800A16AC, &g_main_cam_at);
+    sub_cam = findObjectById(1);
+    gCamera = sub_cam;
     *((Triple *) (sub_cam + 0x118)) = g_sub_cam_eye;
-    *((Triple *) (g_camera + 0x124)) = g_sub_cam_at;
-    LOAD_S32(g_camera, 0x130) = 0;
-    LOAD_F32(g_camera, 0x134) = 100.0f;
-    LOAD_S32(g_camera, 0x138) = 0;
-    LOAD_F32(g_camera, 0x10C) = 0.4f;
-    LOAD_F32(g_camera, 0x110) = 0.4f;
-    LOAD_F32(g_camera, 0x114) = 1.0f;
+    *((Triple *) (gCamera + 0x124)) = g_sub_cam_at;
+    LOAD_S32(gCamera, 0x130) = 0;
+    LOAD_F32(gCamera, 0x134) = 100.0f;
+    LOAD_S32(gCamera, 0x138) = 0;
+    LOAD_F32(gCamera, 0x10C) = 0.4f;
+    LOAD_F32(gCamera, 0x110) = 0.4f;
+    LOAD_F32(gCamera, 0x114) = 1.0f;
     dl = gfx_get_dl(ctx_id);
     GBI_CMD(dl++, 0xE7000000, 0);
     GBI_CMD(dl++, 0xE3000A01, 0x300000);
@@ -141,35 +141,34 @@ void heap_free_stub(s32);
         ((D_800A16AC & 0x3FF) << 14) | ((D_800A16AE & 0x3FF) << 2));
 #undef D_800A16AC
     gfx_set_dl(ctx_id, dl);
-    main_cam_ptr = find_object_by_id(3);
-    camera_refresh_and_copy(find_object_by_id(3), &D_800A16AC);
+    main_cam_ptr = findObjectById(3);
+    camera_refresh_and_copy(findObjectById(3), &D_800A16AC);
     ctx_id = view_get_ctx_id(LOAD_S32(main_cam_ptr, 0x178));
     dl = gfx_get_dl(ctx_id);
     guMtxF2L(mtx_dst = main_cam_ptr + 0x38, mtx_pool_alloc());
-    guMtxIdent(hud_ident_mtx);
+    guMtxIdent(gIdentityMtx);
     GBI_CMD(dl++, 0xDB0E0000, LOAD_U16(main_cam_ptr, 0x104));
-    GBI_CMD(dl++, 0xDA380003, GADDR(hud_ident_mtx));
+    GBI_CMD(dl++, 0xDA380003, GADDR(gIdentityMtx));
     GBI_CMD(dl++, 0xDC08000A, GADDR(main_cam_ptr + 0x158));
     GBI_CMD(dl++, 0xDC08030A, GADDR(main_cam_ptr + 0x168));
     GBI_CMD(dl++, 0xE7000000, 0);
     gfx_set_dl(ctx_id, dl);
-    main_cam_again = find_object_by_id(3);
+    main_cam_again = findObjectById(3);
     view_slot = LOAD_S32(main_cam_again, 0x178);
-    g_camera = main_cam_again;
+    gCamera = main_cam_again;
     ctx_id = view_get_ctx_id(view_slot);
-    sub_cam_again = find_object_by_id(1);
-    g_camera = sub_cam_again;
+    sub_cam_again = findObjectById(1);
+    gCamera = sub_cam_again;
     sub_cam_mtx = sub_cam_again + 0x38;
-    g_camera = find_object_by_id(3);
+    gCamera = findObjectById(3);
     view_write_fog_cmds(ctx_id);
     draw_object_parts(D_800ADFB0, *D_800C8374, ctx_id, ctx_id, sub_cam_mtx);
-    if (rebase_base_addr != 0)
+    if (gRebaseWordBase != 0)
     {
-      heap_free_stub(rebase_base_addr);
-      rebase_base_addr = 0;
+      heap_free_stub(gRebaseWordBase);
+      gRebaseWordBase = 0;
       heap_free_stub(D_8009D4E8);
       D_8009D4E8 = 0;
     }
   }
 }
-

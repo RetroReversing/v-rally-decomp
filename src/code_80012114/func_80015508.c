@@ -1,4 +1,10 @@
 #include "common.h"
 
-void func_80015460(int a, int b);
-int func_80015508(int arg0) { func_80015460(arg0, 1); return arg0; }
+void addPosBiasWords(int a, int b);
+
+/* Applies position bias to one entry and returns it. */
+int applyPosBiasToEntry(int entry)
+{
+    addPosBiasWords(entry, 1);
+    return entry;
+}

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Texture { u8 pad0[4]; u16 format, stride; u8 pad8, height, padA[2]; u16 rows, slices; u8 pad10[4]; s32 *pixels; } Texture;
 typedef struct { u8 pad0[12]; Texture *tex; u8 pad10[28]; s32 image; u8 pad30[4]; s16 limit; u8 pad36[2]; s32 other; u8 pad3c[4]; s16 x; u8 pad42[6]; s16 y; u8 pad4a[2]; s16 scale; u8 pad4e[9]; s8 flags; void *list; u8 pad5c[4]; } Order;
 typedef struct {u8 r,g,b,a;} Color;
@@ -17,7 +17,7 @@ typedef struct { u32 op, value; } Packet;
     packet[0] = (op); \
 } while (0)
 
-s32 func_80009E54(void);
+s32 allocOrderRecordOffset(void);
 void *gfx_get_dl(s32);                              /* extern */
 s32 gfx_set_dl(s32, void *);                    /* extern */
 u32 osVirtualToPhysical(const void *);
@@ -25,7 +25,7 @@ s32 view_get_ctx_id(void);                              /* extern */
 extern s32 D_8009B5D0;
 extern u8 gOrderState[];
 
-void func_8000A840(void *texture, s32 arg1, s32 arg2, u8 *arg3, s32 arg4, const u8 *arg5) {
+/* Emits the display-list packets that draw one textured order slice (sprite strips per texture row) and copies its order record. */ void emitTexturedSliceOrder(void *texture, s32 arg1, s32 arg2, u8 *arg3, s32 arg4, const u8 *arg5) {
     u8 *temp_a0_11;
     u8 *temp_a0_13;
     u8 *temp_a0_15;
@@ -317,7 +317,7 @@ void func_8000A840(void *texture, s32 arg1, s32 arg2, u8 *arg3, s32 arg4, const 
         (*(s16 *)((char *)(arg3) + 0x48)) = (s16) (held_arg2 * 4);
         temp_v1 = (*(u16 *)((char *)(temp_a0) + 0xE));
         if (temp_v1 == 1) {
-            var_s2 = func_80009E54();
+            var_s2 = allocOrderRecordOffset();
             temp_a0_2 = arg3 + 0x60;
             var_a3 = temp_a0_2;
 {
@@ -346,7 +346,7 @@ last_draw_0_2[1] = osVirtualToPhysical((void *)(var_s2 + 0x40));
                 temp_s5 = arg3 + 0x60;
                 var_s0_2 = var_s3_4 - 4;
                 do {
-                    var_s2 = func_80009E54();
+                    var_s2 = allocOrderRecordOffset();
                     var_a1_3 = temp_s5;
                     if ((var_s2 < (u32) temp_s5) & ((u32) arg3 < var_s2)) {
                         var_a0_3 = (void *)(var_s2 + 0x60);
@@ -396,7 +396,7 @@ last_draw_0_2[1] = osVirtualToPhysical((void *)(var_s2 + 0x40));
                     var_s4 += 1;
                 } while ((var_s4 & 0xFF) < ((*(u16 *)((char *)((*(void **)((char *)(arg3) + 0xC))) + 0xE)) - 1));
             }
-            var_s2 = func_80009E54();
+            var_s2 = allocOrderRecordOffset();
             temp_a0_5 = arg3 + 0x60;
             var_a1_5 = temp_a0_5;
 {
@@ -439,7 +439,7 @@ last_draw_1_2[1] = osVirtualToPhysical((void *)(var_s2 + 0x40));
                 temp_s5 = arg3 + 0x60;
                 var_s0_4 = var_s3_4 - 4;
                 do {
-                    var_s2 = func_80009E54();
+                    var_s2 = allocOrderRecordOffset();
                     var_a1_8 = temp_s5;
                     if ((var_s2 < (u32) temp_s5) & ((u32) arg3 < var_s2)) {
                         var_a0_8 = (void *)(var_s2 + 0x60);
@@ -489,7 +489,7 @@ last_draw_1_2[1] = osVirtualToPhysical((void *)(var_s2 + 0x40));
                     var_s4 += 1;
                 } while ((var_s4 & 0xFF) < ((*(u16 *)((char *)((*(void **)((char *)(arg3) + 0xC))) + 0xE)) - 1));
             }
-            var_s2 = func_80009E54();
+            var_s2 = allocOrderRecordOffset();
             temp_a0_8 = arg3 + 0x60;
             var_a1_10 = temp_a0_8;
 {
@@ -535,7 +535,7 @@ order_end:
         (*(s16 *)((char *)(arg3) + 0x48)) = (s16) (held_arg2 * 4);
         temp_v1_10 = (*(u16 *)((char *)(temp_a0_10) + 0xE));
         if (temp_v1_10 == 1) {
-            var_s2 = func_80009E54();
+            var_s2 = allocOrderRecordOffset();
             temp_a0_11 = arg3 + 0x60;
             var_a3_3 = temp_a0_11;
 {
@@ -559,7 +559,7 @@ sptr = (u32 *)arg3; dptr = (u32 *)var_s2; words=24; do { *dptr++ = *sptr++; } wh
                 if ((s32)(arg4 & 0x20) < (temp_v1_10 - 1)) {
                     temp_s5 = arg3 + 0x60;
                     do {
-                        var_s2 = func_80009E54();
+                        var_s2 = allocOrderRecordOffset();
                         var_a1_14 = temp_s5;
                         if ((var_s2 < (u32) temp_s5) & ((u32) arg3 < var_s2)) {
                             var_a0_15 = (void *)(var_s2 + 0x60);
@@ -602,7 +602,7 @@ packet_loop_0_1[1] = 0;
 var_s4 += 1;
                     } while ((var_s4 & 0xFF) < ((*(u16 *)((char *)((*(void **)((char *)(arg3) + 0xC))) + 0xE)) - 1));
                 }
-                var_s2 = func_80009E54();
+                var_s2 = allocOrderRecordOffset();
                 temp_a0_13 = arg3 + 0x60;
                 var_a1_16 = temp_a0_13;
 {
@@ -636,7 +636,7 @@ sptr = (u32 *)arg3; dptr = (u32 *)var_s2; words=24; do { *dptr++ = *sptr++; } wh
                 if ((s32)(arg4 & 0x20) < (temp_v1_10 - 1)) {
                     temp_s5 = arg3 + 0x60;
                     do {
-                        var_s2 = func_80009E54();
+                        var_s2 = allocOrderRecordOffset();
                         var_a1_18 = temp_s5;
 {
 if ((var_s2 < (u32)temp_s5) & ((u32)arg3 < var_s2)) {
@@ -669,7 +669,7 @@ packet_loop_1_1[1] = 0;
 var_s4 += 1;
                     } while ((var_s4 & 0xFF) < ((*(u16 *)((char *)((*(void **)((char *)(arg3) + 0xC))) + 0xE)) - 1));
                 }
-                var_s2 = func_80009E54();
+                var_s2 = allocOrderRecordOffset();
                 temp_a0_15 = arg3 + 0x60;
                 var_a1_20 = temp_a0_15;
 {
@@ -707,4 +707,3 @@ sptr = (u32 *)arg3; dptr = (u32 *)var_s2; words=24; do { *dptr++ = *sptr++; } wh
     gfx_packet_25[1] = 0;
     gfx_set_dl(temp_v0, var_s3_4);
 }
-

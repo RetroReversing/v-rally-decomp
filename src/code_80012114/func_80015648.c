@@ -1,44 +1,47 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
 /* r180b */
-extern f32 D_8009CEC0[];
-void func_80015508();
-void func_80015648(void *arg0, void *arg1)
+extern f32 gVtxScale[];
+void applyPosBiasToEntry();
+/* Registers a vertex block (arg0: count at +4, 0x34-byte vertices from +0) in the slot of
+ * object arg1 (slot index at +0x22), then scales each vertex's six fixed-point values by
+ * the gVtxScale factors. */
+/* Registers a vertex block in the object's slot, then scales each vertex's six fixed-point values by gVtxScale. */ void registerVtxBlock(void *vtxBlock, void *object)
 {
 char __repair_stack_padding[8];
-  char *var_v1;
-  s32 var_a0;
-  f32 *var_a1;
-  char *var_s0;
-  s32 temp_v0;
+  char *vtx;
+  s32 vtxIndex;
+  f32 *scaleTable;
+  char *objSlot;
+  s32 vtxCount;
   int new_var;
-  func_80015508();
-  var_s0 = ((char *) arg1) + (((*((u16 *) (((char *) arg1) + 0x22))) * 0x38) + 0x3C);
-  *((void **) (var_s0 + 0x18)) = arg0;
-  var_v1 = *((char **) arg0);
-  var_a0 = 0;
+  applyPosBiasToEntry();
+  objSlot = ((char *) object) + (((*((u16 *) (((char *) object) + 0x22))) * 0x38) + 0x3C);
+  *((void **) (objSlot + 0x18)) = vtxBlock;
+  vtx = *((char **) vtxBlock);
+  vtxIndex = 0;
   new_var = 0;
-  temp_v0 = *((u16 *) (((char *) arg0) + 4));
-  if (temp_v0 <= 0)
+  vtxCount = *((u16 *) (((char *) vtxBlock) + 4));
+  if (vtxCount <= 0)
   {
   }
   else
   {
-    var_a1 = D_8009CEC0;
+    scaleTable = gVtxScale;
 loop_top:
-    *((s32 *) (var_v1 + 0xC)) = (s32) (((f32) (*((s32 *) (var_v1 + 0xC)))) * var_a1[0]);
-    *((s32 *) (var_v1 + 0x10)) = (s32) (((f32) (*((s32 *) (var_v1 + 0x10)))) * var_a1[1]);
-    *((s32 *) (var_v1 + 0x14)) = (s32) (((f32) (*((s32 *) (var_v1 + 0x14)))) * var_a1[2]);
-    *((s32 *) (var_v1 + 0x18)) = (s32) (((f32) (*((s32 *) (var_v1 + 0x18)))) * var_a1[0]);
-    *((s32 *) (var_v1 + 0x1C)) = (s32) (((f32) (*((s32 *) (var_v1 + 0x1C)))) * var_a1[1]);
-    *((s32 *) (var_v1 + 0x20)) = (s32) (((f32) (*((s32 *) (var_v1 + 0x20)))) * var_a1[2]);
-    temp_v0 = *((u16 *) (((char *) arg0) + 4));
-    var_a0 += 1;
-    if (var_a0 >= temp_v0) {
-      var_v1 += 0x34;
+    *((s32 *) (vtx + 0xC)) = (s32) (((f32) (*((s32 *) (vtx + 0xC)))) * scaleTable[0]);
+    *((s32 *) (vtx + 0x10)) = (s32) (((f32) (*((s32 *) (vtx + 0x10)))) * scaleTable[1]);
+    *((s32 *) (vtx + 0x14)) = (s32) (((f32) (*((s32 *) (vtx + 0x14)))) * scaleTable[2]);
+    *((s32 *) (vtx + 0x18)) = (s32) (((f32) (*((s32 *) (vtx + 0x18)))) * scaleTable[0]);
+    *((s32 *) (vtx + 0x1C)) = (s32) (((f32) (*((s32 *) (vtx + 0x1C)))) * scaleTable[1]);
+    *((s32 *) (vtx + 0x20)) = (s32) (((f32) (*((s32 *) (vtx + 0x20)))) * scaleTable[2]);
+    vtxCount = *((u16 *) (((char *) vtxBlock) + 4));
+    vtxIndex += 1;
+    if (vtxIndex >= vtxCount) {
+      vtx += 0x34;
       goto loop_done;
     }
-    var_v1 += 0x34;
+    vtx += 0x34;
     goto loop_top;
 loop_done:;
   }

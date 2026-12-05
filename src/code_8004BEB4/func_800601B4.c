@@ -1,4 +1,23 @@
 #include "common.h"
 
-extern char *D_800C35A0; void func_800592F4(int a, int b);
-int func_800601B4(int arg0) { char *p = D_800C35A0; unsigned short v = *(unsigned short *)(p + 0x2C); int on; if (v & 2) { *(unsigned short *)(p + 0x2C) = v & 0xFFFD; on = 0; } else { *(unsigned short *)(p + 0x2C) = v | 2; on = 1; } func_800592F4(arg0, on); return 0; }
+extern char *gRecords;
+void slotSetSelected(int a, int b);
+
+/* Toggles bit 0x2 in the flags (+0x2C) of gRecords, then reports the new state
+ * (1 when the bit was set) to the given slot. */
+/* Toggles the selected bit (0x2) in the flags at +0x2C of gRecords, then reports the new state to the given slot. Returns 0. */ int toggleRecordSelected(int slotIndex)
+{
+    char *record = gRecords;
+    unsigned short flags = *(unsigned short *)(record + 0x2C);
+    int isSelected;
+
+    if (flags & 2) {
+        *(unsigned short *)(record + 0x2C) = flags & 0xFFFD;
+        isSelected = 0;
+    } else {
+        *(unsigned short *)(record + 0x2C) = flags | 2;
+        isSelected = 1;
+    }
+    slotSetSelected(slotIndex, isSelected);
+    return 0;
+}

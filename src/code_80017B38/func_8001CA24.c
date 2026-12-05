@@ -1,5 +1,6 @@
 #include "common.h"
 
-extern char D_800AE850[];
-void func_80023EF4(int a, int b);
-void func_8001CA24(int arg0) { func_80023EF4(arg0, *(int *)(D_800AE850 + 0x23D0)); }
+extern char gOrderState[];
+void ctxCopyObjFields(int obj, int ctx);
+/* Copies the object's fields into the context block held in the current order state. */
+/* Copies the object's fields into the context block held in the current order state. */ void copyObjToOrderContext(int obj) { ctxCopyObjFields(obj, *(int *)(gOrderState + 0x23D0)); }

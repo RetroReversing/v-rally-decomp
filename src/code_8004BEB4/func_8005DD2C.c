@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct TextObj
 {
     struct TextObj *next;
@@ -31,30 +31,30 @@ typedef struct
 void *textObjGet(u32);
 s32 group_set_color(void *, u8, u8, u8, s32);
 void draw_palette_sprite(void *, s16, s16, void *);
-void *list_advance(u32, void *);
+void *listAdvance(u32, void *);
 s32 input_get_buttons(s32);
-s32 record_set_byte9(void *, s32, u8);
+s32 recordSetByte9(void *, s32, u8);
 s32 format_to_buffer(char *, char *, ...);
 extern MenuRoot *gSelectState;
-extern f32 D_800A14CC;
+extern f32 gSelectScoreAverage;
 extern s8 D_800A14D4;
 extern char D_800A5488[];
-extern char D_800A5490[];
+extern char sPercentFormat[];
 extern VRMenuManager *gLeague;
 extern RecordsHdr *gRecords;
 
 /* Refreshes the league HUD: marks the menu dirty when the selected item's
  * value changes, blinks the 0x248 toggle, sets the three highlight entries
- * while the countdown runs, and redraws the value text from D_800A14CC. */
-void func_8005DD2C(void)
+ * while the countdown runs, and redraws the value text from gSelectScoreAverage. */
+/* Refreshes the league HUD: marks the menu dirty when the selected item's value changes, blinks the 0x248 toggle, sets the three highlight entries while the countdown runs, and redraws the value text from gSelectScoreAverage. */ void refreshLeagueHud(void)
 {
     VRMenuItem *item;
-    char text[5];
+    char valueText[5];
     TextObj *node;
     s32 i;
-    s32 whole;
-    u32 tenths;
-    s32 frac;
+    s32 wholePart;
+    u32 tenthsTotal;
+    s32 tenthsDigit;
 
     item = &gLeague->items[gLeague->count];
     if (item->value != ((u8 *)item)[0xD])
@@ -64,8 +64,8 @@ void func_8005DD2C(void)
     if ((gRecords->flags2C & 0x2000) && (input_get_buttons(0) == 0x2020))
     {
         gSelectState->blink = (u8)~gSelectState->blink;
-        record_set_byte9(gLeague, 9, gSelectState->blink);
-        ((s8 *)list_advance(5, gSelectState->listHead))[0x41] = gSelectState->blink;
+        recordSetByte9(gLeague, 9, gSelectState->blink);
+        ((s8 *)listAdvance(5, gSelectState->listHead))[0x41] = gSelectState->blink;
     }
     if (gSelectState->countdown != 0)
     {
@@ -94,18 +94,17 @@ void func_8005DD2C(void)
     }
     node = textObjGet(4);
     group_set_color(node, node->r, node->g, node->b, (s32)node->a);
-    text[4] = 0;
-    whole = (u32)D_800A14CC;
-    tenths = (u16)(u32)(D_800A14CC * 10.0f);
-    frac = (tenths % 10) & 0xFFFF;
-    if (frac != 0)
+    valueText[4] = 0;
+    wholePart = (u32)gSelectScoreAverage;
+    tenthsTotal = (u16)(u32)(gSelectScoreAverage * 10.0f);
+    tenthsDigit = (tenthsTotal % 10) & 0xFFFF;
+    if (tenthsDigit != 0)
     {
-        format_to_buffer(text, D_800A5488, whole & 0xFF, frac);
+        format_to_buffer(valueText, D_800A5488, wholePart & 0xFF, tenthsDigit);
     }
     else
     {
-        format_to_buffer(text, D_800A5490, whole & 0xFF);
+        format_to_buffer(valueText, sPercentFormat, wholePart & 0xFF);
     }
-    draw_palette_sprite((void *)(node), node->x, node->y, (void *)(text));
+    draw_palette_sprite((void *)(node), node->x, node->y, (void *)(valueText));
 }
-

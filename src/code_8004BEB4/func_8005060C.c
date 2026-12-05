@@ -1,38 +1,42 @@
 #include "common.h"
 
-s32 func_8007EE9C();
-extern char D_800C02AE[];
+s32 heapFreeBlock();
+extern char stream_state[];
 
-void func_8005060C(void *arg0)
+/* Frees the blocks of the active slots of an owner. The slot count is the byte at +0x111
+ * of the owner, or 4 when the stream state's mode (u16 at +0x1E) is set. Each 0x44-byte
+ * slot whose in-use flag (bit 0 at +8) is set frees its two blocks (+0 and +4) and
+ * clears the flag. */
+void free_owner_slots(void *owner)
 {
-  u8 var_s1;
-  u8 var_s3;
-  s32 var_v0;
-  void *var_s0;
-  void *var_s2;
+  u8 i;
+  u8 count;
+  s32 n;
+  void *slot;
+  void *obj;
 
-  var_s2 = arg0;
-  if (*(u16 *)((char *)*(void **)(D_800C02AE + 0x32F2) + 0x1E) == 0) {
-    var_v0 = *(u8 *)((char *)var_s2 + 0x111);
+  obj = owner;
+  if (*(u16 *)((char *)*(void **)(stream_state + 0x32F2) + 0x1E) == 0) {
+    n = *(u8 *)((char *)obj + 0x111);
   } else {
-    var_v0 = 4;
+    n = 4;
   }
-  var_v0 &= 0xFF;
-  if (var_v0 != 0) {
-    var_s1 = 0;
-    var_s3 = var_v0;
+  n &= 0xFF;
+  if (n != 0) {
+    i = 0;
+    count = n;
     do {
-      var_s0 = (char *)var_s2 + (var_s1 * 0x44);
-      if (*(u16 *)((char *)var_s0 + 8) & 1) {
-        if (*(s32 *)var_s0 != 0) {
-          func_8007EE9C(*(s32 *)var_s0);
+      slot = (char *)obj + (i * 0x44);
+      if (*(u16 *)((char *)slot + 8) & 1) {
+        if (*(s32 *)slot != 0) {
+          heapFreeBlock(*(s32 *)slot);
         }
-        if (*(s32 *)((char *)var_s0 + 4) != 0) {
-          func_8007EE9C(*(s32 *)((char *)var_s0 + 4));
+        if (*(s32 *)((char *)slot + 4) != 0) {
+          heapFreeBlock(*(s32 *)((char *)slot + 4));
         }
-        *(u16 *)((char *)var_s0 + 8) = 0;
+        *(u16 *)((char *)slot + 8) = 0;
       }
-      var_s1++;
-    } while (var_s1 < var_s3);
+      i++;
+    } while (i < count);
   }
 }

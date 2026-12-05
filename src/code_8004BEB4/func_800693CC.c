@@ -1,13 +1,14 @@
 #include "common.h"
 
-s32 func_80035438();
-extern int D_800AE850[];
+s32 streamReleaseEntry();
+extern int gOrderState[];
 
-void func_800693CC(void)
+/* Releases the nine entry handles stored in the gOrderState table at 0x87F8. */
+/* Releases the nine stream handles stored in the order-slot table of gOrderState. */ void releaseOrderSlotHandles(void)
 {
-    u8 i;
+    u8 slot;
 
-    for (i = 0; i < 9; i++) {
-        func_80035438(*(s32 *)((char *)D_800AE850 + 0x87F8 + i * 4));
+    for (slot = 0; slot < 9; slot++) {
+        streamReleaseEntry(*(s32 *)((char *)gOrderState + 0x87F8 + slot * 4));
     }
 }

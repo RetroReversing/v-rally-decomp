@@ -1,21 +1,23 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-void func_800331D8(void *arg0)
+/* Turns the stat value at +4 of the sub-record at owner+0x78 into a level (value / 40, capped
+ * at 50) and writes it as two bars: 50 + level into +0x14 and +0x17, and 50 - level into +0x15. */
+void statBarsUpdate(void *owner)
 {
-  char *temp_a2;
-  s32 x;
-  s32 var_a0;
-  s8 temp_v1;
+  char *rec;
+  s32 value;
+  s32 level;
+  s8 bar;
 
-  temp_a2 = *((char **) ((char *) arg0 + 0x78));
-  x = *((s16 *) (temp_a2 + 4));
-  var_a0 = x / 40;
-  if (var_a0 >= 0x33)
+  rec = *((char **) ((char *) owner + 0x78));
+  value = *((s16 *) (rec + 4));
+  level = value / 40;
+  if (level >= 0x33)
   {
-    var_a0 = 0x32;
+    level = 0x32;
   }
-  temp_v1 = var_a0 + 0x32;
-  *((s8 *) (temp_a2 + 0x14)) = temp_v1;
-  *((s8 *) (*((char **) ((char *) arg0 + 0x78)) + 0x17)) = temp_v1;
-  *((s8 *) (*((char **) ((char *) arg0 + 0x78)) + 0x15)) = (s8) (0x32 - var_a0);
+  bar = level + 0x32;
+  *((s8 *) (rec + 0x14)) = bar;
+  *((s8 *) (*((char **) ((char *) owner + 0x78)) + 0x17)) = bar;
+  *((s8 *) (*((char **) ((char *) owner + 0x78)) + 0x15)) = (s8) (0x32 - level);
 }

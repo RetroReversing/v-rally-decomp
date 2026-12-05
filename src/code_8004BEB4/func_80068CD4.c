@@ -1,24 +1,28 @@
 #include "common.h"
 
-extern u32 D_800A1634[];
-extern u8 D_800A167C[16];
-#define D_800A1684 (D_800A167C + 8)
+extern u32 gNibbleBitTable[];
+extern u8 sHudSlotTileIndex[16];
+#define D_800A1684 (sHudSlotTileIndex + 8)
 
-s32 func_80068CD4(s32 arg0, s32 arg1)
+/* Cache update for entry arg1: looks for one of the 8 slots in D_800A1684 whose key
+ * (gNibbleBitTable indexed through the slot) equals the key of entry arg1. If found, that
+ * slot takes over entry arg1's values in both tables. Then entry arg1 is refreshed
+ * from the first table. Always returns 0. */
+/* Finds a HUD slot whose cached key matches entry's key; if one exists, it takes over the entry's values, then refreshes the entry from the slot table. */ s32 hudSlotCacheUpdate(s32 unused, s32 entry)
 {
-    u8 i;
-    u32 temp;
+    u8 matchSlot;
+    u32 entryKey;
 
-    temp = D_800A1634[D_800A167C[arg1]];
-    for (i = 0; i < 8; i++) {
-        if (D_800A1634[D_800A1684[i]] == temp) {
+    entryKey = gNibbleBitTable[sHudSlotTileIndex[entry]];
+    for (matchSlot = 0; matchSlot < 8; matchSlot++) {
+        if (gNibbleBitTable[D_800A1684[matchSlot]] == entryKey) {
             break;
         }
     }
-    if (i != 8) {
-        D_800A167C[i] = D_800A1684[arg1];
-        D_800A1684[i] = D_800A1684[arg1];
+    if (matchSlot != 8) {
+        sHudSlotTileIndex[matchSlot] = D_800A1684[entry];
+        D_800A1684[matchSlot] = D_800A1684[entry];
     }
-    D_800A1684[arg1] = D_800A167C[arg1];
+    D_800A1684[entry] = sHudSlotTileIndex[entry];
     return 0;
 }

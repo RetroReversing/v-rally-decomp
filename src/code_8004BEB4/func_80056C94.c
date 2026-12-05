@@ -1,23 +1,27 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-typedef struct Rec { s16 x[16]; u16 key; } Rec;
-extern Rec *D_800B55F0;
+typedef struct SortEntry { s16 data[16]; u16 key; } SortEntry;
+extern SortEntry *gSortTableBase;
 extern u16 *D_800AFA60;
-extern Rec D_800C5E08;
-s32 func_80056C94(s32 arg0,s32 arg1) {
+extern SortEntry D_800C5E08;
+
+/* Hoare partition step for the quicksort of gSortTableBase: the pivot is the sort
+ * key of the entry at lo, keys are looked up through D_800AFA60. Swaps entries
+ * until the scans cross and returns the split index. */
+s32 sortPartitionEntries(s32 lo, s32 hi) {
 s32 left;
 s32 right;
-s32 key;
-left=arg0-1;
-right=arg1+1;
-key=D_800AFA60[D_800B55F0[arg0].key];
+s32 pivot;
+left=lo-1;
+right=hi+1;
+pivot=D_800AFA60[gSortTableBase[lo].key];
 for(;;) {
-do { right--; } while(key<D_800AFA60[D_800B55F0[right].key]);
-do { left++; } while(D_800AFA60[D_800B55F0[left].key]<key);
+do { right--; } while(pivot<D_800AFA60[gSortTableBase[right].key]);
+do { left++; } while(D_800AFA60[gSortTableBase[left].key]<pivot);
 if(left>=right) break;
-D_800C5E08=D_800B55F0[left];
-D_800B55F0[left]=D_800B55F0[right];
-D_800B55F0[right]=D_800C5E08;
+D_800C5E08=gSortTableBase[left];
+gSortTableBase[left]=gSortTableBase[right];
+gSortTableBase[right]=D_800C5E08;
 }
 return right;
 }

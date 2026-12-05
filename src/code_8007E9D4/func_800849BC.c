@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
+/* Starts a stream read: scans for the record marker from the saved position, then seeks to the saved header offset. */ /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80084350(s32);                         /* extern */
-M2C_UNK func_800848A0(s32);                         /* extern */
-extern M2C_UNK D_800C02AE;
+M2C_UNK stream_scan_marker(s32);                         /* extern */
+M2C_UNK stream_seek_block(s32);                         /* extern */
+extern M2C_UNK stream_state;
 
-void func_800849BC(void) {
-    func_80084350(M2C_FIELD(&D_800C02AE, s32 *, 0x30A2));
-    func_800848A0(M2C_FIELD(&D_800C02AE, s32 *, 0x30E6));
+void stream_locate_header(void) {
+    stream_scan_marker(M2C_FIELD(&stream_state, s32 *, 0x30A2));
+    stream_seek_block(M2C_FIELD(&stream_state, s32 *, 0x30E6));
 }

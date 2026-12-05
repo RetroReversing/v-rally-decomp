@@ -1,33 +1,23 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern void *gSelectState;
+extern s8 gStreamPhase;
+extern s32 finish_race_results;
+extern s32 best_times_select_update;
+s32 select_arm_if_clear(void);
+s32 selectResetText(s32, s32);
+s32 asset_list_teardown(void);
 
-M2C_UNK func_80047F94();                            /* extern */
-M2C_UNK func_8005A360(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8005C198();                            /* extern */
-extern void *D_800A1468;
-extern s8 D_800A16D4;
-extern M2C_UNK func_80070C34;
-extern M2C_UNK func_8007159C;
-
-s32 func_800722F4(s32 arg0, M2C_UNK arg1) {
-    func_8005C198();
-    func_8005A360(arg0, arg1);
-    D_800A16D4 = 2;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80070C34;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_8007159C;
-    func_80047F94();
+/* Leaves the select screen for the best times screen: resets the select text, sets the stream
+ * phase to 2, points the select state's two callbacks at finish_race_results and best_times_select_update,
+ * then tears down the asset list. Returns 0. */
+s32 select_exit_to_best_times(s32 arg0, s32 arg1)
+{
+    select_arm_if_clear();
+    selectResetText(arg0, arg1);
+    gStreamPhase = 2;
+    *(s32 **)((s8 *)gSelectState + 0x288) = &finish_race_results;
+    *(s32 **)((s8 *)gSelectState + 0x28C) = &best_times_select_update;
+    asset_list_teardown();
     return 0;
 }

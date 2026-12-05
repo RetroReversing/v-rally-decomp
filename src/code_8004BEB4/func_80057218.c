@@ -1,27 +1,18 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 sort_partition();
+void sort_range(s32 lo, s32 hi);
 
-s32 func_80057014();                                /* extern */
+/* Recursive quicksort of the records in the sort table over indices lo..hi
+ * (inclusive): sort_partition splits the range at a pivot, then both halves
+ * are sorted. */
+void sort_range(s32 lo, s32 hi)
+{
+    s32 split;
 
-void func_80057218(s32 arg0, s32 arg1) {
-    s32 temp_v0;
-
-    if (arg0 < arg1) {
-        temp_v0 = func_80057014();
-        func_80057218(arg0, temp_v0);
-        func_80057218(temp_v0 + 1, arg1);
+    if (lo < hi) {
+        split = sort_partition();
+        sort_range(lo, split);
+        sort_range(split + 1, hi);
     }
 }

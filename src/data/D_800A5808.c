@@ -1,0 +1,4 @@
+#include "common.h"
+
+extern u8 recordPutGlyphs[];
+void *D_800A5808[28] = { (u8 *)&recordPutGlyphs + 0x34, (u8 *)&recordPutGlyphs + 0x34, (u8 *)&recordPutGlyphs + 0x34, (u8 *)&recordPutGlyphs + 0x34, (u8 *)&recordPutGlyphs + 0x34, (u8 *)&recordPutGlyphs + 0x34, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0xE8, (u8 *)&recordPutGlyphs + 0x84, (u8 *)&recordPutGlyphs + 0x9C, (u8 *)&recordPutGlyphs + 0xB4, (u8 *)&recordPutGlyphs + 0xC4, (u8 *)&recordPutGlyphs + 0xD4, 0 };

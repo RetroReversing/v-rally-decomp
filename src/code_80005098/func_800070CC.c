@@ -1,6 +1,6 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
-s32 dl_reserve_vertices(void *, s32);
+#include "common.h"
+
+s32 dlReserveVertices(void *, s32);
 typedef struct { u32 w0; u32 w1; } GfxW;
 typedef struct { u8 pad0[0x14]; GfxW *dl; u8 pad1[0x70 - 0x14 - sizeof(GfxW *)];
 #ifdef PORT
@@ -20,12 +20,12 @@ typedef struct { u8 pad0[0x14]; GfxW *dl; u8 pad1[0x70 - 0x14 - sizeof(GfxW *)];
 /* Reserves four vertices in the buffer, clears their position and colour fields
    (alpha 0xFF), and adds a two-triangle quad as one F3DEX tri word pair.
    Returns the first vertex index. */
-s32 func_800070CC(GfxBuf *buf) {
+s32 gfx_add_quad_tris(GfxBuf *buf) {
     s32 firstVtx;
     s32 vtxOffset;
     s32 i;
 
-    firstVtx = (u16)dl_reserve_vertices(buf, 4);
+    firstVtx = (u16)dlReserveVertices(buf, 4);
     vtxOffset = firstVtx * 0x10;
     *(s16 *)(VB(buf, vtxOffset) + 6) = 0;
     *(s16 *)(VB(buf, vtxOffset) + 0x16) = 0;
@@ -43,4 +43,3 @@ s32 func_800070CC(GfxBuf *buf) {
     }
     return firstVtx;
 }
-

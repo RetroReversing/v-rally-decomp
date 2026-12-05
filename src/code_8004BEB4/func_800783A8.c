@@ -1,9 +1,9 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define GAME_STATE gRecords
 #define RESULTS gResultsTable
-#define TRACK_TABLE g_split_times
-#define RECORD_TABLE gSlotTableB
+#define TRACK_TABLE gSplitTimes
+#define RECORD_TABLE gRoomTable
 #define STATS_TABLE (&gDecodeBlk)
 typedef struct 
 {
@@ -58,42 +58,42 @@ extern char stream_state[];
 extern s32 gRecordTimeScale;
 extern u8 *gRecords;
 extern Ent gResultsTable[5];
-extern Track g_split_times[];
-extern Rec *gSlotTableB[];
+extern Track gSplitTimes[];
+extern Rec *gRoomTable[];
 extern Stats gDecodeBlk;
 extern Node **gCarList;
 void memset(void *, s32, s32);
-u8 func_80078338(u8);
+u8 getTimeRank(u8);
 void strCpy(char *, void *);
 
 /* Builds the results table (RESULTS) for the finished race: one entry per
  * node of the result list, with the best time and average speed for the
  * current track and car, then the time differences to the leader, and the
  * track's own record in entry 4. */
-void func_800783A8(void)
+void buildRaceResultsTable(void)
 {
   char *entryPtr;
   u8 nodeIdx;
   Node *node;
-  Stats *st;
-  Rec **recs;
+  Stats *stats;
+  Rec **recTable;
   u8 slot;
   s32 sum;
-  s32 cnt;
+  s32 count;
   Rec *rec;
   u8 i;
   s32 delta;
   nodeIdx = 0;
   node = *(*((Node ***) (gOrderState + 0x73F0)));
-  st = STATS_TABLE;
+  stats = STATS_TABLE;
   memset(RESULTS, 0, 0x78);
   i = 0;
   if (node != 0)
   {
-    recs = RECORD_TABLE;
+    recTable = RECORD_TABLE;
     do
     {
-      slot = func_80078338(nodeIdx);
+      slot = getTimeRank(nodeIdx);
       if (RESULTS[slot].ptr != 0)
       {
         slot--;
@@ -103,26 +103,26 @@ void func_800783A8(void)
       entryPtr = (char *) ((GAME_STATE + ((GAME_STATE + nodeIdx)[0x32] * 40)) + 0x4E);
       RESULTS[slot].b12 = *((u16 *) entryPtr);
       RESULTS[slot].idx = nodeIdx;
-      RESULTS[slot].time = st->best[*((u16 *) (GAME_STATE + 0x20))][nodeIdx];
+      RESULTS[slot].time = stats->best[*((u16 *) (GAME_STATE + 0x20))][nodeIdx];
       sum = 0;
-      cnt = 0;
-      rec = recs[*((u16 *) (GAME_STATE + 0x1E))] + (*((u16 *) (GAME_STATE + 0x20)));
-      if (st->a[nodeIdx] != 0)
+      count = 0;
+      rec = recTable[*((u16 *) (GAME_STATE + 0x1E))] + (*((u16 *) (GAME_STATE + 0x20)));
+      if (stats->a[nodeIdx] != 0)
       {
         sum = rec->v[0];
-        cnt = st->a[nodeIdx];
+        count = stats->a[nodeIdx];
       }
-      if (st->b[nodeIdx] != 0)
+      if (stats->b[nodeIdx] != 0)
       {
-        cnt += st->b[nodeIdx];
+        count += stats->b[nodeIdx];
         sum += rec->v[1];
       }
-      if (st->c[nodeIdx] != 0)
+      if (stats->c[nodeIdx] != 0)
       {
-        cnt += st->c[nodeIdx];
+        count += stats->c[nodeIdx];
         sum += rec->v[2];
       }
-      RESULTS[slot].avg = ((u32) ((sum * gRecordTimeScale) * 3600)) / ((u32) (cnt * 1000));
+      RESULTS[slot].avg = ((u32) ((sum * gRecordTimeScale) * 3600)) / ((u32) (count * 1000));
       RESULTS[slot].b10 = *node->p48;
       node = node->next;
       nodeIdx++;
@@ -147,4 +147,3 @@ void func_800783A8(void)
     *((u16 *) (GAME_STATE + 0x2A)) |= 1 << (*((u16 *) (GAME_STATE + 0x20)));
   }
 }
-

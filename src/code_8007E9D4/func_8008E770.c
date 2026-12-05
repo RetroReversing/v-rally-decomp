@@ -3000,7 +3000,7 @@ typedef struct ALLink_s {
 } ALLink;
 
 void    alUnlink(ALLink *element);
-void    alLink(ALLink *element, ALLink *after);
+void    al_link_push(ALLink *element, ALLink *after);
 
 typedef s32 (*ALDMAproc)(s32 addr, s32 len, void *state);
 typedef ALDMAproc (*ALDMANew)(void *state);
@@ -4077,7 +4077,7 @@ typedef struct ALMainBus_s {
 
 void    alMainBusNew(ALMainBus *m, void *ptr, s32 len);
 Acmd    *alMainBusPull(void *f, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
-s32     func_80094580(void *filter, s32 paramID, void *param);
+s32     alSynCommandAppend(void *filter, s32 paramID, void *param);
 
 
 
@@ -4091,7 +4091,7 @@ typedef struct ALAuxBus_s {
 
 void    alAuxBusNew(ALAuxBus *m, void *ptr, s32 len);
 Acmd    *alAuxBusPull(void *f, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p);
-s32     func_800915CC(void *filter, s32 paramID, void *param);
+s32     alObjListHandler(void *filter, s32 paramID, void *param);
 
 void    alResampleNew(ALResampler *r, ALHeap *hp);
 Acmd    *alResamplePull(void *f, s16 *outp, s32 out, s32 sampleOffset, Acmd *p);
@@ -4231,7 +4231,7 @@ s32 _timeToSamples(ALSynth *synth, s32 micros);
 
 
 
-void alSynNew(ALSynth *drvr, ALSynConfig *c)
+/* Initializes the synth: sets up the output and DMA fields, creates the save, aux and main buses, the physical voice pool (each with its decoder, resampler and envelope mixer), and the free list of parameter nodes. */ void alSynNew(ALSynth *drvr, ALSynConfig *c)
 {
     s32         i;
     ALVoice     *vv;
@@ -4281,7 +4281,7 @@ void alSynNew(ALSynth *drvr, ALSynConfig *c)
          
 
 
-    	func_80094580(drvr->mainBus, AL_FILTER_ADD_SOURCE, &drvr->auxBus[0]);
+    	alSynCommandAppend(drvr->mainBus, AL_FILTER_ADD_SOURCE, &drvr->auxBus[0]);
 
      
 
@@ -4296,7 +4296,7 @@ void alSynNew(ALSynth *drvr, ALSynConfig *c)
     pvoices = alHeapDBAlloc(0, 0,( hp ),(  c->maxPVoices ),(  sizeof(PVoice) )) ;
     for (i = 0; i < c->maxPVoices; i++) {
         pv = &pvoices[i];
-        alLink((ALLink *)pv, &drvr->pFreeList);
+        al_link_push((ALLink *)pv, &drvr->pFreeList);
         pv->vvoice = 0;
 
         alLoadNew(&pv->decoder, drvr->dma, hp);
@@ -4308,7 +4308,7 @@ void alSynNew(ALSynth *drvr, ALSynConfig *c)
         alEnvmixerNew(&pv->envmixer, hp);
         alEnvmixerParam(&pv->envmixer, AL_FILTER_SET_SOURCE, &pv->resampler);
 
-        func_800915CC(drvr->auxBus, AL_FILTER_ADD_SOURCE, &pv->envmixer);
+        alObjListHandler(drvr->auxBus, AL_FILTER_ADD_SOURCE, &pv->envmixer);
 
         pv->channelKnob   = (ALFilter *)&pv->envmixer;
     }

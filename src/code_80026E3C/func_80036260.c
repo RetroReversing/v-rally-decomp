@@ -1,26 +1,31 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
 u64 osGetTime(void);
-s32 func_80098090(void);
-s32 func_800980C4(s32);
-extern u8 D_800C02AE[];
-void func_80036260(s16 *var_s4)
+s32 rand_next15(void);
+s32 rand_seed(s32);
+extern u8 stream_state[];
+
+/* Fills a table of random placement records, one 20-byte record per entry, with its
+ * count taken from the table header at stream_state. Each record gets one of three size
+ * classes (the bounds bytes at +1..+6), three random s16 positions (at +0, +2, +4) and a
+ * random byte at +12. The random generator is seeded from the current time first. */
+/* Fills numRecords 20-byte placement records (count from the table header in stream_state) with a random size class, three random s16 positions and a random byte; seeds the RNG from the current time first. */ void fillRandomPlacements(s16 *out)
 {
-  s32 temp_ret_2;
-  s32 temp_ret_3;
-  s32 temp_ret_4;
+  s32 rndX;
+  s32 rndY;
+  s32 rndZ;
   s32 temp_s3;
   s32 temp_v1;
-  s32 var_s2 = 0;
-  s32 var_s1 = 0;
-  s32 var_s3;
-  s32 temp_a1;
-  s32 last;
+  s32 sizeA = 0;
+  s32 sizeB = 0;
+  s32 numRecords;
+  s32 hasMore;
+  s32 rndByte;
   s8 *var_s0;
-  s8 var_v0;
-  var_s3 = *((s32 *) ((*((void **) (D_800C02AE + 0x7E6E))) + 8));
-  func_800980C4((s32) osGetTime());
-  if (!(var_s3--))
+  s8 sizeLo;
+  numRecords = *((s32 *) ((*((void **) (stream_state + 0x7E6E))) + 8));
+  rand_seed((s32) osGetTime());
+  if (!(numRecords--))
   {
     return;
   }
@@ -28,26 +33,26 @@ void func_80036260(s16 *var_s4)
   do
   {
     ;
-    switch (func_80098090() % 3)
+    switch (rand_next15() % 3)
     {
       case 0:
-        var_s2 = 0x50;
-        var_s1 = 0x8c;
+        sizeA = 0x50;
+        sizeB = 0x8c;
         break;
 
       case 1:
-        var_s2 = 0x28;
-        var_s1 = 0x64;
+        sizeA = 0x28;
+        sizeB = 0x64;
         break;
 
       case 2:
-        var_s2 = 0x80;
-        var_s1 = 0xb4;
+        sizeA = 0x80;
+        sizeB = 0xb4;
         break;
 
       case 3:
-        var_s2 = 0x64;
-        var_s1 = 0x82;
+        sizeA = 0x64;
+        sizeB = 0x82;
         break;
 
       default:
@@ -55,24 +60,24 @@ void func_80036260(s16 *var_s4)
 
     }
 
-    var_v0 = var_s2 - 5;
-    (((s8 *) var_s4) + 12)[4] = var_v0;
-    (((s8 *) var_s4) + 12)[5] = var_v0;
-    (((s8 *) var_s4) + 12)[6] = var_s2 + 5;
-    (((s8 *) var_s4) + 12)[1] = var_s1 - 5;
-    (((s8 *) var_s4) + 12)[2] = var_s1 - 5;
-    (((s8 *) var_s4) + 12)[3] = var_s1 + 10;
-    temp_ret_2 = func_80098090();
-    *var_s4 = temp_ret_2 % 8191;
-    temp_ret_3 = func_80098090();
-    *((s16 *) ((((s8 *) var_s4) + 12) - 10)) = temp_ret_3 % 2047;
-    temp_ret_4 = func_80098090();
-    *((s16 *) ((((s8 *) var_s4) + 12) - 8)) = temp_ret_4 % 8191;
-    last = func_80098090();
-    temp_a1 = var_s3--;
-    (((s8 *) var_s4) + 12)[0] = (last % 50) + 20;
+    sizeLo = sizeA - 5;
+    (((s8 *) out) + 12)[4] = sizeLo;
+    (((s8 *) out) + 12)[5] = sizeLo;
+    (((s8 *) out) + 12)[6] = sizeA + 5;
+    (((s8 *) out) + 12)[1] = sizeB - 5;
+    (((s8 *) out) + 12)[2] = sizeB - 5;
+    (((s8 *) out) + 12)[3] = sizeB + 10;
+    rndX = rand_next15();
+    *out = rndX % 8191;
+    rndY = rand_next15();
+    *((s16 *) ((((s8 *) out) + 12) - 10)) = rndY % 2047;
+    rndZ = rand_next15();
+    *((s16 *) ((((s8 *) out) + 12) - 8)) = rndZ % 8191;
+    rndByte = rand_next15();
+    hasMore = numRecords--;
+    (((s8 *) out) + 12)[0] = (rndByte % 50) + 20;
     var_s0 += 20;
-    var_s4 += 10;
+    out += 10;
   }
-  while (temp_a1);
+  while (hasMore);
 }

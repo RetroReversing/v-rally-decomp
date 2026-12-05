@@ -1,33 +1,23 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern void *gSelectState;
+extern s8 gStreamPhase;
+extern s32 InitRaceHud;
+extern s32 select_update_record_bars;
+s32 select_arm_if_clear(void);
+s32 selectResetText(s32, s32);
+s32 asset_list_teardown(void);
 
-M2C_UNK func_80047F94();                            /* extern */
-M2C_UNK func_8005A360(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8005C198();                            /* extern */
-extern void *D_800A1468;
-extern s8 D_800A16D4;
-extern M2C_UNK func_800635A0;
-extern M2C_UNK func_80063790;
-
-s32 func_80064380(s32 arg0, M2C_UNK arg1) {
-    func_8005C198();
-    func_8005A360(arg0, arg1);
-    D_800A16D4 = 2;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_800635A0;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_80063790;
-    func_80047F94();
+/* Leaves the car select screen for the race: resets the select text, sets the stream phase to 2,
+ * points the select state's two callbacks at InitRaceHud and select_update_record_bars, then tears down the
+ * asset list. Returns 0. */
+s32 select_exit_to_race(s32 arg0, s32 arg1)
+{
+    select_arm_if_clear();
+    selectResetText(arg0, arg1);
+    gStreamPhase = 2;
+    *(s32 **)((s8 *)gSelectState + 0x288) = &InitRaceHud;
+    *(s32 **)((s8 *)gSelectState + 0x28C) = &select_update_record_bars;
+    asset_list_teardown();
     return 0;
 }

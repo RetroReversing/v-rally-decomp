@@ -1,12 +1,12 @@
 #include "common.h"
 
-void *func_80005C48(u8 *arg0)
+/* Returns the owner pointer stored at offset 0x0C of obj, or NULL if obj is NULL. */ void *obj_get_owner(u8 *obj)
 {
-  u8 *ret;
+  u8 *p;
 
-  ret = arg0;
-  if (ret != NULL) {
-    return *(void **)(ret + 0xC);
+  p = obj;
+  if (p != NULL) {
+    return *(void **)(p + 0xC);
   }
   return NULL;
 }

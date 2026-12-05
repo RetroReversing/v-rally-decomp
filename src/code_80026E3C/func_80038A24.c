@@ -1,20 +1,22 @@
 #include "common.h"
 
-s32 func_8007EE9C();
-s32 func_80086AD8();
+s32 heapFreeBlock();
+s32 voicesSetParamsByKey();
 
-void func_80038A24(void *arg0)
+/* Tears down the six 12-byte entries of the block at obj->+0x68 (each closed via
+ * voicesSetParamsByKey with flag 0), then frees the block. */
+/* Tears down the six 12-byte voice entries of the block at owner+0x68 (each closed via voicesSetParamsByKey with flag 0), then frees the block. */ void freeVoiceBlock(void *owner)
 {
-  s32 temp_s1;
-  u8 var_s0;
+  u8 *voices;
+  u8 i;
 
-  temp_s1 = *((s32 *) *((s32 *) ((char *) arg0 + 0x68)));
-  var_s0 = 0;
+  voices = *((u8 **) *((u8 ***) ((char *) owner + 0x68)));
+  i = 0;
   do
   {
-    func_80086AD8(temp_s1 + var_s0 * 12, 0);
-    var_s0++;
+    voicesSetParamsByKey(voices + i * 12, 0);
+    i++;
   }
-  while (var_s0 < 6);
-  func_8007EE9C(temp_s1);
+  while (i < 6);
+  heapFreeBlock(voices);
 }

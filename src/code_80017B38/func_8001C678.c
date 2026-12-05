@@ -1,36 +1,39 @@
 #include "common.h"
 
-extern unsigned char D_800C7926;
-extern char D_800A4748[];
-extern char D_800A4754[];
-extern char D_800A4760[];
+extern unsigned char gDarkMode;
+extern char gLodFmt200[];
+extern char gLodFmt100[];
+extern char gLodFmt50[];
 
-s32 func_8001B854();
-s32 func_80081540();
-s32 *func_80081664();
-s32 func_80099DF8();
+s32 gameRunEntryList();
+s32 resolvePath();
+s32 *streamLoadEntryFlush();
+s32 format_to_buffer();
 
-void func_8001C678(s32 *arg0) {
-    s32 buf[4];
-    s32 v;
-    s32 *s0;
-    s32 *s1;
+/* Builds the LOD model file name from the format picked by gDarkMode (200, 100 or 50 detail)
+   and the name at +0x4C, fetches the entry for slot 6, resolves the path at +0x98 and loads it
+   into that entry. */
+void loadLodModelForObj(s32 *obj) {
+    s32 fileName[4];
+    s32 mode;
+    s32 *entry;
+    s32 *objPath;
 
-    v = D_800C7926;
-    s1 = arg0;
-    if (v == 0) {
-        func_80099DF8(buf, D_800A4748, (s32)s1 + 0x4C);
+    mode = gDarkMode;
+    objPath = obj;
+    if (mode == 0) {
+        format_to_buffer(fileName, gLodFmt200, (u8 *)objPath + 0x4C);
     } else {
-        if (v < 0) {
-            func_80099DF8(buf, D_800A4760, (s32)s1 + 0x4C);
-        } else if (v < 3) {
-            func_80099DF8(buf, D_800A4754, (s32)s1 + 0x4C);
+        if (mode < 0) {
+            format_to_buffer(fileName, gLodFmt50, (u8 *)objPath + 0x4C);
+        } else if (mode < 3) {
+            format_to_buffer(fileName, gLodFmt100, (u8 *)objPath + 0x4C);
         } else {
-            func_80099DF8(buf, D_800A4760, (s32)s1 + 0x4C);
+            format_to_buffer(fileName, gLodFmt50, (u8 *)objPath + 0x4C);
         }
     }
-    s0 = func_80081664(6, buf);
-    s1 = (s32 *)((u8 *)s1 + 0x98);
-    func_80081540(s1);
-    func_8001B854(s0, s1);
+    entry = streamLoadEntryFlush(6, fileName);
+    objPath = (s32 *)((u8 *)objPath + 0x98);
+    resolvePath(objPath);
+    gameRunEntryList(entry, objPath);
 }

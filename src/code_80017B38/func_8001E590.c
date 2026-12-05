@@ -1,7 +1,5 @@
 #include "common.h"
 
-/* identical to func_80009E38 (matched), with its names changed by decompdecomp */
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -15,8 +13,9 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80048CB8();                            /* extern */
+void stream_slots_set_params(void);
 
-void func_8001E590(void) {
-    func_80048CB8();
+/* Entry point for the stream-slot parameter setup, called through a function table with no arguments. */
+void streamSlotsSetParamsThunk(void) {
+    stream_slots_set_params();
 }

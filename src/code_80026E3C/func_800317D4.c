@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   u16 pad0;
@@ -34,8 +34,8 @@ typedef struct
   u16 n;
   u16 stride8A;
 } PObj;
-extern void func_8002FFA4(void *, s32, s16, void *);
-extern s32 func_8003035C(void *, s32, void *);
+extern void raceInterpRoutePoint(void *, s32, s16, void *);
+extern s32 trackRowPosition(void *, s32, void *);
 static inline s32 lerp(s32 to, s32 from, s32 num, s32 den)
 {
   s32 q = (((s16) (to - from)) * num) / den;
@@ -43,7 +43,7 @@ static inline s32 lerp(s32 to, s32 from, s32 num, s32 den)
 }
 /* Fills the per-point table of a track path: linear ramps between the keyed
  * points A and B, then holds and ramps out to the last point. */
-void func_800317D4(PObj *obj)
+void track_resample_path(PObj *obj)
 {
   u16 ptA[3];
   u16 ptB[3];
@@ -75,8 +75,8 @@ void func_800317D4(PObj *obj)
   }
   if (keyA != 0)
   {
-    func_8002FFA4(obj, 0, startVal, &ptA);
-    func_8002FFA4(obj, keyA, valA, &ptB);
+    raceInterpRoutePoint(obj, 0, startVal, &ptA);
+    raceInterpRoutePoint(obj, keyA, valA, &ptB);
     for (idx = 0; idx < keyA; idx++)
     {
       cur[0] = lerp(ptB[0], ptA[0], idx, keyA);
@@ -85,7 +85,7 @@ void func_800317D4(PObj *obj)
       obj->def->tbl[idx].x = cur[0];
       obj->def->tbl[idx].y = cur[1];
       obj->def->tbl[idx].z = cur[2];
-      obj->def->tbl[idx].h = (s16) func_8003035C(obj, idx, &cur);
+      obj->def->tbl[idx].h = (s16) trackRowPosition(obj, idx, &cur);
     }
 
   }
@@ -95,14 +95,14 @@ void func_800317D4(PObj *obj)
   }
   if (keyB != 0)
   {
-    func_8002FFA4(obj, keyA, valA, &ptA);
-    func_8002FFA4(obj, keyB, (s16) valB, &ptB);
+    raceInterpRoutePoint(obj, keyA, valA, &ptA);
+    raceInterpRoutePoint(obj, keyB, (s16) valB, &ptB);
     if (keyA == keyB)
     {
       obj->def->tbl[idx].x = ptB[0];
       obj->def->tbl[idx].y = ptB[1];
       obj->def->tbl[idx].z = ptB[2];
-      obj->def->tbl[idx].h = (s16) func_8003035C(obj, keyB, &ptB);
+      obj->def->tbl[idx].h = (s16) trackRowPosition(obj, keyB, &ptB);
     }
     else
     {
@@ -115,7 +115,7 @@ void func_800317D4(PObj *obj)
         obj->def->tbl[idx].x = cur[0];
         obj->def->tbl[idx].y = cur[1];
         obj->def->tbl[idx].z = cur[2];
-        obj->def->tbl[idx].h = (s16) func_8003035C(obj, idx, &cur);
+        obj->def->tbl[idx].h = (s16) trackRowPosition(obj, idx, &cur);
       }
 
     }
@@ -125,8 +125,8 @@ void func_800317D4(PObj *obj)
     valB = valA;
     keyB = keyA;
   }
-  func_8002FFA4(obj, keyB, (s16) valB, &ptA);
-  func_8002FFA4(obj, obj->n - 1, endVal, &ptB);
+  raceInterpRoutePoint(obj, keyB, (s16) valB, &ptA);
+  raceInterpRoutePoint(obj, obj->n - 1, endVal, &ptB);
   if (keyB == (obj->n - 1))
   {
     obj->def->tbl[idx].x = ptB[0];
@@ -152,8 +152,7 @@ void func_800317D4(PObj *obj)
     obj->def->tbl[idx].x = cur[0];
     obj->def->tbl[idx].y = cur[1];
     obj->def->tbl[idx].z = cur[2];
-    obj->def->tbl[idx].h = (s16) func_8003035C(obj, idx, &cur);
+    obj->def->tbl[idx].h = (s16) trackRowPosition(obj, idx, &cur);
   }
   }
 }
-

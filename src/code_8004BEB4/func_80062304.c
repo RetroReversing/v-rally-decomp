@@ -1,37 +1,23 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern unsigned short gRecordFieldA;
+extern unsigned short gRecordFieldB;
+extern short gNumberBuf;
 
-extern unsigned short D_800C34FC;
-extern unsigned short D_800C836E;
-extern short D_800B6FF0;
+extern char stream_state[];
 
+/* Copies three 16-bit fields of the current stream record (the pointer at stream_state + 0x32F2) into gRecordFieldA, gRecordFieldB and gNumberBuf. */
+/* Copies three 16-bit fields (+0x1E, +0x20, +0x22) of the current stream record into gRecordFieldA, gRecordFieldB and gNumberBuf. */ void copyCurrentRecordFields(void)
+{
+    u16 fieldA;
+    u16 fieldB;
+    char *rec;
 
-extern char D_800AE850[];
-extern char D_800C02AE[];
-
-void func_80062304(void) {
-    u16 var_a0;
-    u16 var_v1;
-    void *var_v0;
-
-    var_v0 = D_800C02AE + 0x32F2;
-    var_v0 = *(void * *)(D_800C02AE + 0x32F2);
-    var_v1 = *(u16 *)((char *)var_v0 + 0x1E);
-    var_a0 = *(u16 *)((char *)var_v0 + 0x20);
-    var_v0 = (void *) *(u16 *)((char *)var_v0 + 0x22);
-    D_800C34FC = var_v1;
-    D_800C836E = var_a0;
-    D_800B6FF0 = (s16) var_v0;
+    rec = *(char **)(stream_state + 0x32F2);
+    fieldA = *(u16 *)(rec + 0x1E);
+    fieldB = *(u16 *)(rec + 0x20);
+    rec = (char *)*(u16 *)(rec + 0x22);
+    gRecordFieldA = fieldA;
+    gRecordFieldB = fieldB;
+    gNumberBuf = (s16)rec;
 }

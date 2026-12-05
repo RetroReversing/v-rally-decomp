@@ -1,5 +1,63 @@
 #include "common.h"
 
-extern int D_800C7410;s32 func_80022184();s32 func_8002283C();s32 func_80022DF0();void*func_800801D0();extern void*D_8009D6C0;extern char D_800AE850[];
-void *func_80023380(void){s32 temp_t0,temp_a3,temp_a2,var_a1,var_s0,temp_v0_2;void*temp_a0_2,*temp_s2,*temp_v0,*var_a0,*var_a1_2,*var_a2;s32 heap;
-if(func_80022184(D_800AE850+0x7320)!=0)goto block_2;func_8002283C();block_2:temp_s2=D_8009D6C0;heap=D_800C7410;var_a1=0;var_s0=0;if(*((s32*)((char*)temp_s2+0xc))==0)goto block_9;temp_a0_2=temp_s2;loop_4:temp_a3=*((s32*)((char*)temp_a0_2));temp_t0=*((s32*)((char*)temp_a0_2+4));temp_a2=*((s32*)((char*)temp_a0_2+8));var_a1+=temp_a3*2+temp_t0;if(temp_a2&1)var_s0+=temp_a3;if(temp_a2&2)var_s0+=temp_t0;temp_a0_2+=0x1c;if(*((s32*)((char*)temp_a0_2+0xc))!=0)goto loop_4;block_9:temp_v0=func_800801D0(heap,var_a1*4+0xd4);func_80022DF0(temp_v0);*((s32*)((char*)temp_v0+0x18))=var_s0;var_a0=temp_v0+0xd4;if(*((s32*)((char*)temp_s2+0xc))==0)goto block_12;var_a1_2=temp_s2;var_a2=temp_v0;loop_11:*((void**)((char*)var_a2+0x1c))=var_a0;var_a0+=*((s32*)((char*)var_a1_2))*4;*((void**)((char*)var_a2+0x48))=var_a0;temp_v0_2=(var_s0+*((s32*)((char*)var_a1_2))*4)-var_s0;var_a0+=temp_v0_2;*((void**)((char*)var_a2+0x74))=var_a0;temp_v0_2=*((s32*)((char*)var_a1_2+4));var_a1_2+=0x1c;var_a2+=4;var_a0+=temp_v0_2*4;if(*((s32*)((char*)var_a1_2+0xc))!=0)goto loop_11;block_12:*((void**)((char*)temp_v0+0xd0))=temp_s2;*((void**)(D_800AE850+0x23d0))=temp_v0;return temp_v0;}
+extern int gRecordArena;
+s32 flag_test_bit0();
+s32 initRaceSession();
+s32 resetRecordTableState();
+void *poolAllocNode();
+extern void *gRecordList;
+extern char gOrderState[];
+
+/* Builds the table for the record list gRecordList. Each 0x1c-byte record holds two
+ * counts (countA, countB) and a flags word (recFlags); a record whose +0xC word is zero
+ * ends the list. Sums the slots needed, allocates one block (0xd4-byte header plus 4
+ * bytes per slot), points each record's data into it, and publishes it at gOrderState+0x23d0. */
+void *buildRecordTableList(void)
+{
+  s32 countA, countB, recFlags, slotCount, flaggedCount, n;
+  void *rec, *recList, *table, *cursor, *listEntry, *entry;
+  s32 arena;
+
+  if (flag_test_bit0(gOrderState + 0x7320) != 0) goto initDone;
+  initRaceSession();
+initDone:
+  recList = gRecordList;
+  arena = gRecordArena;
+  slotCount = 0;
+  flaggedCount = 0;
+  if (*((s32 *) ((char *) recList + 0xc)) == 0) goto allocTable;
+  rec = recList;
+sumLoop:
+  countA = *((s32 *) ((char *) rec));
+  countB = *((s32 *) ((char *) rec + 4));
+  recFlags = *((s32 *) ((char *) rec + 8));
+  slotCount += countA * 2 + countB;
+  if (recFlags & 1) flaggedCount += countA;
+  if (recFlags & 2) flaggedCount += countB;
+  rec += 0x1c;
+  if (*((s32 *) ((char *) rec + 0xc)) != 0) goto sumLoop;
+allocTable:
+  table = poolAllocNode(arena, slotCount * 4 + 0xd4);
+  resetRecordTableState(table);
+  *((s32 *) ((char *) table + 0x18)) = flaggedCount;
+  cursor = table + 0xd4;
+  if (*((s32 *) ((char *) recList + 0xc)) == 0) goto publish;
+  listEntry = recList;
+  entry = table;
+fillLoop:
+  *((void **) ((char *) entry + 0x1c)) = cursor;
+  cursor += *((s32 *) ((char *) listEntry)) * 4;
+  *((void **) ((char *) entry + 0x48)) = cursor;
+  n = (flaggedCount + *((s32 *) ((char *) listEntry)) * 4) - flaggedCount;
+  cursor += n;
+  *((void **) ((char *) entry + 0x74)) = cursor;
+  n = *((s32 *) ((char *) listEntry + 4));
+  listEntry += 0x1c;
+  entry += 4;
+  cursor += n * 4;
+  if (*((s32 *) ((char *) listEntry + 0xc)) != 0) goto fillLoop;
+publish:
+  *((void **) ((char *) table + 0xd0)) = recList;
+  *((void **) (gOrderState + 0x23d0)) = table;
+  return table;
+}

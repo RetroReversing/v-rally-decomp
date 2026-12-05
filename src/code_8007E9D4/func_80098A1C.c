@@ -1,46 +1,51 @@
 #include "common.h"
 
-extern void func_8008E13C(void *, void *, s32);
-extern u8 D_800A3D76;
-extern s8 D_800A73E0[];
-void func_80098A1C(u8 *arg0, s32 arg1, s32 arg2, s8 *arg3) {
-    s32 length;
-    s32 offset;
-    s8 *dst;
-    u8 *src;
-    u8 ch;
-    length = arg1 - 1;
-    offset = arg2;
-    dst = arg3;
-    src = arg0;
-    ch = *src;
-    *dst = ch;
-    dst++;
-    *dst = '.';
-    dst++;
-    src++;
-    func_8008E13C(dst, src, length);
-    dst += length;
-    if (D_800A73E0[0x6b24] == 0) {
-        if (dst[-1] == '0') {
-            do { dst--; } while (dst[-1] == '0');
+extern void memcpy(void *, void *, s32);
+extern u8 gExpChar;
+extern s8 gGameState[];
+
+/* Formats a fixed-point value as "d.ddd<E><sign>dd" into dst: the first digit, a
+   point, the remaining fraction digits, and a signed exponent. Trailing zeros and a
+   bare point are dropped unless the global trim flag is clear. */
+void formatFloatExp(u8 *digits, s32 digitCount, s32 exponent, s8 *dst)
+{
+    s32 fracLen;
+    s32 expAbs;
+    s8 *cursor;
+    u8 *srcDigits;
+    u8 first;
+    fracLen = digitCount - 1;
+    expAbs = exponent;
+    cursor = dst;
+    srcDigits = digits;
+    first = *srcDigits;
+    *cursor = first;
+    cursor++;
+    *cursor = '.';
+    cursor++;
+    srcDigits++;
+    memcpy(cursor, srcDigits, fracLen);
+    cursor += fracLen;
+    if (gGameState[0x6b24] == 0) {
+        if (cursor[-1] == '0') {
+            do { cursor--; } while (cursor[-1] == '0');
         }
-        dst -= (dst[-1] == '.');
+        cursor -= (cursor[-1] == '.');
     }
-    *dst = D_800A3D76;
-    dst++;
-    if (offset < 0) { offset = -offset; *dst = '-'; }
-    else *dst = '+';
-    dst++;
-    if (offset >= 100) {
-        *dst++ = offset / 100 + '0';
-        offset %= 100;
+    *cursor = gExpChar;
+    cursor++;
+    if (expAbs < 0) { expAbs = -expAbs; *cursor = '-'; }
+    else *cursor = '+';
+    cursor++;
+    if (expAbs >= 100) {
+        *cursor++ = expAbs / 100 + '0';
+        expAbs %= 100;
     }
-    *dst++ = offset / 10 + '0';
+    *cursor++ = expAbs / 10 + '0';
     {
-        s32 rem = offset % 10;
-        offset = rem;
-        dst[0] = offset + '0';
-        dst[1] = 0;
+        s32 rem = expAbs % 10;
+        expAbs = rem;
+        cursor[0] = expAbs + '0';
+        cursor[1] = 0;
     }
 }

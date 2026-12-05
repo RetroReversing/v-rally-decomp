@@ -2,15 +2,16 @@
 
 s32 osCreateMesgQueue();
 s32 osSendMesg();
-extern s32 D_800A39A0;
-extern char D_800A73E0[];
-extern char D_800AE850[];
+extern s32 __osPiAccessQueueEnabled;
+extern char gGameState[];
+extern char gOrderState[];
 
-void func_80094660(void) {
-    void *temp_s0;
+/* Enables the PI access queue: creates the one-slot message queue at gOrderState+0x87A8 (buffer at gGameState+0x6AF0) and posts an empty message to it. */
+void __osPiCreateAccessQueue(void) {
+    void *queue;
 
-    temp_s0 = D_800AE850 + 0x87A8;
-    D_800A39A0 = 1;
-    osCreateMesgQueue(temp_s0, D_800A73E0 + 0x6AF0, 1);
-    osSendMesg(temp_s0, 0, 0);
+    queue = gOrderState + 0x87A8;
+    __osPiAccessQueueEnabled = 1;
+    osCreateMesgQueue(queue, gGameState + 0x6AF0, 1);
+    osSendMesg(queue, 0, 0);
 }

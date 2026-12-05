@@ -1,42 +1,47 @@
 #include "common.h"
 
-extern char D_800AE850[];
-extern char D_800C02AE[];
-void *func_80051404(char *arg0)
+extern char gOrderState[];
+extern char stream_state[];
+
+/* Walks the order-state chain for the entry at index entry->0x114 of the
+ * 0x44-byte entry array at arg0, stepping once per index (twice when the
+ * slot's flag at +0x1B is set), and returns the node reached. */
+/* Walks the order-state chain for the entry at index slotTable[0x114] of the 0x44-byte entry array, stepping once per index (twice when the slot's flag at +0x1B is set), and returns the node reached. */ void *orderWalkNodesForSlot(char *slotTable)
 {
-  char *new_var;
-  void *temp_v1;
-  char *temp_a0;
-  u8 temp_a1;
-  u16 temp_v0;
-  u8 temp_a2;
-  u8 i;
-  temp_a1 = arg0[0x114];
-  new_var = *((char **) (D_800C02AE + 0x32F2));
-  temp_a0 = arg0 + (temp_a1 * 0x44);
-  temp_v0 = *((u16 *) (temp_a0 + 8));
-  temp_v1 = *((void **) (*((void **) (D_800AE850 + 0x73F0))));
-  temp_a0 = new_var;
-  temp_v0 = temp_v0 >> 4;
-  temp_a2 = temp_a0[0x1B];
-  if (temp_v0 & 1)
-  {
-    temp_v1 = *((void **) (((char *) temp_v1) + 4));
-  }
-  i = 0;
-  if (temp_a1 != 0)
-  {
-    temp_a2 = temp_a2;
-    do
+    char *streamSlot;
+    void *cursor;
+    char *slotPtr;
+    u8 slotIndex;
+    u16 slotFlags;
+    u8 slotFlag;
+    u8 step;
+
+    slotIndex = slotTable[0x114];
+    streamSlot = *((char **) (stream_state + 0x32F2));
+    slotPtr = slotTable + (slotIndex * 0x44);
+    slotFlags = *((u16 *) (slotPtr + 8));
+    cursor = *((void **) (*((void **) (gOrderState + 0x73F0))));
+    slotPtr = streamSlot;
+    slotFlags = slotFlags >> 4;
+    slotFlag = slotPtr[0x1B];
+    if (slotFlags & 1)
     {
-      temp_v1 = *((void **) (((char *) temp_v1) + 4));
-      if (temp_a2 != 0)
-      {
-        temp_v1 = *((void **) (((char *) temp_v1) + 4));
-      }
-      i++;
+        cursor = *((void **) (((char *) cursor) + 4));
     }
-    while (i < temp_a1);
-  }
-  return temp_v1;
+    step = 0;
+    if (slotIndex != 0)
+    {
+        slotFlag = slotFlag;
+        do
+        {
+            cursor = *((void **) (((char *) cursor) + 4));
+            if (slotFlag != 0)
+            {
+                cursor = *((void **) (((char *) cursor) + 4));
+            }
+            step++;
+        }
+        while (step < slotIndex);
+    }
+    return cursor;
 }

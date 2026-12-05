@@ -1,16 +1,16 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Draw { s32 pad[4]; s32 x[4]; s32 y[4]; s32 id[4]; u8 r[4]; u8 g[4]; u8 b[4]; u8 a[4]; s32 pad2[2]; } Draw;
 typedef struct TextObj { char pad0[6]; s16 x; s16 y; char padA; u8 r; u8 g; u8 b; u8 a; } TextObj;
 typedef struct NameEntry { s8 scroll; s8 sel; u8 len; char name[16]; } NameEntry;
 typedef struct GameState { char pad0[0x228]; s8 cfg; char pad229[0x24D - 0x229]; u8 hide; char pad24E[0x280 - 0x24E]; NameEntry entry; } GameState;
 
 void *textObjGet(u32);
-extern char *pool_get_item(s32, s32);
-extern char *find_object_by_id(s32);
+extern char *poolGetItem(s32, s32);
+extern char *findObjectById(s32);
 extern void group_set_color(TextObj *, u8, u8, u8, u8);
 void draw_palette_sprite(void *, s16, s16, void *);
-extern void func_8004C370(s32, Draw *);
+extern void drawGfxQuad(s32, Draw *);
 extern void select_draw_results_table(s8);
 extern s32 cos_q12(s32);
 extern s32 sin_q12(s32);
@@ -22,7 +22,7 @@ extern s32 gSelectStepHandle;
 
 /* Draws the name-entry screen: the letter wheel (A-Z, two rows around the
  * current selection), the highlight box behind it, and the name typed so far. */
-void func_80067AC4(void) {
+void draw_name_entry_wheel(void) {
     Draw draw;
     char str[2] = "A";
     TextObj *text;
@@ -44,7 +44,7 @@ void func_80067AC4(void) {
     text = textObjGet(9);
     if (D_800C6F12 != 0) {
         D_800C6F12--;
-        msg = pool_get_item(gSelectStepHandle, 0x136);
+        msg = poolGetItem(gSelectStepHandle, 0x136);
         group_set_color(text, 0xFF, 0, 0, D_800C6F12 * 255 / (gRecordTimeScale * 2));
         draw_palette_sprite((void *)(text), (s16)(text->x), (s16)(text->y), (void *)(msg));
     }
@@ -124,7 +124,7 @@ void func_80067AC4(void) {
         draw.x[2] = draw.x[1];
         draw.y[0] = draw.y[1] = text->y - dy - 8;
         draw.y[2] = draw.y[3] = text->y - dy + 36;
-        func_8004C370(*(s32 *)(find_object_by_id(1) + 0x178), &draw);
+        drawGfxQuad(*(s32 *)(findObjectById(1) + 0x178), &draw);
     }
     text = textObjGet(8);
     for (i = 0; i <= entry->len; i++) {
@@ -138,4 +138,3 @@ void func_80067AC4(void) {
     }
     select_draw_results_table(((struct { char pad[0x32]; s8 arr[1]; } *)gRecords)->arr[gSelectState->cfg]);
 }
-

@@ -1,7 +1,6 @@
-#include "decompdecomp_sync_9c1d274bbd3e0a60c605.h"
-#line 1 "func.c"
-#line 1 "reference.c"
-/* Clips the object's bounding box against the four side planes and the top/bottom planes, builds the face matrices for the faces that pass, and records the visible ones in the object's face list. Returns the packed count. */ u8 func_8002C6EC(void *arg0, void *arg1)
+#include "common_local_source_599.h"
+
+/* Clips the object's bounding box against the viewer's frustum planes, builds the face matrices for the faces that pass, and appends the visible ones to the viewer and object face lists. Returns the packed visible count. */ u8 clipObjectFaces(void *object, void *viewer)
 {
   Scratch frame; Vec3 *vp;
   char *faceBase;
@@ -26,21 +25,21 @@
 
 
   s8 *table,*table0,*table1,*table2;
-  raw = (*(char *volatile *)((char *)arg1+0x5c));
-  a = (*(char *volatile *)((char *)arg1+0x8c));
-  b = P(arg0, 0x8c);
+  raw = (*(char *volatile *)((char *)viewer+0x5c));
+  a = (*(char *volatile *)((char *)viewer+0x8c));
+  b = P(object, 0x8c);
   faceBase = a + 0x104;
   other = b + 0x338;
   oldCount = W(a, 0x100);
   otherCount = W(b, 0x334);
   rot=raw+0x40;
   mat3_copy_transposed(rot, &frame.mat);
-  frame.bounds[2] = W(P(arg1, 0x80), 0xec) + 15;
-  frame.bounds[3] = W(P(arg1, 0x80), 0xf0) + 15;
-  frame.bounds[5] = W(P(arg1, 0x80), 0xf4) + 15;
-  frame.bounds[0] = W(P(arg1, 0x80), 0x88) - 15;
-  frame.bounds[1] = W(P(arg1, 0x80), 0x8c) - 15;
-  frame.bounds[4] = W(P(arg1, 0x80), 0x90) - 50;
+  frame.bounds[2] = W(P(viewer, 0x80), 0xec) + 15;
+  frame.bounds[3] = W(P(viewer, 0x80), 0xf0) + 15;
+  frame.bounds[5] = W(P(viewer, 0x80), 0xf4) + 15;
+  frame.bounds[0] = W(P(viewer, 0x80), 0x88) - 15;
+  frame.bounds[1] = W(P(viewer, 0x80), 0x8c) - 15;
+  frame.bounds[4] = W(P(viewer, 0x80), 0x90) - 50;
   {
     s8 one=1;
     s8 *p = frame.flags;
@@ -50,10 +49,10 @@
     }
     while (p < (frame.flags + 6));
   }
-  frame.delta[0] = W(P(arg0, 0x5c), 0x54) - W(rot, 0x14);
-  frame.delta[1] = W(P(arg0, 0x5c), 0x58) - W(rot, 0x18);
-  frame.delta[2] = W(P(arg0, 0x5c), 0x5c) - W(rot, 0x1c);
-  func_8002E530(&frame.mat, frame.delta, &frame.out);
+  frame.delta[0] = W(P(object, 0x5c), 0x54) - W(rot, 0x14);
+  frame.delta[1] = W(P(object, 0x5c), 0x58) - W(rot, 0x18);
+  frame.delta[2] = W(P(object, 0x5c), 0x5c) - W(rot, 0x1c);
+  transformVecByMat3(&frame.mat, frame.delta, &frame.out);
   if (frame.out.x > 0)
   {
     frame.flags[1] = 0;
@@ -108,15 +107,15 @@ i=0;
   {
     if (frame.flags[i])
     {
-      frame.pair.p.x = W(P(arg1, 0x80), (table0[0] * 20) + 0x60);
-      frame.pair.p.z = W(P(arg1, 0x80), (table0[0] * 20) + 0x68);
-      func_8002D75C(frame.pair.word, frame.zero.word, frame.dir.word, test0);
+      frame.pair.p.x = W(P(viewer, 0x80), (table0[0] * 20) + 0x60);
+      frame.pair.p.z = W(P(viewer, 0x80), (table0[0] * 20) + 0x68);
+      crossSumPacked(frame.pair.word, frame.zero.word, frame.dir.word, test0);
       x0=i*2;
       if (frame.test > 0)
       {
-        frame.pair.p.x = W(P(arg1, 0x80), (D_8009E271[x0] * 20) + 0x60);
-        frame.pair.p.z = W(P(arg1, 0x80), (D_8009E271[x0] * 20) + 0x68);
-        func_8002D75C(frame.pair.word, frame.zero.word, frame.dir.word, test0);
+        frame.pair.p.x = W(P(viewer, 0x80), (D_8009E271[x0] * 20) + 0x60);
+        frame.pair.p.z = W(P(viewer, 0x80), (D_8009E271[x0] * 20) + 0x68);
+        crossSumPacked(frame.pair.word, frame.zero.word, frame.dir.word, test0);
         if (frame.test < 0)
         {
           break;
@@ -146,15 +145,15 @@ int *test1=&frame.test;
     {
       if (frame.flags[x1])
       {
-        frame.pair.p.x = W(P(arg1, 0x80), (table1[0] * 20) + 0x64);
-        frame.pair.p.z = W(P(arg1, 0x80), (table1[0] * 20) + 0x68);
-        func_8002D75C(frame.pair.word, frame.zero.word, frame.dir.word, test1);
+        frame.pair.p.x = W(P(viewer, 0x80), (table1[0] * 20) + 0x64);
+        frame.pair.p.z = W(P(viewer, 0x80), (table1[0] * 20) + 0x68);
+        crossSumPacked(frame.pair.word, frame.zero.word, frame.dir.word, test1);
         i=x1*2;
         if (frame.test > 0)
         {
-          frame.pair.p.x = W(P(arg1, 0x80), (D_8009E279[i] * 20) + 0x64);
-          frame.pair.p.z = W(P(arg1, 0x80), (D_8009E279[i] * 20) + 0x68);
-          func_8002D75C(frame.pair.word, frame.zero.word, frame.dir.word, test1);
+          frame.pair.p.x = W(P(viewer, 0x80), (D_8009E279[i] * 20) + 0x64);
+          frame.pair.p.z = W(P(viewer, 0x80), (D_8009E279[i] * 20) + 0x68);
+          crossSumPacked(frame.pair.word, frame.zero.word, frame.dir.word, test1);
           if (frame.test < 0)
           {
             break;
@@ -179,15 +178,15 @@ int *test2=&frame.test;
     {
       if (frame.flags[x1])
       {
-        frame.pair.p.x = W(P(arg1, 0x80), (table2[0] * 20) + 0x60);
-        frame.pair.p.z = W(P(arg1, 0x80), (table2[0] * 20) + 0x64);
-        func_8002D75C(frame.pair.word, frame.zero.word, frame.dir.word, test2);
+        frame.pair.p.x = W(P(viewer, 0x80), (table2[0] * 20) + 0x60);
+        frame.pair.p.z = W(P(viewer, 0x80), (table2[0] * 20) + 0x64);
+        crossSumPacked(frame.pair.word, frame.zero.word, frame.dir.word, test2);
         i=x1*2;
         if (frame.test < 0)
         {
-          frame.pair.p.x = W(P(arg1, 0x80), (D_8009E285[i] * 20) + 0x60);
-          frame.pair.p.z = W(P(arg1, 0x80), (D_8009E285[i] * 20) + 0x64);
-          func_8002D75C(frame.pair.word, frame.zero.word, frame.dir.word, test2);
+          frame.pair.p.x = W(P(viewer, 0x80), (D_8009E285[i] * 20) + 0x60);
+          frame.pair.p.z = W(P(viewer, 0x80), (D_8009E285[i] * 20) + 0x64);
+          crossSumPacked(frame.pair.word, frame.zero.word, frame.dir.word, test2);
           if (frame.test > 0)
           {
             break;
@@ -207,11 +206,11 @@ x0=x2+(u32)faceBase;
 #endif
 for (;(more=i<12);i++)
   {
-    frame.v = *((Vec3 *)(P(arg0, 0x80) + 0x1f0 + i*20));
+    frame.v = *((Vec3 *)(P(object, 0x80) + 0x1f0 + i*20));
     frame.v.x -= W(rot, 0x14);
     frame.v.y -= W(rot, 0x18);
     frame.v.z -= W(rot, 0x1c);
-    func_8002E778(vp, &frame.out);
+    vec3Square(vp, &frame.out);
     frame.out.x += frame.out.y + frame.out.z;
     if (frame.out.x > 0x270ff)
     {
@@ -220,7 +219,7 @@ for (;(more=i<12);i++)
     frame.delta[0] = frame.v.x;
     frame.delta[1] = frame.v.y;
     frame.delta[2] = frame.v.z;
-    func_8002E530(&frame.mat, frame.delta, vp);
+    transformVecByMat3(&frame.mat, frame.delta, vp);
     if (!((((((frame.v.x < frame.bounds[2]) && (frame.bounds[0] < frame.v.x)) && (frame.v.y < frame.bounds[3])) && (frame.bounds[1] < frame.v.y)) && (frame.v.z < frame.bounds[5])) && (frame.bounds[4] < frame.v.z)))
     {
       continue;
@@ -322,16 +321,16 @@ u32 p = (u32)otherCount*48+(u32)other;
 #endif
       W(p, 0x28) = frame.out.x << 4;
       W(p, 0x24) = i;
-      P(p, 0x20) = arg1;
+      P(p, 0x20) = viewer;
       *((Matrix32 *) p) = frame.face;
       W(p, 0x2c) = 1;
-      W(P(arg0, 0x8c), 0x334) = otherCount + 1;
+      W(P(object, 0x8c), 0x334) = otherCount + 1;
     }
     if (i < 4)
     {
-      W(P(arg0, 0x80), 0x310 + (i * 4)) = frame.out.x;
-      W(P(arg0, 0x80), 0x320 + (i * 4)) = 1;
-      {Matrix32 *base=(Matrix32 *)(P(arg0,0x8c)+0x30); base[i]=frame.face;}
+      W(P(object, 0x80), 0x310 + (i * 4)) = frame.out.x;
+      W(P(object, 0x80), 0x320 + (i * 4)) = 1;
+      {Matrix32 *base=(Matrix32 *)(P(object,0x8c)+0x30); base[i]=frame.face;}
     }
     if (frame.out.x < 0)
     {
@@ -352,9 +351,9 @@ W(fp, 0x2c) = i;
 W(((char *)x0), 0x2c) = i;
 #endif
       #ifdef PORT
-P(fp, 0x28) = arg0;
+P(fp, 0x28) = object;
 #else
-P(((char *)x0), 0x28) = arg0;
+P(((char *)x0), 0x28) = object;
 #endif
       #ifdef PORT
 if (faceIndex == 0) H(fp, 0) = 0; else H(fp, 0) = frame.v.x;
@@ -385,11 +384,10 @@ H(((char *)x0), 4) = frame.v.z;
 #endif
       if (oldCount < 10)
       {
-        W(P(arg1, 0x8c), 0x100) = oldCount + 1;
+        W(P(viewer, 0x8c), 0x100) = oldCount + 1;
       }
     }
   }
 
   { u8 finalCount=(u8)count; if(finalCount) return more | ((finalCount<<8)>>16); else return more; }
 }
-

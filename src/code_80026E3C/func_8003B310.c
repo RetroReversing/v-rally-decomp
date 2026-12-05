@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Info {
     u8 pad00[8];
     s32 id;
@@ -44,7 +44,7 @@ extern void formatRecordTime(s32, u8 *);
 /* Writes the HUD digit for one position cell: finds the car it shows (or the owner's car in
    the single-player/attract state), formats its score or time into gTimeText, and sets the
    cell colour and blink from the result. */
-void func_8003B310(void *object) {
+void hud_update_digit(void *object) {
     Hud *hud = object;
     Node *car;
     s32 score;
@@ -125,4 +125,3 @@ void func_8003B310(void *object) {
         }
     }
 }
-

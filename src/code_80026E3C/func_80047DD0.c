@@ -1,22 +1,25 @@
 #include "common.h"
 
-extern void func_80035438();
-extern s32 func_800803C0();
-s32 func_80047DD0(s32 arg0, void **arg1)
+extern void streamReleaseEntry();
+extern s32 listUnlinkFree();
+
+/* Walks `skip` nodes down the list whose head is *listHead (node->next at +4), then frees the payload at
+ * node+0xC and unlinks the node from the list. Returns 0 if the list ends before `skip` steps. */
+s32 list_remove_at(s32 skip, void **listHead)
 {
-  void **temp_s0;
-  temp_s0 = *arg1;
-  while (((arg0 & 0xFF) != 0) & (temp_s0 != 0))
+  void **node;
+  node = *listHead;
+  while (((skip & 0xFF) != 0) & (node != 0))
   {
-    arg0--;
-    temp_s0 = *((void ***) (((char *) temp_s0) + 4));
+    skip--;
+    node = *((void ***) (((char *) node) + 4));
   }
 
-  if (((arg0 & 0xFF) != 0) || (temp_s0 == 0))
+  if (((skip & 0xFF) != 0) || (node == 0))
   {
     return 0;
   }
-  func_80035438(*((void **) (((char *) temp_s0) + 0xC)));
-  func_800803C0(temp_s0, arg1);
+  streamReleaseEntry(*((void **) (((char *) node) + 0xC)));
+  listUnlinkFree(node, listHead);
   return 1;
 }

@@ -1,31 +1,34 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
 extern signed char D_800AE864;
-s32 func_8000DD40(void *, s32, s32, void **);
-extern char D_800AE850[];
+s32 submitDisplayListTask(void *, s32, s32, void **);
+extern char gOrderState[];
 
-u8 func_80005F38(void *arg0, void *arg1) {
-    s32 var_a1;
-    s32 var_a2;
-    u8 var_v0;
-    u8 var_v1;
-    void **var_a3;
+/* Starts an order for obj: records obj and the order in gOrderState and sets
+ * D_800AE864. If the order's flag byte (+0x14) is set, it is submitted at once
+ * through submitDisplayListTask. Returns 1 when submitted, 0 otherwise. */
+u8 order_start(void *obj, void *order) {
+    s32 zero;
+    s32 one;
+    u8 flag;
+    u8 submitted;
+    void **slot;
 
-    var_a3 = (void **)(D_800AE850 + 0xC);
-    var_a2 = 1;
-    *(void **)(D_800AE850 + 0x10) = arg0;
-    *var_a3 = arg1;
+    slot = (void **)(gOrderState + 0xC);
+    one = 1;
+    *(void **)(gOrderState + 0x10) = obj;
+    *slot = order;
     D_800AE864 = 1;
-    *(s32 *)((char *)arg0 + 8) = var_a2;
-    var_v0 = *(u8 *)((char *)arg1 + 0x14);
-    var_v1 = 0;
-    if (var_v0 != 0) {
-        *(void **)(D_800AE850 + 0x10) = arg0;
-        *var_a3 = arg1;
-        var_a1 = 0;
-        *(volatile s32 *)((char *)arg0 + 8) = var_a2;
-        func_8000DD40(arg0, var_a1, var_a2, var_a3);
-        var_v1 = 1;
+    *(s32 *)((char *)obj + 8) = one;
+    flag = *(u8 *)((char *)order + 0x14);
+    submitted = 0;
+    if (flag != 0) {
+        *(void **)(gOrderState + 0x10) = obj;
+        *slot = order;
+        zero = 0;
+        *(volatile s32 *)((char *)obj + 8) = one;
+        submitDisplayListTask(obj, zero, one, slot);
+        submitted = 1;
     }
-    return var_v1;
+    return submitted;
 }

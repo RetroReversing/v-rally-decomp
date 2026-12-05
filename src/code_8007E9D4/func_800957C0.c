@@ -1,5 +1,7 @@
 #include "common.h"
 
+/* identical to alSavePull in PENNY RACERS (local match library) (matched), with its names changed by decompdecomp */
+/* identical to alSavePull in V-RALLY-PAL (local match library) (matched), with its names changed by decompdecomp */
 /* identical to alSavePull in V-RALLY (matched), with its names changed by decompdecomp */
  
 
@@ -6784,7 +6786,7 @@ extern s32		osAfterPreNMI(void);
 
 extern s32 osEepromProbe(OSMesgQueue *);
 extern s32 osEepromRead(OSMesgQueue *, u8, u8 *);
-extern s32 osEepromWrite(OSMesgQueue *, u8, u8 *);
+extern s32 D_8009DD90(OSMesgQueue *, u8, u8 *);
 extern s32 osEepromLongRead(OSMesgQueue *, u8, u8 *, int);
 extern s32 osEepromLongWrite(OSMesgQueue *, u8, u8 *, int);
 
@@ -7475,7 +7477,7 @@ extern void		osSyncPrintf(const char *fmt, ...);
 
 
 
-extern void func_800914E0(const char *, const char *, int);
+extern void emptyAssertHook(const char *, const char *, int);
 
 
 
@@ -7483,23 +7485,19 @@ s32 alSaveParam(void *filter, s32 paramID, void *param);
 
 
 
-Acmd *alSavePull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset,
-                 Acmd *p)
+/* Runs the source filter into outp, then appends the commands that interleave the output and save it to dramout. */ Acmd *alSavePull(void *filter, s16 *outp, s32 outCount, s32 sampleOffset, Acmd *p)
 {
-    Acmd        *ptr = p;
-    ALSave *f = (ALSave *)filter;
-    ALFilter    *source = f->filter.source;
+    Acmd *cmd = p;
+    ALSave *save = (ALSave *)filter;
+    ALFilter *source = save->filter.source;
 
+    ((save->filter.source) ? ((void)0) : emptyAssertHook("EX", "save.c", 34));
 
+    cmd = (*source->handler)(source, outp, outCount, sampleOffset, cmd);
 
-    (( f->filter.source )?((void)0):func_800914E0("EX", "/Volumes/Data/Codex/libultra-comparison/ultralib/src/audio/save.c", 34)) ;
-
-
-    ptr = (*source->handler)(source, outp, outCount, sampleOffset, ptr);
-
-    {	Acmd *_a = (Acmd *) ptr++ ;	_a->words.w0 = (((unsigned int) (((unsigned int)( 8  ) & ((0x01 << (  8 )) - 1)) << (  24 )))  | ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  8 )) - 1)) << (  16 )))  |	((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ); _a->words.w1 = ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  16 )) - 1)) << (  16 )))  | ((unsigned int) (((unsigned int)(   outCount<<1  ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ;	} ;
-    {	Acmd *_a = (Acmd *) ptr++ ;	_a->words.w0 = ((unsigned int) (((unsigned int)( 13  ) & ((0x01 << (  8 )) - 1)) << (  24 ))) ; _a->words.w1 = ((unsigned int) (((unsigned int)(   1088   ) & ((0x01 << (  16 )) - 1)) << (  16 )))  | ((unsigned int) (((unsigned int)(   1408   ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ;	} ;
-    {	Acmd *_a = (Acmd *) ptr++ ;	_a->words.w0 = (((unsigned int) (((unsigned int)( 8  ) & ((0x01 << (  8 )) - 1)) << (  24 )))  | ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  8 )) - 1)) << (  16 )))  |	((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ); _a->words.w1 = ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  16 )) - 1)) << (  16 )))  | ((unsigned int) (((unsigned int)(   outCount<<2  ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ;	} ;
-    {	Acmd *_a = (Acmd *) ptr++ ;	_a->words.w0 = ((unsigned int) (((unsigned int)( 6  ) & ((0x01 << (  8 )) - 1)) << (  24 ))) ;	_a->words.w1 = (unsigned int)(  f->dramout );	} ;
-    return ptr;
+    {   Acmd *_a = (Acmd *) cmd++; _a->words.w0 = (((unsigned int) (((unsigned int)( 8  ) & ((0x01 << (  8 )) - 1)) << (  24 )))  | ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  8 )) - 1)) << (  16 )))  |   ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ); _a->words.w1 = ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  16 )) - 1)) << (  16 )))  | ((unsigned int) (((unsigned int)(   outCount<<1  ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ;   } ;
+    {   Acmd *_a = (Acmd *) cmd++; _a->words.w0 = ((unsigned int) (((unsigned int)( 13  ) & ((0x01 << (  8 )) - 1)) << (  24 ))) ; _a->words.w1 = ((unsigned int) (((unsigned int)(   1088   ) & ((0x01 << (  16 )) - 1)) << (  16 )))  | ((unsigned int) (((unsigned int)(   1408   ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ;   } ;
+    {   Acmd *_a = (Acmd *) cmd++; _a->words.w0 = (((unsigned int) (((unsigned int)( 8  ) & ((0x01 << (  8 )) - 1)) << (  24 )))  | ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  8 )) - 1)) << (  16 )))  |   ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ); _a->words.w1 = ((unsigned int) (((unsigned int)(   0  ) & ((0x01 << (  16 )) - 1)) << (  16 )))  | ((unsigned int) (((unsigned int)(   outCount<<2  ) & ((0x01 << (  16 )) - 1)) << (  0 ))) ;   } ;
+    {   Acmd *_a = (Acmd *) cmd++; _a->words.w0 = ((unsigned int) (((unsigned int)( 6  ) & ((0x01 << (  8 )) - 1)) << (  24 ))) ;   _a->words.w1 = (unsigned int)(  save->dramout );   } ;
+    return cmd;
 }

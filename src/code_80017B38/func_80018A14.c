@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u8 b[8]; } Key8;
 typedef struct {
     u8 pad0[0x10];
@@ -20,17 +20,17 @@ typedef struct {
     u16 count;
     u16 last;
 } RecTable;
-extern void add_pos_bias_words(s32, u32);
-extern f32 vtx_scale[];
+extern void addPosBiasWords(s32, u32);
+extern f32 gVtxScale[];
 extern u32 g_max_depth;
 extern s32 g_pos_bias;
 extern u32 g_rec_val;
 extern EntList *g_prepared_list;
 
 /* Prepares the entity list for the frame. Appends (key, g_rec_val) to the
- * record table, scales each entity's bounds by vtx_scale (x and z get a
+ * record table, scales each entity's bounds by gVtxScale (x and z get a
  * 500-unit margin), biases its slot, and tracks the largest depth seen. */
-EntList *func_80018A14(EntList *list, RecTable *table, Key8 *key)
+EntList *ent_prepare_list(EntList *list, RecTable *table, Key8 *key)
 {
     EntList *h;
     Ent *e;
@@ -39,9 +39,9 @@ EntList *func_80018A14(EntList *list, RecTable *table, Key8 *key)
 
     g_max_depth = 0;
 #ifdef PORT
-    add_pos_bias_words((uintptr_t)list, 1);
+    addPosBiasWords((uintptr_t)list, 1);
 #else
-    add_pos_bias_words((s32)list, 1);
+    addPosBiasWords((s32)list, 1);
 #endif
     table->last = table->count;
     rec = (Rec *)((u8 *)table + (table->count * 0x38 + 0x3C));
@@ -52,13 +52,13 @@ EntList *func_80018A14(EntList *list, RecTable *table, Key8 *key)
     e = h->ents;
     for (i = 0; i < h->n; i++) {
         e[i].slot += g_pos_bias;
-        e[i].min_x = (s32)(e[i].min_x * vtx_scale[0]) - 500;
-        e[i].max_x = (s32)(e[i].max_x * vtx_scale[0]) + 500;
-        e[i].min_y = (s32)(e[i].min_y * vtx_scale[1]);
-        e[i].max_y = (s32)(e[i].max_y * vtx_scale[1]);
-        e[i].min_z = (s32)(e[i].min_z * vtx_scale[2]) - 500;
-        e[i].max_z = (s32)(e[i].max_z * vtx_scale[2]) + 500;
-        add_pos_bias_words(e[i].slot, e[i].depth);
+        e[i].min_x = (s32)(e[i].min_x * gVtxScale[0]) - 500;
+        e[i].max_x = (s32)(e[i].max_x * gVtxScale[0]) + 500;
+        e[i].min_y = (s32)(e[i].min_y * gVtxScale[1]);
+        e[i].max_y = (s32)(e[i].max_y * gVtxScale[1]);
+        e[i].min_z = (s32)(e[i].min_z * gVtxScale[2]) - 500;
+        e[i].max_z = (s32)(e[i].max_z * gVtxScale[2]) + 500;
+        addPosBiasWords(e[i].slot, e[i].depth);
         {
             u32 t = e[i].depth;
             if (g_max_depth < t) {
@@ -69,4 +69,3 @@ EntList *func_80018A14(EntList *list, RecTable *table, Key8 *key)
     g_prepared_list = h;
     return h;
 }
-

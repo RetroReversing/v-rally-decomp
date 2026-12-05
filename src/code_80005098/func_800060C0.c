@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u32 w0; u32 w1; } DLGfx;
 typedef struct { u8 pad[0x14]; DLGfx *dl; u8 pad18[0x78 - 0x18]; u16 flags; } GfxState;
 
@@ -7,7 +7,7 @@ typedef struct { u8 pad[0x14]; DLGfx *dl; u8 pad18[0x78 - 0x18]; u16 flags; } Gf
 
 /* Appends the RDP/RSP state-setup commands for the current render mode to the
  * display list. flags bit 0 selects the alternate (second) mode. */
-void func_800060C0(GfxState *state)
+void gfx_set_render_mode(GfxState *state)
 {
   GfxState *s = state;
   if (!(s->flags & 1))
@@ -27,4 +27,3 @@ void func_800060C0(GfxState *state)
     GFX_CMD(s, 0xD9FFFFFF, 0x200005)
   }
 }
-

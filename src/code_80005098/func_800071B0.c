@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_800071B0(void *arg0, s32 arg1, s32 arg2, s32 arg3) {
-    void *temp_v1;
+/* Packs three 5-bit values into the first word of the command block at ctx+0x14 (opcode 0x05 in the top byte) and zeroes the second word. */ s32 cmd_pack_triple(void *ctx, s32 field_a, s32 field_b, s32 field_c) {
+    void *cmd;
 
-    temp_v1 = M2C_FIELD(arg0, void **, 0x14);
-    M2C_FIELD(temp_v1, s32 *, 0) = (s32) (((arg1 & 0x1F) << 0x11) | ((arg2 & 0x1F) << 9) | ((arg3 & 0x1F) * 2) | 0x05000000);
-    M2C_FIELD(temp_v1, s32 *, 4) = 0;
+    cmd = M2C_FIELD(ctx, void **, 0x14);
+    M2C_FIELD(cmd, s32 *, 0) = (s32) (((field_a & 0x1F) << 0x11) | ((field_b & 0x1F) << 9) | ((field_c & 0x1F) * 2) | 0x05000000);
+    M2C_FIELD(cmd, s32 *, 4) = 0;
     return 1;
 }

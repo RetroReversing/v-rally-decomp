@@ -1,13 +1,15 @@
 #include "common.h"
 
-extern int D_8009B5A4;
-extern int D_8009B5A8;
-extern void (*D_800C8054)(void);
-void func_80005C04(void)
+extern int gSceneSlot0;
+extern int gSceneSlot1;
+extern void (*gOrderPrevHook)(void);
+
+/* Swaps the two scene slots, then calls the order-previous hook. */
+void sceneSwapSlots(void)
 {
-    int a = D_8009B5A4;
-    int b = D_8009B5A8;
-    D_8009B5A8 = a;
-    D_8009B5A4 = b;
-    (*D_800C8054)();
+    int a = gSceneSlot0;
+    int b = gSceneSlot1;
+    gSceneSlot1 = a;
+    gSceneSlot0 = b;
+    (*gOrderPrevHook)();
 }

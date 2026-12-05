@@ -14,153 +14,153 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8000DA84();                            /* extern */
-M2C_UNK func_80037DE4(void *, M2C_UNK *);           /* extern */
-M2C_UNK func_80086854(void *);                      /* extern */
-M2C_UNK func_80086A34(M2C_UNK);                     /* extern */
-M2C_UNK func_80086DE8(s32);                         /* extern */
-M2C_UNK func_8008A1CC(s32, s32, M2C_UNK, M2C_UNK *); /* extern */
-M2C_UNK func_8008A290(s32, M2C_UNK, M2C_UNK, M2C_UNK *); /* extern */
-extern s32 D_8009F640;
-extern void *D_800A1468;
+M2C_UNK order_recv_msg();                            /* extern */
+M2C_UNK streamOpenPath(void *, M2C_UNK *);           /* extern */
+M2C_UNK start_track_voices(void *);                      /* extern */
+M2C_UNK voicesSetIdleParams(M2C_UNK);                     /* extern */
+M2C_UNK voicesSetIdleValue(s32);                         /* extern */
+M2C_UNK league_set_hook(s32, s32, M2C_UNK, M2C_UNK *); /* extern */
+M2C_UNK league_set_hook_entry(s32, M2C_UNK, M2C_UNK, M2C_UNK *); /* extern */
+extern s32 gRaceFlags;
+extern void *gSelectState;
 extern M2C_UNK D_800A5670;
-extern u8 D_800AE850[];
-extern u8 D_800C02AE[];
-extern M2C_UNK func_8005E0D0;
-extern M2C_UNK func_8005E360;
-extern M2C_UNK func_80062B70;
-extern M2C_UNK func_80062C48;
-extern M2C_UNK func_80062C9C;
-extern M2C_UNK func_80062CF0;
-extern M2C_UNK func_80062D6C;
-extern M2C_UNK func_80062DF4;
-extern M2C_UNK func_80063104;
-extern M2C_UNK func_800631A4;
-extern M2C_UNK func_80063224;
-extern M2C_UNK func_80063BB8;
-extern M2C_UNK func_80063C60;
-extern M2C_UNK func_80063D9C;
-extern M2C_UNK func_80063EC8;
-extern M2C_UNK func_80063F6C;
-extern M2C_UNK func_80064278;
-extern M2C_UNK func_800642B8;
-extern M2C_UNK func_800642F8;
-extern M2C_UNK func_80064380;
-extern M2C_UNK func_800643F0;
-extern M2C_UNK func_8006AFC0;
-extern M2C_UNK func_8006B02C;
-extern M2C_UNK func_8006B0C0;
-extern M2C_UNK func_8006B150;
-extern M2C_UNK func_8006B220;
-extern M2C_UNK func_8006B2EC;
-extern M2C_UNK func_8006B380;
-extern M2C_UNK func_8006B410;
-extern M2C_UNK func_8006B4A4;
-extern M2C_UNK func_8006B534;
-extern M2C_UNK func_8006B664;
-extern M2C_UNK func_8007A004;
-extern M2C_UNK func_8007A01C;
-extern M2C_UNK func_8007A24C;
-extern M2C_UNK func_8007AAFC;
-extern M2C_UNK func_8007AC68;
-extern M2C_UNK func_8007ACE0;
-extern M2C_UNK func_8007AD68;
-extern M2C_UNK func_8007B0B8;
+extern u8 gOrderState[];
+extern u8 stream_state[];
+extern M2C_UNK select_menu_setup;
+extern M2C_UNK selectInitDefaultItem;
+extern M2C_UNK selectUpdateMenuFromRecords;
+extern M2C_UNK selectAdvanceSlotMode;
+extern M2C_UNK stepStreamSlot;
+extern M2C_UNK slot_update_selection;
+extern M2C_UNK selectReportState;
+extern M2C_UNK selectDrawCountLabel;
+extern M2C_UNK selectScreenReset;
+extern M2C_UNK selectResetScreenState;
+extern M2C_UNK select_install_callbacks;
+extern M2C_UNK select_setup_slot;
+extern M2C_UNK selectFindActiveBit;
+extern M2C_UNK record_cycle_next_option;
+extern M2C_UNK resetSelectState;
+extern M2C_UNK select_state_reset;
+extern M2C_UNK select_init_flags;
+extern M2C_UNK select_reset_entries;
+extern M2C_UNK selectResetToDefaults;
+extern M2C_UNK select_exit_to_race;
+extern M2C_UNK selectStartRound;
+extern M2C_UNK cycleSelectToggle;
+extern M2C_UNK selectStepStreamOption;
+extern M2C_UNK stream_slot_select_prev;
+extern M2C_UNK selectTickSlotTimer;
+extern M2C_UNK raiseSelectSlotValue;
+extern M2C_UNK stream_slot_advance;
+extern M2C_UNK selectStepStreamSteps;
+extern M2C_UNK selectAdvanceSlotCount;
+extern M2C_UNK selectStepStreamEntry;
+extern M2C_UNK select_pick_next_state;
+extern M2C_UNK initCarSelectScreen;
+extern M2C_UNK select_set_flag_return1;
+extern M2C_UNK selectCountdownTick;
+extern M2C_UNK select_state_init_hooks;
+extern M2C_UNK selectSetupCurrentCar;
+extern M2C_UNK selectAdvanceCounter;
+extern M2C_UNK selectAdvanceSubItem;
+extern M2C_UNK advanceResultsSlot;
+extern M2C_UNK selectUpdateRecordTexture;
 
-extern s32 D_800C3508;
-extern u16 D_800D061E;
-void func_80062404(void) {
-    u8 scratch[16];
-    u32 var_s0;
-    u32 var_s0_2;
-    void *temp_s0;
-    void *state;
+extern s32 gLeague;
+extern u16 gRoomCount;
+/* Sets up the track-select screen: starts the order stream once, clears select-state flags and registers the league hook table that routes each menu event to its handler. */ /* Sets up the track-select screen: starts the order stream once, clears select-state flags and registers the league hook table that routes each menu event to its handler. */ void select_screen_init(void) {
+    u8 unused_pad[16];
+    u32 slot_i;
+    u32 slot_j;
+    void *order_stream;
+    void *sel;
 
-    if (!(D_8009F640 & 0x40)) {
-        D_8009F640 |= 0x40;
-        func_80086A34(1);
-        func_8000DA84();
-        temp_s0 = D_800AE850 + 0x5558;
-        func_80037DE4(temp_s0, &D_800A5670);
-        func_80086854(temp_s0);
-        func_80086DE8((s32) (M2C_FIELD(D_800C02AE, f32 *, 0x3332) * 112.0f));
+    if (!(gRaceFlags & 0x40)) {
+        gRaceFlags |= 0x40;
+        voicesSetIdleParams(1);
+        order_recv_msg();
+        order_stream = gOrderState + 0x5558;
+        streamOpenPath(order_stream, &D_800A5670);
+        start_track_voices(order_stream);
+        voicesSetIdleValue((s32) (M2C_FIELD(stream_state, f32 *, 0x3332) * 112.0f));
     }
-    state = D_800A1468;
-    M2C_FIELD(M2C_FIELD(D_800C02AE, void **, 0x32F2), s16 *, 0x1E) = 0;
-    M2C_FIELD(state, s8 *, 0x245) = 0;
-    M2C_FIELD(D_800A1468, s8 *, 0x23B) = 0;
-    M2C_FIELD(D_800A1468, s8 *, 0x23A) = 0;
-    M2C_FIELD(D_800A1468, s8 *, 0x228) = 0;
-    func_8008A1CC(D_800C3508, 0, 0x10, &func_8007A24C);
-    func_8008A1CC(D_800C3508, 4, 0x10, &func_80063224);
-    func_8008A1CC(D_800C3508, 1, 0x10, &func_8005E360);
-    func_8008A1CC(D_800C3508, 2, 8, &func_80062C48);
-    func_8008A1CC(D_800C3508, 2, 4, &func_80062C9C);
-    func_8008A1CC(D_800C3508, 3, 8, &func_80062CF0);
-    func_8008A1CC(D_800C3508, 3, 4, &func_80062D6C);
-    func_8008A1CC(D_800C3508, 5, 0x10, &func_8005E0D0);
-    func_8008A290(D_800C3508, 0, 0x20, &func_8005E0D0);
-    var_s0 = 0;
-    if (D_800D061E != 0) {
+    sel = gSelectState;
+    M2C_FIELD(M2C_FIELD(stream_state, void **, 0x32F2), s16 *, 0x1E) = 0;
+    M2C_FIELD(sel, s8 *, 0x245) = 0;
+    M2C_FIELD(gSelectState, s8 *, 0x23B) = 0;
+    M2C_FIELD(gSelectState, s8 *, 0x23A) = 0;
+    M2C_FIELD(gSelectState, s8 *, 0x228) = 0;
+    league_set_hook(gLeague, 0, 0x10, &select_state_init_hooks);
+    league_set_hook(gLeague, 4, 0x10, &select_install_callbacks);
+    league_set_hook(gLeague, 1, 0x10, &selectInitDefaultItem);
+    league_set_hook(gLeague, 2, 8, &selectAdvanceSlotMode);
+    league_set_hook(gLeague, 2, 4, &stepStreamSlot);
+    league_set_hook(gLeague, 3, 8, &slot_update_selection);
+    league_set_hook(gLeague, 3, 4, &selectReportState);
+    league_set_hook(gLeague, 5, 0x10, &select_menu_setup);
+    league_set_hook_entry(gLeague, 0, 0x20, &select_menu_setup);
+    slot_i = 0;
+    if (gRoomCount != 0) {
         do {
-            func_8008A1CC(D_800C3508, (var_s0 + 6) & 0xFFFF, 0x10, &func_80063BB8);
-            var_s0 += 1;
-        } while (var_s0 < (u16) D_800D061E);
+            league_set_hook(gLeague, (slot_i + 6) & 0xFFFF, 0x10, &select_setup_slot);
+            slot_i += 1;
+        } while (slot_i < (u16) gRoomCount);
     }
-    func_8008A1CC(D_800C3508, 0xE, 2, &func_80063D9C);
-    func_8008A1CC(D_800C3508, 0xE, 1, &func_80063C60);
-    func_8008A1CC(D_800C3508, 0xE, 0x20, &func_80063F6C);
-    func_8008A290(D_800C3508, 1, 0x20, &func_800631A4);
-    var_s0_2 = 0;
-    if (D_800D061E != 0) {
+    league_set_hook(gLeague, 0xE, 2, &record_cycle_next_option);
+    league_set_hook(gLeague, 0xE, 1, &selectFindActiveBit);
+    league_set_hook(gLeague, 0xE, 0x20, &select_state_reset);
+    league_set_hook_entry(gLeague, 1, 0x20, &selectResetScreenState);
+    slot_j = 0;
+    if (gRoomCount != 0) {
         do {
-            func_8008A1CC(D_800C3508, (var_s0_2 + 0xF) & 0xFFFF, 0x10, &func_80063BB8);
-            var_s0_2 += 1;
-        } while (var_s0_2 < (u16) D_800D061E);
+            league_set_hook(gLeague, (slot_j + 0xF) & 0xFFFF, 0x10, &select_setup_slot);
+            slot_j += 1;
+        } while (slot_j < (u16) gRoomCount);
     }
-    func_8008A1CC(D_800C3508, 0x17, 2, &func_80063D9C);
-    func_8008A1CC(D_800C3508, 0x17, 1, &func_80063C60);
-    func_8008A1CC(D_800C3508, 0x17, 0x10, &func_80063EC8);
-    func_8008A1CC(D_800C3508, 0x17, 0x20, &func_80063F6C);
-    func_8008A290(D_800C3508, 2, 0x20, &func_80063104);
-    func_8008A1CC(D_800C3508, 0x18, 0x10, &func_800643F0);
-    func_8008A1CC(D_800C3508, 0x19, 0x10, &func_8006B664);
-    func_8008A1CC(D_800C3508, 0x1A, 0x10, &func_8006B664);
-    func_8008A1CC(D_800C3508, 0x1B, 0x10, &func_80064380);
-    func_8008A1CC(D_800C3508, 0x1B, 0x10, &func_80064278);
-    func_8008A1CC(D_800C3508, 0x1C, 0x10, &func_800642B8);
-    func_8008A1CC(D_800C3508, 0x1D, 0x10, &func_800642F8);
-    func_8008A290(D_800C3508, 3, 0x20, &func_80064380);
-    func_8008A1CC(D_800C3508, 0x1E, 4, &func_8006AFC0);
-    func_8008A1CC(D_800C3508, 0x1E, 8, &func_8006AFC0);
-    func_8008A1CC(D_800C3508, 0x1F, 4, &func_8006B0C0);
-    func_8008A1CC(D_800C3508, 0x1F, 8, &func_8006B02C);
-    func_8008A1CC(D_800C3508, 0x20, 4, &func_8006B150);
-    func_8008A1CC(D_800C3508, 0x20, 8, &func_8006B220);
-    func_8008A1CC(D_800C3508, 0x21, 4, &func_8006B380);
-    func_8008A1CC(D_800C3508, 0x21, 8, &func_8006B2EC);
-    func_8008A1CC(D_800C3508, 0x22, 4, &func_8006B4A4);
-    func_8008A1CC(D_800C3508, 0x22, 8, &func_8006B410);
-    func_8008A1CC(D_800C3508, 0x23, 0x10, &func_8006B534);
-    func_8008A290(D_800C3508, 4, 0x20, &func_8006B534);
-    func_8008A1CC(D_800C3508, 0x24, 0x10, &func_8007AAFC);
-    func_8008A1CC(D_800C3508, 0x25, 0x10, &func_8007AAFC);
-    func_8008A1CC(D_800C3508, 0x26, 0x10, &func_8007AAFC);
-    func_8008A1CC(D_800C3508, 0x27, 0x10, &func_8007AAFC);
-    func_8008A1CC(D_800C3508, 0x25, 2, &func_8007A004);
-    func_8008A1CC(D_800C3508, 0x25, 1, &func_8007A004);
-    func_8008A1CC(D_800C3508, 0x24, 2, &func_8007A004);
-    func_8008A1CC(D_800C3508, 0x24, 1, &func_8007A004);
-    func_8008A1CC(D_800C3508, 0x26, 1, &func_8007A004);
-    func_8008A1CC(D_800C3508, 0x26, 2, &func_8007A004);
-    func_8008A1CC(D_800C3508, 0x27, 1, &func_8007A004);
-    func_8008A1CC(D_800C3508, 0x27, 2, &func_8007A004);
-    func_8008A1CC(D_800C3508, 0x28, 1, &func_8007AC68);
-    func_8008A1CC(D_800C3508, 0x28, 2, &func_8007ACE0);
-    func_8008A1CC(D_800C3508, 0x28, 0x10, &func_8007AD68);
-    func_8008A1CC(D_800C3508, 0x28, 0x20, &func_8007B0B8);
-    func_8008A290(D_800C3508, 5, 0x20, &func_8007A01C);
-    M2C_FIELD(D_800A1468, s8 *, 0x22F) = 0;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80062B70;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_80062DF4;
+    league_set_hook(gLeague, 0x17, 2, &record_cycle_next_option);
+    league_set_hook(gLeague, 0x17, 1, &selectFindActiveBit);
+    league_set_hook(gLeague, 0x17, 0x10, &resetSelectState);
+    league_set_hook(gLeague, 0x17, 0x20, &select_state_reset);
+    league_set_hook_entry(gLeague, 2, 0x20, &selectScreenReset);
+    league_set_hook(gLeague, 0x18, 0x10, &selectStartRound);
+    league_set_hook(gLeague, 0x19, 0x10, &initCarSelectScreen);
+    league_set_hook(gLeague, 0x1A, 0x10, &initCarSelectScreen);
+    league_set_hook(gLeague, 0x1B, 0x10, &select_exit_to_race);
+    league_set_hook(gLeague, 0x1B, 0x10, &select_init_flags);
+    league_set_hook(gLeague, 0x1C, 0x10, &select_reset_entries);
+    league_set_hook(gLeague, 0x1D, 0x10, &selectResetToDefaults);
+    league_set_hook_entry(gLeague, 3, 0x20, &select_exit_to_race);
+    league_set_hook(gLeague, 0x1E, 4, &cycleSelectToggle);
+    league_set_hook(gLeague, 0x1E, 8, &cycleSelectToggle);
+    league_set_hook(gLeague, 0x1F, 4, &stream_slot_select_prev);
+    league_set_hook(gLeague, 0x1F, 8, &selectStepStreamOption);
+    league_set_hook(gLeague, 0x20, 4, &selectTickSlotTimer);
+    league_set_hook(gLeague, 0x20, 8, &raiseSelectSlotValue);
+    league_set_hook(gLeague, 0x21, 4, &selectStepStreamSteps);
+    league_set_hook(gLeague, 0x21, 8, &stream_slot_advance);
+    league_set_hook(gLeague, 0x22, 4, &selectStepStreamEntry);
+    league_set_hook(gLeague, 0x22, 8, &selectAdvanceSlotCount);
+    league_set_hook(gLeague, 0x23, 0x10, &select_pick_next_state);
+    league_set_hook_entry(gLeague, 4, 0x20, &select_pick_next_state);
+    league_set_hook(gLeague, 0x24, 0x10, &selectSetupCurrentCar);
+    league_set_hook(gLeague, 0x25, 0x10, &selectSetupCurrentCar);
+    league_set_hook(gLeague, 0x26, 0x10, &selectSetupCurrentCar);
+    league_set_hook(gLeague, 0x27, 0x10, &selectSetupCurrentCar);
+    league_set_hook(gLeague, 0x25, 2, &select_set_flag_return1);
+    league_set_hook(gLeague, 0x25, 1, &select_set_flag_return1);
+    league_set_hook(gLeague, 0x24, 2, &select_set_flag_return1);
+    league_set_hook(gLeague, 0x24, 1, &select_set_flag_return1);
+    league_set_hook(gLeague, 0x26, 1, &select_set_flag_return1);
+    league_set_hook(gLeague, 0x26, 2, &select_set_flag_return1);
+    league_set_hook(gLeague, 0x27, 1, &select_set_flag_return1);
+    league_set_hook(gLeague, 0x27, 2, &select_set_flag_return1);
+    league_set_hook(gLeague, 0x28, 1, &selectAdvanceCounter);
+    league_set_hook(gLeague, 0x28, 2, &selectAdvanceSubItem);
+    league_set_hook(gLeague, 0x28, 0x10, &advanceResultsSlot);
+    league_set_hook(gLeague, 0x28, 0x20, &selectUpdateRecordTexture);
+    league_set_hook_entry(gLeague, 5, 0x20, &selectCountdownTick);
+    M2C_FIELD(gSelectState, s8 *, 0x22F) = 0;
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x288) = &selectUpdateMenuFromRecords;
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x28C) = &selectDrawCountLabel;
 }

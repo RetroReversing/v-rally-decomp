@@ -1,35 +1,24 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern void *gSelectState;
+extern s32 gSelectBuffer;
+extern void selectUpdateMenuFromRecords();
+extern void selectDrawCountLabel();
+extern void select_arm_if_clear();
+extern s32 selectResetText(s32, s32);
+extern void heapFreeBlock(s32);
 
-M2C_UNK func_8005A360(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8005C198();                            /* extern */
-M2C_UNK func_8007EE9C(s32);                         /* extern */
-extern void *D_800A1468;
-extern s32 D_800A14D0;
-extern M2C_UNK func_80062B70;
-extern M2C_UNK func_80062DF4;
-
-s32 func_800631A4(s32 arg0, M2C_UNK arg1) {
-    func_8005C198();
-    if (D_800A14D0 != 0) {
-        func_8007EE9C(D_800A14D0);
-        D_800A14D0 = 0;
+/* Resets the select-screen state: frees the heap block held in gSelectBuffer if any,
+   runs the two teardown calls, and installs two callbacks in the select state. */
+/* Resets the select screen: frees the heap block in gSelectBuffer if any, runs the two teardown calls, resets the select text, and installs the menu and label callbacks in the select state. */ s32 selectResetScreenState(s32 textSlot, s32 textValue)
+{
+    select_arm_if_clear();
+    if (gSelectBuffer != 0) {
+        heapFreeBlock(gSelectBuffer);
+        gSelectBuffer = 0;
     }
-    func_8005A360(arg0, arg1);
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80062B70;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_80062DF4;
+    selectResetText(textSlot, textValue);
+    *(void (**)())((s8 *)gSelectState + 0x288) = selectUpdateMenuFromRecords;
+    *(void (**)())((s8 *)gSelectState + 0x28C) = selectDrawCountLabel;
     return 0;
 }

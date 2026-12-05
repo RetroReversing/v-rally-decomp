@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_80018978(void) {
+/* Empty function body; returns immediately. */ void stub_noop_80018978(void) {
 
 }

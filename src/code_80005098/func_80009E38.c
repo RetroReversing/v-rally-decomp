@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8007EE9C();                            /* extern */
+M2C_UNK heapFreeBlock();                            /* extern */
 
-void func_80009E38(void) {
-    func_8007EE9C();
+/* Heap free entry point with no arguments of its own: calls heapFreeBlock, which takes the block pointer in a0 (passed through unchanged). */ /* Frees the heap block that the caller has in hand; forwards to heapFreeBlock. */ void heapFreeStub(void) {
+    heapFreeBlock();
 }

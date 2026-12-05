@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
@@ -24,11 +24,11 @@ s32 gfx_round_vtx_pos();
 s32 gfx_set_quad_pos();
 s32 gfx_append_quad();
 s32 gfx_set_quad_colors();
-void font_set_color(void *, s32, s32, s32, u8);
+void fontSetColor(void *, s32, s32, s32, u8);
 s32 font_draw_text();
-s32 font_text_width(void *, void *, u8, f32, u8);
+s32 fontTextWidth(void *, void *, u8, f32, u8);
 s32 mtx_pool_alloc();
-s32 *pool_get_item();
+s32 *poolGetItem();
 s32 input_get_buttons();
 s8 input_get_stick_axis();
 s32 pad_port_disconnected();
@@ -47,7 +47,7 @@ extern char gSelectStepFmt[];
 extern char gOrderState[];
 extern char stream_state[];
 
-/* Draws the select-step menu panel and its text, reads the stick and buttons to toggle the choice, and advances the race state when the choice is confirmed or cancelled. */ /* Draws the select-step menu panel and its text, reads the stick and buttons to toggle the choice, and advances the race state when the choice is confirmed or cancelled. */ void func_80043F70(void **menu_car) {
+/* Draws the select-step menu panel and its text, reads the stick and buttons to toggle the choice, and advances the race state when the choice is confirmed or cancelled. */ /* Draws the select-step menu panel and its text, reads the stick and buttons to toggle the choice, and advances the race state when the choice is confirmed or cancelled. */ void select_step_menu(void **menu_car) {
     char step_text[32];
     f32 ortho_mtx[16];
     s32 var_a1;
@@ -96,7 +96,7 @@ extern char stream_state[];
     gfx_push_mtx(ctx_id, mtx_dst);
     car = *menu_car;
     M2C_FIELD(car, s8 *, 0xF) = 0;
-    text_x = ((s32) (0x140 - (font_text_width((void *)(car + 0x10), (void *)(&D_800A4E04), (u8)(1), (f32)(1.0f), (u8)(0)) & 0xFFFF)) / 2) - 0xA;
+    text_x = ((s32) (0x140 - (fontTextWidth((void *)(car + 0x10), (void *)(&D_800A4E04), (u8)(1), (f32)(1.0f), (u8)(0)) & 0xFFFF)) / 2) - 0xA;
     dl_ptr2 = gfx_get_dl(ctx_id);
     M2C_FIELD(dl_ptr2, s32 *, 0) = 0xDE000000;
     M2C_FIELD(dl_ptr2, s32 **, 4) = &gSelectMenuDl;
@@ -115,34 +115,34 @@ block_3:
     car_node = **(void ** *)(gOrderState + 0x73F0);
     if ((M2C_FIELD(car_node, s32 *, 0x14) & 0x200) && !(gPadFlags & 1)) {
         step_value = M2C_FIELD(*(void * *)(stream_state + 0x32F2), u16 *, 0x36);
-        font_set_color((void *)(M2C_FIELD(car, void **, 0x10)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+        fontSetColor((void *)(M2C_FIELD(car, void **, 0x10)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
         text_base = car + 0x10;
-        width = font_text_width((void *)(text_base), (void *)(pool_get_item(gSelectStepHandle, 0xEE)), (u8)(1), (f32)(1.0f), (u8)(0));
-        font_set_color((void *)(M2C_FIELD(car, void **, 0x10)), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
-        str=pool_get_item(gSelectStepHandle, 0xEE);
+        width = fontTextWidth((void *)(text_base), (void *)(poolGetItem(gSelectStepHandle, 0xEE)), (u8)(1), (f32)(1.0f), (u8)(0));
+        fontSetColor((void *)(M2C_FIELD(car, void **, 0x10)), (s32)(0xDC), (s32)(0xDC), (s32)(0x80), (u8)(0xFF));
+        str=poolGetItem(gSelectStepHandle, 0xEE);
         font_draw_text(M2C_FIELD(car, void **, 0x10), ctx_id, 0xA0 - ((u32) (width & 0xFFFF) >> 1), 0x46, str, 0);
-        font_set_color((void *)(M2C_FIELD(car, void **, 0x10)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
-        format_to_buffer(&step_text, &gSelectStepFmt, pool_get_item(gSelectStepHandle, 0xEF), step_value);
-        font_draw_text(M2C_FIELD(car, void **, 0x10), ctx_id, 0xA0 - ((u32) (font_text_width((void *)(text_base), (void *)(&step_text), (u8)(1), (f32)(1.0f), (u8)(0)) & 0xFFFF) >> 1), 0x5A, &step_text, 0);
+        fontSetColor((void *)(M2C_FIELD(car, void **, 0x10)), (s32)(0xFF), (s32)(0xFF), (s32)(0xFF), (u8)(0xFF));
+        format_to_buffer(&step_text, &gSelectStepFmt, poolGetItem(gSelectStepHandle, 0xEF), step_value);
+        font_draw_text(M2C_FIELD(car, void **, 0x10), ctx_id, 0xA0 - ((u32) (fontTextWidth((void *)(text_base), (void *)(&step_text), (u8)(1), (f32)(1.0f), (u8)(0)) & 0xFFFF) >> 1), 0x5A, &step_text, 0);
         text_y=125;
         if (M2C_FIELD(car, u16 *, 0xC) == 0) {
-            font_set_color((void *)(M2C_FIELD(car,void **,0x10)),(s32)(254),(s32)(213),(s32)(30),(u8)(255));
+            fontSetColor((void *)(M2C_FIELD(car,void **,0x10)),(s32)(254),(s32)(213),(s32)(30),(u8)(255));
         } else {
-            font_set_color((void *)(M2C_FIELD(car,void **,0x10)),(s32)(255),(s32)(255),(s32)(255),(u8)(255));
+            fontSetColor((void *)(M2C_FIELD(car,void **,0x10)),(s32)(255),(s32)(255),(s32)(255),(u8)(255));
         }
 
-        width = font_text_width((void *)(car + 0x10), (void *)(pool_get_item(gSelectStepHandle, 0xF0)), (u8)(1), (f32)(1.0f), (u8)(0));
-        str=pool_get_item(gSelectStepHandle, 0xF0);
+        width = fontTextWidth((void *)(car + 0x10), (void *)(poolGetItem(gSelectStepHandle, 0xF0)), (u8)(1), (f32)(1.0f), (u8)(0));
+        str=poolGetItem(gSelectStepHandle, 0xF0);
         font_draw_text(M2C_FIELD(car, void **, 0x10), ctx_id, 0xA0 - ((u32) (width & 0xFFFF) >> 1), text_y, str, 0);
         text_y+=20;
         if (M2C_FIELD(car, u16 *, 0xC) != 0) {
-            font_set_color((void *)(M2C_FIELD(car,void **,0x10)),(s32)(254),(s32)(213),(s32)(30),(u8)(255));
+            fontSetColor((void *)(M2C_FIELD(car,void **,0x10)),(s32)(254),(s32)(213),(s32)(30),(u8)(255));
         } else {
-            font_set_color((void *)(M2C_FIELD(car,void **,0x10)),(s32)(255),(s32)(255),(s32)(255),(u8)(255));
+            fontSetColor((void *)(M2C_FIELD(car,void **,0x10)),(s32)(255),(s32)(255),(s32)(255),(u8)(255));
         }
 
-        width = font_text_width((void *)(car + 0x10), (void *)(pool_get_item(gSelectStepHandle, 0xF1)), (u8)(1), (f32)(1.0f), (u8)(0));
-        str=pool_get_item(gSelectStepHandle, 0xF1);
+        width = fontTextWidth((void *)(car + 0x10), (void *)(poolGetItem(gSelectStepHandle, 0xF1)), (u8)(1), (f32)(1.0f), (u8)(0));
+        str=poolGetItem(gSelectStepHandle, 0xF1);
         font_draw_text(M2C_FIELD(car, void **, 0x10), ctx_id, 0xA0 - ((u32) (width & 0xFFFF) >> 1), text_y, str, 0);
         buttons = input_get_buttons(0);
         input_clear_flags(0, buttons);
@@ -202,4 +202,3 @@ check:
         }
     }
 }
-

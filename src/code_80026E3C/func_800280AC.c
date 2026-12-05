@@ -14,12 +14,12 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80027CDC(s32, M2C_UNK);                /* extern */
-M2C_UNK func_80027CFC(M2C_UNK);                     /* extern */
-s32 func_800502D4(s32);                             /* extern */
-extern s32 D_800A1234;
+M2C_UNK seqRecordStoreU32(s32, M2C_UNK);                /* extern */
+M2C_UNK updateFlagRecord(M2C_UNK);                     /* extern */
+s32 seqNextEntry(s32);                             /* extern */
+extern s32 gCarEntryTable;
 
-void func_800280AC(s32 arg0, M2C_UNK arg1) {
-    func_80027CDC(func_800502D4(D_800A1234), arg1);
-    func_80027CFC(arg1);
+/* Stores value into the next car entry slot, then passes value on to updateFlagRecord. */ /* Stores value into the next car entry slot, then passes value on to updateFlagRecord. */ void storeCarEntryAndFlag(s32 arg0, M2C_UNK value) {
+    seqRecordStoreU32(seqNextEntry(gCarEntryTable), value);
+    updateFlagRecord(value);
 }

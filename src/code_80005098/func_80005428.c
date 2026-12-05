@@ -1,32 +1,53 @@
 #include "common.h"
 
-void func_80005FE8(s32, s32, s32);
-extern s32 D_8009B5A4;
-extern char D_800AE850[];
+void gfx_queue_sublist(s32, s32, s32);
+extern s32 gSceneSlot0;
+extern char gOrderState[];
 
-void func_80005428(s32 arg0, ...)
+/* Queues up to ten word arguments (the list ends at the first zero word) as sublists,
+ * passing each one to gfx_queue_sublist in order. */
+void gfxQueueSublistList(s32 firstWord, ...)
 {
-    s32 args[10];
-    char *ap;
+    s32 words[10];
+#ifdef PORT
+    va_list ap;
+#else
+    char *argPtr;
+#endif
+    u8 wordCount;
     u8 i;
-    u8 j;
-    s32 val;
+    s32 word;
 
-    args[0] = arg0;
-    ap = (char *)__builtin_next_arg(arg0);
-    for (i = 1; i < 10; i++)
+    words[0] = firstWord;
+#ifdef PORT
+    va_start(ap, firstWord);
+    for (wordCount = 1; wordCount < 10; wordCount++)
     {
-        args[i] = 0;
-        val = *(s32 *)((u32)(ap + 3) & ~3);
-        ap = (char *)(((u32)(ap + 3) & ~3) + 4);
-        args[i] = val;
-        if (val == 0)
+        words[wordCount] = 0;
+        word = va_arg(ap, s32);
+        words[wordCount] = word;
+        if (word == 0)
         {
             break;
         }
     }
-    for (j = 0; j < i; j++)
+    va_end(ap);
+#else
+    argPtr = (char *)__builtin_next_arg(firstWord);
+    for (wordCount = 1; wordCount < 10; wordCount++)
     {
-        func_80005FE8(*(s32 *)(D_800AE850 + 0x7400), D_8009B5A4, args[j]);
+        words[wordCount] = 0;
+        word = *(s32 *)((u32)(argPtr + 3) & ~3);
+        argPtr = (char *)(((u32)(argPtr + 3) & ~3) + 4);
+        words[wordCount] = word;
+        if (word == 0)
+        {
+            break;
+        }
+    }
+#endif
+    for (i = 0; i < wordCount; i++)
+    {
+        gfx_queue_sublist(*(s32 *)(gOrderState + 0x7400), gSceneSlot0, words[i]);
     }
 }

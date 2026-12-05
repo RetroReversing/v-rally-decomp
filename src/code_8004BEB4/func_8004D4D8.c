@@ -1,24 +1,26 @@
 #include "common.h"
 
-typedef struct 
+typedef struct
 {
   s16 x;
   s16 pad;
   s16 y;
-} Point6;
-typedef struct 
+} GridPoint;
+
+typedef struct
 {
   u8 pad0[0x24];
   s32 xoff;
   u8 pad28[4];
   s32 yoff;
   u8 pad30[0x24];
-  Point6 *pts;
+  GridPoint *pts;
   u8 pad58[0x30];
   u16 count;
   u16 rows;
-} A;
-typedef struct 
+} PathGrid;
+
+typedef struct
 {
   s32 x;
   u8 pad4[4];
@@ -28,29 +30,33 @@ typedef struct
   s32 dy;
   u8 pad18[2];
   u16 flags;
-} B;
-void func_8004D4D8(A *arg0, B *arg1)
+} PathState;
+
+/* Finds the grid cell nearest the state's position (distance in 1/16 units),
+ * takes the grid direction at that cell, and reverses the state's direction
+ * (flag bit 0) when it points against the grid direction. */
+void updatePathDirection(PathGrid *grid, PathState *state)
 {
-  s32 p[4];
-  s32 d[4];
-  s32 e[4];
+  s32 pos[4];
+  s32 dir[4];
+  s32 diff[4];
   s32 spare[8];
   u32 best = 0;
-  s32 bc = 0;
+  s32 bestCol = 0;
   s32 row;
-  s32 br = 0;
+  s32 bestRow = 0;
   s32 col;
   s32 prev;
   u32 dist;
-  for (row = 0; row < ((s32) arg0->rows); row++)
+  for (row = 0; row < ((s32) grid->rows); row++)
   {
-    for (col = 0; col < ((s32) arg0->count); col++)
+    for (col = 0; col < ((s32) grid->count); col++)
     {
-      p[0] = arg0->pts[(col * arg0->rows) + row].x + arg0->xoff;
-      p[2] = arg0->pts[(col * arg0->rows) + row].y + arg0->yoff;
-      e[0] = p[0] - arg1->x;
-      e[2] = p[2] - arg1->y;
-      dist = ((e[0] >> 4) * (e[0] >> 4)) + ((e[2] >> 4) * (e[2] >> 4));
+      pos[0] = grid->pts[(col * grid->rows) + row].x + grid->xoff;
+      pos[2] = grid->pts[(col * grid->rows) + row].y + grid->yoff;
+      diff[0] = pos[0] - state->x;
+      diff[2] = pos[2] - state->y;
+      dist = ((diff[0] >> 4) * (diff[0] >> 4)) + ((diff[2] >> 4) * (diff[2] >> 4));
       if ((row + col) == 0)
       {
         best = dist;
@@ -58,32 +64,29 @@ void func_8004D4D8(A *arg0, B *arg1)
       if (best >= dist)
       {
         best = dist;
-        bc = col;
-        br = row;
+        bestCol = col;
+        bestRow = row;
       }
     }
-
   }
-
-  ;
-  if (bc == 0)
+  if (bestCol == 0)
   {
-    d[0] = arg0->pts[arg0->rows + br].x - arg0->pts[br].x;
-    d[2] = arg0->pts[arg0->rows + br].y - arg0->pts[br].y;
+    dir[0] = grid->pts[grid->rows + bestRow].x - grid->pts[bestRow].x;
+    dir[2] = grid->pts[grid->rows + bestRow].y - grid->pts[bestRow].y;
   }
   else
   {
-    d[0] = arg0->pts[(bc * arg0->rows) + br].x - arg0->pts[((bc - 1) * arg0->rows) + br].x;
-    d[2] = arg0->pts[(bc * arg0->rows) + br].y - arg0->pts[((bc - 1) * arg0->rows) + br].y;
+    dir[0] = grid->pts[(bestCol * grid->rows) + bestRow].x - grid->pts[((bestCol - 1) * grid->rows) + bestRow].x;
+    dir[2] = grid->pts[(bestCol * grid->rows) + bestRow].y - grid->pts[((bestCol - 1) * grid->rows) + bestRow].y;
   }
-  if (((d[0] * arg1->dx) + (d[2] * arg1->dy)) > 0)
+  if (((dir[0] * state->dx) + (dir[2] * state->dy)) > 0)
   {
-    arg1->dx = -arg1->dx;
-    arg1->dy = -arg1->dy;
-    arg1->flags |= 1;
+    state->dx = -state->dx;
+    state->dy = -state->dy;
+    state->flags |= 1;
   }
   else
   {
-    arg1->flags = 0;
+    state->flags = 0;
   }
 }

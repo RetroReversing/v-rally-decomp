@@ -1,15 +1,17 @@
 #include "common.h"
 
-/* identical to func_80005120 (matched), with its names changed by decompdecomp */
+typedef struct SceneMtx { s32 m[16]; } SceneMtx;
+typedef struct SceneNode { s32 dirty; struct SceneNode *parent; SceneMtx local; SceneMtx world; } SceneNode;
+void mtxConcat(char *a, char *b, char *c);
 
-struct M { int m[16]; };
-void func_8001C2C0(char *a, char *b, char *c);
-void func_8001B7A0(char *arg0) {
-    if (*(char **)(arg0 + 4) != 0) {
-        func_8001B7A0(*(char **)(arg0 + 4));
-        func_8001C2C0(*(char **)(arg0 + 4) + 0x48, arg0 + 8, arg0 + 0x48);
-    } else if (*(int *)arg0 != 0) {
-        *(int *)arg0 = 0;
-        *(struct M *)(arg0 + 0x48) = *(struct M *)(arg0 + 8);
+/* Same as scene_node_update: refreshes the world matrix from the parent chain, or copies
+ * the local matrix when a root node is dirty. Kept as a separate copy in the ROM. */
+void scene_node_refresh(SceneNode *node) {
+    if (node->parent != 0) {
+        scene_node_refresh(node->parent);
+        mtxConcat((char *)&node->parent->world, (char *)&node->local, (char *)&node->world);
+    } else if (node->dirty != 0) {
+        node->dirty = 0;
+        node->world = node->local;
     }
 }

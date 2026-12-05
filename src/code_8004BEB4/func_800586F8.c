@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef s32 M2C_UNK;
 M2C_UNK *poolAlloc(M2C_UNK, M2C_UNK);
 M2C_UNK strCpy(M2C_UNK *, void *);
@@ -9,7 +9,7 @@ extern f64 D_800A5240;
 /* Allocates a 0x50-byte entry, copies the object's per-car fields into it
  * (defaulting the colour and scale when the object's count is low), and appends
  * it to the list at gSelectState. */
-void func_800586F8(void *obj) {
+void AddObjectEntry(void *obj) {
     void *entry;
     void *fields;
     void *tail;
@@ -84,4 +84,3 @@ void func_800586F8(void *obj) {
     *(void **)((s8 *)entry + 0x28) = NULL;
     *(void **)((s8 *)entry + 0x2C) = NULL;
 }
-

@@ -1,14 +1,15 @@
 #include "common.h"
 
-void func_8002D594(s32 *arg0, s32 *arg1, s32 *arg2) {
+/* Cross product of two 3-component vectors: out = a x b. Components are s32. */
+void vec3_cross(s32 *a, s32 *b, s32 *out) {
     s32 x;
     s32 y;
     s32 z;
 
-    x = arg0[1] * arg1[2] - arg0[2] * arg1[1];
-    y = arg0[2] * arg1[0] - arg0[0] * arg1[2];
-    z = arg0[0] * arg1[1] - arg0[1] * arg1[0];
-    arg2[0] = x;
-    arg2[1] = y;
-    arg2[2] = z;
+    x = a[1] * b[2] - a[2] * b[1];
+    y = a[2] * b[0] - a[0] * b[2];
+    z = a[0] * b[1] - a[1] * b[0];
+    out[0] = x;
+    out[1] = y;
+    out[2] = z;
 }

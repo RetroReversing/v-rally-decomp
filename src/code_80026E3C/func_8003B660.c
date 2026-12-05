@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { char pad[0x14]; s32 flags; char pad18[0x54]; char *def; } Node; /* def at 0x6C */
 typedef struct { char pad[0x24]; Node *node; } Link;
 typedef struct {
@@ -19,14 +19,14 @@ typedef struct {
 void set_display_color(Obj *, u8 *);
 void format_time_text(u32, u8 *, s32);
 extern s32 D_8009D534;
-extern u8 D_8009D544;
+extern u8 gSkipWeightScale;
 extern u8 D_8009FE00[];
 extern u32 D_800AFA6C;
 
 /* Timer display update: reads the linked time value, flashes the display when the
    value changes and it is not a special node, refreshes the text buffer when the
    display is on its first slot, then sets the colour and the current digit. */
-void func_8003B660(void *object) {
+void timer_display_update(void *object) {
     Obj * o = object;
     u8 col[4];
     Node *n;
@@ -44,7 +44,7 @@ void func_8003B660(void *object) {
             }
             o->last = c;
             if (o->idx == 0) {
-                if (D_8009D544 == 0) {
+                if (gSkipWeightScale == 0) {
                     format_time_text((u32)(c * 2) / 3, D_8009FE00, c);
                 } else {
                     format_time_text(c, D_8009FE00, c);
@@ -66,4 +66,3 @@ void func_8003B660(void *object) {
     set_display_color(o, col);
     o->digit = D_8009FE00[o->idx] - 48;
 }
-

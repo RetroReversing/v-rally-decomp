@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct S_func_80087AB8_arg0
 {
   u8 pad0[0x70];
@@ -28,7 +28,7 @@ extern s32 gVoiceCount;
 /* Reads one parameter byte from cur and applies it to the group grp: a scaled value
  * goes to the group itself when its flag f9E is set, or else to every voice in
  * gVoices that belongs to the group. Returns the byte after the parameter. */
-u8 *func_80087AB8(S_func_80087AB8_arg0 *grp, u8 *cur)
+u8 *voice_apply_param(S_func_80087AB8_arg0 *grp, u8 *cur)
 {
   s32 pad[1];
   s32 value;
@@ -56,4 +56,3 @@ u8 *func_80087AB8(S_func_80087AB8_arg0 *grp, u8 *cur)
   }
   return cur;
 }
-

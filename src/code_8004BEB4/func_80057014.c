@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct
 {
   u8 b[0x18];
@@ -11,7 +11,7 @@ extern SortRec *D_800B7020;
 /* Hoare partition step of a quicksort over D_800B7020[l..r], keyed on the u16 at +0x12
  * of each 24-byte record. Swaps records around the pivot key (the key of l) and returns the
  * split index j. */
-s32 func_80057014(s32 l, s32 r)
+s32 sort_partition(s32 l, s32 r)
 {
   s32 i;
   s32 j;
@@ -40,4 +40,3 @@ s32 func_80057014(s32 l, s32 r)
     D_800B7020[j] = *((SortRec *) (gOrderState + 0x1220));
   }
 }
-

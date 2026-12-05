@@ -14,10 +14,10 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern void *D_800A1468;
+extern void *gSelectState;
 
-void func_8005C198(void) {
-    if (M2C_FIELD(D_800A1468, u8 *, 0x2BE) == 0) {
-        M2C_FIELD(D_800A1468, u8 *, 0x2BE) = 1U;
+/* Sets the byte at +0x2BE of the select screen state to 1 if it is currently 0 (arms it once). */ void select_arm_if_clear(void) {
+    if (M2C_FIELD(gSelectState, u8 *, 0x2BE) == 0) {
+        M2C_FIELD(gSelectState, u8 *, 0x2BE) = 1U;
     }
 }

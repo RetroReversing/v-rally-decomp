@@ -1,20 +1,25 @@
 #include "common.h"
 
-s32 func_80022184();
-s32 func_80022200();
-void func_80080478();
-void func_800804C4();
-extern char D_800AE850[];
-void func_80042750(void);
-s32 func_8004276C(void)
+s32 flag_test_bit0(s32 *flags);
+s32 flag_clear_bit0(char *entry);
+void heapReleaseBlock(s32 handle);
+void list_for_each(s32 handle, void (*cb)(void));
+extern char gOrderState[];
+void order_release_entry(void);
+
+/* If the order entry at gOrderState+0x73C0 has its flag bit set, hands its
+ * handle (+0x87F4) to list_for_each with the release callback, releases it and
+ * clears the entry. Returns 1 when released, 0 otherwise. */
+s32 order_check_and_release(void)
 {
-  char *temp_s0;
-  temp_s0 = D_800AE850 + 0x73C0;
-  if (func_80022184(temp_s0) != 0) {
-    func_800804C4(*(s32 *) (D_800AE850 + 0x87F4), func_80042750);
-    func_80080478(*(s32 *) (D_800AE850 + 0x87F4));
-    func_80022200(temp_s0);
-    return 1;
-  }
-  return 0;
+    char *entry;
+
+    entry = gOrderState + 0x73C0;
+    if (flag_test_bit0((s32 *)entry) != 0) {
+        list_for_each(*(s32 *)(gOrderState + 0x87F4), order_release_entry);
+        heapReleaseBlock(*(s32 *)(gOrderState + 0x87F4));
+        flag_clear_bit0(entry);
+        return 1;
+    }
+    return 0;
 }

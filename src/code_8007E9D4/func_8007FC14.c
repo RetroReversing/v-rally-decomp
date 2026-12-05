@@ -1,17 +1,18 @@
 #include "common.h"
 
-extern volatile int D_800A19B0;
-void func_8007FC14(void)
+extern volatile int gHeapBusy;
+
+/* Spins until the heap is no longer marked busy. */
+void waitHeapNotBusy(void)
 {
-  int new_var;
-  s32 *new_var2;
-  new_var2 = &D_800A19B0;
-  if ((*new_var2) == 1)
-  {
-    ;
-    do
+    s32 *flag;
+
+    flag = &gHeapBusy;
+    if ((*flag) == 1)
     {
+        do
+        {
+        }
+        while (gHeapBusy == 1);
     }
-    while (D_800A19B0 == 1);
-  }
 }

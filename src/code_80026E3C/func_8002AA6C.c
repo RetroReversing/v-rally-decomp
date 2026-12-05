@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct
 {
   char *name;
@@ -7,66 +7,66 @@ typedef struct
   u8 id;
   u8 pad[3];
 } NameEnt;
-extern NameEnt D_8009CEE0[];
-extern u8 D_8009CEE8;
+extern NameEnt gNameLookupTable[];
 
-/* Copies the next token from src (up to a space, tab, comma, CR, '#', or a "//" comment)
-   into a 16-char buffer, then looks it up in the name table D_8009CEE0 (ended by id 0xFF).
+/* Copies the next token from text (up to a space, tab, comma, CR, '#', or a "//" comment)
+   into a 16-char buffer, then looks it up in gNameLookupTable (ended by id 0xFF).
    Returns the table index + 1 on a match, or 0 if the token is not in the table. */
-s32 func_8002AA6C(char *src, char *end)
+s32 lookupNameToken(char *text, char *textEnd)
 {
-  char *look;
-  char *lim;
-  char buf[0x11];
-  char *p;
-  char *q;
-  s32 c;
-  s32 i;
-  char *out;
-  s32 hash = 0x23;
-  s32 slash = 0x2F;
-  out = buf;
-  lim = buf + 0x11;
-  look = src + 1;
+  char *lookAhead;
+  char *bufEnd;
+  char tokenBuf[0x11];
+  char *bufChar;
+  char *tableChar;
+  s32 ch;
+  s32 tableIdx;
+  char *outPtr;
+  s32 hashChar = 0x23;
+  s32 slashChar = 0x2F;
+
+  outPtr = tokenBuf;
+  bufEnd = tokenBuf + 0x11;
+  lookAhead = text + 1;
   for (;;)
   {
-    c = *src;
-    if ((c == 0x20) || (c == 9))
+    ch = *text;
+    if ((ch == 0x20) || (ch == 9))
     {
-      *out = 0;
+      *outPtr = 0;
       goto done;
     }
-    if ((c == 0x2C) || (c == 0xD))
+    if ((ch == 0x2C) || (ch == 0xD))
     {
-      *out = 0;
+      *outPtr = 0;
       goto done;
     }
-    if (c == hash)
+    if (ch == hashChar)
     {
-      *out = 0;
+      *outPtr = 0;
       goto done;
     }
-    if (c == slash)
+    if (ch == slashChar)
     {
-      if ((look < end) && ((*look) == c))
+      if ((lookAhead < textEnd) && ((*lookAhead) == ch))
       {
-        *out = 0;
+        *outPtr = 0;
         goto done;
       }
     }
-    if (src >= end)
+    if (text >= textEnd)
     {
-      *out = 0;
+      *outPtr = 0;
       goto done;
     }
-    look++;
-    *out = *src;
-    out++;
-    src++;
-    #ifdef PORT
-    if (out < lim)
+    lookAhead++;
+    *outPtr = *text;
+    outPtr++;
+    text++;
+#ifdef PORT
+    if (outPtr < bufEnd)
 #else
-    if (((s32) out) < ((s32) lim))
+    if (((s32) outPtr) < ((s32) bufEnd))
 #endif
     {
       continue;
@@ -74,33 +74,32 @@ s32 func_8002AA6C(char *src, char *end)
     goto done;
   }
 
-  done:
-  i = 0;
-  if (D_8009CEE0[0].id != 0xFF)
+done:
+  tableIdx = 0;
+  if (gNameLookupTable[0].id != 0xFF)
   {
     do
     {
-      p = buf;
-      q = D_8009CEE0[i].name;
-      while ((((*p) == (*q)) && ((*p) != 0)) && ((*q) != 0))
+      bufChar = tokenBuf;
+      tableChar = gNameLookupTable[tableIdx].name;
+      while ((((*bufChar) == (*tableChar)) && ((*bufChar) != 0)) && ((*tableChar) != 0))
       {
-        p++;
-        q++;
+        bufChar++;
+        tableChar++;
       }
 
       {
-        s32 r = 1;
-        if (*p == 0) r = *q != 0;
-        if (r) goto next;
+        s32 mismatch = 1;
+        if (*bufChar == 0) mismatch = *tableChar != 0;
+        if (mismatch) goto next;
       }
       {
-        return i + 1;
+        return tableIdx + 1;
       }
       next:
-      i++;
+      tableIdx++;
     }
-    while (D_8009CEE0[i].id != 0xFF);
+    while (gNameLookupTable[tableIdx].id != 0xFF);
   }
   return 0;
 }
-

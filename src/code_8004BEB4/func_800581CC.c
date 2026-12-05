@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80058250();                            /* extern */
-extern M2C_UNK D_800C02AE;
+M2C_UNK add_car_hud_entry();                            /* extern */
+extern M2C_UNK stream_state;
 
-void func_800581CC(void) {
-    if ((u32) M2C_FIELD(&D_800C02AE, u32 *, 0x32AA) < 2U) {
-        func_80058250();
+/* Adds a car HUD entry while the counter at stream_state+0x32AA is below 2. */ void car_hud_add_if_room(void) {
+    if ((u32) M2C_FIELD(&stream_state, u32 *, 0x32AA) < 2U) {
+        add_car_hud_entry();
     }
 }

@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern M2C_UNK D_800A73E0;
+extern M2C_UNK gGameState;
 
-void func_8001E630(void *arg0) {
-    M2C_FIELD(&D_800A73E0, s8 *, 0x6C02) = (s8) M2C_FIELD(arg0, s32 *, 0x90);
+/* Stores the low byte of obj+0x90 into the game-state byte at 0x6C02. */ void game_store_obj_mode(void *obj) {
+    M2C_FIELD(&gGameState, s8 *, 0x6C02) = (s8) M2C_FIELD(obj, s32 *, 0x90);
 }

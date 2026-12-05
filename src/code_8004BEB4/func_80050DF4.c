@@ -1,52 +1,55 @@
 #include "common.h"
 
-extern char D_800C02AE[];
-extern signed char D_800C3BA0;
-extern signed char D_800C3B9E;
-extern unsigned char D_800C3B9C;
-extern unsigned char D_800C3B9D;
-extern unsigned char D_800C3B9F;
+extern char stream_state[];
+extern signed char gSlotRecParamB;
+extern signed char gSlotRecParamA;
+extern unsigned char gSlotUsedMask;
+extern unsigned char gSlotPickCount;
+extern unsigned char gSlotGroup;
 
 u64 osGetTime();
-s32 func_80098090();
-s32 func_800980C4();
+s32 rand_next15();
+s32 rand_seed();
 
-s32 func_80050DF4(void)
+/* Picks a random slot not yet set in gSlotUsedMask, marks it used and returns its index. After
+ * three picks the mask is cleared and gSlotGroup toggles between 0 and 1. Also reloads the two
+ * parameter bytes from the current stream record. */
+s32 pickRandomUnusedSlot(void)
 {
-    u8 *rec;
-    u8 *flags;
-    u8 cnt;
-    s32 v;
-    s32 t;
-    s32 a3;
+    u8 *streamRec;
+    u8 *maskPtr;
+    u8 pickCount;
+    s32 rnd;
+    s32 rndAdj;
+    s32 slot;
     s32 bit;
 
-    func_800980C4((u32)osGetTime());
-    rec = *(u8 **)(D_800C02AE + 0x32F2);
-    D_800C3BA0 = *(u16 *)(rec + 0x12);
-    D_800C3B9E = *(u16 *)(rec + 0xE);
-    if (D_800C3B9C == 0xFF) {
-        D_800C3B9C = 0x14;
+    rand_seed((u32)osGetTime());
+    streamRec = *(u8 **)(stream_state + 0x32F2);
+    gSlotRecParamB = *(u16 *)(streamRec + 0x12);
+    gSlotRecParamA = *(u16 *)(streamRec + 0xE);
+    if (gSlotUsedMask == 0xFF) {
+        gSlotUsedMask = 0x14;
     }
     do {
-        v = func_80098090();
-        t = v;
-        if (v < 0) {
-            t = v + 7;
+        rnd = rand_next15();
+        rndAdj = rnd;
+        if (rnd < 0) {
+            rndAdj = rnd + 7;
         }
-        a3 = v - ((t >> 3) * 8);
-        bit = 1 << (a3 & 0xFF);
-    } while ((D_800C3B9C & bit) == bit);
-    flags = &D_800C3B9C;
-    cnt = D_800C3B9D + 1;
-    *flags = *flags | (1 << (a3 & 0xFF));
-    D_800C3B9D = cnt;
-    if ((cnt & 0xFF) == 3) {
-        D_800C3B9D = 0;
-        D_800C3B9F = D_800C3B9F + 1;
-        if (D_800C3B9F == 2) {
-            D_800C3B9F = 0;
+        slot = rnd - ((rndAdj >> 3) * 8);
+        bit = 1 << (slot & 0xFF);
+    } while ((gSlotUsedMask & bit) == bit);
+    maskPtr = &gSlotUsedMask;
+    pickCount = gSlotPickCount + 1;
+    *maskPtr = *maskPtr | (1 << (slot & 0xFF));
+    gSlotPickCount = pickCount;
+    if ((pickCount & 0xFF) == 3) {
+        gSlotPickCount = 0;
+        gSlotGroup = gSlotGroup + 1;
+        if (gSlotGroup == 2) {
+            gSlotGroup = 0;
         }
     }
-    return a3 & 0xFF;
+    return slot & 0xFF;
 }

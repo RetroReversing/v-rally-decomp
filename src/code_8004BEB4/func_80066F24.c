@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
+/* Moves the select state's slot index (offset 0x228) to the next entry whose name starts with an uppercase letter. */ /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -14,10 +14,10 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s8 func_80068658(s8);                               /* extern */
-extern void *D_800A1468;
+s8 select_next_named_slot(s8);                               /* extern */
+extern void *gSelectState;
 
-s32 func_80066F24(void) {
-    M2C_FIELD(D_800A1468, s8 *, 0x228) = func_80068658(M2C_FIELD(D_800A1468, s8 *, 0x228));
+s32 select_advance_slot(void) {
+    M2C_FIELD(gSelectState, s8 *, 0x228) = select_next_named_slot(M2C_FIELD(gSelectState, s8 *, 0x228));
     return 0;
 }

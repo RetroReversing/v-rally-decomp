@@ -2,16 +2,21 @@
 
 extern char D_800A6FA0[];
 extern char D_800A6FA4[];
-void func_800914E0(void *, void *, s32);
-s32 func_80095940();
+void emptyAssertHook(void *, void *, s32);
+s32 si_busy();
 
-s32 func_8008DBE0(s32 arg0, s32 arg1) {
-    if (arg0 & 3) {
-        func_800914E0(D_800A6FA0, D_800A6FA4, 0x34);
+/* Writes `value` to the uncached address `addr` (SI/PIF space). Reports a misaligned address first, then fails with -1 while SI is busy. */
+s32 siWriteWordChecked(s32 addr, s32 value) {
+    if (addr & 3) {
+        emptyAssertHook(D_800A6FA0, D_800A6FA4, 0x34);
     }
-    if (func_80095940() != 0) {
+    if (si_busy() != 0) {
         return -1;
     }
-    *(s32 *)(arg0 | 0xA0000000) = arg1;
+#ifdef PORT
+    *(s32 *)(uintptr_t)(u32)(addr | 0xA0000000) = value;
+#else
+    *(s32 *)(addr | 0xA0000000) = value;
+#endif
     return 0;
 }

@@ -1,21 +1,21 @@
 #include "common.h"
 
-s32 func_8008E13C();
-s32 func_80097CC0();
-u32 func_80097DC4(u32 arg0, u32 arg1)
+s32 memcpy();
+s32 memCopyBackward();
+/* Copies a block for memmove semantics: forward memcpy when src is at or above dst, otherwise the backward copy routine. Returns dst. */ u32 mem_move(u32 dst, u32 src)
 {
-  if (arg1 >= arg0)
+  if (src >= dst)
   {
-    func_8008E13C();
+    memcpy();
   }
   else
-    if (arg0 || arg1)
+    if (dst || src)
   {
-    func_80097CC0(arg0);
+    memCopyBackward(dst);
   }
   else
   {
-    func_80097CC0(arg0);
+    memCopyBackward(dst);
   }
-  return arg0;
+  return dst;
 }

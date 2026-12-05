@@ -1,26 +1,14 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern s8 gSelectResetFlag;
+extern u8 stream_state;
+s32 select_reset_all(void);
 
-M2C_UNK func_8005E470();                            /* extern */
-extern s8 D_800A13B1;
-extern M2C_UNK D_800C02AE;
-
-s32 func_8005E1E4(void) {
-    D_800A13B1 = 0;
-    M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), s16 *, 0x1E) = 7;
-    func_8005E470();
+/* Resets select state: clears the active flag, sets the status word at
+ * stream_state+0x32F2 -> +0x1E to 7, then resets the select lists. */
+s32 select_reset_session(void) {
+    gSelectResetFlag = 0;
+    *(s16 *)(*(void **)((u8 *)&stream_state + 0x32F2) + 0x1E) = 7;
+    select_reset_all();
     return 0;
 }

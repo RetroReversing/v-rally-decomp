@@ -1,0 +1,101 @@
+{
+  "image_sha1": "da3f262dfb86cff1376c9a1aa081212e5a7aad64",
+  "units": {
+    "code_8007E9D4/func_8008AE70": {
+      "kind": "sdk",
+      "rom": 572016,
+      "vram": 2148052592,
+      "size": 1396,
+      "sha256": "bd9ccb8266e9e16a7679a2058122ebe502624ae84d4d30d185a60e3dd91dad56",
+      "evidence": "Libultra exception preamble and handler. All instructions agree with a reviewed SDK build apart from linked addresses."
+    },
+    "code_8007E9D4/func_8008B3E4": {
+      "kind": "sdk",
+      "rom": 573412,
+      "vram": 2148053988,
+      "size": 240,
+      "sha256": "954ad7492ea54135f595f6c285bad5b98debd3f699c724d4e374bf2a3e84a569",
+      "evidence": "Libultra send_mesg. Differences from a reviewed SDK build are its event table and call addresses."
+    },
+    "code_8007E9D4/func_8008B4D4": {
+      "kind": "sdk",
+      "rom": 573652,
+      "vram": 2148054228,
+      "size": 264,
+      "sha256": "5e1be4aed3db38ffdc8022e82ac0cb95ec0c897cf951170ad86ea5b713bee698",
+      "evidence": "Libultra __osEnqueueAndYield. Full-size SDK signature and context-save sequence."
+    },
+    "code_8007E9D4/func_8008B634": {
+      "kind": "sdk",
+      "rom": 574004,
+      "vram": 2148054580,
+      "size": 392,
+      "sha256": "2a4a7d0a246dfd748487e3bc310d9d6a10a581ca40eda6d224e2de117577074c",
+      "evidence": "Libultra dispatcher and cleanup. Compared the context restore, ERET, and cleanup against a reviewed SDK build."
+    },
+    "code_8007E9D4/func_8008D640": {
+      "kind": "sdk",
+      "rom": 582208,
+      "vram": 2148062784,
+      "size": 160,
+      "sha256": "eec2141eff49528f186e7a50e9d88dfe00a1bd3d35d3a363e0310678e7dcf69b",
+      "evidence": "Libultra interrupt mask routine. Compared saved SR and MI masks against the SDK osSetIntMask sequence."
+    },
+    "code_8007E9D4/func_80099F44": {
+      "kind": "sdk",
+      "rom": 633668,
+      "vram": 2148114244,
+      "size": 52,
+      "sha256": "3de77e7c110a869794ff2998de80fb3fd6e4a7fc046d21378dc764a11b1676d0",
+      "evidence": "KMC 64-bit multiplication. Exact complete bytes in a reviewed compiler-runtime build."
+    },
+    "code_8007E9D4/func_80099F78": {
+      "kind": "sdk",
+      "rom": 633720,
+      "vram": 2148114296,
+      "size": 252,
+      "sha256": "550dc952717a412f0c1052a07d76dac9f1cfed695e2ebb052de8ab4717d07464",
+      "evidence": "KMC two-word division helper. Only an internal jump address differs from the reviewed runtime."
+    },
+    "code_8007E9D4/func_8009A074": {
+      "kind": "sdk",
+      "rom": 633972,
+      "vram": 2148114548,
+      "size": 200,
+      "sha256": "afb62ff5c273fbb3f448b6c215dbe7ad4d58af41ff3ff4aa97fdc1d0845c55ad",
+      "evidence": "KMC one-word-divisor helper. Only an internal jump address differs from the reviewed runtime."
+    },
+    "code_8007E9D4/func_8009A140": {
+      "kind": "sdk",
+      "rom": 634176,
+      "vram": 2148114752,
+      "size": 356,
+      "sha256": "414d709c0efc709eff7ea930625fc84018286f39d8a00da5115596328e78e76c",
+      "evidence": "KMC signed division wrapper. Differences are linked calls and internal jumps."
+    },
+    "code_8007E9D4/func_8009A2D0": {
+      "kind": "sdk",
+      "rom": 634576,
+      "vram": 2148115152,
+      "size": 64,
+      "sha256": "f1cd1714bdbb245c737fdbfb2494b99a384e61bc631c8618d849b63d8e7d9cc3",
+      "evidence": "KMC unsigned remainder wrapper. Its two calls resolve to the corresponding verified helpers in the reference build."
+    },
+    "code_8007E9D4/func_8009A310": {
+      "kind": "sdk",
+      "rom": 634640,
+      "vram": 2148115216,
+      "size": 284,
+      "sha256": "3e1ed6ab0c178a423fef969136192088fe9fb2d9e0d51857988aaa823d33943d",
+      "evidence": "N64 runtime f64ToFixed60. Only two internal jump addresses differ from the reviewed runtime."
+    },
+    "code_8007E9D4/func_8009A430": {
+      "kind": "sdk",
+      "rom": 634928,
+      "vram": 2148115504,
+      "size": 248,
+      "sha256": "457f3571531df92a9a58142f37b4a0930fd1942e335da7541e37874e5c7a9d9b",
+      "evidence": "N64 runtime fixed60ToF64. Only two internal jump addresses differ from the reviewed runtime."
+    }
+  }
+}

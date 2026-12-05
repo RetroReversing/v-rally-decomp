@@ -13,8 +13,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-
-
 extern signed char D_800C35C9;
 extern signed char D_800C35CA;
 extern signed char D_800C35CB;
@@ -26,20 +24,22 @@ extern short D_800C35D0;
 extern short D_800C35D2;
 extern short D_800C35D4;
 
-
-s32 func_80098180();
+s32 strCmp();
 extern char D_800A4AFC[];
 extern char D_800A4B04[];
 extern char D_800A4B0C[];
 extern char D_800A4B14[];
-extern char D_800C02AE[];
+extern char stream_state[];
 
-void func_800386B4(s32 arg0) {
-    s32 temp_s0;
-    s8 var_v0;
+/* Loads the tuning preset for the object whose name is at offset 0x4C.
+ * Each known name selects one set of values in the D_800C35C9.. block;
+ * an unknown name leaves the block unchanged. */
+void load_name_preset(s32 obj) {
+    s32 name;
+    s8 val;
 
-    temp_s0 = arg0 + 0x4C;
-    if (func_80098180(temp_s0, &D_800A4AFC) == 0) {
+    name = obj + 0x4C;
+    if (strCmp(name, &D_800A4AFC) == 0) {
         D_800C35C9 = 3;
         D_800C35CA = 0x22;
         D_800C35CB = 0x21;
@@ -52,7 +52,7 @@ void func_800386B4(s32 arg0) {
         D_800C35D4 = 0x78;
         return;
     }
-    if (func_80098180(temp_s0, &D_800A4B04) == 0) {
+    if (strCmp(name, &D_800A4B04) == 0) {
         D_800C35C9 = 3;
         D_800C35CA = 0x1B;
         D_800C35CB = 0x1C;
@@ -65,16 +65,16 @@ void func_800386B4(s32 arg0) {
         D_800C35D4 = 0x50;
         return;
     }
-    if (func_80098180(temp_s0, &D_800A4B0C) == 0) {
+    if (strCmp(name, &D_800A4B0C) == 0) {
         D_800C35C9 = 1;
-        var_v0 = 0x1F;
+        val = 0x1F;
         goto block_8;
     }
-    if (func_80098180(temp_s0, &D_800A4B14) == 0) {
+    if (strCmp(name, &D_800A4B14) == 0) {
         D_800C35C9 = 1;
-        var_v0 = 0x1E;
+        val = 0x1E;
 block_8:
-        D_800C35CA = var_v0;
+        D_800C35CA = val;
         D_800C35CD = 0x60;
         D_800C35D0 = 0x96;
     }

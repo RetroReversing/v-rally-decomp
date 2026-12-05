@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
   u32 w0;
   u32 w1;
@@ -30,7 +30,7 @@ typedef struct {
 /* Emits the RDP state commands for the fields in rs->f whose value differs from
  * the cached copy (the ca..ce bits); force_all re-emits every state and resets
  * the x7C/x80 counters. Returns 1. */
-s32 func_80009964(RState *rs, u8 force_all)
+s32 render_state_apply(RState *rs, u8 force_all)
 {
   if (force_all == 1)
   {
@@ -87,4 +87,3 @@ s32 func_80009964(RState *rs, u8 force_all)
   }
   return 1;
 }
-

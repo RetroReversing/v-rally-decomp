@@ -1,51 +1,52 @@
 #include "common.h"
 
-f32 __cosf(f32);
-extern f32 D_800A1878;
-extern f32 D_800A187C;
-extern s16 D_800A18A4;
-extern s16 D_800A18A6;
-extern s16 D_800A18A8;
-extern s16 D_800A18AC;
-extern s16 D_800A18AE;
-extern s16 D_800A18B0;
-extern s16 D_800A18B4;
-extern s16 D_800A18B6;
-extern s16 D_800A18B8;
+extern s16 sSavedFlag0;
+extern s16 sSavedVal0;
+extern s16 sSavedVal1;
+extern s16 sSavedFlag1;
+extern s16 sSavedVal2;
+extern s16 sSavedVal3;
+extern s16 sSavedFlag2;
+extern s16 sSavedVal4;
+extern s16 sSavedVal5;
 extern s16 D_800A18BC;
-extern s16 D_800A18BE;
-extern s16 D_800A18C0;
-extern s32 D_800A18C4;
-extern s32 D_800A18C8;
-extern f64 D_800A48D0;
+extern s16 sSavedVal6;
+extern s16 sSavedVal7;
+extern f64 sAngleScale;
+extern s32 sSavedAngleX;
+extern s32 sSavedAngleY;
+extern f32 sSavedCosX;
+extern f32 sSavedCosY;
 
-void func_8001F518(void *arg0)
+/* Saves the voice parameters at fixed offsets of obj into the sSaved* globals,
+ * clearing the flag that goes with each pair, and caches cos() of the two angle fields. */
+void alSaveVoiceState(void *obj)
 {
-  f64 temp_fs0;
-  s32 temp_v1;
-  s32 new_var;
-  s32 temp_a;
+  f64 angleScale;
+  s32 angleX;
+  s32 angleY;
+  s32 value;
 
-  D_800A18A4 = 0;
-  D_800A18A6 = *((s32 *) (((char *) arg0) + 0x90));
-  temp_a = *((s32 *) (((char *) arg0) + 0xDC));
-  D_800A18AC = 0;
-  D_800A18A8 = temp_a;
-  D_800A18AE = *((s32 *) (((char *) arg0) + 0x128));
-  temp_a = *((s32 *) (((char *) arg0) + 0x174));
-  D_800A18B4 = 0;
-  D_800A18B0 = temp_a;
-  D_800A18B6 = *((s32 *) (((char *) arg0) + 0x1C0));
-  temp_a = *((s32 *) (((char *) arg0) + 0x20C));
+  sSavedFlag0 = 0;
+  sSavedVal0 = *((s32 *) (((char *) obj) + 0x90));
+  value = *((s32 *) (((char *) obj) + 0xDC));
+  sSavedFlag1 = 0;
+  sSavedVal1 = value;
+  sSavedVal2 = *((s32 *) (((char *) obj) + 0x128));
+  value = *((s32 *) (((char *) obj) + 0x174));
+  sSavedFlag2 = 0;
+  sSavedVal3 = value;
+  sSavedVal4 = *((s32 *) (((char *) obj) + 0x1C0));
+  value = *((s32 *) (((char *) obj) + 0x20C));
   D_800A18BC = 0;
-  D_800A18B8 = temp_a;
-  D_800A18BE = *((s32 *) (((char *) arg0) + 0x258));
-  D_800A18C0 = *((s32 *) (((char *) arg0) + 0x2A4));
-  temp_fs0 = D_800A48D0;
-  temp_v1 = *((s32 *) (((char *) arg0) + 0x2F0));
-  new_var = *((s32 *) (((char *) arg0) + 0x33C));
-  D_800A18C4 = temp_v1;
-  D_800A18C8 = new_var;
-  D_800A1878 = __cosf((f32) (((f64) temp_v1) * temp_fs0));
-  D_800A187C = __cosf((f32) (((f64) D_800A18C8) * temp_fs0));
+  sSavedVal5 = value;
+  sSavedVal6 = *((s32 *) (((char *) obj) + 0x258));
+  sSavedVal7 = *((s32 *) (((char *) obj) + 0x2A4));
+  angleScale = sAngleScale;
+  angleX = *((s32 *) (((char *) obj) + 0x2F0));
+  angleY = *((s32 *) (((char *) obj) + 0x33C));
+  sSavedAngleX = angleX;
+  sSavedAngleY = angleY;
+  sSavedCosX = __cosf((f32) (((f64) angleX) * angleScale));
+  sSavedCosY = __cosf((f32) (((f64) sSavedAngleY) * angleScale));
 }

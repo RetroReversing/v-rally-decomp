@@ -1,29 +1,16 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern f32 gVtxScale;
+extern f32 uv_scale;
+extern f32 gTrackWidthScale;
 
+/* Scales the three words of the record that `*recRef` points to: word 0 by gVtxScale,
+ * word 4 by uv_scale and word 8 by gTrackWidthScale, truncating each back to an integer. */
+void scaleTrackRecord(void **recRef) {
+    void *rec;
 
-
-extern f32 D_8009CEC0;
-extern f32 D_8009CEC4;
-extern f32 D_8009CEC8;
-
-void func_80017F44(void **arg0) {
-    void *temp_v0;
-
-    temp_v0 = *arg0;
-    *(s32 *)((char *)temp_v0 + 0) = (s32) ((f32) *(s32 *)((char *)temp_v0 + 0) * D_8009CEC0);
-    *(s32 *)((char *)temp_v0 + 4) = (s32) ((f32) *(s32 *)((char *)temp_v0 + 4) * D_8009CEC4);
-    *(s32 *)((char *)temp_v0 + 8) = (s32) ((f32) *(s32 *)((char *)temp_v0 + 8) * D_8009CEC8);
+    rec = *recRef;
+    *(s32 *)((s8 *)rec + 0) = (s32) ((f32) *(s32 *)((s8 *)rec + 0) * gVtxScale);
+    *(s32 *)((s8 *)rec + 4) = (s32) ((f32) *(s32 *)((s8 *)rec + 4) * uv_scale);
+    *(s32 *)((s8 *)rec + 8) = (s32) ((f32) *(s32 *)((s8 *)rec + 8) * gTrackWidthScale);
 }

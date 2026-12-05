@@ -1,31 +1,34 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-extern u8 D_800C02AE[];
-extern s32 func_800592F4(s32, s32);
-s32 func_80062C9C(s32 arg0)
+extern u8 stream_state[];
+extern s32 slotSetSelected(s32, s32);
+
+/* Steps the stream's selected-slot counter (byte 0x30 of the object at 0x32F2) down
+ * by one, wrapping to 9 from zero, then selects that slot for arg. */
+s32 stepStreamSlot(s32 slot)
 {
-  u8 *p = *((u8 **) (D_800C02AE + 0x32F2));
-  u8 **new_var;
-  u32 b = p[0x30];
-  s32 v;
-  if (((u8) b) != 0)
+  u8 *obj = *((u8 **) (stream_state + 0x32F2));
+  u8 **cur;
+  u32 count = obj[0x30];
+  s32 next;
+  if (((u8) count) != 0)
   {
-    if (((u8) b) < 2)
+    if (((u8) count) < 2)
     {
       goto skip;
     }
-    v = b;
-    v = v;
-    v = v - 1;
+    next = count;
+    next = next;
+    next = next - 1;
   }
   else
   {
-    v = 9;
+    next = 9;
   }
- do { p[0x30] = v; } while (0);
-  new_var = (u8 **) (D_800C02AE + 0x32F2);
+ do { obj[0x30] = next; } while (0);
+  cur = (u8 **) (stream_state + 0x32F2);
   skip:
-  func_800592F4(arg0, (*new_var)[0x30]);
+  slotSetSelected(slot, (*cur)[0x30]);
 
   return 0;
 }

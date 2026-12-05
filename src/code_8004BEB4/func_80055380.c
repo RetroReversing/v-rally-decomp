@@ -1,25 +1,12 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+/* Refreshes the hi-score tables: updates the race records, then the season standings. */
+extern void hiscore_update_player_totals(void);
+extern void hiscore_update_race_records(void);
+extern void hiscore_update_season_standings(void);
 
-M2C_UNK func_800548A0();                            /* extern */
-M2C_UNK func_80054BB8();                            /* extern */
-M2C_UNK func_8005508C();                            /* extern */
-
-void func_80055380(void) {
-    func_800548A0();
-    func_80054BB8();
-    func_8005508C();
+void hiscore_refresh_all(void) {
+    hiscore_update_player_totals();
+    hiscore_update_race_records();
+    hiscore_update_season_standings();
 }

@@ -1,3 +1,3 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-void func_8008E3B4(int a, ...) { }
+/* No-op variadic stub: release builds point debug print calls here. */ void debugPrintNoop(int firstArg, ...) { }

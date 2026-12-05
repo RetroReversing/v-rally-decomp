@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern M2C_UNK D_800C02AE;
+extern M2C_UNK stream_state;
 
-void func_8001F46C(void *arg0) {
-    M2C_FIELD(M2C_FIELD(&D_800C02AE, void **, 0x32F2), s16 *, 0x2C) = (s16) M2C_FIELD(arg0, s32 *, 0x90);
+/* Copies the 16-bit control value from obj+0x90 into the current stream record at +0x2C. */ void stream_copy_obj_ctrl(void *obj) {
+    M2C_FIELD(M2C_FIELD(&stream_state, void **, 0x32F2), s16 *, 0x2C) = (s16) M2C_FIELD(obj, s32 *, 0x90);
 }

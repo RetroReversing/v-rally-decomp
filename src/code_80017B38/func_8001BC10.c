@@ -14,13 +14,15 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8001B6B0();                            /* extern */
-M2C_UNK func_8001BE28();                            /* extern */
-M2C_UNK func_80080478(s32);                         /* extern */
-extern M2C_UNK D_800C02AE;
+void order_release_blocks(void);                        /* extern */
+void cache_release_block(void);                         /* extern */
+M2C_UNK heapReleaseBlock(s32);                          /* extern */
+extern char stream_state[];
 
-void func_8001BC10(void) {
-    func_8001BE28();
-    func_8001B6B0();
-    func_80080478(M2C_FIELD(&D_800C02AE, s32 *, 0x80C6));
+/* Shuts the stream down: releases the order blocks and the cached block, then frees the
+   stream's block at stream_state+0x80C6. */
+void stream_shutdown(void) {
+    order_release_blocks();
+    cache_release_block();
+    heapReleaseBlock(*(s32 *)(stream_state + 0x80C6));
 }

@@ -1,18 +1,18 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
-typedef struct Node
+#include "common.h"
+
+typedef struct PoolNode
 {
   void *next;
-} Node;
-typedef struct Grp
+} PoolNode;
+typedef struct PoolGroup
 {
   void *next;
   char pad4[0x28 - 4];
   void *subs;
   char pad2C[0x4C - 0x2C];
   u8 nsub;
-} Grp;
-typedef struct Ctx
+} PoolGroup;
+typedef struct SelectState
 {
   void *list0;
   void *tail0;
@@ -30,75 +30,75 @@ typedef struct Ctx
   s16 sel;
   char pad224[0x294 - 0x224];
   void (*cb)(void);
-} Ctx;
-extern void func_80059154(s32);
-extern void func_80059FB4(void);
+} SelectState;
+extern void freeStreamSlotNodes(s32);
+extern void poolFreeLinkedNodes(void);
 extern void stream_list_free_all(void);
 extern void heapFreeBlock(void *);
-extern Ctx *gSelectState;
+extern SelectState *gSelectState;
 
-/* Resets the pool: runs and clears the pending callback, frees every group
- * with its sub-nodes, then frees the three node lists and zeroes their
+/* Resets the select pools: runs and clears the pending callback, frees every
+ * group with its sub-nodes, then frees the three node lists and zeroes their
  * counts and tails. Finally it calls the module reset helpers. */
-void func_8005A100(void)
+void resetSelectPools(void)
 {
-  s32 m;
-  Grp *g;
-  Grp *gn;
-  Node *p;
-  s32 n;
-  Node *q;
+  s32 subRemaining;
+  PoolGroup *group;
+  PoolGroup *nextGroup;
+  PoolNode *node;
+  s32 remaining;
+  PoolNode *freeNode;
   if (gSelectState->cb != NULL)
   {
     gSelectState->cb();
     gSelectState->cb = NULL;
   }
-  n = gSelectState->count1;
+  remaining = gSelectState->count1;
   gSelectState->sel = -1;
-  if (n != 0)
+  if (remaining != 0)
   {
-    gn = gSelectState->grp;
-    while (n--)
+    nextGroup = gSelectState->grp;
+    while (remaining--)
     {
-      g = gn;
- do { m = g->nsub; gn = g->next; } while (0);
-      p = g->subs;
-      if (m != 0)
+      group = nextGroup;
+ do { subRemaining = group->nsub; nextGroup = group->next; } while (0);
+      node = group->subs;
+      if (subRemaining != 0)
       {
-        while (m--)
+        while (subRemaining--)
         {
-          q = p;
-          p = q->next;
-          heapFreeBlock(q);
+          freeNode = node;
+          node = freeNode->next;
+          heapFreeBlock(freeNode);
         }
 
       }
-      heapFreeBlock(g);
+      heapFreeBlock(group);
     }
 
     gSelectState->count1 = 0; gSelectState->grp_tail = NULL;
   }
-  n = gSelectState->count0;
-  if (n != 0)
+  remaining = gSelectState->count0;
+  if (remaining != 0)
   {
-    p = gSelectState->list0;
-    while (n--)
+    node = gSelectState->list0;
+    while (remaining--)
     {
-      q = p;
-      p = q->next;
-      heapFreeBlock(q);
+      freeNode = node;
+      node = freeNode->next;
+      heapFreeBlock(freeNode);
     }
 
     gSelectState->count0 = 0;
     gSelectState->tail0 = 0;
   }
-  n = gSelectState->count2;
-  if (n != 0)
+  remaining = gSelectState->count2;
+  if (remaining != 0)
   {
-    Node *r = gSelectState->list2;
-    while (n--)
+    PoolNode *r = gSelectState->list2;
+    while (remaining--)
     {
-      Node *t = r;
+      PoolNode *t = r;
       r = t->next;
       heapFreeBlock(t);
     }
@@ -106,13 +106,13 @@ void func_8005A100(void)
     gSelectState->count2 = 0;
     gSelectState->tail2 = 0;
   }
-  n = gSelectState->count3;
-  if (n != 0)
+  remaining = gSelectState->count3;
+  if (remaining != 0)
   {
-    Node *r = gSelectState->list3;
-    while (n--)
+    PoolNode *r = gSelectState->list3;
+    while (remaining--)
     {
-      Node *t = r;
+      PoolNode *t = r;
       r = t->next;
       heapFreeBlock(t);
     }
@@ -120,9 +120,8 @@ void func_8005A100(void)
     gSelectState->count3 = 0;
     gSelectState->tail3 = 0;
   }
-  func_80059154(1);
-  func_80059154(4);
-  func_80059FB4();
+  freeStreamSlotNodes(1);
+  freeStreamSlotNodes(4);
+  poolFreeLinkedNodes();
   stream_list_free_all();
 }
-

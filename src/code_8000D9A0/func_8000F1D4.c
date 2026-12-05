@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #ifdef PORT
 typedef struct { uintptr_t w0, w1; } Gfx;
 #else
@@ -18,49 +18,48 @@ s32 mtx_pool_alloc();
 void guMtxF2L(f32 *, s32);
 void guMtxIdent(void *);
 void guOrthoF(f32 *, f32, f32, f32, f32, f32, f32, f32);
-extern char D_8009B780[];
+extern char sOverlayDl[];
 extern u8 gOrderState[];
 /* Fill colour components of the quad at 0x741B (the last one is volatile). */
 #define QUAD_RGB (*(volatile u8 *)(gOrderState + 0x741B))
 
 /* Draws a full-screen quad over the viewport vp. Sets an identity matrix, pushes an ortho
- * projection sized to vp, runs the overlay display list D_8009B780, then emits the quad and
+ * projection sized to vp, runs the overlay display list sOverlayDl, then emits the quad and
  * restores the matrix stack. */
-void func_8000F1D4(Vp *vp) {
-    f32 ortho_mf[4][4];
-    void *ident_mtx;
+void drawFullScreenQuad(Vp *vp) {
+    f32 orthoMf[4][4];
+    void *identMtx;
     s32 ctx;
-    s32 mtx_idx;
-    u16 quad_idx;
+    s32 mtxIdx;
+    u16 quadIdx;
     Gfx *dl;
 
-    ident_mtx = gOrderState + 0x6E30;
-    guMtxIdent(ident_mtx);
+    identMtx = gOrderState + 0x6E30;
+    guMtxIdent(identMtx);
     ctx = view_get_ctx_id(vp);
     dl = gfx_get_dl(ctx);
 #ifdef PORT
-    { Gfx *_g = dl++; _g->w0 = 0xDA380003; _g->w1 = (uintptr_t)ident_mtx; }
+    { Gfx *_g = dl++; _g->w0 = 0xDA380003; _g->w1 = (uintptr_t)identMtx; }
 #else
-    { Gfx *_g = dl++; _g->w0 = 0xDA380003; _g->w1 = (u32)ident_mtx; }
+    { Gfx *_g = dl++; _g->w0 = 0xDA380003; _g->w1 = (u32)identMtx; }
 #endif
     gfx_set_dl(ctx, dl);
-    mtx_idx = mtx_pool_alloc();
-    guOrthoF(ortho_mf[0], 0.0f, vp->x1, vp->y1, 0.0f, -1.0f, 10.0f, 1.0f);
-    guMtxF2L(ortho_mf[0], mtx_idx);
-    gfx_push_mtx(ctx, mtx_idx);
+    mtxIdx = mtx_pool_alloc();
+    guOrthoF(orthoMf[0], 0.0f, vp->x1, vp->y1, 0.0f, -1.0f, 10.0f, 1.0f);
+    guMtxF2L(orthoMf[0], mtxIdx);
+    gfx_push_mtx(ctx, mtxIdx);
     gfx_round_vtx_pos(ctx);
     dl = gfx_get_dl(ctx);
 #ifdef PORT
-    { Gfx *_g = dl++; _g->w0 = 0xDE000000; _g->w1 = (uintptr_t)D_8009B780; }
+    { Gfx *_g = dl++; _g->w0 = 0xDE000000; _g->w1 = (uintptr_t)sOverlayDl; }
 #else
-    { Gfx *_g = dl++; _g->w0 = 0xDE000000; _g->w1 = (u32)D_8009B780; }
+    { Gfx *_g = dl++; _g->w0 = 0xDE000000; _g->w1 = (u32)sOverlayDl; }
 #endif
     gfx_set_dl(ctx, dl);
-    quad_idx = gfx_append_quad(ctx, 0);
-    gfx_set_quad_pos(ctx, quad_idx, 0, 0, 0, vp->x1, vp->y0, 0, vp->x1, vp->y1, 0, vp->x0, vp->y1, 0);
+    quadIdx = gfx_append_quad(ctx, 0);
+    gfx_set_quad_pos(ctx, quadIdx, 0, 0, 0, vp->x1, vp->y0, 0, vp->x1, vp->y1, 0, vp->x0, vp->y1, 0);
     {
-        gfx_set_quad_colors_shared_alpha(ctx, quad_idx, gOrderState[0x741B], gOrderState[0x741B], gOrderState[0x741B], QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, *(volatile u8 *)(gOrderState + 0x7419));
+        gfx_set_quad_colors_shared_alpha(ctx, quadIdx, gOrderState[0x741B], gOrderState[0x741B], gOrderState[0x741B], QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, QUAD_RGB, *(volatile u8 *)(gOrderState + 0x7419));
     }
     gfx_round_vtx_pos(ctx);
 }
-

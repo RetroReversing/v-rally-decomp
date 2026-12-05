@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_8000601C(void *arg0) {
-    return (s32) (M2C_FIELD(arg0, s32 *, 0xC) - M2C_FIELD(arg0, s32 *, 0x10)) >> 3;
+/* Returns how many 8-byte entries lie between the pool's start (0x10) and end (0xC) pointers. */ s32 pool_entry_count(void *pool) {
+    return (s32) (M2C_FIELD(pool, s32 *, 0xC) - M2C_FIELD(pool, s32 *, 0x10)) >> 3;
 }

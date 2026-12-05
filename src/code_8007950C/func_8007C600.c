@@ -1,15 +1,19 @@
 #include "common.h"
 
-/* identical to func_80005120 (matched), with its names changed by decompdecomp */
+/* Refreshes a transform node's world matrix. A node with a parent first refreshes the parent
+ * chain, then concatenates its local matrix with the parent's world matrix. A root copies local
+ * to world when its dirty flag is set. */
+typedef struct VRMtx4 { s32 m[16]; } VRMtx4;
+typedef struct VRTransform { s32 dirty; struct VRTransform *parent; VRMtx4 local; VRMtx4 world; } VRTransform;
 
-struct M { int m[16]; };
-void func_8001C2C0(char *a, char *b, char *c);
-void func_8007C600(char *arg0) {
-    if (*(char **)(arg0 + 4) != 0) {
-        func_8007C600(*(char **)(arg0 + 4));
-        func_8001C2C0(*(char **)(arg0 + 4) + 0x48, arg0 + 8, arg0 + 0x48);
-    } else if (*(int *)arg0 != 0) {
-        *(int *)arg0 = 0;
-        *(struct M *)(arg0 + 0x48) = *(struct M *)(arg0 + 8);
+void mtxConcat(void *a, void *b, void *c);
+
+void transform_update_hierarchy_b(VRTransform *node) {
+    if (node->parent != NULL) {
+        transform_update_hierarchy_b(node->parent);
+        mtxConcat(&node->parent->world, &node->local, &node->world);
+    } else if (node->dirty != 0) {
+        node->dirty = 0;
+        node->world = node->local;
     }
 }

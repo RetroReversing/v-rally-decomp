@@ -1,30 +1,17 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+s32 view_get_ctx_id();
+s32 gfx_get_dl(s32);
+void gfx_set_dl(s32, s32);
+void viewGfxAppendSetupDl(s32 *);
 
-s32 func_800056FC();                                /* extern */
-s32 func_80006008(s32);                             /* extern */
-M2C_UNK func_80006014(s32, s32);                    /* extern */
-M2C_UNK func_8000E844(s32 *);                       /* extern */
+/* Gets the current view's context id and its display-list pointer, lets viewGfxAppendSetupDl update the pointer, then stores it back. */
+void view_gfx_setup(void) {
+    s32 dl;
+    s32 ctxId;
 
-void func_8000E8B8(void) {
-    s32 sp10;
-    s32 temp_v0;
-
-    temp_v0 = func_800056FC();
-    sp10 = func_80006008(temp_v0);
-    func_8000E844(&sp10);
-    func_80006014(temp_v0, sp10);
+    ctxId = view_get_ctx_id();
+    dl = gfx_get_dl(ctxId);
+    viewGfxAppendSetupDl(&dl);
+    gfx_set_dl(ctxId, dl);
 }

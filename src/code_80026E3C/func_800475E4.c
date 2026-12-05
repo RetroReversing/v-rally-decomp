@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define sp60 rect.x
 #define sp62 rect.y
 #define sp64 rect.w
@@ -9,27 +9,27 @@ void *gfx_get_dl(void *);
 s32 gfx_set_dl(void *, void *);
 s32 gfx_push_mtx(void *, s32);
 s32 vertex_record_set_xy(void *, s32, s16, s16);
-s32 func_80006984(void *, s32, s32, s32, s32);
+s32 setEntryColorFlags(void *, s32, s32, s32, s32);
 u16 gfx_add_quad_tris(void *);
-s32 func_80008770(void *, void *, s32, s16 *);
-s32 func_80008C58(void *, s32, s32, s32);
+s32 spriteAppendRectDl(void *, void *, s32, s16 *);
+s32 setEntryPosition(void *, s32, s32, s32);
 s32 mtx_pool_alloc();
 s32 guMtxF2L(void *, s32);
 s32 guMtxIdent(void *);
 s32 guOrthoF(void *, f32, f32, f32, f32, f32, f32, f32);
 extern void *gSceneSlot0;
 extern s32 D_800A0310;
-extern s16 D_800A0370[];
-extern s16 D_800A0372;
-extern s16 D_800A0374;
-extern s16 D_800A0376;
+extern s16 gSelectOffsetX[];
+extern s16 gSelectOffsetY;
+extern s16 gSelectSavedX;
+extern s16 gSelectSavedY;
 extern char stream_state[];
 
 /* Builds the display list for a strip of rectangles: sets up an ortho projection
  * from the screen size (screen+0xC/0xE), then draws the strip in rows of the
  * height taken from the tex descriptor (+0x8 total, +0xC row size, +0x6 width),
  * and finally emits the bounds rectangle taken from gSceneSlot0. */
-void func_800475E4(void *screen, void *tex)
+void draw_rect_strips(void *screen, void *tex)
 {
   f32 ortho[4][4];
   struct 
@@ -108,13 +108,13 @@ void func_800475E4(void *screen, void *tex)
 #else
   *((s32 *) (((char *) out) + 0))
 #endif
- = (0xED000000 | ((((s32) (((f32) D_800A0370[0]) * 4.0f)) & 0xFFF) << 12)) | (((s32) (((f32) D_800A0372) * 4.0f)) & 0xFFF);
+ = (0xED000000 | ((((s32) (((f32) gSelectOffsetX[0]) * 4.0f)) & 0xFFF) << 12)) | (((s32) (((f32) gSelectOffsetY) * 4.0f)) & 0xFFF);
   #ifdef PORT
   ((struct Packet *) out)->w1
 #else
   *((s32 *) (((char *) out) + 4))
 #endif
- = (s32) (((((s32) (((f32) ((D_800A0370[0] + D_800A0374) - 1)) * 4.0f)) & 0xFFF) << 0xC) | (((s32) (((f32) ((D_800A0372 + D_800A0376) - 1)) * 4.0f)) & 0xFFF));
+ = (s32) (((((s32) (((f32) ((gSelectOffsetX[0] + gSelectSavedX) - 1)) * 4.0f)) & 0xFFF) << 0xC) | (((s32) (((f32) ((gSelectOffsetY + gSelectSavedY) - 1)) * 4.0f)) & 0xFFF));
   row_count = *((u16 *) (((char *) tex) + 8));
   row_scale = ((f32) (*((s16 *) (((char *) screen) + 0xE)))) / ((f32) row_count);
   if (row_count != 0)
@@ -130,12 +130,12 @@ void func_800475E4(void *screen, void *tex)
       {
         sp66 = strip_h;
       
-      func_80008770(gfx, tex, 0, &sp60);}
+      spriteAppendRectDl(gfx, tex, 0, &sp60);}
       else
       {
         sp66 = h_total - y;
       
-      func_80008770(gfx, tex, 0, &sp60);}
+      spriteAppendRectDl(gfx, tex, 0, &sp60);}
       v_base = gfx_add_quad_tris(gfx) & 0xFFFF;
       v_base_d = v_base & 0xFFFF;
       v_base_b = (s32) (((f32) y) * row_scale);
@@ -147,14 +147,14 @@ void func_800475E4(void *screen, void *tex)
       ;
       v_base_hi = (u16)(v_base + 3);
       vertex_record_set_xy(gfx, v_base_hi, 0, (s16) ((s32) (((f32) (((s16) sp66) + y)) * row_scale)));
-      func_80008C58(gfx, v_base_d, 0, 0);
-      func_80008C58(gfx, v_base_c, (sp64 - 1) & 0xFFFF, 0);
-      func_80008C58(gfx, v_base_e, (sp64 - 1) & 0xFFFF, (sp66 - 1) & 0xFFFF);
-      func_80008C58(gfx, v_base_hi, 0, (sp66 - 1) & 0xFFFF);
-      func_80006984(gfx, v_base_d, 0xFF, 0xFF, 0xFF);
-      func_80006984(gfx, v_base_c, 0xFF, 0xFF, 0xFF);
-      func_80006984(gfx, v_base_e, 0xFF, 0xFF, 0xFF);
-      func_80006984(gfx, v_base_hi, 0xFF, 0xFF, 0xFF);
+      setEntryPosition(gfx, v_base_d, 0, 0);
+      setEntryPosition(gfx, v_base_c, (sp64 - 1) & 0xFFFF, 0);
+      setEntryPosition(gfx, v_base_e, (sp64 - 1) & 0xFFFF, (sp66 - 1) & 0xFFFF);
+      setEntryPosition(gfx, v_base_hi, 0, (sp66 - 1) & 0xFFFF);
+      setEntryColorFlags(gfx, v_base_d, 0xFF, 0xFF, 0xFF);
+      setEntryColorFlags(gfx, v_base_c, 0xFF, 0xFF, 0xFF);
+      setEntryColorFlags(gfx, v_base_e, 0xFF, 0xFF, 0xFF);
+      setEntryColorFlags(gfx, v_base_hi, 0xFF, 0xFF, 0xFF);
       y += *((u16 *) (((char *) tex) + 0xC));
     }
     while (y < ((s32) (*((u16 *) (((char *) tex) + 8)))));
@@ -180,4 +180,3 @@ void func_800475E4(void *screen, void *tex)
 #endif
  = (s32) (((((s32) (((f32) (((*((s16 *) (((char *) bounds) + 0))) + (*((s16 *) (((char *) bounds) + 4)))) - 1)) * 4.0f)) & 0xFFF) << 0xC) | (((s32) (((f32) (((*((s16 *) (((char *) bounds) + 2))) + (*((s16 *) (((char *) bounds) + 6)))) - 1)) * 4.0f)) & 0xFFF));
 }
-

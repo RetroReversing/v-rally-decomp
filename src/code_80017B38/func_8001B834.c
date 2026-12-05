@@ -1,5 +1,7 @@
 #include "common.h"
 
-extern char D_800A73E0[];
-void func_80015B2C(char *a);
-void func_8001B834(void) { func_80015B2C(D_800A73E0 + 0x6BD0); }
+extern char gGameState[];
+void itemListRunHandlers(char *a);
+
+/* Runs the item list handlers for the item system state block at gGameState + 0x6BD0. */
+void itemUpdateAll(void) { itemListRunHandlers(gGameState + 0x6BD0); }

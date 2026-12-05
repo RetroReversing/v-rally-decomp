@@ -1,39 +1,38 @@
 #include "common.h"
 
-s32 func_80068D9C();
-extern void *D_800A1468;
-extern char D_800A167C[];
+s32 selectFlushStreamRecord();
+extern void *gSelectState;
+extern char sHudSlotTileIndex[];
 extern char D_800A1684[];
-extern char D_800C02AE[];
-static inline char *inline_fn(void *arg0)
-{
-  return (char *) arg0;
-}
+extern char stream_state[];
 
-s32 func_8006951C(void)
+/* Stores the packed tile order 0x75834210 in the selected stream record, clears its 0x10 flag and
+ * flushes it with selectFlushStreamRecord(0x19, 0). Then unpacks the order's nibbles, lowest first,
+ * into the two 8-entry tile tables. */
+s32 selectApplyTileOrder(void)
 {
-  s32 temp_v0;
-  int new_var;
-  s32 var_a0;
-  s8 temp_v1;
-  u32 var_s0;
-  void *temp_a0;
-  var_s0 = 0x75834210;
-  new_var = (*((s8 *) (inline_fn(D_800A1468) + 0x22A))) * 0x28;
-  *((s32 *) (((char *) ((*((s32 *) (D_800C02AE + 0x32F2))) + new_var)) + 0x68)) = 0x75834210;
-  temp_a0 = (*((s32 *) (D_800C02AE + 0x32F2))) + ((*((s8 *) (inline_fn(D_800A1468) + 0x22A))) * 0x28);
-  *((u8 *) (((char *) temp_a0) + 0x48)) &= 0xEF;
-  func_80068D9C(0x19, 0);
-  var_a0 = 0;
+  s32 tableIdx;
+  int recOffset;
+  s32 n;
+  s8 nibble;
+  u32 packed;
+  void *streamRec;
+  packed = 0x75834210;
+  recOffset = (*((s8 *) (((char *) gSelectState) + 0x22A))) * 0x28;
+  *((s32 *) (((char *) ((*((void **) (stream_state + 0x32F2))) + recOffset)) + 0x68)) = 0x75834210;
+  streamRec = (*((void **) (stream_state + 0x32F2))) + ((*((s8 *) (((char *) gSelectState) + 0x22A))) * 0x28);
+  *((u8 *) (((char *) streamRec) + 0x48)) &= 0xEF;
+  selectFlushStreamRecord(0x19, 0);
+  n = 0;
   do
   {
-    temp_v1 = var_s0 & 0xF;
-    temp_v0 = var_a0 & 0xFF;
-    var_a0 += 1;
-    *(D_800A167C + temp_v0) = temp_v1;
-    *(D_800A1684 + temp_v0) = temp_v1;
-    var_s0 = var_s0 >> 4;
+    nibble = packed & 0xF;
+    tableIdx = n & 0xFF;
+    n += 1;
+    *(sHudSlotTileIndex + tableIdx) = nibble;
+    *(D_800A1684 + tableIdx) = nibble;
+    packed = packed >> 4;
   }
-  while (((u32) (var_a0 & 0xFF)) < 8U);
+  while (((u32) (n & 0xFF)) < 8U);
   return 0;
 }

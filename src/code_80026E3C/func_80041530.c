@@ -1,10 +1,12 @@
 #include "common.h"
 
-extern s32 D_800D0634[];
+extern s32 gRoomTable[];
 
-s32 func_80041530(s32 arg0, s32 arg1) {
-    s32 temp_v1;
+/* Returns the address of record recordIndex within the block for slot slotIndex in gRoomTable;
+ * records are 0x2C4 bytes. */
+s32 slotRecordAddr(s32 slotIndex, s32 recordIndex) {
+    s32 base;
 
-    temp_v1 = D_800D0634[arg0];
-    return temp_v1 + arg1 * 0x2C4;
+    base = gRoomTable[slotIndex];
+    return base + recordIndex * 0x2C4;
 }

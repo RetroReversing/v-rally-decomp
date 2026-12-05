@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_8001E5D0(void) {
+/* Empty stub: does nothing. */ /* Empty stub; does nothing. */ void emptyStubNoop2(void) {
 
 }

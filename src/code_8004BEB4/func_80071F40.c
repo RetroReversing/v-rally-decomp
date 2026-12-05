@@ -14,15 +14,15 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8006E8A0();                            /* extern */
-M2C_UNK func_8006F75C();                            /* extern */
-M2C_UNK func_80071EB4(M2C_UNK, M2C_UNK);            /* extern */
-extern void *D_800A1468;
+M2C_UNK buildLinkPacket();                            /* extern */
+M2C_UNK saveRaceToPak();                            /* extern */
+M2C_UNK select_screen_enter(M2C_UNK, M2C_UNK);            /* extern */
+extern void *gSelectState;
 
-s32 func_80071F40(void) {
-    M2C_FIELD(D_800A1468, s8 *, 0x2BD) = 1;
-    func_8006E8A0();
-    func_8006F75C();
-    func_80071EB4(0, 0);
+/* Sets the save-pending flag in the select state, builds the link packet, saves the race, then enters the select screen. */ s32 select_save_and_enter(void) {
+    M2C_FIELD(gSelectState, s8 *, 0x2BD) = 1;
+    buildLinkPacket();
+    saveRaceToPak();
+    select_screen_enter(0, 0);
     return 0;
 }

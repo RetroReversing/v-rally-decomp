@@ -1,13 +1,13 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-typedef struct 
+typedef struct
 {
   s16 pad0;
   s16 index;
   u8 pad4[0xA];
   void *ptr;
 } T3508;
-typedef struct 
+typedef struct
 {
   u8 pad0[0x204];
   u32 x204;
@@ -21,71 +21,75 @@ typedef struct
   void (*f28c)(void);
   void (*f290)(void);
 } Obj;
-typedef struct 
+typedef struct
 {
   u8 pad0[0x10];
   Obj *obj;
 } Node;
-extern u8 D_800AE850[];
-extern u8 D_800C02AE[];
-extern u8 D_800A5CE4[] __attribute__((aligned(4)));
+extern u8 gOrderState[];
+extern u8 stream_state[];
+extern u8 gSelectLabels[] __attribute__((aligned(4)));
 extern u8 D_800A5D18[] __attribute__((aligned(4)));
 extern u8 D_800A5D24[] __attribute__((aligned(4)));
-extern Obj *D_800A1468;
-extern s8 D_800A16D4;
-extern volatile short func_80047F94(void);
-extern void func_80053A78();
-extern void func_8005A360(s32, s32);
-extern void func_8005C198(s32, s32);
-extern void func_8006E8A0(void);
-extern void func_8006F424(void);
-extern void func_8006F75C(void);
-extern void func_8007086C(s32, s32);
+extern Obj *gSelectState;
+extern s8 gStreamPhase;
+extern volatile short asset_list_teardown(void);
+extern void records_restore_from_order();
+extern void selectResetText(s32, s32);
+extern void select_arm_if_clear(s32, s32);
+extern void buildLinkPacket(void);
+extern void streamResetChannel(void);
+extern void saveRaceToPak(void);
+extern void InitSelectHandlers(s32, s32);
 extern void func_80070C34(void);
-extern void func_8007159C(void);
-extern void func_80071B3C(void);
-extern void func_80071E08(void);
-extern void func_80072364(void);
-s32 func_80072090(s32 a0, s32 a1)
+extern void best_times_select_update(void);
+extern void updateStageRecordSelection(void);
+extern void selectTeardownSubsystems(void);
+extern void drawSelectListNodes(void);
+
+/* Selects the next state of the current menu node: the first branch runs the
+ * start-up sequence, the second the select update, and the default branch the
+ * idle reset. Stores the resulting state into the node's object. */
+s32 advanceSelectMenuState(s32 a0, s32 a1)
 {
-  s32 mode = (D_800AE850[0x7FC9]) ? (4) : (8);
-  T3508 *p = *((T3508 **) (D_800C02AE + 0x325A));
-  Node *n = (Node *) (((u8 *) p->ptr) + (((s32) p->index) * 20));
+  s32 mode = (gOrderState[0x7FC9]) ? (4) : (8);
+  T3508 *sel = *((T3508 **) (stream_state + 0x325A));
+  Node *node = (Node *) (((u8 *) sel->ptr) + (((s32) sel->index) * 20));
   s32 state;
-  if ((*((s32 *) (D_800AE850 + 0x8030))) != 3)
+  if ((*((s32 *) (gOrderState + 0x8030))) != 3)
   {
-    func_8005C198(*((s32 *) (D_800AE850 + 0x8030)), mode);
-    __builtin_memcpy(&D_800A1468->x204, D_800A5D18, 11);
-    func_8005A360(a0, a1);
+    select_arm_if_clear(*((s32 *) (gOrderState + 0x8030)), mode);
+    __builtin_memcpy(&gSelectState->x204, D_800A5D18, 11);
+    selectResetText(a0, a1);
     state = 4;
-    D_800A16D4 = 0;
-    D_800A1468->f288 = func_80071B3C;
-    D_800A1468->f290 = func_80071E08;
-    D_800A1468->f28c = func_80072364;
-    func_80047F94();
+    gStreamPhase = 0;
+    gSelectState->f288 = updateStageRecordSelection;
+    gSelectState->f290 = selectTeardownSubsystems;
+    gSelectState->f28c = drawSelectListNodes;
+    asset_list_teardown();
   }
   else
-    if (D_800A1468->x24f != mode)
+    if (gSelectState->x24f != mode)
   {
-    __builtin_memcpy(&D_800A1468->x204, (u32 *) D_800A5CE4, 9);
-    func_8005A360(a0, a1);
+    __builtin_memcpy(&gSelectState->x204, (u32 *) gSelectLabels, 9);
+    selectResetText(a0, a1);
     state = 3;
-    *((s32 *) (D_800AE850 + 0x8030)) = 5;
-    D_800A1468->f288 = func_80070C34;
-    D_800A1468->f28c = func_8007159C;
+    *((s32 *) (gOrderState + 0x8030)) = 5;
+    gSelectState->f288 = func_80070C34;
+    gSelectState->f28c = best_times_select_update;
   }
   else
   {
-    func_80053A78();
+    records_restore_from_order();
     state = 0;
-    __builtin_memcpy(&D_800A1468->x204, D_800A5D24, 10);
-    func_8007086C(0, 0);
-    *((s32 *) (D_800AE850 + 0x8030)) = 5;
-    D_800AE850[0x7FCA] = 0;
-    func_8006F424();
-    func_8006E8A0();
-    func_8006F75C();
+    __builtin_memcpy(&gSelectState->x204, D_800A5D24, 10);
+    InitSelectHandlers(0, 0);
+    *((s32 *) (gOrderState + 0x8030)) = 5;
+    gOrderState[0x7FCA] = 0;
+    streamResetChannel();
+    buildLinkPacket();
+    saveRaceToPak();
   }
-  *((s32 *) (((u8 *) (*((void **) (((u8 *) n) + 4)))) + 0x14)) = state;
+  *((s32 *) (((u8 *) (*((void **) (((u8 *) node) + 4)))) + 0x14)) = state;
   return 0;
 }

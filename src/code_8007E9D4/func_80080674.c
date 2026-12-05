@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 /* Heap block header (0x14 bytes) followed by the payload. Blocks form a list
    from heapRegionHead, each block's next points at the following block. */
 typedef struct Node Node;
@@ -21,7 +21,7 @@ extern void *heapInitBlock(void *, u32);
 extern u32 heapMaxFreeSize(Node *);
 /* Allocates `size` bytes from the heap region. Picks the smallest free block that fits
    (splitting it when the rest is large enough) and returns its payload, or 0. */
-void *func_80080674(void *arg0, u32 arg1)
+void *heapAlloc(void *arg0, u32 arg1)
 {
   Node *block = arg0;
   u32 size = arg1;
@@ -109,4 +109,3 @@ void *func_80080674(void *arg0, u32 arg1)
   }
   return best;
 }
-

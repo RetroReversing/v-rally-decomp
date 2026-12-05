@@ -14,17 +14,17 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8002FB64();                            /* extern */
-M2C_UNK func_8005A338();                            /* extern */
-M2C_UNK func_8005E1B8();                            /* extern */
-M2C_UNK func_80084AD8();                            /* extern */
-M2C_UNK func_80084AF4();                            /* extern */
+M2C_UNK resetOrderSlots();                            /* extern */
+M2C_UNK select_reset_text_default();                            /* extern */
+M2C_UNK select_begin_reset();                            /* extern */
+M2C_UNK padInitRumblePak4();                            /* extern */
+M2C_UNK stub_noop_80084AF4();                            /* extern */
 
-s32 func_8005E7B8(void) {
-    func_8005A338();
-    func_80084AF4();
-    func_80084AD8();
-    func_8002FB64();
-    func_8005E1B8();
+/* Resets the select screen: restores default text, runs the reset steps in order, then marks the reset pending. Returns 0. */ s32 select_reset_screen(void) {
+    select_reset_text_default();
+    stub_noop_80084AF4();
+    padInitRumblePak4();
+    resetOrderSlots();
+    select_begin_reset();
     return 0;
 }

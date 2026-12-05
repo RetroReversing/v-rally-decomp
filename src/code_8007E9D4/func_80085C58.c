@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern s32 motor_pak_reset(s32, s32);
 extern s32 osMotorInit(void *, void *, s32);
 extern void *gControllerInputContext;
@@ -8,7 +8,7 @@ extern u8 gOrderState;
 /* Initialises the rumble pak on each controller that reports one (bit 4 of its
  * status word, and bit 0 of the flag byte). A slot whose pak fails to init is
  * marked as having no pak; a slot with no pak attached is cleared. */
-void func_80085C58(void)
+void motor_pak_init_all(void)
 {
   unsigned char slot;
   s32 i;
@@ -58,4 +58,3 @@ void func_80085C58(void)
     while ((i & 0xFF) < (*((s32 *)(((u8 *)gControllerInputContext) + 4))));
   }
 }
-

@@ -1,39 +1,28 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern u8 gGameState[];
 
-extern M2C_UNK D_800A73E0;
+/* Syncs obj's counter (+0x7A) with the entry at obj->+0xA8->+0x24. If the entry's
+ * value + 1 is within the limit byte at gGameState+0x6C00, clears bit 2 of +0x80 and
+ * copies the value into +0x7A (zeroed when it is 10 or more). Otherwise sets bit 2. */
+void obj_sync_counter(void *obj)
+{
+    s32 value;
+    u32 next;
+    void *entry;
 
-void func_8003CB8C(void *arg0) {
-    s32 temp_v0;
-    u32 temp_v1;
-    void *temp_a2;
-
-    temp_a2 = M2C_FIELD(M2C_FIELD(arg0, void **, 0xA8), void **, 0x24);
-    if (temp_a2 != NULL) {
-        temp_v1 = *M2C_FIELD(temp_a2, s32 **, 0x70) + 1;
-        if (((u8) M2C_FIELD(&D_800A73E0, u8 *, 0x6C00) >= temp_v1) && (temp_v1 != M2C_FIELD(&D_800A73E0, u8 *, 0x6C00))) {
-            M2C_FIELD(arg0, s32 *, 0x80) = (s32) (M2C_FIELD(arg0, s32 *, 0x80) & ~4);
-            temp_v0 = *M2C_FIELD(temp_a2, s32 **, 0x70);
-            M2C_FIELD(arg0, s16 *, 0x7A) = (s16) temp_v0;
-            if ((s16) temp_v0 >= 0xA) {
-                M2C_FIELD(arg0, s16 *, 0x7A) = 0;
-                return;
+    entry = *(void **)((u8 *)*(void **)((u8 *)obj + 0xA8) + 0x24);
+    if (entry != NULL) {
+        next = **(s32 **)((u8 *)entry + 0x70) + 1;
+        if (((u8)gGameState[0x6C00] >= next) && (next != gGameState[0x6C00])) {
+            *(s32 *)((u8 *)obj + 0x80) &= ~4;
+            value = **(s32 **)((u8 *)entry + 0x70);
+            *(s16 *)((u8 *)obj + 0x7A) = (s16)value;
+            if ((s16)value >= 0xA) {
+                *(s16 *)((u8 *)obj + 0x7A) = 0;
             }
             return;
         }
-        M2C_FIELD(arg0, s32 *, 0x80) = (s32) (M2C_FIELD(arg0, s32 *, 0x80) | 4);
+        *(s32 *)((u8 *)obj + 0x80) |= 4;
     }
 }

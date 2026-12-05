@@ -1,17 +1,20 @@
 #include "common.h"
 
-s32 func_80022184();
-s32 func_800221D4();
-extern char D_800AE850[];
-extern s32 func_80040694;
-s32 func_800406D0(void)
-{
-    void *temp_s0;
+s32 flag_test_bit0();
+s32 flag_set_then_call();
+extern char gOrderState[];
+extern s32 orderSlotCallback;
 
-    temp_s0 = D_800AE850 + 0x7310;
-    if (func_80022184(temp_s0) != 0) {
+/* Queues the order slot at gOrderState+0x7310 if it is free: sets its busy flag and
+ * registers orderSlotCallback. Returns 1 if queued, 0 if the slot was already busy. */
+s32 orderTrySchedule(void)
+{
+    void *slot;
+
+    slot = gOrderState + 0x7310;
+    if (flag_test_bit0(slot) != 0) {
         return 0;
     }
-    func_800221D4(temp_s0, &func_80040694);
+    flag_set_then_call(slot, &orderSlotCallback);
     return 1;
 }

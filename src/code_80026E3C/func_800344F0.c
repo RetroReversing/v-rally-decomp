@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct NInfo { char pad0[0x18]; u16 time; u8 idx; } NInfo;
 typedef struct Node { char pad0[0xA]; u16 flags; char pad1[0x58 - 0xC]; struct Node *last; struct Node *next; char pad2[0x78 - 0x60]; NInfo *info; } Node;
 typedef struct CState { char pad0[0x2C]; s32 count; char pad1[0x150 - 0x30]; Node *cur; s32 idx; char pad2[0x170 - 0x158]; s32 flag; } CState;
@@ -11,12 +11,12 @@ typedef struct Pct { s32 pct; char pad[0x2C]; } Pct;
 typedef struct MinT { u32 min; char pad[0x14]; } MinT;
 typedef struct Cfg { char pad0[0x16]; u16 sel; } Cfg;
 
-extern s32 func_8001FEDC(Car *);
+extern s32 getObjectSpeed(Car *);
 extern s32 int_sqrt(s32);
-extern void func_8002E778(s32 *, s32 *);
+extern void vec3Square(s32 *, s32 *);
 extern void track_sample_lookup(Node *, s32, s32 *);
 extern s32 gSnapIndex;
-extern MinT D_8009EB90[];
+extern MinT gSnapSpeedTable[];
 extern Pct D_8009F510[];
 extern Cfg *gRecords;
 
@@ -24,7 +24,7 @@ extern Cfg *gRecords;
  * time (scaled by the difficulty percentage when flag is 0, clamped to the table minimum),
  * the distance to that checkpoint, the rate of gain, and how many nodes behind the
  * leader are flagged. */
-void func_800344F0(Out *out, Car *car) {
+/* Fills the per-car position report: current checkpoint node and index, target time (scaled by the difficulty percentage when flag is 0, clamped to the table minimum), distance to that checkpoint, rate of gain, and how many nodes behind the leader are flagged. */ void fillCarPositionReport(Out *out, Car *car) {
     s32 pos[3];
     Node *first;
     s32 flag;
@@ -34,8 +34,8 @@ void func_800344F0(Out *out, Car *car) {
     s32 now;
     Node *node;
     s32 steps;
-    s32 t;
-    s32 dist_units;
+    s32 lapTime;
+    s32 distUnits;
 
     first = car->track->first;
     flag = car->state->flag;
@@ -44,7 +44,7 @@ void func_800344F0(Out *out, Car *car) {
     out->count = count;
     idx = car->state->idx;
     cur = car->state->cur;
-    now = func_8001FEDC(car);
+    now = getObjectSpeed(car);
     if (cur == first->last || ((cur == first) & (idx < count))) {
         if (cur->next != NULL) {
             cur = cur->next;
@@ -58,13 +58,13 @@ void func_800344F0(Out *out, Car *car) {
     }
     out->cur = cur;
     out->idx = idx;
-    t = cur->info->time;
-    out->time = t;
+    lapTime = cur->info->time;
+    out->time = lapTime;
     if (flag == 0) {
-        out->time = t - t * D_8009F510[gRecords->sel].pct / 100;
+        out->time = lapTime - lapTime * D_8009F510[gRecords->sel].pct / 100;
     }
-    if (out->time < D_8009EB90[gSnapIndex].min) {
-        out->time = D_8009EB90[gSnapIndex].min;
+    if (out->time < gSnapSpeedTable[gSnapIndex].min) {
+        out->time = gSnapSpeedTable[gSnapIndex].min;
     }
     out->dist = 0;
     node = first;
@@ -78,15 +78,15 @@ void func_800344F0(Out *out, Car *car) {
         track_sample_lookup(cur, idx, pos);
         pos[0] -= car->pos->x;
         pos[2] -= car->pos->z;
-        func_8002E778(pos, pos);
+        vec3Square(pos, pos);
         out->dist = int_sqrt(pos[0] + pos[2]);
     } else {
         out->dist = 65000;
     }
     steps = now - out->time;
-    dist_units = out->dist / 128;
-    dist_units += !dist_units;
-    out->rate = steps / dist_units;
+    distUnits = out->dist / 128;
+    distUnits += !distUnits;
+    out->rate = steps / distUnits;
     node = first;
     steps = 0;
     while (node != cur) {
@@ -96,4 +96,3 @@ void func_800344F0(Out *out, Car *car) {
     }
     out->cnt = steps;
 }
-

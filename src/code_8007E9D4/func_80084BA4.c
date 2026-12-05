@@ -14,8 +14,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern s32 D_800A1B70;
+extern s8 *gControllerInputContext;
 
-void func_80084BA4(s32 arg0) {
-    M2C_FIELD((D_800A1B70 + (arg0 & 0xFF)), s8 *, 8) = 1;
+/* Marks entry (index & 0xFF) of the controller input context as pressed (sets its flag byte at offset 8). */ void input_mark_button(s32 index) {
+    M2C_FIELD((gControllerInputContext + (index & 0xFF)), s8 *, 8) = 1;
 }

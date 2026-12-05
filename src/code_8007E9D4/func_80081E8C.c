@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   s32 a;
@@ -17,7 +17,7 @@ void memcpy(void *, void *, u32);
 /* Copies len bytes from the streamed read buffer into dst. When the current chunk (8 KB) is
  * used up, it is refilled first. Word-aligned blocks are copied a word at a time, backwards if
  * the ranges overlap; the rest goes through memcpy. Returns len. */
-u32 func_80081E8C(u8 *dst, u32 len)
+u32 streamReadBytes(u8 *dst, u32 len)
 {
   u32 remaining = len;
   u32 n;
@@ -117,4 +117,3 @@ u32 func_80081E8C(u8 *dst, u32 len)
   }
   return len;
 }
-

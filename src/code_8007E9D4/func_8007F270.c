@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_8007F270(void) {
+/* Placeholder stream callback; does nothing and returns 0. */ s32 stream_callback_stub(void) {
     return 0;
 }

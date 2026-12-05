@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct S_osPfsInitPak_arg1
 {
   s32 unk_00;
@@ -29,7 +29,7 @@ static inline static u16 inline_fn(u16 *arg0)
  * read back to verify), then rebuilds the block from the source record at src
  * and writes it four times to the key slots 1, 3, 4 and 6. dst receives the
  * block. Returns 0 on success or an error code. */
-s32 func_80095E18(S_osPfsInitPak_arg1 *pfs, void *src, void *dst)
+s32 __osRepairPackId(S_osPfsInitPak_arg1 *pfs, void *src, void *dst)
 {
   u8 blockA[0x20];
   u8 blockB[0x20];
@@ -186,4 +186,3 @@ s32 func_80095E18(S_osPfsInitPak_arg1 *pfs, void *src, void *dst)
 
   return 0;
 }
-

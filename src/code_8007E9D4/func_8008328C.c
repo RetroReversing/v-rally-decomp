@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u8 *ptr;
     s32 cnt;
@@ -34,7 +34,7 @@ s32 inflate_codes(struct huft *, struct huft *, s32, s32);
 #define NEEDBITS(n) while (k < (n)) { c = NEXTBYTE(); if (c == -1) return 1; b |= (u32)c << k; k += 8; }
 #define DUMPBITS(n) { b >>= (n); k -= (n); }
 
-/* Reads the dynamic Huffman block header (inflate type 2), builds the literal and distance tables, and decodes them. */ s32 func_8008328C(void)
+/* Reads the dynamic Huffman block header (inflate type 2), builds the literal and distance tables, and decodes them. */ s32 inflate_dynamic(void)
 {
     s32 i;
     u32 j;
@@ -173,4 +173,3 @@ s32 inflate_codes(struct huft *, struct huft *, s32, s32);
     huft_free(td);
     return 0;
 }
-

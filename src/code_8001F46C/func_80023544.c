@@ -1,6 +1,6 @@
 #include "common.h"
 
-/* identical to func_8001C2C0 (matched), with its names changed by decompdecomp */
+/* identical to mtxConcat (matched), with its names changed by decompdecomp */
 /* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
@@ -15,8 +15,8 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80022E24(M2C_UNK, s32);                /* extern */
+M2C_UNK objSetFlagSlot(M2C_UNK, s32);                /* extern */
 
-void func_80023544(s32 arg0, M2C_UNK arg1) {
-    func_80022E24(arg1, arg0);
+/* Thin wrapper: stores value in the first free flag slot of obj. */ void obj_push_flag(s32 obj, M2C_UNK value) {
+    objSetFlagSlot(value, obj);
 }

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern s32 D_800A18E0[];
 extern s32 gOrderState[];
 extern s32 D_800B0BA0;
@@ -14,7 +14,7 @@ extern s32 osSetEventMesg(s32, void *, s32);
 /* Initialises the 56 stream slots (0x5C bytes each, from gOrderState+0x5910): clears the
  * slot array, gives each slot a message queue and id, points each stream callback at
  * stream_callback_stub, then registers the event messages listed in D_800A18E0 (0-terminated pairs). */
-/* Clears the 56 stream slots, gives each a message queue and index, points stream callbacks at stream_callback_stub, then registers the event messages in D_800A18E0. */ s32 func_8007F278(void)
+/* Clears the 56 stream slots, gives each a message queue and index, points stream callbacks at stream_callback_stub, then registers the event messages in D_800A18E0. */ s32 stream_slots_init(void)
 {
   volatile u16 *flagPtr;
   {
@@ -82,4 +82,3 @@ extern s32 osSetEventMesg(s32, void *, s32);
     return 1;
   }
 }
-

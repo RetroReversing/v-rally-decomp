@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u32 w0, w1; } Gfx;
 typedef struct { f32 m[4][4]; } MtxF;
 typedef struct { u32 w[16]; } Blk40;
@@ -77,8 +77,8 @@ typedef struct Game { u8 pad[0x20]; u16 unk20; u8 pad22[2]; Obj *unk24; u8 pad28
 typedef struct Mode { u8 pad[0xE]; u16 unkE; u8 pad10[8]; u16 unk18; u16 unk1A; u16 unk1C; u16 unk1E; u8 pad20[0xC]; u16 unk2C; } Mode;
 typedef struct Ext { u8 pad[0x384]; u8 unk384; } Ext;
 
-extern Game *g_camera;
-extern u8 D_8009C0A8[];
+extern Game *gCamera;
+extern u8 gRdpModeDlB[];
 extern u8 D_8009C1A0[];
 extern s32 gShadeMode;
 extern Ext *gRaceCtx;
@@ -86,7 +86,7 @@ extern u8 gGameState[];
 extern u8 gOrderState[];
 extern u8 stream_state[];
 
-#define gGame g_camera
+#define gGame gCamera
 #define gMode (*(Mode **)(stream_state + 0x32F2))
 #define gB7D3B (*(u8 *)(stream_state + 0x7D3B))
 #define gB7678 (*(u8 *)(stream_state + 0x7678))
@@ -104,21 +104,21 @@ u16 gfx_add_quad_tris(Ctx *);
 void gfx_set_quad_color(Ctx *, u16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16, s16);
 void texture_build_dl(Ctx *, Tex *, s32);
 void gfx_set_quad_uv(Ctx *, u16, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 obj_mtx_visible(void *, MtxF *, void *);
+s32 objBuildWorldMatrix(void *, MtxF *, void *);
 void gfx_call_mode_dl(Ctx *, s32);
-void func_800169DC(Ctx *, s32);
+void gfxAppendRdpModeCmds(Ctx *, s32);
 void *mtx_pool_alloc(void);
-void mtx_concat(void *, void *, void *);
-void func_8002DF40(void *, void *);
+void mtxConcat(void *, void *, void *);
+void applyPackedRotation(void *, void *);
 void mtx_init_translate(MtxF *, void *);
 void hud_draw_panel(Ctx *, Obj *, MtxF *, s32);
-s32 func_8007BA1C(Obj *);
+s32 objInsideSightCone(Obj *);
 s32 isBoundingBoxVisible(MtxF *, void *, s32);
 u32 osVirtualToPhysical(void *);
 
 #define ENVCOL(c, b, a) (((u32)((c)[0] * (b)) >> 8 << 24) | ((((u32)((c)[1] * (b)) >> 8) & 0xFF) << 16) | (((c)[2] * (b)) & 0xFF00) | ((a) & 0xFF))
 
-/* Draws one object's display list: shadow quad, env colour from shade/brightness, wheel nodes and body parts, with culling and LOD early-outs. */ void func_80016B3C(Obj *obj, Ctx *arg1, MtxF *fp)
+/* Draws one object's display list: shadow quad, env colour from shade/brightness, wheel nodes and body parts, with culling and LOD early-outs. */ void draw_object_dl(Obj *obj, Ctx *arg1, MtxF *fp)
 {
     MtxF mf;
     u8 col[4];
@@ -218,12 +218,12 @@ u32 osVirtualToPhysical(void *);
 
     pos = obj->unk5C;
     bb = q->unk8 + 4;
-    obj_mtx_visible(0, fp, pos);
+    objBuildWorldMatrix(0, fp, pos);
     {
         s32 vis = isBoundingBoxVisible(fp, bb, gGame->unk178);
         obj->unk88->unk80 = vis;
     }
-    if ((g_camera->unk24 == obj || obj->unk88->unk80 == 0) && (g_camera->unk20 & 8)) return;
+    if ((gCamera->unk24 == obj || obj->unk88->unk80 == 0) && (gCamera->unk20 & 8)) return;
     gfx->unk78 = 0;
     ctx = gfx;
     type = obj->unk48->unk0;
@@ -255,7 +255,7 @@ _a->w1 = (u32)D_8009C1A0;
     part = obj->unk8C->parts[10];
     mtx_init_translate(&mf, part->unk10);
     m0 = mtx_pool_alloc();
-    if (obj_mtx_visible(m0, fp, &mf) == 1) {
+    if (objBuildWorldMatrix(m0, fp, &mf) == 1) {
         u16 n;
         texture_build_dl(ctx, shd->unkC->unk4[0], 0);
         gfx_push_mtx(ctx, m0);
@@ -317,7 +317,7 @@ _a->w1 = (u32)D_8009C1A0;
         bright = bright * 255 / 100;
         if (bright >= 0x100) bright = 0xFF;
     } else {
-        if (func_8007BA1C(obj) == 0xFF) {
+        if (objInsideSightCone(obj) == 0xFF) {
             flags &= ~2;
             bright = 0xC4;
         } else {
@@ -332,17 +332,17 @@ _a->w1 = (u32)D_8009C1A0;
         s = q->unk10[i];
         if (s->unk88 != NULL) {
             if (s->unk0 != 0) {
-                func_8002DF40(&s->unk88->unkC, s->unk8);
+                applyPackedRotation(&s->unk88->unkC, s->unk8);
                 s->unk38 = s->unk88->x;
                 s->unk3C = s->unk88->y;
                 s->unk40 = s->unk88->z;
                 s->unk0 = 0;
             }
             if (s->unk4 != NULL) {
-                mtx_concat(&s->unk4->unk48, s->unk8, &s->unk48);
+                mtxConcat(&s->unk4->unk48, s->unk8, &s->unk48);
             }
             m = mtx_pool_alloc();
-            obj_mtx_visible(m, fp, &s->unk48);
+            objBuildWorldMatrix(m, fp, &s->unk48);
         } else {
             m = mtx_pool_alloc();
             if ((gMode->unk2C & 2) && gMode->unk1E == 0) {
@@ -350,12 +350,12 @@ _a->w1 = (u32)D_8009C1A0;
                 m2 = mtx_pool_alloc();
                 *(Blk40 *)&s->unk48 = *(Blk40 *)pos;
                 s->unk48.m[3][1] -= 120.0f;
-                obj_mtx_visible(m1, fp, &s->unk48);
+                objBuildWorldMatrix(m1, fp, &s->unk48);
                 s->unk48.m[3][1] -= 120.0f;
-                obj_mtx_visible(m2, fp, &s->unk48);
+                objBuildWorldMatrix(m2, fp, &s->unk48);
             }
             *(Blk40 *)&s->unk48 = *(Blk40 *)pos;
-            obj_mtx_visible(m, fp, pos);
+            objBuildWorldMatrix(m, fp, pos);
             for (j = 0; j < 4; j++) {
                 for (k = 0; k < 4; k++) {
                     (*(MtxF *)(gOrderState + 0x72B0)).m[j][k] = fp[2].m[j][k];
@@ -372,9 +372,9 @@ _a->w1 = (u32)D_8009C1A0;
                 if ((gMode->unk2C & 2) && gMode->unk1E == 0) {
                     { Gfx *_a = gfx->dl++; _a->w0 = 0xDE000000; 
 #ifdef PORT
-_a->w1 = (uintptr_t)D_8009C0A8;
+_a->w1 = (uintptr_t)gRdpModeDlB;
 #else
-_a->w1 = (u32)D_8009C0A8;
+_a->w1 = (u32)gRdpModeDlB;
 #endif
  }
                     { Gfx *_a = gfx->dl++; _a->w0 = 0xFB000000; _a->w1 = 0xFFFFFF20; }
@@ -385,7 +385,7 @@ _a->w1 = (u32)D_8009C0A8;
                 }
                 gfx_push_mtx(arg1, m);
                 hud_draw_panel(arg1, obj, fp, alpha);
-                func_800169DC(gfx, flags);
+                gfxAppendRdpModeCmds(gfx, flags);
                 g = gfx_get_dl(gfx);
                 { Gfx *_a = g++; _a->w0 = 0xFB000000; _a->w1 = ENVCOL(col, bright, alpha); }
             }
@@ -396,4 +396,3 @@ _a->w1 = (u32)D_8009C0A8;
     gfx = view_get_ctx_id(gGame->unk178);
     _g = gfx->dl++; _g->w0 = 0xFB000000; _g->w1 = ((u8)gCol[0] << 24) | ((u8)gCol[1] << 16) | ((u8)gCol[2] << 8) | 0xFF;
 }
-

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct
 {
   u8 pad[0x14];
@@ -22,7 +22,7 @@ s32 osVirtualToPhysical(s32);
 
 /* Emits the RDP commands that load texture idx of tex (from its address table)
  * into TMEM and set its tile size, mask and clamp state. Returns 0. */
-s32 func_80007CA0(GfxState *g, Tex *t, s32 idx)
+s32 gfxLoadTexture(GfxState *g, Tex *t, s32 idx)
 {
   GfxState *new_var;
   GfxState *s1;
@@ -91,4 +91,3 @@ s32 func_80007CA0(GfxState *g, Tex *t, s32 idx)
   GFX_EMIT(new_var, 0xE3001001, 0xc000);
   return 0;
 }
-

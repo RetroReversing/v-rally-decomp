@@ -1,30 +1,37 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-extern u8 D_800A1C80;
-extern volatile s32 D_A4500000;
+/* Audio DMA registers (AI) and the "buffer flip" flag shared with the audio code. */
+#define AI_DRAM_ADDR (*(vs32 *)0xA4500000)
+#define AI_LEN       (*(vs32 *)0xA4500004)
+
+extern u8 ai_buffer_flip;
 extern s32 osVirtualToPhysical(s32);
-extern s32 func_800914C0(void);
-s32 func_8008A6D0(s32 arg0, s32 arg1)
+extern s32 ai_is_full(void);
+
+/* Starts an audio DMA from virtual address vaddr for len bytes. Alternates between two
+ * halves of the buffer (0x2000 apart) so the DMA does not overlap the previous one.
+ * Returns 0 if the transfer started, -1 if the AI FIFO is full. */
+s32 ai_dma_start(s32 vaddr, s32 len)
 {
-  s32 addr = arg0;
+  s32 addr = vaddr;
   s32 ret;
-  if (D_800A1C80 != 0)
+  if (ai_buffer_flip != 0)
   {
     addr -= 0x2000;
   }
-  if (((arg0 + arg1) & 0x1FFF) == 0)
+  if (((vaddr + len) & 0x1FFF) == 0)
   {
-    D_800A1C80 = 1; }
+    ai_buffer_flip = 1; }
   else
   {
-    D_800A1C80 = 0;
+    ai_buffer_flip = 0;
   }
-  if (func_800914C0() == 0)
+  if (ai_is_full() == 0)
   {
     ret = osVirtualToPhysical(addr);
-    *(volatile s32 *)0xA4500000 = ret;
+    AI_DRAM_ADDR = ret;
     ret = 0;
-    *((vs32 *) 0xA4500004) = arg1;
+    AI_LEN = len;
     return ret;
   }
   return -1;

@@ -1,23 +1,25 @@
 #include "common.h"
 
-extern char *D_800A1468;
-extern char D_800C02AE[];
-s32 func_800592F4();
+extern char *gSelectState;
+extern char stream_state[];
+s32 slotSetSelected();
 
-s32 func_8006AFC0(s32 arg0)
+/* Steps the toggle byte (+9) of the current select entry: 0 counts up, anything else counts down,
+ * then passes the new value to slotSetSelected. Always returns 1. */
+/* Steps the toggle byte (+9) of the current select entry: 0 counts up, anything else counts down, then passes the new value to slotSetSelected. */ s32 cycleSelectToggle(s32 slot)
 {
-    char *base;
-    char *obj;
-    u8 idx;
+    char *selectBase;
+    char *selectEntry;
+    u8 entryIndex;
 
-    base = *(char **)(D_800C02AE + 0x32F2);
-    idx = *(u8 *)(base + *(s8 *)(D_800A1468 + 0x228) + 0x32);
-    obj = base + (idx * 40 + 0x44);
-    if (*(u8 *)(obj + 9) == 0) {
-        *(u8 *)(obj + 9) = *(u8 *)(obj + 9) + 1;
+    selectBase = *(char **)(stream_state + 0x32F2);
+    entryIndex = *(u8 *)(selectBase + *(s8 *)(gSelectState + 0x228) + 0x32);
+    selectEntry = selectBase + (entryIndex * 40 + 0x44);
+    if (*(u8 *)(selectEntry + 9) == 0) {
+        *(u8 *)(selectEntry + 9) = *(u8 *)(selectEntry + 9) + 1;
     } else {
-        *(u8 *)(obj + 9) = *(u8 *)(obj + 9) - 1;
+        *(u8 *)(selectEntry + 9) = *(u8 *)(selectEntry + 9) - 1;
     }
-    func_800592F4(arg0, *(u8 *)(obj + 9));
+    slotSetSelected(slot, *(u8 *)(selectEntry + 9));
     return 1;
 }

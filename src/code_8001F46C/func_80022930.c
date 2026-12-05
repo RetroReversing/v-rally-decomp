@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_80022930(void *arg0, s32 arg1) {
-    M2C_FIELD(arg0, s32 *, 0x14) = (s32) (M2C_FIELD(arg0, s32 *, 0x14) & ~(arg1 & 0xFFFF));
+/* Clears masked flag bits at +0x14. */ void clearNodeFlags(void *node, s32 mask) {
+    M2C_FIELD(node, s32 *, 0x14) = (s32) (M2C_FIELD(node, s32 *, 0x14) & ~(mask & 0xFFFF));
 }

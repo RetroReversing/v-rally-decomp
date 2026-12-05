@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct huft
 {
   u8 e;
@@ -14,7 +14,7 @@ void *poolAlloc(int, int);
 void memset(void *, int, int);
 extern u32 D_800C33A4;
 /* Builds an inflate Huffman decoding table from the code lengths in lengths[0..num_codes-1]. The first simple_count symbols are direct values; the rest index base_vals/extra_vals. Returns 0 on success, 2 for an over-subscribed code. */
-int func_80083C28(u32 *lengths, u32 num_codes, u32 simple_count, u16 *base_vals, u16 *extra_vals, Huff **result, int *max_bits)
+int huft_build(u32 *lengths, u32 num_codes, u32 simple_count, u16 *base_vals, u16 *extra_vals, Huff **result, int *max_bits)
 {
   u32 count;
   u32 bl_count[17];
@@ -207,4 +207,3 @@ int func_80083C28(u32 *lengths, u32 num_codes, u32 simple_count, u16 *base_vals,
   *max_bits = lim[0];
   return (left != 0) && (max_len != 1);
 }
-

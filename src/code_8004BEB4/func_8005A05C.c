@@ -1,7 +1,7 @@
-#include "decompdecomp_8005a05c_validated.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern void *D_800C5D28;
-void func_8005A05C(s32 arg0)
+void list_set_flag2_at_index(s32 arg0)
 {
     s32 var_a0;
     s32 var_a1;
@@ -23,4 +23,3 @@ loop_2:
         }
     }
 }
-

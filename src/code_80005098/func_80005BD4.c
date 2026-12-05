@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_80005BD4(void) {
+/* Stub that always reports success (returns 1). */ /* Stub that always reports success (returns 1). */ s32 stubReturnSuccess(void) {
     return 1;
 }

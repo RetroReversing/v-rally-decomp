@@ -1,9 +1,9 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 stream_state[];
 extern u8 *gSelectState;
 extern s32 gSelectStepHandle;
-void *pool_get_item(s32, s32);
+void *poolGetItem(s32, s32);
 void *textObjGet(u32);
 void group_set_color(void *, u32, u32, u32, u32);
 void draw_palette_sprite(void *, s16, s16, void *);
@@ -16,8 +16,8 @@ typedef struct {
 /* Draws every text object in the list (count in arg5). The selected object is
  * drawn in the highlight colour; when fade_flag is set, unselected objects are
  * dimmed to half brightness and marked with text_obj_highlight. Each object is
- * then drawn at its stored x/y with the texture from pool_get_item. */
-void func_80062184(Args args, s32 arg4, s32 count) {
+ * then drawn at its stored x/y with the texture from poolGetItem. */
+void menu_draw_text_objs(Args args, s32 arg4, s32 count) {
     u8 idx;
     u8 *obj;
     s32 fade_flag;
@@ -37,9 +37,8 @@ void func_80062184(Args args, s32 arg4, s32 count) {
                     group_set_color(obj, obj[0xB], obj[0xC], obj[0xD], obj[0xE]);
                 }
             }
-            draw_palette_sprite((void *)(obj), (s16)(*(s16 *)(obj + 6)), (s16)(*(s16 *)(obj + 8)), (void *)(pool_get_item(gSelectStepHandle, ((u8 *)&args)[idx * 64 + 0x37] + 0x1E4)));
+            draw_palette_sprite((void *)(obj), (s16)(*(s16 *)(obj + 6)), (s16)(*(s16 *)(obj + 8)), (void *)(poolGetItem(gSelectStepHandle, ((u8 *)&args)[idx * 64 + 0x37] + 0x1E4)));
             idx++;
         } while (idx < *(u16 *)&count);
     }
 }
-

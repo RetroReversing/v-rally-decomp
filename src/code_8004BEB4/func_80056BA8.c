@@ -1,40 +1,28 @@
 #include "common.h"
 
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+/* Looks at the type byte at obj+3. Type 6 selects the block at obj+0xC with count 3,
+ * type 0xA selects the block at obj+0x10 with count 4. Other types return without output. */
+void objGetTypedBlock(void *obj, void **block, s16 *count)
+{
+    s16 n;
+    u8 type;
 
-
-
-void func_80056BA8(void *arg0, void **arg1, s16 *arg2) {
-    s16 var_v0;
-    u8 temp_v1;
-
-    temp_v1 = *(u8 *)((char *)arg0 + 3);
-    if (temp_v1 == 6) {
-        goto block_3;
+    type = *(u8 *)((char *)obj + 3);
+    if (type == 6) {
+        goto type6;
     }
-    if (temp_v1 == 0xA) {
-        goto block_4;
+    if (type == 0xA) {
+        goto typeA;
     }
     return;
-block_3:
-    *arg1 = arg0 + 0xC;
-    var_v0 = 3;
-    goto block_5;
-block_4:
-    *arg1 = arg0 + 0x10;
-    var_v0 = 4;
-block_5:
-    *arg2 = var_v0;
+type6:
+    *block = (char *)obj + 0xC;
+    n = 3;
+    goto store;
+typeA:
+    *block = (char *)obj + 0x10;
+    n = 4;
+store:
+    *count = n;
     return;
 }

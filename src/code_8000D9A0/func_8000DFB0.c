@@ -2,25 +2,28 @@
 
 extern s8 D_800C5E54;
 extern s8 D_800AE865;
-extern s8 D_8009B5B0;
-extern char D_800C02AE[];
-extern s32 D_800D05B8;
-s32 func_80005C48();
-s32 func_8007F4E4();
-s32 func_8007F6E0();
-s32 func_8007F798();
+extern s8 gStreamInitDone;
+extern char stream_state[];
+extern void *D_800D05B8;
+s32 obj_get_owner();
+void *taskOpen();
+s32 orderSendMsgToSlot();
+s32 taskRecvMsg(void *);
 s32 osViBlack();
-s32 osViSwapBuffer();
+s32 viSetSwapBuffer();
 
-void func_8000DFB0(s32 arg0)
+/* Main display loop: waits for the previous task and the current frame, swaps the
+   framebuffer, counts down the blank-screen timer, then clears the stream flags
+   and posts the next frame message. */
+void displayLoop(void *prevTask)
 {
-    s32 temp_s1;
+    void *curTask;
 
-    temp_s1 = func_8007F4E4(4, 0, 1);
+    curTask = taskOpen(4, 0, 1);
     for (;;) {
-        func_8007F6E0(arg0);
-        osViSwapBuffer(func_80005C48(D_800D05B8));
-        func_8007F6E0(temp_s1);
+        taskRecvMsg(prevTask);
+        viSetSwapBuffer(obj_get_owner(D_800D05B8));
+        taskRecvMsg(curTask);
         if (D_800C5E54 == 0) {
             osViBlack(0);
             D_800C5E54 = (u8)D_800C5E54 - 1;
@@ -28,9 +31,9 @@ void func_8000DFB0(s32 arg0)
             D_800C5E54 = D_800C5E54 - 1;
         }
         D_800AE865 = 0;
-        D_8009B5B0 = 0;
-        *(s8 *)(D_800D05B8 + 0x14) = 1;
-        *(s8 *)(*(s32 *)(D_800C02AE + 0x3252) + 0x14) = 1;
-        func_8007F798(6, 2, D_800D05B8);
+        gStreamInitDone = 0;
+        *(s8 *)((char *)D_800D05B8 + 0x14) = 1;
+        *(s8 *)((char *)*(void **)(stream_state + 0x3252) + 0x14) = 1;
+        orderSendMsgToSlot(6, 2, D_800D05B8);
     }
 }

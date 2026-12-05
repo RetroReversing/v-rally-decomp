@@ -14,10 +14,10 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern u16 D_8009B76C;
+extern u16 game_paused_flag;
 
-void func_8000E3E4(void) {
-    if (D_8009B76C != 0) {
-        D_8009B76C = 0;
+/* Clears the game paused flag if it is set. */ void clear_game_paused_flag(void) {
+    if (game_paused_flag != 0) {
+        game_paused_flag = 0;
     }
 }

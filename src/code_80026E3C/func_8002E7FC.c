@@ -14,10 +14,10 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-extern s32 D_8009E294;
-extern s32 D_8009E298;
+extern s32 gPairFirst;
+extern s32 gPairSecond;
 
-void func_8002E7FC(s32 arg0, s32 arg1) {
-    D_8009E294 = arg0;
-    D_8009E298 = arg1;
+/* Stores the two values into gPairFirst and gPairSecond. */ /* Stores a two-word value into the globals gPairFirst and gPairSecond. */ void setPairGlobals(s32 first, s32 second) {
+    gPairFirst = first;
+    gPairSecond = second;
 }

@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern char gOrderState[];
 extern char stream_state[];
 
@@ -49,29 +49,29 @@ typedef struct Game {
 
 /* Sets the car's HUD colour and flag from its race node. In the normal mode that is the
  * car's own node; otherwise it is the first unfinished node that belongs to this car. */
-void func_8003B008(void *object) {
-    Car *car = object;
-    Node *n;
+/* Sets the car's HUD colour and flag from its race node. In the normal mode that is the car's own node; otherwise it is the first unfinished node that belongs to this car. */ void carUpdateHudColor(void *carObj) {
+    Car *car = carObj;
+    Node *raceNode;
 
     if (GAME->unk1E == 0) {
-        n = car->holder->node;
+        raceNode = car->holder->node;
     } else {
-        for (n = **(Node ***)(gOrderState + 0x73F0); n != NULL; n = n->next) {
-            if (car->id == n->info->id && n->info->unk20 == 0) {
+        for (raceNode = **(Node ***)(gOrderState + 0x73F0); raceNode != NULL; raceNode = raceNode->next) {
+            if (car->id == raceNode->info->id && raceNode->info->unk20 == 0) {
                 break;
             }
         }
     }
-    if (n == NULL) {
+    if (raceNode == NULL) {
         return;
     }
     car->flags |= 4;
-    if (n->info->unkC == 0) {
+    if (raceNode->info->unkC == 0) {
         return;
     }
     car->unk7A = 11;
     if (GAME->unk1E == 0) {
-        if (n->info->unkC < 0) {
+        if (raceNode->info->unkC < 0) {
             car->r = 0xFA;
             car->g = 0x32;
             car->b = 10;
@@ -84,10 +84,10 @@ void func_8003B008(void *object) {
             car->b = 10;
             car->a = 0xFF;
         }
-    } else if (n->info->unk20 == 0) {
+    } else if (raceNode->info->unk20 == 0) {
         s32 id;
-        n = car->holder->node;
-        id = n->info->id;
+        raceNode = car->holder->node;
+        id = raceNode->info->id;
         if (id == car->id) {
             car->r = 0xFE;
             car->g = 0xD5;
@@ -100,8 +100,7 @@ void func_8003B008(void *object) {
             car->a = 0xFF;
         }
     }
-    if (GAME->unk1E != 0 || *n->unk70 >= 2) {
+    if (GAME->unk1E != 0 || *raceNode->unk70 >= 2) {
         car->flags &= ~4;
     }
 }
-

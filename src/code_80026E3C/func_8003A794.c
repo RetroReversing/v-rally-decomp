@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct
 {
   u8 pad0[0x76];
@@ -12,15 +12,15 @@ typedef struct
   s32 tex;
   void *owner;
 } Spr;
-extern void *g_camera;
+extern void *gCamera;
 s32 getTexturePack(void *, s32);
-void *sprite_create(void *, s16, s16, s32, void (*)(void *), s32);
-extern void func_8003A73C(void *);
+void *spriteCreate(void *, s16, s16, s32, void (*)(void *), s32);
+extern void spriteCopyParentState(void *);
 
 /* Adds the five-part sprite row for one label at (x, y) into sprite_list. Part 0
  * gets a 0xD sub-sprite after it, part 2 a 0xC one; every sprite copies the
  * colour when col is given. */
-void func_8003A794(void *sprite_list, s32 x, s32 y, void (*hook)(void *), u8 *tex_table, u16 n, u8 *col)
+void add_label_sprites(void *sprite_list, s32 x, s32 y, void (*hook)(void *), u8 *tex_table, u16 n, u8 *col)
 {
   Spr *spr;
   u32 i;
@@ -28,12 +28,12 @@ void func_8003A794(void *sprite_list, s32 x, s32 y, void (*hook)(void *), u8 *te
   tex = (void *) (tex_table + 0x4C);
   for (i = 0; i < 5; i++)
   {
-    spr = sprite_create((void *)sprite_list, x, y, 2, hook, 0);
+    spr = spriteCreate((void *)sprite_list, x, y, 2, hook, 0);
     spr->part = i;
     x += 7;
     spr->tex = getTexturePack(tex, 0);
     spr->n = n;
-    spr->owner = g_camera;
+    spr->owner = gCamera;
     if (col != 0)
     {
       spr->col[0] = col[0];
@@ -43,12 +43,12 @@ void func_8003A794(void *sprite_list, s32 x, s32 y, void (*hook)(void *), u8 *te
     }
     if (i == 0)
     {
-      spr = sprite_create((void *)sprite_list, x, y, 2, func_8003A73C, 0);
+      spr = spriteCreate((void *)sprite_list, x, y, 2, spriteCopyParentState, 0);
       x += 4;
       spr->tex = getTexturePack(tex, 0);
       spr->n = n;
       spr->sub = 0xD;
-      spr->owner = g_camera;
+      spr->owner = gCamera;
       if (col != 0)
       {
         spr->col[0] = col[0];
@@ -59,12 +59,12 @@ void func_8003A794(void *sprite_list, s32 x, s32 y, void (*hook)(void *), u8 *te
     }
     if (i == 2)
     {
-      spr = sprite_create((void *)sprite_list, x, y, 2, func_8003A73C, 0);
+      spr = spriteCreate((void *)sprite_list, x, y, 2, spriteCopyParentState, 0);
       x += 5;
       spr->tex = getTexturePack((void *) (tex_table + 0x4C), 0);
       spr->n = n;
       spr->sub = 0xC;
-      spr->owner = g_camera;
+      spr->owner = gCamera;
       if (col != 0)
       {
         spr->col[0] = col[0];
@@ -75,4 +75,3 @@ void func_8003A794(void *sprite_list, s32 x, s32 y, void (*hook)(void *), u8 *te
     }
   }
 }
-

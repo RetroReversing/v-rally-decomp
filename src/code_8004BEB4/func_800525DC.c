@@ -1,27 +1,31 @@
 #include "common.h"
 
-s32 func_80035438();
+typedef struct StreamEntry { u8 pad00[0x10]; s32 block; } StreamEntry;
+typedef struct StreamTable { StreamEntry *entries; u16 count; } StreamTable;
 
-void *func_800525DC(void *arg0) {
-    char pad[1];
-    s32 temp_a0;
-    s32 var_s0;
-    void *temp_s2;
-    void *temp_v0;
-    void *var_s1;
+s32 streamReleaseEntry();
 
-    temp_v0 = *(void **)((u8 *)arg0 + 8);
-    var_s0 = 0;
-    temp_a0 = 0;
-    var_s1 = *(void **)((u8 *)temp_v0 + 0x24);
-    temp_s2 = (u8 *)temp_v0 + 0x24;
-    if ((s32)*(u16 *)((u8 *)temp_v0 + 0x28) > temp_a0) {
+/* Releases the stream block of every entry in the table at +0x24 of owner->slot,
+ * and returns the table's address. */
+void *streamReleaseEntries(void *owner) {
+    void *slot;
+    StreamTable *table;
+    StreamEntry *entry;
+    s32 i;
+    s32 block;
+
+    slot = *(void **)((u8 *)owner + 8);
+    i = 0;
+    block = 0;
+    entry = *(StreamEntry **)((u8 *)slot + 0x24);
+    table = (StreamTable *)((u8 *)slot + 0x24);
+    if ((s32)table->count > block) {
         do {
-            temp_a0 = *(s32 *)((u8 *)var_s1 + 0x10);
-            var_s1 = (u8 *)var_s1 + 0x14;
-            func_80035438(temp_a0);
-            var_s0 += 1;
-        } while (var_s0 < (s32)*(u16 *)((u8 *)temp_s2 + 4));
+            block = entry->block;
+            entry = (StreamEntry *)((u8 *)entry + 0x14);
+            streamReleaseEntry(block);
+            i += 1;
+        } while (i < (s32)table->count);
     }
-    return temp_s2;
+    return table;
 }

@@ -1,3 +1,12 @@
 #include "common.h"
 
-unsigned char *func_8008795C(char *arg0, unsigned char *arg1) { unsigned char t = *arg1++; arg0[0xB0] = t; if (t) { *(float *)(arg0 + 0x4C) = *(float *)(arg0 + 0x28); } return arg1; }
+/* Reads one flag byte from the stream at src, stores it in obj+0xB0, and when it is
+ * non-zero copies the float at obj+0x28 to obj+0x4C. Returns the advanced stream pointer. */
+unsigned char *read_flag_and_copy_pos(char *obj, unsigned char *src) {
+    unsigned char flag = *src++;
+    obj[0xB0] = flag;
+    if (flag) {
+        *(float *)(obj + 0x4C) = *(float *)(obj + 0x28);
+    }
+    return src;
+}

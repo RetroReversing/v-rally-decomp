@@ -1,6 +1,8 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-f64 func_8009A590(f64 arg0, void *arg2) {
+/* Splits x into integer and fractional parts. The integer part is stored in
+ * *iptr (as a double) and the fractional part is returned. */
+f64 modf(f64 x, void *iptr) {
     s32 exp;
     s32 e;
     s32 t;
@@ -8,27 +10,31 @@ f64 func_8009A590(f64 arg0, void *arg2) {
     u8 *p;
     u8 *q;
 
-    *(f64 *)arg2 = arg0;
-    exp = (*(u32 *)arg2 >> 20) & 0x7FF;
+    *(f64 *)iptr = x;
+    exp = (*(u32 *)iptr >> 20) & 0x7FF;
     e = exp - 0x3FF;
     if (e < 0) {
-        *(f64 *)arg2 = 0.0;
-        return arg0;
+        *(f64 *)iptr = 0.0;
+        return x;
     }
     if (e >= 0x34) {
-        *(f64 *)arg2 = arg0;
+        *(f64 *)iptr = x;
         return 0.0;
     }
     t = exp - 0x3F3;
     idx = t >> 3;
-    p = (u8 *)arg2 + idx;
+    p = (u8 *)iptr + idx;
     *p &= 0xFF << (8 - (t & 7));
     if (idx < 7) {
         q = p;
         do {
             q++;
             *q = 0;
-        } while ((s32)q < (s32)((u8 *)arg2 + 7));
+#ifdef PORT
+        } while (q < (u8 *)iptr + 7);
+#else
+        } while ((s32)q < (s32)((u8 *)iptr + 7));
+#endif
     }
-    return arg0 - *(f64 *)arg2;
+    return x - *(f64 *)iptr;
 }

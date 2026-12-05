@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_80064F90(void) {
+/* Stub: always returns 1. */ s32 stubReturnOne(void) {
     return 1;
 }

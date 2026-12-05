@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct {
     u8 pad[0x10];
     s32 unk10;
@@ -66,12 +66,12 @@ typedef struct Chan {
 } Chan;
 
 typedef u8 *(*CmdFunc)(Chan *, u8 *);
-extern CmdFunc D_800A1BC0[];
+extern CmdFunc gSeqCmdTable[];
 extern u8 gOrderState[];
 extern u8 stream_state[];
 extern u8 *read_rate_params(Chan *, s32);
 extern void voice_slot_restart(Chan *, s32);
-extern void func_80089298(Chan *);
+extern void chanUpdateLimit(Chan *);
 extern void obj_reset_flags(Chan *);
 extern void alSynSetFXMix(void *, void *, s32);
 extern void alSynSetVol(void *, void *, s32, s32);
@@ -83,31 +83,31 @@ extern void alSynStopVoice(void *, void *);
 /* Runs the channel's sequence script up to its next note, then starts that note
    on the voice: pitch, drum/wave mapping, length, velocity and FX mix. A script
    end stops the channel and its voice. */
-void func_8008871C(Chan *ch, s32 n)
+void seqChannelNextNote(Chan *ch, s32 voiceIdx)
 {
-    u8 *p;
+    u8 *scriptPtr;
     s32 note;
-    u8 v;
+    u8 byte;
     u8 mix;
     InstInfo *inst;
     s32 idx;
 
-    p = ch->pdata;
-    if (p != NULL) {
+    scriptPtr = ch->pdata;
+    if (scriptPtr != NULL) {
     loop:
-        v = *p;
-        if (v >= 0x80) {
-            if (v >= 0xAA) {
+        byte = *scriptPtr;
+        if (byte >= 0x80) {
+            if (byte >= 0xAA) {
                 goto end_seq;
             }
-            p = D_800A1BC0[v & 0x7F](ch, p + 1);
-            if (p != NULL) {
+            scriptPtr = gSeqCmdTable[byte & 0x7F](ch, scriptPtr + 1);
+            if (scriptPtr != NULL) {
                 goto loop;
             }
         }
     }
-    ch->pdata = p;
-    if (p == NULL) {
+    ch->pdata = scriptPtr;
+    if (scriptPtr == NULL) {
         goto stop;
     }
     ch->unk48 = ch->unk4C;
@@ -120,21 +120,21 @@ void func_8008871C(Chan *ch, s32 n)
     if (ch->fixed_length) {
         if (ch->ignore_fixed) {
             ch->ignore_fixed = 0;
-            v = *ch->pdata++;
-            if (v < 0x80) {
-                ch->length = v;
+            byte = *ch->pdata++;
+            if (byte < 0x80) {
+                ch->length = byte;
             } else {
-                ch->length = *ch->pdata++ + ((v & 0x7F) << 8);
+                ch->length = *ch->pdata++ + ((byte & 0x7F) << 8);
             }
         } else {
             ch->length = ch->fixed_length;
         }
     } else {
-        v = *ch->pdata++;
-        if (v < 0x80) {
-            ch->length = v;
+        byte = *ch->pdata++;
+        if (byte < 0x80) {
+            ch->length = byte;
         } else {
-            ch->length = *ch->pdata++ + ((v & 0x7F) << 8);
+            ch->length = *ch->pdata++ + ((byte & 0x7F) << 8);
         }
     }
     ch->last_time = ch->time;
@@ -151,7 +151,7 @@ void func_8008871C(Chan *ch, s32 n)
             note = ch->drum[note * 4 + 3];
         }
         if (!ch->unkCE) {
-            func_80089298(ch);
+            chanUpdateLimit(ch);
         }
         if (ch->unkCC) {
             obj_reset_flags(ch);
@@ -161,9 +161,9 @@ void func_8008871C(Chan *ch, s32 n)
             ch->wave = inst->wave[idx];
             if (ch->playing && ch->unk98) {
                 ch->unk98 = 0;
-                alSynSetVol(SYNTH, VOICE(n), 0, *(s32 *)(gOrderState + 0x7420));
+                alSynSetVol(SYNTH, VOICE(voiceIdx), 0, *(s32 *)(gOrderState + 0x7420));
             } else {
-                voice_slot_restart(ch, n);
+                voice_slot_restart(ch, voiceIdx);
             }
         }
         ch->pitch = (f32)note + inst->pitch[idx];
@@ -172,7 +172,7 @@ void func_8008871C(Chan *ch, s32 n)
             s32 fx = ch->unkC3;
             s32 val = (0x80 - fx) * mix;
             ch->unkC4 = mix;
-            alSynSetFXMix(SYNTH, VOICE(n), (fx + (val >> 7)) & 0xFF);
+            alSynSetFXMix(SYNTH, VOICE(voiceIdx), (fx + (val >> 7)) & 0xFF);
         }
     } else if (ch->unkBB < 4) {
         ch->unkBB = 4;
@@ -187,7 +187,6 @@ end_seq:
 stop:
     if (ch->playing) {
         ch->playing = 0;
-        alSynStopVoice(SYNTH, VOICE(n));
+        alSynStopVoice(SYNTH, VOICE(voiceIdx));
     }
 }
-

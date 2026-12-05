@@ -1,13 +1,14 @@
 #include "common.h"
 
-extern char D_800A167C[];
+extern u8 sHudSlotTileIndex[];
 
-s32 func_80068C78(s32 arg0, s32 arg1) {
-    u8 temp_v0;
+/* Decrements the byte counter sHudSlotTileIndex[index] unless it is already zero. Returns 0. */
+/* Decrements the HUD tile counter for a slot, stopping at zero. Returns 0. */ s32 hudDecSlotTileCount(s32 unusedArg, s32 slot) {
+    u8 count;
 
-    temp_v0 = *(D_800A167C + arg1);
-    if (temp_v0 != 0) {
-        *(D_800A167C + arg1) = temp_v0 - 1;
+    count = *(sHudSlotTileIndex + slot);
+    if (count != 0) {
+        *(sHudSlotTileIndex + slot) = count - 1;
     }
     return 0;
 }

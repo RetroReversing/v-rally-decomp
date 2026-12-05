@@ -1,29 +1,46 @@
 #include "common.h"
 
-s32 func_800857EC();
-s32 func_800858A4();
-extern char *D_800A1B70;
-s32 func_800858F0(s32 arg0, s32 arg1, s32 arg2)
+s32 contCmdSetRate();
+s32 controllerSlotCompleteRequest();
+extern char *gControllerInputContext;
+
+/* Sends command param to controller channel on slot, once that channel's status
+   record (gControllerInputContext + channel*4 + 0x38C) reports ready (state 2). Returns 1 if the
+   command was issued, 0 otherwise. */
+s32 cont_issue_command(s32 channelArg, s32 slotArg, s32 paramArg)
 {
-  s32 temp_s0;
-  s32 var_a0;
-  s32 var_v1;
-  s32 var_v0;
-  temp_s0 = arg0 & 0xFF;
-  if (func_800858A4(temp_s0, arg1 & 0xFF, 0) != 0)
+  s32 channel;
+  s32 entry;
+  s32 node;
+  s32 state;
+  channel = channelArg & 0xFF;
+  if (controllerSlotCompleteRequest(channel, slotArg & 0xFF, 0) != 0)
   {
-    var_a0 = *((s32 *) ((D_800A1B70 + (temp_s0 * 4)) + 0x38C));
-    if ((*((s32 *) (var_a0 + 8))) != 2)
+#ifdef PORT
+    char *ent = *((char **) ((gControllerInputContext + (channel * 4)) + 0x38C));
+    if ((*((s32 *) (ent + 8))) != 2)
     {
-      var_v1 = var_a0;
-      var_a0 = 2;
+      char *nd = ent;
       do
       {
-        var_v0 = *((vs32 *) (var_v1 + 8));
+        state = *((vs32 *) (nd + 8));
       }
-      while (var_v0 != var_a0);
+      while (state != 2);
     }
-    if (func_800857EC(arg0 & 0xFF, arg1 & 0xFF, arg2 & 0xFF) != 0)
+#else
+    entry = *((s32 *) ((gControllerInputContext + (channel * 4)) + 0x38C));
+    if ((*((s32 *) (entry + 8))) != 2)
+    {
+      node = entry;
+      entry = 2;
+      do
+      {
+        state = *((vs32 *) (node + 8));
+      }
+      while (state != entry);
+    }
+#endif
+    if (contCmdSetRate(channelArg & 0xFF, slotArg & 0xFF, paramArg & 0xFF) != 0)
     {
       return 1;
     }

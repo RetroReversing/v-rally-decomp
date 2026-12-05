@@ -1,25 +1,25 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern char gGameState[];
 extern char gOrderState[];
 
 /* Rebuilds the five-slot table of list entries, then walks slot 4 down to slot 0,
    adding each entry's weight into the running total of the entry it links to. */
-void func_80042DE0(void)
+void raceRebuildSlotWeights(void)
 {
   void *slot[5];
   u16 i;
   char *node;
-  char *tbl;
-  char *ent;
-  s32 idx;
+  char *stateTbl;
+  char *entry;
+  s32 slotIdx;
   char *cur;
   s32 t1;
-  s32 v1;
+  s32 val;
   s32 sum;
   char *base4;
   s32 five;
-  char *tbl2;
+  char *stateTbl2;
   s32 one;
   s32 *list;
   i = 0;
@@ -33,15 +33,15 @@ void func_80042DE0(void)
   node = *((char **) list);
   if (node != NULL)
   {
-    tbl = gGameState + 0x6C00;
+    stateTbl = gGameState + 0x6C00;
     do
     {
-      ent = *((char **) (node + 0x6C));
-      idx = *((s32 *) (ent + 8));
-      v1 = (*((u8 *) tbl)) * 4;
-      if ((*((s32 *) ((v1 + (*((char **) ent))) - 4))) == 0)
+      entry = *((char **) (node + 0x6C));
+      slotIdx = *((s32 *) (entry + 8));
+      val = (*((u8 *) stateTbl)) * 4;
+      if ((*((s32 *) ((val + (*((char **) entry))) - 4))) == 0)
       {
-        slot[idx] = node;
+        slot[slotIdx] = node;
       }
       node = *((char **) (node + 4));
     }
@@ -52,7 +52,7 @@ void func_80042DE0(void)
   {
     t1 = 4;
     five = 5;
-    tbl2 = gGameState + 0x6C00;
+    stateTbl2 = gGameState + 0x6C00;
     one = 1;
     do
     {
@@ -62,15 +62,15 @@ void func_80042DE0(void)
         base4 = *((char **) cur);
         base4 += 4;
         sum = *((s32 *) (cur + 0xC));
-        v1 = *((s32 *) (cur + 4));
-        if ((*((s32 *) ((base4 + ((*((u8 *) tbl2)) * 4)) - 8))) == 0)
+        val = *((s32 *) (cur + 4));
+        if ((*((s32 *) ((base4 + ((*((u8 *) stateTbl2)) * 4)) - 8))) == 0)
         {
-          idx = *((s32 *) (cur + 8));
-          if (((u32) idx) >= 5)
+          slotIdx = *((s32 *) (cur + 8));
+          if (((u32) slotIdx) >= 5)
           {
-            idx = 4;
+            slotIdx = 4;
           }
-          if (((u32) one) < ((u32) idx))
+          if (((u32) one) < ((u32) slotIdx))
           {
             i = 1;
             do
@@ -82,16 +82,15 @@ void func_80042DE0(void)
                 sum += *((s32 *) ((*((char **) (node + 0x6C))) + 0xC));
               }
             }
-            while (((u32) i) < ((u32) idx));
+            while (((u32) i) < ((u32) slotIdx));
           }
-          *((s32 *) ((base4 + ((*((u8 *) tbl2)) * 4)) - 8)) = v1 + sum;
+          *((s32 *) ((base4 + ((*((u8 *) stateTbl2)) * 4)) - 8)) = val + sum;
         }
       }
-      v1 = t1 - 1;
-      t1 = v1;
-      cur = slot[(u16) v1];
+      val = t1 - 1;
+      t1 = val;
+      cur = slot[(u16) val];
     }
     while (cur != NULL);
   }
 }
-

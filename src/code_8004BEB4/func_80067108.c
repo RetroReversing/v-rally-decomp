@@ -1,34 +1,37 @@
 #include "common.h"
 
-s32 func_8005A360();
-s32 func_80066B88();
-s32 func_8006F0E0();
-s32 func_8006F75C();
-extern void *D_800A1468;
-extern s32 func_80066E20;
-extern s32 func_80066EBC;
+s32 selectResetText();
+s32 reconcileRecordOrder();
+s32 recordGlyphPack();
+s32 saveRaceToPak();
+extern void *gSelectState;
+extern s32 select_init_screen;
+extern s32 drawCurrentSelectEntry;
 static inline s8 *inline_fn(char *arg0)
 {
   return (s8 *) arg0;
 }
 
-s32 func_80067108(s32 arg0, s32 arg1)
+/* Resets the select screen state in gSelectState: clears the flag bytes at 0x245 and 0x24D,
+ * sets the slot at 0x22B to -1 (no selection), and installs the init and update handlers
+ * in the two callback slots at 0x288 and 0x28C. */
+s32 selectScreenReinit(s32 arg0, s32 arg1)
 {
-  char *new_var3;
-  char *new_var;
-  int new_var2;
-  func_80066B88();
-  func_8006F0E0(*((u8 *) (((char *) D_800A1468) + 0x228)));
-  func_8006F75C();
-  func_8005A360(arg0, arg1);
-  new_var2 = -1;
+  char *base2;
+  char *base;
+  int invalid;
+  reconcileRecordOrder();
+  recordGlyphPack(*((u8 *) (((char *) gSelectState) + 0x228)));
+  saveRaceToPak();
+  selectResetText(arg0, arg1);
+  invalid = -1;
   ;
-  new_var3 = (char *) D_800A1468;
-  *inline_fn(new_var3 + 0x245) = 0;
-  new_var = (char *) D_800A1468;
-  *((s32 **) (new_var3 + 0x288)) = &func_80066E20;
-  *((s32 **) (new_var3 + 0x28C)) = &func_80066EBC;
-  *inline_fn(new_var + 0x22B) = new_var2;
-  *inline_fn(((char *) D_800A1468) + 0x24D) = 0;
+  base2 = (char *) gSelectState;
+  *inline_fn(base2 + 0x245) = 0;
+  base = (char *) gSelectState;
+  *((s32 **) (base2 + 0x288)) = &select_init_screen;
+  *((s32 **) (base2 + 0x28C)) = &drawCurrentSelectEntry;
+  *inline_fn(base + 0x22B) = invalid;
+  *inline_fn(((char *) gSelectState) + 0x24D) = 0;
   return 0;
 }

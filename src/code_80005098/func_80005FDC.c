@@ -1,5 +1,6 @@
 #include "common.h"
 
+/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2 -g, tried by autopilot */
 #ifndef M2C_DEFINES
 #define M2C_DEFINES
 typedef s32 M2C_UNK;
@@ -13,8 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-
-
-s32 func_80005FDC(s32 *arg0) {
-    return *arg0;
+/* Reads the 32-bit word at src. */ /* Returns the 32-bit word stored at src. */ /* Returns the 32-bit word stored at src. */ s32 readWordAt(s32 *src) {
+    return *src;
 }

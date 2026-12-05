@@ -1,98 +1,111 @@
 #include "common.h"
 
-extern s32 D_8009C230;
-void func_80022A98(u8 *arg0, s32 *arg1)
+#ifdef PORT
+#define ADDR unsigned long
+#else
+#define ADDR u32
+#endif
+
+extern s32 gMirrorListHead;
+
+/* Walks the 11 descriptors (0x1C bytes each) at table+0xD0 and fills the output
+   array out with the words they select from the per-slot data at table+0x48 and
+   table+0x74. Entries with flag bit 0 use the gMirrorListHead negation rule. */
+void fillCarDescriptorWords(u8 *table, s32 *out)
 {
-  s32 pad[3];
-  s32 *a1;
-  u8 *new_var;
-  s32 *a3;
-  u8 *t0;
-  u8 *t5;
-  int new_var2;
-  s32 t3;
-  s32 t4;
-  u32 f;
-  u32 t1;
-  u32 t2;
-  u32 t6;
-  u32 a2;
-  u32 v1;
-  t6 = 0;
-  t1 = 0;
-  a1 = arg1;
-  t5 = arg0;
-  do
-  {
-    if ((*((u32 *) ((t1 + (*((u32 *) (arg0 + 0xD0)))) + 8))) & 1)
+    s32 pad[3];
+    s32 *outPtr;
+    u8 *dstTmp;
+    s32 *dst;
+    u8 *slotPtr;
+    u8 *srcBase;
+    int negateFirst;
+    s32 mirrorBase;
+    s32 negFlag;
+    u32 negB;
+    ADDR descOfs;
+    ADDR descOfs2;
+    u32 descIdx;
+    u32 wordIdx;
+    ADDR srcOfs;
+    u32 i;
+    u32 n;
+
+    descIdx = 0;
+    descOfs = 0;
+    outPtr = out;
+    slotPtr = table;
+    do
     {
-      do
-      {
-        a2 = 0;
-        if ((*((u32 *) (t1 + (*((u32 *) (arg0 + 0xD0)))))) != 0)
+        if ((*((u32 *) ((descOfs + (*((u32 *) (table + 0xD0)))) + 8))) & 1)
         {
-          new_var2 = (t6 ^ 6) < 1;
-          t4 = new_var2;
-          t3 = D_8009C230;
-          t0 = t5;
-          t2 = t1;
-          a3 = a1;
-          v1 = (double) 0;
-          do
-          {
-            f = (a2 ^ 0x54) < 1;
-            if (t1)
+            do
             {
+                wordIdx = 0;
+                if ((*((u32 *) (descOfs + (*((u32 *) (table + 0xD0)))))) != 0)
+                {
+                    negateFirst = (descIdx ^ 6) < 1;
+                    negFlag = negateFirst;
+                    mirrorBase = gMirrorListHead;
+                    srcBase = slotPtr;
+                    descOfs2 = descOfs;
+                    dst = outPtr;
+                    srcOfs = (ADDR) 0;
+                    do
+                    {
+                        negB = (wordIdx ^ 0x54) < 1;
+                        if (descOfs)
+                        {
+                        }
+                        if (negFlag & negB)
+                        {
+                            *dst = mirrorBase - (*((s32 *) (srcOfs + (*((ADDR *) (srcBase + 0x48))))));
+                        }
+                        else
+                        {
+                            *dst = *((s32 *) (srcOfs + (*((ADDR *) (srcBase + 0x48)))));
+                        }
+                        dst++;
+                        wordIdx++;
+                        srcOfs += 4;
+                    }
+                    while (wordIdx < (*((u32 *) (descOfs2 + (*((u32 *) (table + 0xD0)))))));
+                }
             }
-            if (t4 & f)
-            {
-              *a3 = t3 - (*((s32 *) (v1 + (*((s32 *) (t0 + 0x48))))));
-            }
-            else
-            {
-              *a3 = *((s32 *) (v1 + (*((s32 *) (t0 + 0x48)))));
-            }
-            a3++;
-            a2++;
-            v1 += 4;
-          }
-          while (a2 < (*((u32 *) (t2 + (*((u32 *) (arg0 + 0xD0)))))));
+            while (0);
+            outPtr += *((u32 *) (descOfs + (*((u32 *) (table + 0xD0)))));
         }
-      }
-      while (0);
-      a1 += *((u32 *) (t1 + (*((u32 *) (arg0 + 0xD0)))));
+        if ((*((u32 *) ((descOfs + (*((u32 *) (table + 0xD0)))) + 8))) & 2)
+        {
+            wordIdx = 0;
+            dstTmp = (u8 *) ((descOfs + (*((u32 *) (table + 0xD0)))) + 4);
+            if ((*((u32 *) dstTmp)) != 0)
+            {
+                if (dst)
+                {
+                    descOfs2 = (ADDR) slotPtr;
+                    srcBase = (u8 *) descOfs;
+                    dst = outPtr;
+                }
+                else
+                {
+                    descOfs2 = (ADDR) slotPtr;
+                    srcBase = (u8 *) descOfs;
+                    dst = outPtr;
+                }
+                do
+                {
+                    *dst = *((s32 *) ((*((ADDR *) (descOfs2 + 0x74))) + (wordIdx * 4)));
+                    wordIdx++;
+                    dst++;
+                }
+                while (wordIdx < (*((u32 *) ((((ADDR) srcBase) + (*((u32 *) (table + 0xD0)))) + 4))));
+            }
+            outPtr += *((u32 *) ((descOfs + (*((u32 *) (table + 0xD0)))) + 4));
+        }
+        descOfs += 0x1C;
+        descIdx++;
+        slotPtr += 4;
     }
-    if ((*((u32 *) ((t1 + (*((u32 *) (arg0 + 0xD0)))) + 8))) & 2)
-    {
-      a2 = 0;
-      new_var = (t1 + (*((u32 *) (arg0 + 0xD0)))) + 4;
-      if ((*((u32 *) new_var)) != 0)
-      {
-        if (a3)
-        {
-          t2 = (u32) t5;
-          t0 = (u8 *) t1;
-          a3 = a1;
-        }
-        else
-        {
-          t2 = (u32) t5;
-          t0 = (u8 *) t1;
-          a3 = a1;
-        }
-        do
-        {
-          *a3 = *((s32 *) ((*((s32 *) (t2 + 0x74))) + (a2 * 4)));
-          a2++;
-          a3++;
-        }
-        while (a2 < (*((u32 *) ((((u32) t0) + (*((u32 *) (arg0 + 0xD0)))) + 4))));
-      }
-      a1 += *((u32 *) ((t1 + (*((u32 *) (arg0 + 0xD0)))) + 4));
-    }
-    t1 += 0x1C;
-    t6++;
-    t5 += 4;
-  }
-  while (t6 < 0xB);
+    while (descIdx < 0xB);
 }

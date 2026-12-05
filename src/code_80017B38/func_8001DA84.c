@@ -1,5 +1,6 @@
 #include "common.h"
 
-extern char D_800C02AE[];
-void func_80042A34(int a, char *b, int c);
-void func_8001DA84(int arg0) { func_80042A34(arg0, D_800C02AE + 0x10332, 0); }
+extern char stream_state[];
+void fill_leaderboard_entry(int a, char *b, int c);
+/* Fills the leaderboard entry for the given slot from the stream state's record table, with no offset. */
+/* Fills entry in board slot 0 of the stream-state leaderboard from a track record. */ void leaderboard_fill_entry_slot0(int record) { fill_leaderboard_entry(record, stream_state + 0x10332, 0); }

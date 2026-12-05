@@ -1,116 +1,115 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Ent89 { u32 mask; s8 type; u8 pad5[3]; s32 val; } Ent89;
 typedef struct Node89 { u32 pad0; Ent89 *subs; u8 count; u8 active; u8 padA[2]; } Node89;
 typedef struct Obj89 { u8 pad0[8]; Node89 *nodes; u8 padC; u8 base; u8 cur; } Obj89;
 typedef struct Res89 { u8 pad0[0x14]; u8 f14; } Res89;
 
 void sound_voice_request_default(void);
-void func_80038ED4(void);
-void func_80038F0C(void);
+void soundAllocDefaultVoice(void);
+void soundRequestVoiceIfPending(void);
 
-/* Walks the entry table for the events in `mask`: runs the matching callbacks,
+/* Walks the entry table for the events in eventMask: runs the matching callbacks,
  * follows the node chain for type-1 entries, and records the first usable value
- * in *out. Sets *flag when a result is ready. Returns the selected value, or -1. */
-s16 func_80089C48(Obj89 *obj, Ent89 *e, u32 mask, u8 count, s16 *out, u8 *flag, Res89 *res, s32 arg7)
+ * in *outValue. Sets *readyFlag when a result is ready. Returns the selected value, or -1. */
+s16 eventTableDispatch(Obj89 *eventObj, Ent89 *entry, u32 eventMask, u8 entryCount, s16 *outValue, u8 *readyFlag, Res89 *resultObj, s32 curIndex)
 {
     u8 gotCamera = 0;
     u8 gotCameraAlt = 0;
     u8 gotValue = 0;
     u8 gotValueAlt = 0;
-    s32 ret = -1;
-    u8 done;
-    u8 called;
-    u8 c;
-    u8 k;
-    Ent89 *p;
-    Node89 *node;
-    s32 (*fn)(s32, s32);
-    s32 v;
-    s32 m;
-    s8 type;
-    s32 z;
+    s32 selected = -1;
+    u8 doneFlag;
+    u8 calledFlag;
+    u8 i;
+    u8 j;
+    Ent89 *chainEntry;
+    Node89 *chainNode;
+    s32 (*callback)(s32, s32);
+    s32 callbackRet;
+    s32 chainMask;
+    s8 entryType;
+    s32 skipCheck;
 
-    *out = ret;
-    *flag = 0;
-    res->f14 = 0;
-    done = 0;
-    called = 0;
-    for (c = 0; c < count; c++, e++) {
-        if (!(e->mask & mask)) {
+    *outValue = selected;
+    *readyFlag = 0;
+    resultObj->f14 = 0;
+    doneFlag = 0;
+    calledFlag = 0;
+    for (i = 0; i < entryCount; i++, entry++) {
+        if (!(entry->mask & eventMask)) {
             continue;
         }
-        *flag |= 1;
-        if (!called) {
-            if (e->mask == 1) {
-                called = 1;
+        *readyFlag |= 1;
+        if (!calledFlag) {
+            if (entry->mask == 1) {
+                calledFlag = 1;
                 sound_voice_request_default();
-            } else if (e->mask == 2) {
-                called = 1;
-                func_80038ED4();
-            } else if (e->mask != 0x10000) {
-                called = 1;
-                func_80038F0C();
+            } else if (entry->mask == 2) {
+                calledFlag = 1;
+                soundAllocDefaultVoice();
+            } else if (entry->mask != 0x10000) {
+                calledFlag = 1;
+                soundRequestVoiceIfPending();
             }
         }
-        type = e->type;
-        if (type == 0 && !done) {
+        entryType = entry->type;
+        if (entryType == 0 && !doneFlag) {
 #ifdef PORT
-            fn = (s32 (*)(s32, s32))(uintptr_t)e->val;
+            callback = (s32 (*)(s32, s32))(uintptr_t)entry->val;
 #else
-            fn = (s32 (*)(s32, s32))e->val;
+            callback = (s32 (*)(s32, s32))entry->val;
 #endif
-            v = -1;
-            if (fn != 0) {
+            callbackRet = -1;
+            if (callback != 0) {
                 if (gotCamera) {
-                    v = fn(-2, 0);
+                    callbackRet = callback(-2, 0);
                 } else if (gotCameraAlt) {
-                    v = fn(-1, 0);
+                    callbackRet = callback(-1, 0);
                 } else {
-                    v = fn(arg7, arg7 - obj->base);
+                    callbackRet = callback(curIndex, curIndex - eventObj->base);
                 }
             }
-            if (res->f14) {
-                *flag = 1;
-                ret = v;
+            if (resultObj->f14) {
+                *readyFlag = 1;
+                selected = callbackRet;
             }
-        } else if (type == 1) {
-            m = e->mask;
-            p = e;
+        } else if (entryType == 1) {
+            chainMask = entry->mask;
+            chainEntry = entry;
             for (;;) {
-                node = &obj->nodes[p->val - obj->base];
-                if (node->active) {
-                    if (node != &obj->nodes[obj->cur - obj->base]) {
-                        ret = p->val;
+                chainNode = &eventObj->nodes[chainEntry->val - eventObj->base];
+                if (chainNode->active) {
+                    if (chainNode != &eventObj->nodes[eventObj->cur - eventObj->base]) {
+                        selected = chainEntry->val;
                         gotValueAlt = 1;
                     } else {
-                        done = 1;
-                        *flag = 0;
+                        doneFlag = 1;
+                        *readyFlag = 0;
                     }
                     break;
                 }
-                for (k = 0; k < node->count; k++) {
-                    if ((node->subs[k].mask & m) && node->subs[k].type == 1) {
+                for (j = 0; j < chainNode->count; j++) {
+                    if ((chainNode->subs[j].mask & chainMask) && chainNode->subs[j].type == 1) {
                         break;
                     }
                 }
-                if (k == node->count) {
-                    done = 1;
-                    *flag = 0;
+                if (j == chainNode->count) {
+                    doneFlag = 1;
+                    *readyFlag = 0;
                     break;
                 }
-                p = &node->subs[k];
+                chainEntry = &chainNode->subs[j];
             }
-        } else if (e->type == 2 && !(z = gotValueAlt | (e->val == -1)) && !gotValue) {
-            if (e->mask & 0x10000) {
+        } else if (entry->type == 2 && !(skipCheck = gotValueAlt | (entry->val == -1)) && !gotValue) {
+            if (entry->mask & 0x10000) {
                 gotCameraAlt = 1;
-            } else if (e->mask & 0x20) {
+            } else if (entry->mask & 0x20) {
                 gotCamera = 1;
             }
             gotValue = 1;
-            *out = e->val;
+            *outValue = entry->val;
         }
     }
-    return ret;
+    return selected;
 }
-

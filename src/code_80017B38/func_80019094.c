@@ -1,12 +1,12 @@
 #include "common.h"
 
-s32 func_800154A8();
-extern s32 D_8009D4EC;
-void func_80019094(void *arg0)
+s32 rebaseWords();
+extern s32 gRebaseWordBase;
+/* Adds gRebaseWordBase to a record's pointer fields at +0xC and +0x14, then rebases its word table. */ void rebaseRecord(void *record)
 {
-  s32 temp_a0;
-  *((s32 *) (((char *) arg0) + 0xC)) += D_8009D4EC;
-  temp_a0 = (*((s32 *) (((char *) arg0) + 0x14))) + D_8009D4EC;
-  *((s32 *) (((char *) arg0) + 0x14)) = temp_a0;
-  func_800154A8(temp_a0, *((u16 *) (((char *) arg0) + 0x10)), D_8009D4EC);
+  s32 wordsAddr;
+  *((s32 *) (((char *) record) + 0xC)) += gRebaseWordBase;
+  wordsAddr = (*((s32 *) (((char *) record) + 0x14))) + gRebaseWordBase;
+  *((s32 *) (((char *) record) + 0x14)) = wordsAddr;
+  rebaseWords(wordsAddr, *((u16 *) (((char *) record) + 0x10)), gRebaseWordBase);
 }

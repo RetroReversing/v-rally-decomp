@@ -1,11 +1,11 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 s32 getCounterValue(void *);
 s32 named_entry_set_value(void **, u8 *, s32);
 s32 ai_drive_compute(void *, void *);
 s32 race_reset(void);
 s32 input_clear_flags(s32, s32);
-extern s32 D_800A4DFC;
+extern s32 sDirectKey;
 extern void *D_800AE44C;
 extern s32 gGameState;
 extern s32 gOrderState;
@@ -16,20 +16,20 @@ extern s32 gRaceState;
 /* Per-car AI tick. Runs the driver into ctrl unless the car already has flag 0x80 set, clamps
    the ctrl byte at +4, and sets flag 0x80. When the race stage says the race is over for
    every car, it resets the race state. */
-void func_800437B8(void *car, void *ctrl)
+/* Per-car AI tick: runs the driver into ctrl unless the car already has flag 0x80, clamps ctrl's byte at +4, sets flag 0x80, and resets the race when every car is done. */ void aiCarUpdate(void *car, void *ctrl)
 {
-  s32 masked;
-  s32 car_flags;
+  s32 finishedBit;
+  s32 flags;
   s32 lane;
-  s32 expected;
-  s32 extra_count;
+  s32 expectedCount;
+  s32 extraCount;
   s32 hit = 0;
-  u16 race_stage;
-  s32 left;
+  u16 raceStage;
+  s32 remaining;
   void *cfg;
   void *node;
   void *records;
-  void *it;
+  void *cur;
   if (!((*((s32 *) (((char *) car) + 0x14))) & 0x80))
   {
     if ((*(*((s32 **) (((char *) car) + 0x48)))) < 4)
@@ -48,7 +48,7 @@ void func_800437B8(void *car, void *ctrl)
         }
 
       }
-      named_entry_set_value((void **)(node + 0x28), (u8 *)(&D_800A4DFC), 2);
+      named_entry_set_value((void **)(node + 0x28), (u8 *)(&sDirectKey), 2);
       *((s32 *) (((char *) (*((void **) (((char *) car) + 0x50)))) + 4)) = 1;
       cfg = *((void **) (((char *) car) + 0x50));
       if ((*((s32 *) (((char *) cfg) + 0))) < 2)
@@ -66,66 +66,66 @@ void func_800437B8(void *car, void *ctrl)
   if ((*(*((s32 **) (((char *) car) + 0x48)))) < 4)
   {
     records = gRecords;
-    race_stage = *((u16 *) (((char *) records) + 0x1E));
-    if (((race_stage == 0) | (race_stage == 5)) != 0)
+    raceStage = *((u16 *) (((char *) records) + 0x1E));
+    if (((raceStage == 0) | (raceStage == 5)) != 0)
     {
-      it = *gCarList;
-      left = 1;
-      if (it != NULL)
+      cur = *gCarList;
+      remaining = 1;
+      if (cur != NULL)
       {
         do
         {
-          if ((*(*((s32 **) (((char *) it) + 0x48)))) < 4)
+          if ((*(*((s32 **) (((char *) cur) + 0x48)))) < 4)
           {
-            left &= -(((*((s32 *) (((char *) it) + 0x14))) & 0x80) != 0);
+            remaining &= -(((*((s32 *) (((char *) cur) + 0x14))) & 0x80) != 0);
           }
-          it = *((void **) (((char *) it) + 4));
+          cur = *((void **) (((char *) cur) + 4));
         }
-        while (it != NULL);
+        while (cur != NULL);
       }
-      if (left != 0)
+      if (remaining != 0)
       {
         goto block_34;
       }
     }
     else
     {
-      it = *gCarList;
-      left = *((u16 *) (((char *) records) + 0xE));
-      extra_count = 0;
-      if (it != NULL)
+      cur = *gCarList;
+      remaining = *((u16 *) (((char *) records) + 0xE));
+      extraCount = 0;
+      if (cur != NULL)
       {
         do
         {
-          if ((*(*((s32 **) (((char *) it) + 0x48)))) < 4)
+          if ((*(*((s32 **) (((char *) cur) + 0x48)))) < 4)
           {
-            lane = getCounterValue(it);
-            car_flags = *((s32 *) (((char *) it) + 0x14));
-            masked = car_flags & 0x100;
-            left -= masked != 0;
-            if ((((masked == 0) && (((u32) (lane + 5)) < 0xBU)) && ((*((s32 *) (((char *) (*((void **) (((char *) it) + 0x6C)))) + 0x10))) == 0)) && (car_flags & 0x200))
+            lane = getCounterValue(cur);
+            flags = *((s32 *) (((char *) cur) + 0x14));
+            finishedBit = flags & 0x100;
+            remaining -= finishedBit != 0;
+            if ((((finishedBit == 0) && (((u32) (lane + 5)) < 0xBU)) && ((*((s32 *) (((char *) (*((void **) (((char *) cur) + 0x6C)))) + 0x10))) == 0)) && (flags & 0x200))
             {
-              extra_count += 1;
-              left -= 1;
+              extraCount += 1;
+              remaining -= 1;
             }
           }
-          it = *((void **) (((char *) it) + 4));
+          cur = *((void **) (((char *) cur) + 4));
         }
-        while (it != NULL);
+        while (cur != NULL);
       }
-      if (left == 0)
+      if (remaining == 0)
       {
         if ((*(*((s32 **) (((char *) car) + 0x48)))) < 4)
         {
           D_800AE44C = (void *) ((*((void **) (((char *) (&gGameState)) + 0x706C))) + 1);
         }
         node = *((void **) (((char *) (&gGameState)) + 0x706C));
-        expected = (*((u16 *) (((char *) gRecords) + 0xE))) * 0x64;
-        if ((node == expected) || (node == (expected + 1)))
+        expectedCount = (*((u16 *) (((char *) gRecords) + 0xE))) * 0x64;
+        if ((node == expectedCount) || (node == (expectedCount + 1)))
         {
           hit = 1;
         }
-        if (((hit & 0xFF) != 0) && (extra_count != (*((u16 *) (((char *) gRecords) + 0xE)))))
+        if (((hit & 0xFF) != 0) && (extraCount != (*((u16 *) (((char *) gRecords) + 0xE)))))
         {
           block_34:
           gRaceState = 0;
@@ -138,4 +138,3 @@ void func_800437B8(void *car, void *ctrl)
     }
   }
 }
-

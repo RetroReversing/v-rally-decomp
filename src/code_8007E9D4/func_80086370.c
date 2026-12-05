@@ -1,10 +1,13 @@
 #include "common.h"
 
+/* identical to func_8008BCA0 in V-RALLY (matched), with its names changed by decompdecomp */
+/* identical to osSetControllerMotor in V-RALLY (matched), with its names changed by decompdecomp */
+
 s32 __osMotorAccess();
-extern s32 D_800A1B70;
-void func_80086370(s32 arg0)
+extern s32 gControllerInputContext;
+/* Turns the rumble motor on for the controller at channel, using its 0x68-byte record in the input context. */ void osSetControllerMotor(s32 channel)
 {
-  int new_var;
-  new_var = (arg0 * 0x68) + 0x18C;
-  __osMotorAccess(D_800A1B70 + new_var, 1);
+  int offset;
+  offset = (channel * 0x68) + 0x18C;
+  __osMotorAccess(gControllerInputContext + offset, 1);
 }

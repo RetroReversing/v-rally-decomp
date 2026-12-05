@@ -14,11 +14,11 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_80022E24(s32, M2C_UNK);                /* extern */
-M2C_UNK func_80023D64(s32, s32);                    /* extern */
-extern s32 D_800B0C20;
+M2C_UNK objSetFlagSlot(s32, M2C_UNK);                /* extern */
+M2C_UNK copyVoiceParamsToEnvmix(s32, s32);                    /* extern */
+extern s32 gMainObj;
 
-void func_8001C9E4(s32 arg0) {
-    func_80022E24(D_800B0C20, 3);
-    func_80023D64(arg0, D_800B0C20);
+/* Sets flag slot 3 on the main object, then copies voice params from srcObj into the envmix. */ /* Sets flag slot 3 on the main object, then passes obj and the main object to copyVoiceParamsToEnvmix. */ void markMainObjAndCopyVoice(s32 srcObj) {
+    objSetFlagSlot(gMainObj, 3);
+    copyVoiceParamsToEnvmix(srcObj, gMainObj);
 }

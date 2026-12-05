@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct { u8 pad0[0x10]; u16 flags; u8 pad12[0x2C4 - 0x12]; } RCar;
 typedef struct { s32 values[0x28]; } Cfg;
 typedef struct { u8 pad0[0x44]; Cfg cfg; } Game;
@@ -14,33 +14,32 @@ typedef struct {
   u8 reset_done;
 } Race;
 typedef struct { u16 count; u8 pad2[0x1E]; u8 *cars; } RaceInfo;
-extern RaceInfo D_800D0628;
+extern RaceInfo gOrderEntryCount;
 extern Game *gRecords;
 
 /* Resets the race state: clears the per-car "flag 2" bit, zeroes the totals and tallies,
    sets every slot value to 3, copies the saved settings from gRecords, and marks the
    race as reset. */
-void func_800526E4(Race *r)
+/* Resets race state: clears per-car flag 2, zeroes totals and tallies, sets slot values to 3, and copies saved settings. */ void resetRaceState(Race *race)
 {
   u32 i;
   u32 j;
   u8 *car;
 
-  for (i = 0; i < 4; i++) r->totals[i] = 0;
-  car = D_800D0628.cars;
-  for (i = 0; i < D_800D0628.count; i++) {
+  for (i = 0; i < 4; i++) race->totals[i] = 0;
+  car = gOrderEntryCount.cars;
+  for (i = 0; i < gOrderEntryCount.count; i++) {
     ((RCar *)car)->flags &= ~2;
     car += 0x2C4;
   }
-  for (i = 0; i < D_800D0628.count; i++) r->slot_state[i] = 0;
+  for (i = 0; i < gOrderEntryCount.count; i++) race->slot_state[i] = 0;
   for (j = 0; j < 4; j++) {
-    for (i = 0; i < D_800D0628.count; i++) {
-      r->tally[i][j] = 0;
-      r->slot_value[i][j] = 3;
+    for (i = 0; i < gOrderEntryCount.count; i++) {
+      race->tally[i][j] = 0;
+      race->slot_value[i][j] = 3;
     }
-    r->extra[j] = 0;
+    race->extra[j] = 0;
   }
-  r->cfg = gRecords->cfg;
-  r->reset_done = 1;
+  race->cfg = gRecords->cfg;
+  race->reset_done = 1;
 }
-

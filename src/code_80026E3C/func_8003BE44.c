@@ -1,23 +1,19 @@
 #include "common.h"
 
-extern s32 D_800AE858;
-s32 func_80038A8C();
-extern char D_800AE850[];
+extern s32 gTimerEffectBusy;
+s32 queueVoiceRecordWithLevel();
 
-void func_8003BE44(char *arg0)
-{
-    s16 temp_v1;
+/* Advances the timer's stage counter (+0x7A) and sets its delay to 200. At stage 4 the timer is marked finished. Otherwise, if no effect is busy, it plays the effect for the new stage and marks an effect as busy for 4 ticks. */
+void spriteAdvanceStage(char *timer) {
+    s16 stage;
 
-    *((u16 *) (arg0 + 0x7A)) += 1;
-    *((u8 *) (arg0 + 0x93)) = 0xC8;
-    temp_v1 = *((s16 *) (arg0 + 0x7A));
-    if (temp_v1 == 4)
-    {
-        *((s32 *) (arg0 + 0x80)) = (*((s32 *) (arg0 + 0x80)) & ~1) | 4;
-    }
-    else if (D_800AE858 == 0)
-    {
-        func_80038A8C((u8)(temp_v1 + 7));
-        D_800AE858 = 4;
+    *((u16 *)(timer + 0x7A)) += 1;
+    *((u8 *)(timer + 0x93)) = 0xC8;
+    stage = *((s16 *)(timer + 0x7A));
+    if (stage == 4) {
+        *((s32 *)(timer + 0x80)) = (*((s32 *)(timer + 0x80)) & ~1) | 4;
+    } else if (gTimerEffectBusy == 0) {
+        queueVoiceRecordWithLevel((u8)(stage + 7));
+        gTimerEffectBusy = 4;
     }
 }

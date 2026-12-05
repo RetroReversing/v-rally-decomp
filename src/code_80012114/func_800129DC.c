@@ -1,13 +1,13 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern signed char D_800C8200;
 extern short D_800C8202;
-extern int D_800C8204;
-extern int D_800C820C;
-extern int D_800C8208;
-extern int D_800C8210;
-extern unsigned char D_800C81FD;
-extern int D_800C81F8;
+extern int gOverlayResA;
+extern int gOverlayRectA;
+extern int gOverlayResB;
+extern int gOverlayRectB;
+extern unsigned char gOverlayMode;
+extern int gOverlayTexPack;
 extern unsigned short D_800C8236;
 extern char stream_state[];
 extern char D_8009BA70[];
@@ -16,52 +16,51 @@ extern char D_800A40C4[];
 extern char D_800A40D0[];
 extern char D_800A40DC[];
 
-s32 make_rect_set();
-void rect_set_set_item_pos();
-void rect_set_set_scale(s32, f32, f32, f32);
-void font_set_color(void *, s32, s32, s32, u8);
+s32 rectSetCreate();
+void rectSetSetItemPos();
+void rectSetSetScale(s32, f32, f32, f32);
+void fontSetColor(void *, s32, s32, s32, u8);
 s32 getTexturePack();
-void resolve_path();
-s32 func_80081664();
+void resolvePath();
+s32 streamLoadEntryFlush();
 
-/* Resets the state block, then builds the two overlay rect sets (each with its
-   own loaded resource) at full opacity. If the mode byte is 5, it also loads the
-   resource at D_800A40DC and stores its result in D_800C81F8. */
-void func_800129DC(void *state)
+/* Menu overlay setup: resets the state block, then builds the two overlay rect sets
+ * (the credits and pause resources) at full opacity and positions them. When the mode
+ * byte is 5, it also loads the menu sprite pack and stores its handle in gOverlayTexPack. */
+void menuOverlaySetup(void *state)
 {
     s32 opacity=255;
     void *rect;
-    s32 set_a;
-    s32 set_a_rect;
-    s32 set_b;
-    s32 set_b_rect;
+    s32 resA;
+    s32 rectA;
+    s32 resB;
+    s32 rectB;
 
     *(s32 *)((char *)state + 0x8C) = 0;
     *(s16 *)((char *)state + 0x84) = 0;
     D_800C8200 = 0;
     D_800C8202 = 0;
-    resolve_path(&D_800A40BC);
-    set_a = func_80081664(6, &D_800A40C4);
-    D_800C8204 = set_a;
-    set_a_rect = make_rect_set(set_a);
-    D_800C820C = set_a_rect;
-    rect_set_set_scale(set_a_rect, 1.0f, 1.0f, 1.0f);
-    rect = *(void **)&D_800C820C;
-    font_set_color((void *)(rect), (s32)(opacity), (s32)(opacity), (s32)(opacity), (u8)(opacity));
-    rect_set_set_item_pos(D_800C820C, 0x80, 0x30);
-    set_b = func_80081664(6, &D_800A40D0);
-    D_800C8208 = set_b;
-    set_b_rect = make_rect_set(set_b);
-    D_800C8210 = set_b_rect;
-    rect_set_set_scale(set_b_rect, 1.0f, 1.0f, 1.0f);
-    rect = *(void **)&D_800C8210;
-    font_set_color((void *)(rect), (s32)(opacity), (s32)(opacity), (s32)(opacity), (u8)(opacity));
-    rect_set_set_item_pos(D_800C8210, 0x80, 0x33);
-    if (D_800C81FD == 5) {
-        resolve_path(&D_800A40DC);
-        D_800C81F8 = getTexturePack(*(s32 *)(D_8009BA70 + (D_800C8236 * 4)), 0);
+    resolvePath(&D_800A40BC);
+    resA = streamLoadEntryFlush(6, &D_800A40C4);
+    gOverlayResA = resA;
+    rectA = rectSetCreate(resA);
+    gOverlayRectA = rectA;
+    rectSetSetScale(rectA, 1.0f, 1.0f, 1.0f);
+    rect = *(void **)&gOverlayRectA;
+    fontSetColor((void *)(rect), (s32)(opacity), (s32)(opacity), (s32)(opacity), (u8)(opacity));
+    rectSetSetItemPos(gOverlayRectA, 0x80, 0x30);
+    resB = streamLoadEntryFlush(6, &D_800A40D0);
+    gOverlayResB = resB;
+    rectB = rectSetCreate(resB);
+    gOverlayRectB = rectB;
+    rectSetSetScale(rectB, 1.0f, 1.0f, 1.0f);
+    rect = *(void **)&gOverlayRectB;
+    fontSetColor((void *)(rect), (s32)(opacity), (s32)(opacity), (s32)(opacity), (u8)(opacity));
+    rectSetSetItemPos(gOverlayRectB, 0x80, 0x33);
+    if (gOverlayMode == 5) {
+        resolvePath(&D_800A40DC);
+        gOverlayTexPack = getTexturePack(*(s32 *)(D_8009BA70 + (D_800C8236 * 4)), 0);
         return;
     }
-    D_800C81F8 = 0;
+    gOverlayTexPack = 0;
 }
-

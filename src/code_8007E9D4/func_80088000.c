@@ -1,3 +1,6 @@
 #include "common.h"
 
-int func_80088000(int a, int b) { return b + 1; }
+/* Returns value + 1. The first argument is unused. */
+/* Returns value + 1. The first argument is ignored; called through a pointer. */ int addOneIgnoreFirst(int ctx, int v) {
+    return v + 1;
+}

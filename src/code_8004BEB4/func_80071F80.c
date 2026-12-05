@@ -1,38 +1,28 @@
 #include "common.h"
 
-/* machine draft (m2c) for gcc-2.7.2-kmc -G0 -mips3 -mgp32 -mfp32 -O2, tried by autopilot */
-#ifndef M2C_DEFINES
-#define M2C_DEFINES
-typedef s32 M2C_UNK;
-typedef s8 M2C_UNK8;
-typedef s16 M2C_UNK16;
-typedef s32 M2C_UNK32;
-#define M2C_FIELD(expr, type_ptr, offset) (*(type_ptr)((s8 *)(expr) + (offset)))
-#define M2C_BITWISE(type, expr) ((type)(expr))
-#define M2C_ERROR(desc) (0)
-#define M2C_CARRY 0
-#define M2C_OVERFLOW(a) (0)
-#endif
+extern void *gSelectState;
+extern s32 gSelectBuffer;
+extern s32 updateStageRecordSelection;
+extern s32 selectTeardownSubsystems;
+extern s32 drawSelectListNodes;
 
-M2C_UNK func_8005A388(s32, M2C_UNK);                /* extern */
-M2C_UNK func_8005C198();                            /* extern */
-M2C_UNK func_8007EE9C(s32);                         /* extern */
-extern void *D_800A1468;
-extern s32 D_800A14D0;
-extern M2C_UNK func_80071B3C;
-extern M2C_UNK func_80071E08;
-extern M2C_UNK func_80072364;
+s32 select_copy_entry_label(s32, s32);
+s32 select_arm_if_clear();
+s32 heapFreeBlock(s32);
 
-s32 func_80071F80(s32 arg0, M2C_UNK arg1) {
-    func_8005C198();
-    if (D_800A14D0 != 0) {
-        func_8007EE9C(D_800A14D0);
-        D_800A14D0 = 0;
+/* Select-screen state entry: frees the block held in gSelectBuffer, clears the
+ * select flag at +0x245, fills the slot name for arg1, then installs the three
+ * state handlers (+0x288, +0x28C, +0x290) in gSelectState. */
+s32 select_setup_handlers(s32 arg0, s32 arg1) {
+    select_arm_if_clear();
+    if (gSelectBuffer != 0) {
+        heapFreeBlock(gSelectBuffer);
+        gSelectBuffer = 0;
     }
-    M2C_FIELD(D_800A1468, s8 *, 0x245) = 0;
-    func_8005A388(arg0, arg1);
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80071B3C;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x28C) = &func_80072364;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x290) = &func_80071E08;
+    ((s8 *)gSelectState)[0x245] = 0;
+    select_copy_entry_label(arg0, arg1);
+    *(s32 **)((s8 *)gSelectState + 0x288) = &updateStageRecordSelection;
+    *(s32 **)((s8 *)gSelectState + 0x28C) = &drawSelectListNodes;
+    *(s32 **)((s8 *)gSelectState + 0x290) = &selectTeardownSubsystems;
     return 0;
 }

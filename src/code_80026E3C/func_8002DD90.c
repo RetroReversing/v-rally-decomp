@@ -1,22 +1,25 @@
 #include "common.h"
 
-s16 func_8002D2E4();
-s16 func_8002D348();
+s16 cos_q12();
+s16 sin_q12();
 
-s16 *func_8002DD90(s32 arg0, s16 *arg1) {
-    s16 temp_s0;
-    s16 temp_v0;
+/* Fills the 3x3 s16 matrix at m with a rotation about the X axis by angle, in 4096 = 1.0 fixed point:
+ * identity in row 0 and column 0, cos in [4] and [8], sin in [7] and -sin in [5]. Returns m. */
+s16 *mat3_rot_x_q12(s32 angle, s16 *m)
+{
+    s16 cos_v;
+    s16 sin_v;
 
-    temp_s0 = func_8002D2E4(arg0);
-    temp_v0 = func_8002D348(arg0);
-    arg1[0] = 0x1000;
-    arg1[1] = 0;
-    arg1[2] = 0;
-    arg1[3] = 0;
-    arg1[4] = temp_s0;
-    arg1[5] = -temp_v0;
-    arg1[6] = 0;
-    arg1[7] = temp_v0;
-    arg1[8] = temp_s0;
-    return arg1;
+    cos_v = cos_q12(angle);
+    sin_v = sin_q12(angle);
+    m[0] = 0x1000;
+    m[1] = 0;
+    m[2] = 0;
+    m[3] = 0;
+    m[4] = cos_v;
+    m[5] = -sin_v;
+    m[6] = 0;
+    m[7] = sin_v;
+    m[8] = cos_v;
+    return m;
 }

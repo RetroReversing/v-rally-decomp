@@ -1,26 +1,29 @@
 #include "common.h"
 
-extern u8 D_800C02AE[];
-extern u8 *D_800A1468;
-s32 func_8005946C(s32, u16);
+extern u8 stream_state[];
+extern u8 *gSelectState;
+s32 selectSetActiveSub(s32, u16);
 
-s32 func_80065D6C(s32 arg0)
+/* Counts down the current stream entry's u16 counter at +0x22. When it is already zero,
+ * reloads it from the selected entry's +0x14 value first. Then passes the counter to
+ * selectSetActiveSub and returns 1. */
+s32 streamStepCountdown(s32 slot)
 {
-    u8 *temp_v1;
-    s32 var_v0;
+    u8 *current;
+    s32 remaining;
 
-    temp_v1 = *(u8 **)(D_800C02AE + 0x32F2);
-    var_v0 = *(u16 *)(temp_v1 + 0x22);
-    if (var_v0 != 0)
+    current = *(u8 **)(stream_state + 0x32F2);
+    remaining = *(u16 *)(current + 0x22);
+    if (remaining != 0)
     {
-        var_v0 -= 1;
+        remaining -= 1;
     }
     else
     {
-        var_v0 = *(u16 *)(*(u8 **)(D_800C02AE + 0x10386 + (D_800A1468[0x23C] << 2)) + 0x14);
-        var_v0 -= 1;
+        remaining = *(u16 *)(*(u8 **)(stream_state + 0x10386 + (gSelectState[0x23C] << 2)) + 0x14);
+        remaining -= 1;
     }
-    *(vu16 *)(temp_v1 + 0x22) = var_v0;
-    func_8005946C(arg0, *(u16 *)(*(u8 **)(D_800C02AE + 0x32F2) + 0x22));
+    *(vu16 *)(current + 0x22) = remaining;
+    selectSetActiveSub(slot, *(u16 *)(*(u8 **)(stream_state + 0x32F2) + 0x22));
     return 1;
 }

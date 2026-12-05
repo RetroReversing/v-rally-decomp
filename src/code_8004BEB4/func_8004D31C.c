@@ -13,24 +13,24 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
+M2C_UNK streamReleaseEntry(s32);                         /* extern */
+M2C_UNK listUnlinkFree(void *, void **);             /* extern */
+extern void **gStreamList;
 
+/* Frees every block on the stream block list (node->block at +0xC, next at +4), unlinking
+ * each node as it goes, then clears the list head. */
+void stream_free_all_blocks(void) {
+    void *node;
+    void *next;
 
-s32 func_80035438();
-s32 func_800803C0();
-extern void **D_800A11B0;
-
-void func_8004D31C(void) {
-    void *temp_a0;
-    void *var_s0;
-
-    var_s0 = *D_800A11B0;
-    if (var_s0 != NULL) {
+    node = *gStreamList;
+    if (node != NULL) {
         do {
-            func_80035438(*(s32 *)((char *)var_s0 + 0xC));
-            temp_a0 = var_s0;
-            var_s0 = *(void * *)((char *)var_s0 + 4);
-            func_800803C0(temp_a0, D_800A11B0);
-        } while (var_s0 != NULL);
+            streamReleaseEntry(M2C_FIELD(node, s32 *, 0xC));
+            next = node;
+            node = M2C_FIELD(node, void **, 4);
+            listUnlinkFree(next, gStreamList);
+        } while (node != NULL);
     }
-    *D_800A11B0 = NULL;
+    *gStreamList = NULL;
 }

@@ -1,4 +1,12 @@
 #include "common.h"
 
-extern char *D_800A1468; void func_800580D0(int a, int b);
-int func_80064278(void) { func_800580D0(0, 1); *(char *)(D_800A1468 + 0x24D) = 1; *(char *)(D_800A1468 + 0x2BD) = 1; return 0; }
+extern char *gSelectState;
+void select_set_entry_flag(int a, int b);
+
+/* Sets selection entry 0's flag, then marks two selection-state bytes as set. Returns 0. */
+int select_init_flags(void) {
+    select_set_entry_flag(0, 1);
+    *(char *)(gSelectState + 0x24D) = 1;
+    *(char *)(gSelectState + 0x2BD) = 1;
+    return 0;
+}

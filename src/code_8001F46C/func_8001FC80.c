@@ -1,15 +1,18 @@
 #include "common.h"
 
-/* identical to func_80005120 (matched), with its names changed by decompdecomp */
+typedef struct { s32 m[16]; } Matrix4;
 
-struct M { int m[16]; };
-void func_8001C2C0(char *a, char *b, char *c);
-void func_8001FC80(char *arg0) {
-    if (*(char **)(arg0 + 4) != 0) {
-        func_8001FC80(*(char **)(arg0 + 4));
-        func_8001C2C0(*(char **)(arg0 + 4) + 0x48, arg0 + 8, arg0 + 0x48);
-    } else if (*(int *)arg0 != 0) {
-        *(int *)arg0 = 0;
-        *(struct M *)(arg0 + 0x48) = *(struct M *)(arg0 + 8);
+void mtxConcat(char *a, char *b, char *c);
+
+/* Recomputes a transform node's world matrix: a node with a parent first updates the
+ * parent, then sets world = parent->world * local. A root node copies local to world
+ * once, when its dirty flag (word 0) is set. */
+void transformNodeUpdateWorld(char *node) {
+    if (*(char **)(node + 4) != 0) {
+        transformNodeUpdateWorld(*(char **)(node + 4));
+        mtxConcat(*(char **)(node + 4) + 0x48, node + 8, node + 0x48);
+    } else if (*(int *)node != 0) {
+        *(int *)node = 0;
+        *(Matrix4 *)(node + 0x48) = *(Matrix4 *)(node + 8);
     }
 }

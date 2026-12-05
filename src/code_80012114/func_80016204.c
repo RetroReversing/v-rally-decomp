@@ -1,8 +1,8 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern char gOrderState[];
 extern u16 g_obj_state_copy;
-s32 add_pos_bias_words();
+s32 addPosBiasWords();
 static inline char **inline_fn(char *arg0)
 {
   return (char **) (arg0 + 0x50);
@@ -10,7 +10,7 @@ static inline char **inline_fn(char *arg0)
 
 /* Adds a per-frame offset to the entries of each sub-object (0x6C bytes each) and to the
    six-byte records of the list at obj->base, scaling by the float at +0x48. Returns obj. */
-void *func_80016204(char *obj)
+void *objApplyFrameOffset(char *obj)
 {
   s32 pad[4];
   s32 i;
@@ -26,9 +26,9 @@ void *func_80016204(char *obj)
   s32 cnt;
   char *base;
   char *p;
-  char *s4;
-  add_pos_bias_words(obj, 1);
-  s4 = obj;
+  char *objPtr;
+  addPosBiasWords(obj, 1);
+  objPtr = obj;
   base = *((char **) obj);
   i = 0;
   cnt = *((u16 *) (obj + 4));
@@ -51,11 +51,11 @@ void *func_80016204(char *obj)
       }
       while (0);
       *((s32 *) (p + 0x68)) = t;
-      add_pos_bias_words(t, off, count);
+      addPosBiasWords(t, off, count);
       i += 1;
       off1 += 0x6C;
     }
-    while (i < (*((u16 *) (s4 + 4))));
+    while (i < (*((u16 *) (objPtr + 4))));
   }
   count = ((u32) ((*((s32 *) (base + 0x54))) - (*((s32 *) (base + 0x50))))) / 6;
   i = 0;

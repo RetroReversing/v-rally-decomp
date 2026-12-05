@@ -1,16 +1,19 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
-s32 func_8002D830();
-s32 *func_8002E288(s16 *arg0, s16 *arg1, s32 *arg2)
+s32 mat3_set_current();
+
+/* Multiplies the 3x3 fixed-point (12 fractional bits) matrix m by vector v and
+ * writes the rounded-toward-zero result to out. Returns out. */
+s32 *mat3_transform_vec(s16 *m, s16 *v, s32 *out)
 {
   s32 temp_a1;
   s32 var_v0;
 
-  func_8002D830();
-  temp_a1 = arg0[0];
-  temp_a1 *= arg1[0];
-  temp_a1 += arg0[1] * arg1[1];
-  temp_a1 += arg0[2] * arg1[2];
+  mat3_set_current();
+  temp_a1 = m[0];
+  temp_a1 *= v[0];
+  temp_a1 += m[1] * v[1];
+  temp_a1 += m[2] * v[2];
   if (temp_a1 >= 0)
   {
     var_v0 = temp_a1;
@@ -20,11 +23,11 @@ s32 *func_8002E288(s16 *arg0, s16 *arg1, s32 *arg2)
     var_v0 = temp_a1 + 0xFFF;
   }
   temp_a1 = var_v0 >> 12;
-  arg2[0] = temp_a1;
-  temp_a1 = arg0[3];
-  temp_a1 *= arg1[0];
-  temp_a1 += arg0[4] * arg1[1];
-  temp_a1 += arg0[5] * arg1[2];
+  out[0] = temp_a1;
+  temp_a1 = m[3];
+  temp_a1 *= v[0];
+  temp_a1 += m[4] * v[1];
+  temp_a1 += m[5] * v[2];
   if (temp_a1 >= 0)
   {
     var_v0 = temp_a1;
@@ -34,11 +37,11 @@ s32 *func_8002E288(s16 *arg0, s16 *arg1, s32 *arg2)
     var_v0 = temp_a1 + 0xFFF;
   }
   temp_a1 = var_v0 >> 12;
-  arg2[1] = temp_a1;
-  temp_a1 = arg0[6];
-  temp_a1 *= arg1[0];
-  temp_a1 += arg0[7] * arg1[1];
-  temp_a1 += arg0[8] * arg1[2];
+  out[1] = temp_a1;
+  temp_a1 = m[6];
+  temp_a1 *= v[0];
+  temp_a1 += m[7] * v[1];
+  temp_a1 += m[8] * v[2];
   if (temp_a1 >= 0)
   {
     var_v0 = temp_a1;
@@ -48,6 +51,6 @@ s32 *func_8002E288(s16 *arg0, s16 *arg1, s32 *arg2)
     var_v0 = temp_a1 + 0xFFF;
   }
   temp_a1 = var_v0 >> 12;
-  arg2[2] = temp_a1;
-  return arg2;
+  out[2] = temp_a1;
+  return out;
 }

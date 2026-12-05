@@ -1,19 +1,19 @@
 #include "common.h"
 
-void *func_800231EC(int *arg0, unsigned char arg1)
+/* Walks a linked list of stream nodes (next pointer at +4, flag word at +0x14) and returns the first node whose flags contain all bits in `flags`, or 0 if none (or if list is NULL). */ void *streamListFindByFlags(int *list, unsigned char flags)
 {
-  char *p;
-  int new_var;
-  new_var = !arg0;
-  if (new_var)
+  char *node;
+  int listIsNull;
+  listIsNull = !list;
+  if (listIsNull)
   {
  do { return 0; } while (0);
   }
-  for (p = *((char **) arg0); p; p = *((char **) (p + 4)))
+  for (node = *((char **) list); node; node = *((char **) (node + 4)))
   {
-    if (((*((unsigned int *) (p + 0x14))) & arg1) == arg1)
+    if (((*((unsigned int *) (node + 0x14))) & flags) == flags)
     {
-      return p;
+      return node;
     }
   }
 

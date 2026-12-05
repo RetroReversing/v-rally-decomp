@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct Info
 {
   u16 h[7];
@@ -54,7 +54,7 @@ extern struct
 } gOrderState;
 extern Sel *gRecords;
 extern Hdr *gLeague;
-extern Stage *gSlotTableB[];
+extern Stage *gRoomTable[];
 extern u8 gFlagMasks[];
 extern u8 D_800A1530[];
 extern u8 gMaskSlot[];
@@ -75,7 +75,7 @@ u8 classifyStreamCode(Info *);
 /* Fills the stage result HUD: the stage's rank, the car's stat bars (a, b, c)
  * and speed class, and the average of the three best split times (D_800A14DC).
  * Sets two flags in gSelectState that the HUD reads. */
-void func_800603B4(void)
+void hud_setup_stage_results(void)
 {
   u8 n;
   u8 i;
@@ -146,7 +146,7 @@ void func_800603B4(void)
     }
     else
     {
-      D_800A14DC += gSlotTableB[mode][sel->course].rec[sel->stage][i].time;
+      D_800A14DC += gRoomTable[mode][sel->course].rec[sel->stage][i].time;
     }
   }
 
@@ -160,4 +160,3 @@ void func_800603B4(void)
   }
   gSelectState[0x22B] = -1;
 }
-

@@ -1,38 +1,42 @@
 #include "common.h"
 
-s32 func_800526E4();
-s32 func_80052BB0();
-s32 func_800595EC();
-s32 func_8007A24C();
-extern void *D_800A1468;
-extern u8 D_800A1700;
-extern char D_800A5CE4[];
-extern char D_800AE850[];
-extern char D_800C02AE[];
-extern s32 func_80070C34;
-extern s32 func_8007159C;
-s32 func_800708F4(s32 arg0, s32 arg1)
+s32 resetRaceState();
+s32 orderLoadPacketSlots();
+s32 select_set_text_default();
+s32 select_state_init_hooks();
+extern void *gSelectState;
+extern u8 gSelectMode;
+extern char gSelectLabels[];
+extern char gOrderState[];
+extern char stream_state[];
+extern s32 finish_race_results;
+extern s32 best_times_select_update;
+
+/* Select-screen update step. In mode 1 it refreshes the flag byte and runs the mode-1
+ * path; otherwise it sets up the mode-0 path and installs the select-screen callbacks.
+ * Then it copies the flag word into the byte at stream_state+0x7F50. */
+s32 selectScreenUpdate(s32 arg0, s32 arg1)
 {
-  u16 *new_var2;
-  s32 *new_var;
-  if (D_800A1700 == 1)
+  u16 *itemFlags;
+  char **itemList;
+  if (gSelectMode == 1)
   {
-    *((u8 *) (D_800AE850 + 0x7FC9)) = (u8) (((u16) (*((u16 *) (((char *) (*((void **) (D_800C02AE + 0x32F2)))) + 0x20)))) >= 8U);
-    func_800526E4((D_800AE850 + 0x7FC9) - 0x219);
-    *((s32 *) (((char *) (*((void **) (((char *) (*((void **) (((char *) (((*((s16 *) (((char *) (*((void **) (D_800C02AE + 0x325A)))) + 2))) * 0x14) + (*((s32 *) (((char *) (*((void **) (D_800C02AE + 0x325A)))) + 0x10))))) + 8)))) + 4)))) + 0x2C)) = 7;
-    func_8007A24C(arg0, arg1);
+    *((u8 *) (gOrderState + 0x7FC9)) = (u8) (((u16) (*((u16 *) (((char *) (*((void **) (stream_state + 0x32F2)))) + 0x20)))) >= 8U);
+    resetRaceState((gOrderState + 0x7FC9) - 0x219);
+    *((s32 *) (((char *) (*((void **) (((char *) (*((void **) (((char *) (((*((s16 *) (((char *) (*((void **) (stream_state + 0x325A)))) + 2))) * 0x14) + (*((char **) (((char *) (*((void **) (stream_state + 0x325A)))) + 0x10))))) + 8)))) + 4)))) + 0x2C)) = 7;
+    select_state_init_hooks(arg0, arg1);
   }
   else
   {
-    func_80052BB0();
-    new_var2 = (u16 *) (((char *) (*((void **) (D_800C02AE + 0x32F2)))) + 0x20);
-    new_var = (s32 *) (((char *) (*((void **) (D_800C02AE + 0x325A)))) + 0x10);
-    *new_var2 = (u16) (((*((u8 *) (D_800AE850 + 0x7FC9))) != 0) * 8);
-    *((s32 *) (((char *) (*((void **) (((char *) (*((void **) (((char *) (((*((s16 *) (((char *) (*((void **) (D_800C02AE + 0x325A)))) + 2))) * 0x14) + (*new_var))) + 8)))) + 4)))) + 0x2C)) = 3;
-    func_800595EC(&D_800A5CE4);
-    *((s32 **) (((char *) D_800A1468) + 0x288)) = &func_80070C34;
-    *((s32 **) (((char *) D_800A1468) + 0x28C)) = &func_8007159C;
+    orderLoadPacketSlots();
+    itemFlags = (u16 *) (((char *) (*((void **) (stream_state + 0x32F2)))) + 0x20);
+    itemList = (char **) (((char *) (*((void **) (stream_state + 0x325A)))) + 0x10);
+    *itemFlags = (u16) (((*((u8 *) (gOrderState + 0x7FC9))) != 0) * 8);
+    *((s32 *) (((char *) (*((void **) (((char *) (*((void **) (((char *) (((*((s16 *) (((char *) (*((void **) (stream_state + 0x325A)))) + 2))) * 0x14) + (*itemList))) + 8)))) + 4)))) + 0x2C)) = 3;
+    select_set_text_default(&gSelectLabels);
+    *((s32 **) (((char *) gSelectState) + 0x288)) = &finish_race_results;
+    *((s32 **) (((char *) gSelectState) + 0x28C)) = &best_times_select_update;
   }
-  *((s8 *) (D_800C02AE + 0x7F50)) = (s8) (*((u16 *) (((char *) (*((void **) (D_800C02AE + 0x32F2)))) + 0x20)));
+  *((s8 *) (stream_state + 0x7F50)) = (s8) (*((u16 *) (((char *) (*((void **) (stream_state + 0x32F2)))) + 0x20)));
   return 0;
 }

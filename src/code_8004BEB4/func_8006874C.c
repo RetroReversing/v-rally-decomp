@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 #define F(p,t,o) (*(t *)((u8 *)(p)+(o)))
 typedef struct 
 {
@@ -9,7 +9,7 @@ extern void group_set_color(Style *, u8, u8, u8, s32);
 void draw_palette_sprite(void *, s16, s16, void *);
 extern void strCpy(void *, void *);
 extern s32 format_to_buffer(void *, void *, ...);
-extern void *pool_get_item(s32, s32);
+extern void *poolGetItem(s32, s32);
 extern u32 gRecordTimeScale;
 extern u8 *gSelectState;
 extern u8 *gLeague;
@@ -29,11 +29,11 @@ typedef struct
   u8 d;
   u8 e;
 } Rating;
-extern Rating D_800B0D80[];
+extern Rating gDriverScores[];
 /* Draws the four-row results table: each row shows a record (name, time or
  * percentage, unit) and its rating, the selected row blinks, and empty rows
  * at the bottom show a placeholder. */
-void func_8006874C(s8 selected)
+void select_draw_results_table(s8 selected)
 {
   s16 placeholderY;
   Style savedStyle;
@@ -106,7 +106,7 @@ void func_8006874C(s8 selected)
       }
       draw_palette_sprite((void *)(style), (s16)((s16) (-(colX + 88))), (s16)((s16) rowY), (void *)(label));
       draw_palette_sprite((void *)(style), (s16)((s16) (colX + 104)), (s16)((s16) rowY), (void *)(unitStr));
-      avg = ((f64) ((((D_800B0D80[row].a + D_800B0D80[row].b) + D_800B0D80[row].c) + D_800B0D80[row].d) + D_800B0D80[row].e)) * D_800A5720;
+      avg = ((f64) ((((gDriverScores[row].a + gDriverScores[row].b) + gDriverScores[row].c) + gDriverScores[row].d) + gDriverScores[row].e)) * D_800A5720;
       tenths = (u16) ((u32) (avg * 10.0f));
       fraction = tenths % 10;
       whole = avg;
@@ -129,7 +129,7 @@ void func_8006874C(s8 selected)
   group_set_color(style, 255, 255, 255, 255);
   while (rowsShown < 4)
   {
-    unitStr = pool_get_item(gSelectStepHandle, 341);
+    unitStr = poolGetItem(gSelectStepHandle, 341);
     placeholderY = rowY;
     rowsShown += 1;
     draw_palette_sprite((void *)(style), (s16)((s16) colX), (s16)((s16) placeholderY), (void *)(unitStr));
@@ -138,4 +138,3 @@ void func_8006874C(s8 selected)
 
   *style = savedStyle;
 }
-

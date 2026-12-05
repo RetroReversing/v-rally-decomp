@@ -2,45 +2,48 @@
 
 extern f32 D_8009BB94,D_8009BB98,D_8009BB9C,D_8009BBA0;
 
-extern u8 D_800C7926;
- extern u8 *D_800C7F84;
+extern u8 gDarkMode;
+extern u8 *gCamera;
 
-void func_800106F4(void *,s32,f32,f32);
- void func_800425F4(void *);
+void setupCameraProjection(void *,s32,f32,f32);
+void updateCameraTarget(void *);
 
 typedef struct {s32 words[80];
-} Copy109;
+} CameraBlock;
 
-void func_8001095C(u8 *arg0) {
-u8 *p=D_800C7F84;
+/* Refreshes the camera for the current dark-mode setting: picks the near and far
+ * scale pair, rebuilds the projection from the viewport, updates the camera target,
+ * then copies the 320-byte camera block into dst. */
+void updateCameraView(u8 *dst) {
+u8 *cam=gCamera;
 
-s32 a1v=*(s32 *)(p+0x178);
+s32 viewport=*(s32 *)(cam+0x178);
 
-void *a0v=p+0x38;
+void *camBlock=cam+0x38;
 
-f32 f0=0.0f,f1=0.0f;
+f32 near=0.0f,far=0.0f;
 
-switch(D_800C7926) {
+switch(gDarkMode) {
 case 0:
-f1=D_8009BB94;
-f0=D_8009BB9C;
+near=D_8009BB94;
+far=D_8009BB9C;
 break;
 
 case 1:
-f1=D_8009BB94;
-f0=D_8009BBA0;
+near=D_8009BB94;
+far=D_8009BBA0;
 break;
 
 case 2:case 3:
-f1=D_8009BB98;
-f0=D_8009BBA0;
+near=D_8009BB98;
+far=D_8009BBA0;
 break;
 
 }
-func_800106F4(a0v,a1v+8,f1,f0);
+setupCameraProjection(camBlock,viewport+8,near,far);
 
-func_800425F4(D_800C7F84);
+updateCameraTarget(gCamera);
 
-*(Copy109 *)(arg0+0x38)=*(Copy109 *)(D_800C7F84+0x38);
+*(CameraBlock *)(dst+0x38)=*(CameraBlock *)(gCamera+0x38);
 
 }

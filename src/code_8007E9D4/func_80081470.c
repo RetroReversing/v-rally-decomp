@@ -1,31 +1,38 @@
 #include "common.h"
 
-s32 func_80082350();
-void *func_80081470(void *arg0, void *arg1)
+s32 str_icmp_eq();
+
+/* Returns the node itself if its name matches `name`, otherwise the last child
+ * (scanning backwards from the end of the child table) whose name matches. Returns NULL if none. */
+void *nameNodeFind(void *node, void *name)
 {
     u32 off;
-    s32 var_s1;
-    void **var_s0;
+    s32 count;
+    AddrWord *child;
 
-    if (func_80082350(arg1, arg0) != 0)
+    if (str_icmp_eq(name, node) != 0)
     {
-        return arg0;
+        return node;
     }
-    var_s1 = *((s32 *) (((char *) arg0) + 0x10));
-    if (var_s1 > 0)
+    count = *((s32 *) (((char *) node) + 0x10));
+    if (count > 0)
     {
-        off = var_s1 << 2;
-        var_s0 = (void **) (off + (u32) arg0);
+        off = count << 2;
+        #ifdef PORT
+        child = (AddrWord *) ((u8 *) node + off);
+#else
+        child = (AddrWord *) (off + (u32) node);
+#endif
         do
         {
-            if (func_80082350(arg1, var_s0[5]) != 0)
+            if (str_icmp_eq(name, (void *) child[5]) != 0)
             {
-                return var_s0[5];
+                return (void *) child[5];
             }
-            var_s1 -= 1;
-            var_s0 -= 1;
+            count -= 1;
+            child -= 1;
         }
-        while (var_s1 > 0);
+        while (count > 0);
     }
     return NULL;
 }

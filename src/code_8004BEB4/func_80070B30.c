@@ -14,14 +14,14 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-M2C_UNK func_8005A388();                            /* extern */
-extern void *D_800A1468;
-extern s8 D_800A1700;
-extern M2C_UNK func_80070A34;
+M2C_UNK select_copy_entry_label();                            /* extern */
+extern void *gSelectState;
+extern s8 gSelectMode;
+extern M2C_UNK select_refresh_entry;
 
-s32 func_80070B30(void) {
-    func_8005A388();
-    D_800A1700 = 1;
-    M2C_FIELD(D_800A1468, M2C_UNK **, 0x288) = &func_80070A34;
+/* Copies the current entry label, sets gSelectMode to 1 and installs select_refresh_entry as the select state's refresh callback at +0x288. */ s32 select_install_refresh_callback(void) {
+    select_copy_entry_label();
+    gSelectMode = 1;
+    M2C_FIELD(gSelectState, M2C_UNK **, 0x288) = &select_refresh_entry;
     return 0;
 }

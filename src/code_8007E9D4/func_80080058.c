@@ -1,3 +1,3 @@
 #include "common.h"
 
-void func_80080058(int a, ...) { }
+/* No-op variadic stub: release builds point debug print calls here. */ void debug_printf_stub(int a, ...) { }

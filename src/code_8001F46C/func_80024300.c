@@ -14,7 +14,7 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-void func_80024300(void *arg0) {
-    M2C_FIELD(M2C_FIELD(arg0, void **, 0x4C), s32 *, 4) = (s32) *M2C_FIELD(arg0, s32 **, 0x78);
-    M2C_FIELD(M2C_FIELD(arg0, void **, 0x4C), s32 *, 8) = 0;
+/* Copies the word at obj+0x78 into the sub-struct at obj+0x4C (offset 4), and clears its offset 8. */ void obj_copy_0x78_to_sub(void *obj) {
+    M2C_FIELD(M2C_FIELD(obj, void **, 0x4C), s32 *, 4) = (s32) *M2C_FIELD(obj, s32 **, 0x78);
+    M2C_FIELD(M2C_FIELD(obj, void **, 0x4C), s32 *, 8) = 0;
 }

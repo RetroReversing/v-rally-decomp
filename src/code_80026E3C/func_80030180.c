@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_8bfa16339ea09aaa83f0.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct 
 {
   s16 x;
@@ -11,7 +11,7 @@ typedef struct
  * (6-byte entries in obj->points, index stride from obj+0x8A), blending by frac (0..500).
  * Writes the x, y, z result to out. */
 #ifdef PORT
-void func_80030180(void *o, s32 idx, s16 frac, s16 *out)
+void route_interp_point(void *o, s32 idx, s16 frac, s16 *out)
 {
   u8 *obj = (u8 *) o;
   s16 delta[3];
@@ -50,7 +50,7 @@ void func_80030180(void *o, s32 idx, s16 frac, s16 *out)
   out[2] = (u16) pb->z + delta[2];
 }
 #else
-void func_80030180(void *o, s32 idx, s16 frac, s16 *out)
+void route_interp_point(void *o, s32 idx, s16 frac, s16 *out)
 {
   u8 *obj = (u8 *) o;
   s16 delta[3];
@@ -117,4 +117,3 @@ void func_80030180(void *o, s32 idx, s16 frac, s16 *out)
   }
 }
 #endif
-

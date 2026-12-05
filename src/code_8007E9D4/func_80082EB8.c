@@ -1,7 +1,7 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 s32 order_stream_next_byte(void);
-void func_800821A4(u8 *, s32, s32);
+void appendOutputBytes(u8 *, s32, s32);
 typedef struct {
     u8 *in_ptr;
     s32 in_left;
@@ -21,9 +21,9 @@ extern u8 gOrderState[];
 
 /* Inflate a stored (uncompressed) block. Skips to a byte boundary, reads LEN and its
  * complement NLEN (returns 1 if they do not match), then copies LEN bytes into the
- * 32 KB window. The window is flushed through func_800821A4 each time it fills. Returns 0 on
+ * 32 KB window. The window is flushed through appendOutputBytes each time it fills. Returns 0 on
  * success. The bit buffer and window position are kept in inflateState between calls. */
-s32 func_80082EB8(void) {
+s32 inflateStoredBlock(void) {
     u32 n;
     u32 w;
     u32 b;
@@ -45,7 +45,7 @@ s32 func_80082EB8(void) {
         NEEDBITS(8);
         (INFL_WINDOW)[w++] = (u8)b;
         if (w == WINDOW_SIZE) {
-            func_800821A4(INFL_WINDOW, WINDOW_SIZE, 0);
+            appendOutputBytes(INFL_WINDOW, WINDOW_SIZE, 0);
             w = 0;
         }
         DUMPBITS(8);
@@ -55,4 +55,3 @@ s32 func_80082EB8(void) {
     inflateState.bit_cnt = k;
     return 0;
 }
-

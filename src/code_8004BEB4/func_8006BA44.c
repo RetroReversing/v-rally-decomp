@@ -1,16 +1,16 @@
-#include "decompdecomp_sync_8bfa16339ea09aaa83f0.h"
-#line 1 "func.c"
+#include "common.h"
+
 extern u8 gRecordPackets[],gRecordGlyphs[];
 extern u8 stream_state[];
 extern s32 gRecordTimeScale;
 extern const f64 D_800A57F0;
 extern f64 D_800A57F8;
 extern f64 D_800A5800;
-void record_put_glyphs(s32, s32, s32, s32);
+void recordPutGlyphs(s32, s32, s32, s32);
 
 /* Decodes the packed record for one slot (3-letter code, time, flag) from
  * gRecordPackets and writes it into the record object for this category/row. */
-void func_8006BA44(s32 category, s32 row)
+void build_record_entry(s32 category, s32 row)
 {
   u8 arg0 = (u8) category;
   u16 *sp14;
@@ -111,7 +111,7 @@ decode_next:
         var_t0 >>= 2;
         temp_v0 = (void *) (gRecordGlyphs + ((temp_a0 & 0xF3) * 0xE));
         hv = (temp_t1 * 4) + var_t0;
-        record_put_glyphs(temp_s0, arg0 & 0xFF, 0, temp_s3);
+        recordPutGlyphs(temp_s0, arg0 & 0xFF, 0, temp_s3);
         var_a2_2 = (void *) (((s8 *) temp_s6) + ((temp_s0 * 0x10) + (temp_s3 << 6)));
         ((s8 *) var_a2_2)[0x32] = (s8) (((((u16) (*((u16 *) temp_v0))) >> 0xA) & 0x1F) + 0x41);
         ((s8 *) var_a2_2)[0x33] = (s8) (((((u16) (*((u16 *) temp_v0))) >> 5) & 0x1F) + 0x41);
@@ -143,7 +143,7 @@ decode_next:
       {
         temp_v0 = (void *) (gRecordGlyphs + ((temp_a0 >> 2) * 0xE));
         temp_s2_2 = temp_t1_2 | ((temp_a0_2 & 3) << 8);
-        record_put_glyphs(temp_s0, arg0 & 0xFF, 0, temp_s3);
+        recordPutGlyphs(temp_s0, arg0 & 0xFF, 0, temp_s3);
         var_a2_2 = (void *) (((s8 *) temp_s6) + ((temp_s0 * 0x10) + (temp_s3 << 6)));
         ((s8 *) var_a2_2)[0x32] = (s8) (((((u16) (*((u16 *) temp_v0))) >> 0xA) & 0x1F) + 0x41);
         ((s8 *) var_a2_2)[0x33] = (s8) (((((u16) (*((u16 *) temp_v0))) >> 5) & 0x1F) + 0x41);
@@ -164,4 +164,3 @@ decode_next:
   }
   if (((u32) ((hv = temp_s2_2 = var_s4) & 0xFF)) < 3U) goto decode_next;
 }
-

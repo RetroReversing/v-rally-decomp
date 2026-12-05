@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct
 {
   s32 data;
@@ -31,14 +31,14 @@ typedef struct
   s16 n50;
   s16 n52;
 } AudioTask;
-extern u32 D_800A1BAC;
+extern u32 gAudioFrameCount;
 extern s32 gGameState[];
 extern s32 gOrderState[];
 extern s32 D_800C8320;
 extern s32 D_80001D10;
 extern s32 D_80001DE0;
 extern s32 D_8009AAB0;
-void func_80087114(void);
+void audioCacheAge(void);
 s32 osVirtualToPhysical(s32);
 void ai_dma_start(s32, s32);
 u32 ai_get_len(void);
@@ -48,30 +48,30 @@ void osSetThreadPri(s32, s32);
 void orderSendMsgToSlot(s32, s32, void *);
 static inline s32 *getSlot(void)
 {
-  return &gOrderState[(0x2278 / 4) + D_800A1BAC % 3];
+  return &gOrderState[(0x2278 / 4) + gAudioFrameCount % 3];
 }
 
 /* Runs one audio frame into the task's buffer and fills in the task record.
  * The buffer size follows the DMA budget (clamped to a minimum). Returns 1
  * when a frame was produced, 0 when the audio frame had no samples. */
-s32 func_800871FC(AudioTask *task, AudioReq *req)
+s32 runAudioFrame(AudioTask *task, AudioReq *req)
 {
   s32 *slot;
   s32 *limit;
   s32 samples[2];
   u8 *base;
-  s32 phys;
-  s32 wrote;
+  s32 physAddr;
+  s32 bytesWritten;
   s32 frame;
   s16 count;
-  s16 req_size;
+  s16 reqSize;
 
-  func_80087114();
-  phys = osVirtualToPhysical(task->buf_virt);
+  audioCacheAge();
+  physAddr = osVirtualToPhysical(task->buf_virt);
   if (req != NULL)
   {
-    req_size = req->size;
-    ai_dma_start(req->data, 2 * (2 * req_size));
+    reqSize = req->size;
+    ai_dma_start(req->data, 2 * (2 * reqSize));
   }
   count = (s16) (((gGameState[0x4570 / 4] - (ai_get_len() >> 2)) + 0x100) & 0xFFF0);
   task->size = count;
@@ -80,8 +80,8 @@ s32 func_800871FC(AudioTask *task, AudioReq *req)
   {
     task->size = (s16) (*limit);
   }
-  slot = &gOrderState[(0x2278 / 4) + D_800A1BAC % 3];
-  wrote = alAudioFrame(*slot, samples, phys, task->size);
+  slot = &gOrderState[(0x2278 / 4) + gAudioFrameCount % 3];
+  bytesWritten = alAudioFrame(*slot, samples, physAddr, task->size);
   if (samples[0] == 0)
   {
     return 0;
@@ -107,11 +107,11 @@ s32 func_800871FC(AudioTask *task, AudioReq *req)
     task->x34 = 0;
     task->x40 = 0;
     task->x44 = 0;
-    task->x3C = ((wrote - frame) >> 3) << 3;
+    task->x3C = ((bytesWritten - frame) >> 3) << 3;
     taskRecvMsg(*(s32 *) 0x800C8320);
     osSetThreadPri(gOrderState[0x2290 / 4], 6);
     orderSendMsgToSlot(0x26, 0, ((u8 *) task) + 8);
-    D_800A1BAC++;
+    gAudioFrameCount++;
     return 1;
   }
   return 0;

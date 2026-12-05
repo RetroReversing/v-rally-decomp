@@ -1,84 +1,84 @@
-#include "snapshot29_0433f7af8f6d.h"
+#include "common.h"
 
-#define sp78 output[0]
-#define sp7C output[1]
-#define sp80 output[2]
-#define sp88 scale[0]
-#define sp90 scale[2]
-void *func_80006008(s32);
-s32 func_80006014(s32, s32);
-s32 func_800061FC(s32, s32);
-s32 func_800068C0(s32, s32, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_80006CF8(s32, s32);
-s32 func_800071EC(s32, s32, u8, u8, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
-s32 func_80010BFC(s32, void *, void *);
-s32 func_8001BD1C();
-f32 func_8001BE68(void *, f32, f32, f32, f32 *, f32 *, f32 *);
-s32 func_8003647C(s16 *, s32);
+void *gfx_get_dl(s32);
+s32 gfx_set_dl(s32, void *);
+s32 gfx_push_mtx(s32, s32);
+s32 gfx_set_quad_pos(s32, s32, s16, s16, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 gfx_append_quad(s32, s32);
+s32 gfx_set_quad_color(s32, s32, u8, u8, s32, s32, s32, s32, s32, s32, s32, s32, s32, s32);
+s32 objBuildWorldMatrix(s32, void *, void *);
+s32 mtx_pool_alloc();
+f32 mat4TransformPoint(void *, f32, f32, f32, f32 *, f32 *, f32 *);
+s32 smoke_update_particles(s16 *, s32);
 s32 guMtxIdentF(void *);
-extern s32 D_8009F5F8;
-extern void *D_800C7F84;
-extern void *D_800C811C;
-void func_8003678C(s16 *arg0, s32 arg1, u8 arg2)
-{
-  s32 reject_y;
-  f32 sp38[16];
-  f32 output[4];
-  volatile f32 scale[4];
-  f32 temp_ft0;
-  f32 temp_fv0;
-  f32 temp_fv1;
-  s16 temp_a2;
-  s32 temp_s0;
-  s32 temp_v0;
-  s32 temp_v0_3;
-  char *new_var;
-  s32 var_s3;
-  s32 var_s5;
-  void *temp_v0_2;
+extern s32 gSpriteDlSetup;
+extern void *gCamera;
+extern void *gEntList;
 
-  guMtxIdentF(&sp38);
-  var_s5 = 0;
-  temp_v0 = func_8001BD1C();
-  sp38[12] = *((f32 *) (((char *) D_800C7F84) + 0x118));
-  sp38[13] = *((f32 *) (((char *) D_800C7F84) + 0x11C));
-  sp38[14] = *((f32 *) (((char *) D_800C7F84) + 0x120));
-  func_80010BFC(temp_v0, D_800C7F84 + 0x38, &sp38);
-  func_8003647C(arg0, arg2 & 0xFF);
-  temp_v0_2 = func_80006008(arg1);
-  *((s32 *) (((char *) temp_v0_2) + 0)) = 0xDE000000;
-  *((s32 **) (((char *) temp_v0_2) + 4)) = &D_8009F5F8;
-  func_80006014(arg1, temp_v0_2 + 8);
-  var_s3 = *((s32 *) (((char *) D_800C811C) + 8));
-  new_var = ((char *) arg0) + 15;
-  if ((var_s3--) != 0)
+/* Projects each 0x14-byte entry of the sprite list in 'recs' into screen space
+ * with the current camera matrix, and emits a display-list quad for every
+ * entry that lands in front of the camera. Entries that fail the test get
+ * their y set to the off-screen marker 1001. */
+void emitSpriteQuads(s16 *recs, s32 dl, u8 mode)
+{
+  s32 offScreenY;
+  f32 mtx[16];
+  f32 screenPos[4];
+  volatile f32 scale[4];
+  f32 objX;
+  f32 objY;
+  f32 depth;
+  s16 recY;
+  s32 tex;
+  s32 mtxSlot;
+  s32 texRaw;
+  char *unusedPtr;
+  s32 count;
+  s32 drewAny;
+  void *dlCmd;
+
+  guMtxIdentF(&mtx);
+  drewAny = 0;
+  mtxSlot = mtx_pool_alloc();
+  mtx[12] = *((f32 *) (((char *) gCamera) + 0x118));
+  mtx[13] = *((f32 *) (((char *) gCamera) + 0x11C));
+  mtx[14] = *((f32 *) (((char *) gCamera) + 0x120));
+  objBuildWorldMatrix(mtxSlot, gCamera + 0x38, &mtx);
+  smoke_update_particles(recs, mode & 0xFF);
+  dlCmd = gfx_get_dl(dl);
+  *((s32 *) (((char *) dlCmd) + 0)) = 0xDE000000;
+  *((s32 **) (((char *) dlCmd) + 4)) = &gSpriteDlSetup;
+  gfx_set_dl(dl, dlCmd + 8);
+  count = *((s32 *) (((char *) gEntList) + 8));
+  unusedPtr = ((char *) recs) + 15;
+  if ((count--) != 0)
   {
-    reject_y=0x3E9;
+    offScreenY = 0x3E9;
     do
     {
-      temp_a2 = *((s16 *) (((char *) arg0) + 2));
-      if ((((((((temp_a2 != 0) && ((temp_fv0 = func_8001BE68(D_800C7F84 + 0xB8, (f32) (*arg0), (f32) temp_a2, (f32) (*((s16 *) (((char *) arg0) + 4))), &sp78, &sp7C, &sp80), sp78 < 1.0f))) && (sp78 > (-1.0f))) && (sp7C < 1.0f)) && (sp7C > (-1.0f))) && (sp80 < 1.0f)) && (sp80 > (-1.0f))) && (((f64) temp_fv0) >= 0.0))
+      recY = *((s16 *) (((char *) recs) + 2));
+      if ((((((((recY != 0) && ((depth = mat4TransformPoint(gCamera + 0xB8, (f32) (*recs), (f32) recY, (f32) (*((s16 *) (((char *) recs) + 4))), &screenPos[0], &screenPos[1], &screenPos[2]), screenPos[0] < 1.0f))) && (screenPos[0] > (-1.0f))) && (screenPos[1] < 1.0f)) && (screenPos[1] > (-1.0f))) && (screenPos[2] < 1.0f)) && (screenPos[2] > (-1.0f))) && (((f64) depth) >= 0.0))
       {
-        if (!(var_s5 & 0xFF))
+        if (!(drewAny & 0xFF))
         {
-          var_s5 = 1;
-          func_800061FC(arg1, temp_v0);
+          drewAny = 1;
+          gfx_push_mtx(dl, mtxSlot);
         }
-        temp_v0_3 = func_80006CF8(arg1, 0);
-        temp_ft0 = *((f32 *) (((char *) D_800C7F84) + 0x148));
-        sp88 = temp_ft0;
-        temp_fv1 = *((f32 *) (((char *) D_800C7F84) + 0x150));
-        sp90 = temp_fv1;
-        temp_s0 = temp_v0_3 & 0xFFFF;
-        func_800068C0(arg1, temp_s0, (s16) ((s32) (((f32) (*arg0)) - temp_ft0)), *((s16 *) (((char *) arg0) + 2)), (s32) ((s16) ((s32) (((f32) (*((s16 *) (((char *) arg0) + 4)))) - temp_fv1))), (s32) ((s16) ((s32) ((((f32) (*arg0)) - sp88) + 2.0f))), (s32) ((s16) (((u16) (*((s16 *) (((char *) arg0) + 2)))) + 2)), (s32) ((s16) ((s32) ((((f32) (*((s16 *) (((char *) arg0) + 4)))) - sp90) + 2.0f))), (s32) ((s16) ((s32) ((((f32) (*((s16 *) (((char *) arg0) + 6)))) + sp88) + 1.0f))), (s32) ((s16) ((*((u16 *) (((char *) arg0) + 8))) + 1)), (s32) ((s16) ((s32) ((((f32) (*((s16 *) (((char *) arg0) + 10)))) + sp90) + 1.0f))), (s32) ((s16) ((s32) (((f32) (*((s16 *) (((char *) arg0) + 6)))) + sp88))), (s32) ((s16) (*((u16 *) (((char *) arg0) + 8)))), (s32) ((s16) ((s32) (((f32) (*((s16 *) (((char *) arg0) + 10)))) + sp90))));
-        func_800071EC(arg1, temp_s0, *((u8 *) (((char *) arg0) + 13)), *((u8 *) (((char *) arg0) + 14)), (s32) (*((u8 *) (((char *) arg0) + 15))), (s32) (*((u8 *) (((char *) arg0) + 13))), (s32) (*((u8 *) (((char *) arg0) + 14))), (s32) (*((u8 *) (((char *) arg0) + 15))), (s32) (*((u8 *) (((char *) arg0) + 16))), (s32) (*((u8 *) (((char *) arg0) + 17))), (s32) (*((u8 *) (((char *) arg0) + 18))), (s32) (*((u8 *) (((char *) arg0) + 13))), (s32) (*((u8 *) (((char *) arg0) + 17))), (s32) (*((u8 *) (((char *) arg0) + 18))));
+        texRaw = gfx_append_quad(dl, 0);
+        objX = *((f32 *) (((char *) gCamera) + 0x148));
+        scale[0] = objX;
+        objY = *((f32 *) (((char *) gCamera) + 0x150));
+        scale[2] = objY;
+        tex = texRaw & 0xFFFF;
+        gfx_set_quad_pos(dl, tex, (s16) ((s32) (((f32) (*recs)) - objX)), *((s16 *) (((char *) recs) + 2)), (s32) ((s16) ((s32) (((f32) (*((s16 *) (((char *) recs) + 4)))) - objY))), (s32) ((s16) ((s32) ((((f32) (*recs)) - scale[0]) + 2.0f))), (s32) ((s16) (((u16) (*((s16 *) (((char *) recs) + 2)))) + 2)), (s32) ((s16) ((s32) ((((f32) (*((s16 *) (((char *) recs) + 4)))) - scale[2]) + 2.0f))), (s32) ((s16) ((s32) ((((f32) (*((s16 *) (((char *) recs) + 6)))) + scale[0]) + 1.0f))), (s32) ((s16) ((*((u16 *) (((char *) recs) + 8))) + 1)), (s32) ((s16) ((s32) ((((f32) (*((s16 *) (((char *) recs) + 10)))) + scale[2]) + 1.0f))), (s32) ((s16) ((s32) (((f32) (*((s16 *) (((char *) recs) + 6)))) + scale[0]))), (s32) ((s16) (*((u16 *) (((char *) recs) + 8)))), (s32) ((s16) ((s32) (((f32) (*((s16 *) (((char *) recs) + 10)))) + scale[2]))));
+        gfx_set_quad_color(dl, tex, *((u8 *) (((char *) recs) + 13)), *((u8 *) (((char *) recs) + 14)), (s32) (*((u8 *) (((char *) recs) + 15))), (s32) (*((u8 *) (((char *) recs) + 13))), (s32) (*((u8 *) (((char *) recs) + 14))), (s32) (*((u8 *) (((char *) recs) + 15))), (s32) (*((u8 *) (((char *) recs) + 16))), (s32) (*((u8 *) (((char *) recs) + 17))), (s32) (*((u8 *) (((char *) recs) + 18))), (s32) (*((u8 *) (((char *) recs) + 13))), (s32) (*((u8 *) (((char *) recs) + 17))), (s32) (*((u8 *) (((char *) recs) + 18))));
       }
       else
       {
-        *((s16 *) (((char *) arg0) + 2)) = (s16) reject_y;
+        *((s16 *) (((char *) recs) + 2)) = (s16) offScreenY;
       }
-      arg0 += 0xA;
+      recs += 0xA;
     }
-    while ((var_s3--) != 0);
+    while ((count--) != 0);
   }
 }

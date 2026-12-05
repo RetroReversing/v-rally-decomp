@@ -1,25 +1,30 @@
 #include "common.h"
 
-s32 func_800803C0(void *a, void *b);
-s32 func_80098180(void *a, void *b);
+typedef struct NamedNode { struct NamedNode *prev; struct NamedNode *next; u8 pad08[4]; char *name; void *data; u8 pad14[4]; void (*destroy)(void *); } NamedNode;
 
-void func_800224C8(void **arg0, void *arg1)
-{
-    s32 ok;
-    void **node;
+/* Head and tail of a doubly linked list of NamedNode. */
+typedef struct NodeList { NamedNode *head; NamedNode *tail; } NodeList;
 
-    ok = 1;
-    if (arg0 != NULL) {
-        node = (void **) *arg0;
+s32 strCmp(void *a, void *b);
+void listUnlinkFree(NamedNode *node, NodeList *list);
+
+/* Finds the first node whose name matches, calls its destroy hook on its data, then unlinks and frees the list head. Stops after one match. */
+void named_list_remove(NodeList *list, char *name) {
+    s32 searching;
+    NamedNode *node;
+
+    searching = 1;
+    if (list != NULL) {
+        node = list->head;
         if (node != NULL) {
             do {
-                if (func_80098180(node[3], arg1) == 0) {
-                    ((void (*)(void *)) node[6])(node[4]);
-                    ok = 0;
-                    func_800803C0(*arg0, arg0);
+                if (strCmp(node->name, name) == 0) {
+                    node->destroy(node->data);
+                    searching = 0;
+                    listUnlinkFree(list->head, list);
                 }
-                node = (void **) node[1];
-            } while (ok && node != NULL);
+                node = node->next;
+            } while (searching && node != NULL);
         }
     }
 }

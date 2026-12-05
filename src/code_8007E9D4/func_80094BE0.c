@@ -1,9 +1,9 @@
-#include "decompdecomp_sync_a6ee893a4e3e1883dbae.h"
-#line 1 "func.c"
+#include "common_local_source_2029.h"
+
 extern char D_800A71C0[];
 extern char D_800A71C4[];
 #line 4 "reference.c"
-Acmd *func_80094BE0(void *filter, s16 *outBuf, s32 sampleCount, s32 sampleOffset,
+Acmd *alFxPull(void *filter, s16 *outBuf, s32 sampleCount, s32 sampleOffset,
                      Acmd *p)
 {
     Acmd        *cmd = p;
@@ -13,7 +13,7 @@ Acmd *func_80094BE0(void *filter, s16 *outBuf, s32 sampleCount, s32 sampleOffset
     s16		*inPtr, *outPtr, gain, *prevOutPtr = 0;
     ALDelay	*delay, *prevDelay;
 
-    if (!srcFilter) func_800914E0(D_800A71C0, D_800A71C4, 75);
+    if (!srcFilter) emptyAssertHook(D_800A71C0, D_800A71C4, 75);
     /*
      * pull channels going into this effect first
      */
@@ -84,4 +84,3 @@ Acmd *func_80094BE0(void *filter, s16 *outBuf, s32 sampleCount, s32 sampleOffset
 
     return cmd;
 }
-

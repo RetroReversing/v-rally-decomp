@@ -1,5 +1,5 @@
-#include "decompdecomp_sync_e4df60a9d409958455db.h"
-#line 1 "func.c"
+#include "common.h"
+
 typedef struct uObjBgAttr {
     s16 imageX;
     u16 imageW;
@@ -51,4 +51,3 @@ void guS2DInitBg(uObjBg *bg)
     bg->b.tmemLoadTH = bg->b.tmemH - 1;
   }
 }
-

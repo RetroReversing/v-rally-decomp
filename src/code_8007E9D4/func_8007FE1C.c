@@ -1,44 +1,46 @@
-#include "checkpoint_common.h"
+#include "common.h"
 
 extern void *osRecvMesg(void *, void **, s32);
-extern void func_8007F394(void *, void **);
-extern void *func_8007F73C(s32, s32);
-extern void func_8008DD00(void *);
+extern void msg_list_send_all(void *, void **);
+extern void *orderWaitMessage(s32, s32);
+extern void osSpTaskLoad(void *);
 extern void osSpTaskStartGo(void *);
 extern void osSendMesg(void *, void *, s32);
-extern u8 D_800AE850[];
+extern u8 gOrderState[];
 extern u8 D_800B4568[];
-extern u8 D_800C02AE[];
+extern u8 stream_state[];
 
-void func_8007FE1C(void *arg0) {
-    void *sp10;
-    void *sp14;
-    u8 *s0;
-    u8 *s2;
-    u8 *s3;
+/* Task loop: waits on the request queue for the next task, runs its handler from the
+ * handler table, starts it on the RSP, then waits for completion and sends it on. */
+void rspTaskLoop(void *queue) {
+    void *task;
+    void *msg;
+    u8 *taskState;
+    u8 *handlerTable;
+    u8 *ucodeBase;
 
-    sp14 = NULL;
-    s0 = D_800AE850 + 0x1D10;
-    s2 = D_800C02AE + 0x7D8A;
-    s3 = D_800B4568;
+    msg = NULL;
+    taskState = gOrderState + 0x1D10;
+    handlerTable = stream_state + 0x7D8A;
+    ucodeBase = D_800B4568;
     for (;;) {
-        osRecvMesg(arg0 + 0x14, &sp10, 1);
-        if (*(void **)(s0 + 0x55C) != NULL) {
-            *(void **)(s0 + 0x560) = sp10;
-            osRecvMesg(s0 + 0x10, &sp14, 1);
-            *(void **)(s0 + 0x560) = NULL;
+        osRecvMesg(queue + 0x14, &task, 1);
+        if (*(void **)(taskState + 0x55C) != NULL) {
+            *(void **)(taskState + 0x560) = task;
+            osRecvMesg(taskState + 0x10, &msg, 1);
+            *(void **)(taskState + 0x560) = NULL;
         }
-        func_8007F394(arg0, &sp10);
-        ((void (*)(void *))*(void **)(s2 + *(u16 *)(arg0 + 0xE) * 4))(sp10);
-        *(void **)(s0 + 0x558) = sp10;
-        *(u8 **)((u8 *)sp10 + 0x40) = s3;
-        func_8008DD00(sp10);
-        osSpTaskStartGo(sp10);
-        sp14 = func_8007F73C(0x22, 2);
-        ((void (*)(void *))*(void **)(s2 + 0x90))(sp10);
-        *(void **)(s0 + 0x558) = NULL;
-        sp14 = func_8007F73C(0x22, 3);
-        ((void (*)(void))*(void **)(s2 + 0x94))();
-        osSendMesg(*(void **)((u8 *)sp10 + 0x40), *(void **)((u8 *)sp10 + 0x44), 0);
+        msg_list_send_all(queue, &task);
+        ((void (*)(void *))*(void **)(handlerTable + *(u16 *)(queue + 0xE) * 4))(task);
+        *(void **)(taskState + 0x558) = task;
+        *(u8 **)((u8 *)task + 0x40) = ucodeBase;
+        osSpTaskLoad(task);
+        osSpTaskStartGo(task);
+        msg = orderWaitMessage(0x22, 2);
+        ((void (*)(void *))*(void **)(handlerTable + 0x90))(task);
+        *(void **)(taskState + 0x558) = NULL;
+        msg = orderWaitMessage(0x22, 3);
+        ((void (*)(void))*(void **)(handlerTable + 0x94))();
+        osSendMesg(*(void **)((u8 *)task + 0x40), *(void **)((u8 *)task + 0x44), 0);
     }
 }

@@ -1,30 +1,34 @@
 #include "common.h"
 
-s32 func_8007F278();
+s32 stream_slots_init();
 s32 osCreateThread(void *, s32, void *, s32, void *, s32);
 s32 osStartThread(void *);
-s32 func_80090250(s32, void *, void *, s32);
-s32 func_8000E428();
-extern s32 D_800A19C0;
+s32 osCreatePiManager(s32, void *, void *, s32);
+s32 game_main();
+extern char *gStreamBuf;
 extern s32 D_800A19C4;
-extern char D_800A73E0[];
+extern char gGameState[];
 extern char D_800A7400[];
 extern char D_800A75C8[];
-extern char D_800AE850[];
-extern char D_800C02AE[];
+extern char gOrderState[];
+extern char stream_state[];
 extern char D_800D0680[];
 
-void func_8007FF9C(s32 arg0) {
-    void *temp_s0;
+/* Boot thread entry. Sets up the heap (start at D_800D0680, size up to the top of the 4 MB
+ * RAM at 0x80400000), runs the init call, starts game_main on a priority-3 thread with a
+ * 0x5550-byte stack in gOrderState, then loops forever calling the per-frame hook at
+ * stream_state+0x7DFE. */
+/* Boot thread entry: sets up the heap and PI manager, starts game_main on a priority-3 thread, then runs the per-frame hook forever. */ void bootThreadMain(s32 arg) {
+    void *mainThread;
 
-    func_8007F278();
-    D_800A19C0 = (s32) D_800D0680;
-    D_800A19C4 = 0x80400000 - (s32) D_800D0680;
-    func_80090250(0x96, D_800A7400, D_800A73E0, 8);
-    temp_s0 = D_800A75C8;
-    osCreateThread(temp_s0, 3, func_8000E428, arg0, D_800AE850 + 0x5550, 5);
-    osStartThread(temp_s0);
+    stream_slots_init();
+    gStreamBuf = D_800D0680;
+    D_800A19C4 = (char *) 0x80400000 - D_800D0680;
+    osCreatePiManager(0x96, D_800A7400, gGameState, 8);
+    mainThread = D_800A75C8;
+    osCreateThread(mainThread, 3, game_main, arg, gOrderState + 0x5550, 5);
+    osStartThread(mainThread);
     for (;;) {
-        ((void (*)()) *(s32 *) (D_800C02AE + 0x7DFE))();
+        ((void (*)()) *(void **) (stream_state + 0x7DFE))();
     }
 }

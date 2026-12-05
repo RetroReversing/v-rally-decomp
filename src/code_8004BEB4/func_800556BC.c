@@ -14,6 +14,6 @@ typedef s32 M2C_UNK32;
 #define M2C_OVERFLOW(a) (0)
 #endif
 
-s32 func_800556BC(void) {
+/* Stub predicate: always reports TRUE (1), used where a yes/ready answer is needed. */ /* Always returns TRUE (1); a stub used where a yes/ready answer is needed. */ s32 alwaysTrueStub(void) {
     return 1;
 }
